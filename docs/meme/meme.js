@@ -1962,7 +1962,7 @@
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
       var tips = null, alive = true, last = null, busy = false;
       var discord = function () { var s = anySession(); return !!(s && s.user && !s.user.is_anonymous); };
-      import(BASE + 'games/js/haze-tips.mjs?v=20261123safari-tip').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261128post').then(function (m) {
         if (!alive) return;
         tips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: true,
           notify: function (t) { msg.textContent = t; } });
@@ -2146,10 +2146,12 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261124day2').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261128post').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
-        commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV },
+        commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
+          // Frog Post and the morning note (pepegochi-post.mjs): where each line of the note takes the fren
+          lan: lanParty, table: gameTable, lilies: liliesApp, guesser: wheresPepe, gazette: function () { frogMail('gz'); }, spotted: pepSpotted },
         subscribeSiteEvents: function (receive) {
           gochiReceive = receive;
           return function () { if (gochiReceive === receive) gochiReceive = null; };
@@ -2779,6 +2781,12 @@
         }
         // another fren's passport: no Next Milestone (the server does not send their counters) and no editing
         if (!other) side.appendChild(mile);
+        if (other && GOCHI && FREN_ID.test(d.userId || other.id || '')) {
+          var post = el('button', {type:'button',class:'app-btn pp-make pp-post',title:'Your PepeGochi carries native PEP to ' + who + ' (Haze)'});
+          post.textContent = '🐸 Frog Post';
+          post.addEventListener('click', function () { frogPost(d.userId || other.id, state.nickname || who); });
+          side.appendChild(post);
+        }
         if (d.opts && !other) {
           var make = el('button', {type:'button',class:'app-btn pp-make'});
           make.textContent = look ? 'Edit your Fren' : 'Create your Fren';
@@ -5719,6 +5727,20 @@
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
       body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (d) { if (!r.ok || d.error) throw new Error(d.error || 'The tip could not be checked.'); return d; }); });
   }
+  // Frog Post (PepeGochi, games/supabase/update_pepegochi_post.sql): tip a chosen Discord fren from their Passport,
+  // with no chat message needed. Same Haze review and the same on-chain confirmation as a chat tip; the fren's
+  // PepeGochi then shows it as a parcel. Loaded on the first use only; no group tips, so no drop feed polling.
+  var postTips = null;
+  function frogPost(userId, nick) {
+    if (!GOCHI) return;
+    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261128post').then(function (m) {
+      return m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
+        notify: function (text) {
+          rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',
+            img: BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', go: 'Open LAN Party', open: lanParty });
+        } });
+    }, function () { postTips = null; return null; }))).then(function (t) { if (t) t.tipUser(userId, nick); });
+  }
   function chatRpc(name, args) {
     var s = anySession(), h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     if (s) h.Authorization = 'Bearer ' + s.access_token;
@@ -5972,11 +5994,11 @@
       var last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261123safari-tip').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261128post').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
-          invoke: hazeInvoke });
+          frogPost: GOCHI, invoke: hazeInvoke });
         if (hazeTips) {
           var hazeTools = A.body.querySelector('.lan-haze-tools');
           hazeTools.hidden = false;
@@ -6090,10 +6112,12 @@
         // 💚 Tip: a tip belongs to one chat message on the server, so it goes with this fren's newest message here
         var tb = card.querySelector('.lan-c-tip');
         if (tb) {
-          var tip = hazeTips.tipFor(u), tn = card.querySelector('.lan-card-tipnote');
+          var tip = hazeTips.tipFor(u, nick), tn = card.querySelector('.lan-card-tipnote');
+          // Frog Post (PepeGochi): no message of theirs here is no longer a dead end; the server checks their wallet
+          if (tip.state === 'post') { tb.textContent = '🐸 Frog Post'; }
           var why = { none: nick + ' has no message in the chat right now. Tip them after they write.', unlinked: nick + ' has not linked a receiving wallet yet.', checking: 'Checking ' + nick + '’s receiving wallet…' }[tip.state];
           tb.disabled = tip.state === 'none' || tip.state === 'unlinked';
-          tb.title = why || 'Send ' + nick + ' native PEP with Haze';
+          tb.title = why || (tip.state === 'post' ? 'Your PepeGochi carries native PEP to ' + nick + ' (Haze)' : 'Send ' + nick + ' native PEP with Haze');
           if (why && tip.state !== 'checking') { tn.textContent = why; tn.hidden = false; card.style.top = Math.max(4, Math.min(parseFloat(card.style.top) || 4, A.body.clientHeight - card.offsetHeight - 4)) + 'px'; }
           tb.addEventListener('click', function () { closeCard(); tip.open(); });
         }
