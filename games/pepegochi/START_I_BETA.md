@@ -80,6 +80,8 @@ Scenariusz dla 2–3 testerów z Discordem (`pepecoinhub.com/meme/?beta=gochi`):
    i `update_pepegochi_life.sql` (dostarczają zaległe stemple z datami). Claude przygotuje je jako jeden plik do wklejenia.
 2. Sprawdzenie: `select count(*) from games.quiz_questions where active;` = 99.
 3. Test bety (punkt 3) na produkcji z `?beta=gochi`.
+3b. Frog Post i poranna notatka (2026-11-28): `update_pepegochi_post.sql` (na końcu, jeden plik, bezpieczny do ponownego
+   uruchomienia). Sprawdzenie: zapytanie z komentarza na końcu pliku (wszystkie kolumny `true`).
 4. Release PR (Claude przygotuje): 17 stempli (6 PepeGochi, 6 A12, 5 quizu) i sekret Night Signal `live` w
    `passport-catalog.json`, bramka `GOCHI` włączona dla wszystkich, bez „PEPEGOCHI (local test)”. Scalenie = start.
 5. Po starcie: pierwsze 24 h obserwować Supabase (zużycie, błędy w logach).

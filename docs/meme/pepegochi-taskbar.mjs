@@ -20,6 +20,8 @@ import { pickHabit, habitSequence, HABITS } from './pepegochi-habits.mjs?v=20261
 import { createDiary, sameBook, adoptedMs } from './pepegochi-diary.mjs?v=20261124day2';
 import { tripState, formatLeft } from './pepegochi-trips.mjs?v=20261122life';
 import { rareOfDay, localDay } from './pepegochi-rare.mjs?v=20261121a12';
+// Frog Post + the morning note (update_pepegochi_post.sql): parcels for tips received, a once-a-day short note.
+import { createPost, parcelLine, parcelSummary, briefItems, briefOpener, pep } from './pepegochi-post.mjs?v=20261128post';
 
 const VALID_STAGE = new Set(['egg', 'tadpole', 'froglet', 'adult']);
 const NEEDS = new Set(['hunger', 'hygiene', 'mood', 'energy']);
@@ -188,8 +190,15 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   factBtn.title = 'Did you know? A Pepecoin fact from your frog';
   factBtn.setAttribute('aria-label', 'Fact of the day from your PepeGochi');
   factBtn.hidden = true;
-  slot.append(button, factBtn);
+  // Frog Post: a parcel next to the frog while a tip or drop it delivered is unopened. It never opens by itself.
+  const postBtn = document.createElement('button');
+  postBtn.type = 'button';
+  postBtn.className = 'pg-companion-fact pg-companion-post';
+  postBtn.textContent = '📦';
+  postBtn.hidden = true;
+  slot.append(button, factBtn, postBtn);
   start.after(slot);
+  const post = createPost({ rpc, session, now });
   let toyTimer = null;
   const toy = document.createElement('span'); toy.className = 'pg-companion-toy';
   toy.setAttribute('aria-hidden', 'true'); toy.hidden = true; slot.append(toy);
@@ -466,7 +475,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     window.removeEventListener('resize', positionQuiz);
   }
   function onKey(e) { if (e.key === 'Escape') { closeBalloon(); factBtn.focus(); } }
-  function onOutside(e) { if (balloon && !balloon.contains(e.target) && e.target !== factBtn) closeBalloon(); }
+  function onOutside(e) { if (balloon && !balloon.contains(e.target) && e.target !== factBtn && e.target !== postBtn) closeBalloon(); }
   function positionQuiz() {
     if (!balloon) return;
     const r = slot.getBoundingClientRect(), top = Math.min(r.top, img.getBoundingClientRect().top);
@@ -583,6 +592,104 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   }
   factBtn.addEventListener('click', requestQuiz);
   refreshFacts();
+
+  // ---------- Frog Post: parcels and the morning note (pepegochi-post.mjs) ----------
+  let postShownFor = null, briefTimer = null;
+  function updatePostButton() {
+    const d = hatched ? post.data : null, n = d ? Math.max(0, d.unopened | 0) : 0;
+    postBtn.hidden = !n;
+    const label = n === 1 ? 'Frog Post: a parcel for you' : n + ' parcels for you (Frog Post)';
+    postBtn.title = label; postBtn.setAttribute('aria-label', label);
+  }
+  function hidePost() { post.reset(); postShownFor = null; if (briefTimer) { clearTimeout(briefTimer); briefTimer = null; } updatePostButton(); }
+  function openBalloonShell(title, label) {
+    conversation?.close(); closeBalloon(); quizIntent++;
+    balloon = el('div', 'pg-fact pg-post');
+    balloon.setAttribute('role', 'dialog'); balloon.setAttribute('aria-label', label);
+    const head = el('div', 'pg-fact-bar'), x = el('button', 'pg-fact-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', closeBalloon); head.append(el('b', null, title), x);
+    balloon.append(head);
+    return x;
+  }
+  function showShell(focus) {
+    document.body.append(balloon); positionQuiz();
+    window.addEventListener('resize', positionQuiz);
+    document.addEventListener('keydown', onKey, true); document.addEventListener('pointerdown', onOutside, true);
+    focus?.focus();
+  }
+  function openPost() {
+    if (balloon?.classList.contains('pg-post-parcels')) { closeBalloon(); return; }
+    const d = post.data;
+    if (!d || !(d.unopened > 0)) { updatePostButton(); return; }
+    const x = openBalloonShell('📦 Frog Post', 'Frog Post');
+    balloon.classList.add('pg-post-parcels');
+    balloon.append(el('p', 'pg-fact-q', parcelSummary(d)));
+    const list = el('ul', 'pg-post-list'), shown = new Set();
+    for (const p of (d.parcels || []).slice(0, 5)) {
+      shown.add(p.id);
+      const li = el('li', null, parcelLine(p));
+      if (/^[a-f0-9]{64}$/.test(p.txid || '')) { const a = el('a', null, 'View ↗'); a.href = 'https://pepeblocks.com/tx/' + p.txid; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(' ', a); }
+      list.append(li);
+    }
+    balloon.append(list);
+    if (d.unopened > 5) balloon.append(el('p', 'pg-fact-note', `…and ${d.unopened - 5} more. Every one is in your Haze wallet already.`));
+    const earlier = (d.recent || []).filter(p => !shown.has(p.id)).slice(0, 3);
+    if (earlier.length) {
+      balloon.append(el('p', 'pg-fact-note', 'Earlier: ' + earlier.map(p => (p.kind === 'drop' ? 'a drop from ' : '') + (p.from || 'a fren') + ' (' + pep(p.amount_atomic) + ' PEP)').join(', ') + '.'));
+    }
+    const row = el('div', 'pg-fact-answers'), ok = el('button', 'pg-fact-a', 'Thanks, fren!'); ok.type = 'button';
+    ok.addEventListener('click', () => { void post.seen({ parcels: true }).then(updatePostButton); closeBalloon(); updatePostButton(); if (!reduced.matches) { cancelMotion(); playMotion('greet'); } });
+    row.append(ok);
+    if (commands.lan) { const lan = el('button', 'pg-fact-a', 'Say thanks in LAN Party'); lan.type = 'button'; lan.addEventListener('click', () => { void post.seen({ parcels: true }).then(updatePostButton); closeBalloon(); commands.lan(); }); row.append(lan); }
+    balloon.append(row);
+    setAct('tb_adult_laugh');
+    showShell(ok);
+    if (!reduced.matches) { cancelMotion(); playMotion('hop'); }
+  }
+  postBtn.addEventListener('click', openPost);
+  function openBrief(items, day) {
+    const x = openBalloonShell('🐸 Morning note', 'Morning note from your PepeGochi');
+    balloon.classList.add('pg-post-brief');
+    balloon.append(el('p', 'pg-fact-q', briefOpener(day, items.length)));
+    for (const it of items) {
+      const box = el('div', 'pg-post-item');
+      box.append(el('p', 'pg-fact-out', it.text));
+      const run = commands[it.command];
+      if (typeof run === 'function') {
+        const b = el('button', 'pg-fact-a', it.button); b.type = 'button';
+        b.addEventListener('click', () => { closeBalloon(); run(...(it.args || [])); });
+        box.append(b);
+      }
+      balloon.append(box);
+    }
+    setAct('tb_adult_talk');
+    showShell(x);
+    if (!reduced.matches) { cancelMotion(); playMotion('greet'); }
+  }
+  // once a UTC day, a few seconds after PondOS settles, only when nothing else is on screen
+  function maybeBrief() {
+    const d = post.data, items = briefItems(d?.brief), who = session()?.userId;
+    if (!items.length || !hatched || !d?.day || postShownFor === who + ':' + d.day || briefTimer) return;
+    briefTimer = setTimeout(() => {
+      briefTimer = null;
+      const now2 = post.data;
+      if (disposed || !now2 || now2.day !== d.day || session()?.userId !== who || !shownView?.hasPet) return;
+      if (balloon || conversation?.busy || desktop?.active || document.visibilityState !== 'visible' || document.querySelector('.reward98') || document.activeElement?.tagName === 'IFRAME') return;
+      const list = briefItems(now2.brief);
+      if (!list.length) return;
+      postShownFor = who + ':' + d.day;
+      void post.seen({ brief: true });
+      openBrief(list, d.day);
+    }, 4000);
+  }
+  async function refreshPost(force = false) {
+    const before = post.data?.unopened | 0;
+    const d = await post.load(force);
+    if (disposed) return;
+    updatePostButton();
+    if (d && (d.unopened | 0) > before && before >= 0 && !reduced.matches && !balloon) { cancelMotion(); playMotion('hop'); }
+    maybeBrief();
+  }
 
   // ---------- the frog hops out of the PEPEGOCHI.EXE window onto the taskbar ----------
   function onLeftWindow(e) {
@@ -706,7 +813,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
       conversation?.close({ reset: true });
       bond.reset(); notebook.reset(); arcade.reset(); siteEvents.reset(); clearToy(); lastLife = null; lifeState = null; diary.reset();
       paint(describeTaskbarFrog(null));
-      hatched = false; server = null; updateFactButton();
+      hatched = false; server = null; updateFactButton(); hidePost();
     }
     if (!id) return;
     if (!force && lastAt && Date.now() - lastAt < 5 * 60 * 1000) return;
@@ -727,6 +834,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
       }
       const event = acceptState(state);
       saveDiary(id, pet);
+      if (living) void refreshPost(force); else hidePost();
       if (event) conversation?.react(event);
       else if (diaryFresh) conversation?.react('diaryNew');
     } catch (_) {
@@ -736,7 +844,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
       conversation?.close();
       desktop?.stop();
       paint(UNAVAILABLE);
-      hatched = false; server = null; updateFactButton();
+      hatched = false; server = null; updateFactButton(); hidePost();
     }
   }
 
@@ -796,7 +904,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   refresh(true);
   queueMotion();
   return () => {
-    disposed = true; generation++; quizIntent++; rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
+    disposed = true; generation++; quizIntent++; if (briefTimer) clearTimeout(briefTimer); rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
     desktop?.dispose();
     window.removeEventListener('offline', onOffline);
     window.removeEventListener('online', onOnline);

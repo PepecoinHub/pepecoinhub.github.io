@@ -59,6 +59,10 @@ answers) go `live` with PepeGochi's five, once their art is approved. The questi
 Claude builds that file from the owner's private questions file (`node scripts/build_pond_quiz_sql.mjs <file>`, output
 in the git-ignored `games/supabase/private/`) and hands it over. Run it again whenever the questions change.
 Without these files the taskbar frog shows no quiz. Until then its API does not exist, so nobody can adopt a frog before the window is public.
+Frog Post and the morning note (owner, 2026-11-28), last, after the files above: `update_pepegochi_post.sql` (tips for a
+chosen fren without a chat message, parcels from the frog for every tip or drop received, the once-a-day note). It
+needs the Haze tips and drops, Three Lilies, Pepe Guesser, the Gazette newsroom and PEP Spotted, which are all live.
+Without it the frog shows no parcel and no note, and the 🐸 Frog Post buttons answer with a server error.
 
 ## Included decisions
 - #253 (Pond Pioneer V3, Share Fren as a secret) is merged into the launch branch: step 11 is that file.

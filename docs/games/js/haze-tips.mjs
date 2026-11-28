@@ -59,7 +59,10 @@ export function submissionMatches(event,flight) {
 
 // messageTips:false (PondOS) moves the 💚 Tip button from every message to the fren card (tipFor), so the
 // conversation stays readable (Lemon, 2026-11-20). The Games lobby has no fren card and keeps the buttons.
-export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
+// frogPost:true (PondOS with PepeGochi) also tips a chosen fren with no chat message: gry_haze_tip_to
+// (update_pepegochi_post.sql). The payment is checked and confirmed exactly like a chat tip.
+// withGroups:false (a Frog Post sender outside LAN Party) skips group tips and their drop feed polling.
+export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,frogPost=false,withGroups=true,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
   if(!enabled)return null;
   const node=(tag,attrs={},...children)=>{
     const value=doc.createElement(tag);
@@ -99,7 +102,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     const said=node('p',{role:'status',class:'haze-sr'},'You received '+amount+' PEP'+(from?' from '+from:''));layer.after(said);
     const t=setTimeout(()=>{timers.delete(t);layer.remove();said.remove();},calm?3200:3600);timers.add(t);
   }
-  const groups=createHazeGroups({node,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,chatLog:()=>chatLog,chatInput:()=>chatInput,origin:HAZE_ORIGIN,wallet:()=>wallet,refreshWallet:refresh,capabilities:()=>walletCaps,hideWallet:()=>{if(walletHost)walletHost.hidden=true;},login,connect,notify,messageTips,celebrate},{enabled:HAZE_GROUPS_ENABLED});
+  const groups=createHazeGroups({node,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,chatLog:()=>chatLog,chatInput:()=>chatInput,origin:HAZE_ORIGIN,wallet:()=>wallet,refreshWallet:refresh,capabilities:()=>walletCaps,hideWallet:()=>{if(walletHost)walletHost.hidden=true;},login,connect,notify,messageTips,celebrate},{enabled:withGroups&&HAZE_GROUPS_ENABLED});
   function endView(){
     const view=activeView;activeView=null;view?.controller.abort();if(walletHost)walletHost.hidden=true;
     const target=walletFrame?.contentWindow;
@@ -260,17 +263,23 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
   }
   // The fren card's Tip button. A tip is tied to one chat message on the server, so it uses that fren's newest
   // message on screen. state: 'self', 'none' (no message here yet), 'unlinked', 'checking' or 'linked'.
-  function tipFor(userId){
+  // With frogPost a fren with no message here can still be tipped ('post'): the server checks their wallet.
+  function tipFor(userId,nick=''){
     let message=null;
     for(const value of messages.values())if(value.row.isConnected&&value.message.user_id===userId&&(!message||Number(value.message.id)>Number(message.id)))message=value.message;
-    const state=userId===currentUser()?'self':!message?'none':receivers.get(userId)===true?'linked':receivers.get(userId)===false?'unlinked':'checking';
-    return {state,open:()=>{if(message&&state!=='self')void openTip(message);}};
+    const state=userId===currentUser()?'self':!message?(frogPost&&UUID.test(userId||'')?'post':'none'):receivers.get(userId)===true?'linked':receivers.get(userId)===false?'unlinked':'checking';
+    return {state,open:()=>{if(state==='post')void tipUser(userId,nick);else if(message&&state!=='self')void openTip(message);}};
+  }
+  // Frog Post: a tip for a chosen Discord fren (a Passport, a fren card), not tied to a chat message.
+  function tipUser(userId,nick,preset={}){
+    if(!frogPost||!UUID.test(userId||'')||userId===currentUser())return false;
+    void openTip({direct:true,user_id:userId,nick:String(nick||'Fren').slice(0,40)},preset);return true;
   }
   async function openTip(message,preset={},prepared=null) {
     try{signed();}catch{return;}
     if(owner!==currentUser()||!wallet?.address)await refresh();
     if(!wallet?.address){await connect(()=>openTip(message,preset));return;}
-    const user=currentUser(),view=modal('Make '+message.nick+'’s day');
+    const user=currentUser(),direct=message.direct===true,view=modal(direct?'🐸 Frog Post for '+message.nick:'Make '+message.nick+'’s day');
     const form=node('form'),amount=node('input',{type:'text',inputmode:'decimal',value:preset.amount||'10','aria-label':'Tip amount in native PEP',maxlength:'15'});
     const presets=node('div',{class:'haze-tip-presets'});
     for(const value of ['1','10','100','1000'])presets.append(node('button',{type:'button',onclick:()=>{amount.value=value;}},value+' PEP'));
@@ -279,7 +288,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     if(Object.hasOwn(REACTIONS,preset.reaction))reactions.value=preset.reaction;
     const note=node('input',{type:'text',maxlength:'160',placeholder:'Thanks for the help!','aria-label':'Optional tip note',value:preset.note||''});
     const submit=node('button',{type:'submit',class:'haze-tip-primary'},'Review tip in Haze');
-    form.append(node('p',{},'A direct tip from your linked Haze wallet. You approve the payment and network fee in Haze.'),presets,
+    form.append(node('p',{},direct?'Your PepeGochi carries it to '+message.nick+'. The PEP goes straight from your linked Haze wallet to theirs; you approve the payment and network fee in Haze.':'A direct tip from your linked Haze wallet. You approve the payment and network fee in Haze.'),presets,
       node('label',{},'Native Pepecoin (PEP)',amount),node('label',{},'Make it a moment',reactions),node('label',{},'A little note (optional)',note),submit);
     view.body.append(form,node('small',{},'Powered by Haze Wallet · No site balance or deposit.'));
     view.restoreTip=()=>{
@@ -289,23 +298,24 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       event.preventDefault();if(submit.disabled)return;view.status.textContent='';
       try{
         if(currentUser()!==user)throw Error('Your account changed. Start this tip again.');
-        const draft={p_message:message.id,p_amount:amountAtomic(amount.value),p_reaction:reactions.value,p_note:note.value};
+        const draft=direct?{p_to:message.user_id,p_amount:amountAtomic(amount.value),p_reaction:reactions.value,p_note:note.value}
+          :{p_message:message.id,p_amount:amountAtomic(amount.value),p_reaction:reactions.value,p_note:note.value};
         const unchanged=prepared&&Object.keys(draft).every(key=>draft[key]===prepared.draft[key]);
         const reuse=unchanged&&Date.parse(prepared.intent.expires_at)>Date.now();
         if(!reuse&&flights.size>=20)throw Error('Too many open tip checks. Finish your pending tips first.');
         submit.disabled=true;
         view.status.textContent='Checking the tip details…';
-        const intent=reuse?prepared.intent:await rpc('gry_haze_tip_begin',draft);
+        const intent=reuse?prepared.intent:await rpc(direct?'gry_haze_tip_to':'gry_haze_tip_begin',draft);
         if(flights.get(intent.id)?.txid)throw Error('This tip was already submitted. Check its confirmation in chat.');
         if(currentUser()!==user||!view.active())return;
         const url=new URL(tipURL(intent));prepared={intent,draft};
         view.status.textContent='Opening your secure Haze review…';
         const frame=await ensureWallet(view);
         if(currentUser()!==user||!view.active())return;
-        const flight={source:frame.contentWindow,intent:{...intent,message_id:message.id},user,view,txid:null,attempts:0,checking:false};
+        const flight={source:frame.contentWindow,intent:{...intent,message_id:direct?null:message.id,direct},user,view,txid:null,attempts:0,checking:false};
         flights.set(intent.id,flight);frame.contentWindow.postMessage({type:'haze:tip-review',version:1,fragment:url.hash},HAZE_ORIGIN);form.remove();
         view.d.querySelector('h2').textContent='Review '+formatAtomic(intent.amount_atomic)+' PEP for '+intent.recipient;
-        view.status.textContent='Review the recipient and network fee in Haze. Chat will follow confirmation automatically.';
+        view.status.textContent=direct?'Review the recipient and network fee in Haze. Your frog delivers it once the network confirms.':'Review the recipient and network fee in Haze. Chat will follow confirmation automatically.';
       }catch(error){if(view.active()){walletHost.hidden=true;view.status.textContent=error.message;submit.disabled=false;}}
     };
   }
@@ -319,6 +329,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       const result=await invoke({action:'check',intent:flight.intent.id,txid:flight.txid});
       if(currentUser()!==flight.user)return;
       if(result.state==='confirmed'){
+        if(flight.intent.direct)notify?.('🐸 Delivered! '+flight.intent.recipient+' got '+formatAtomic(flight.intent.amount_atomic)+' PEP from you.');
         flight.card?.remove();flights.delete(flight.intent.id);saveQueue();invalidate();void sync();
       }else{
         paintPending(flight,'On its way · confirming on the Pepecoin network…');
@@ -350,6 +361,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
   }
   const receive=event=>{for(const flight of flights.values())if(submissionMatches(event,flight)&&!flight.txid){
     flight.txid=event.data.txid;saveQueue();paintPending(flight,'Submitted · checking the network…');
+    if(flight.intent.direct)notify?.('🐸 Frog Post on its way to '+flight.intent.recipient+' · confirming on the Pepecoin network. No need to send again.');
     if(flight.view?.active())flight.view.close();void checkFlight(flight);
   }};
   win.addEventListener('message',receive);
@@ -399,5 +411,5 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     }catch{/* Missing migration or temporary failure must not break ordinary chat. */}
     finally{syncing=false;}
   }
-  return {mount,bindMessage,command,tipFor,refresh,invalidate,sync,connect,reviewGroup:id=>groups?.review(id),destroy(){destroyed=true;groups?.destroy();saveQueue();dialog?.close();dialog?.remove();win.removeEventListener('message',receive);win.removeEventListener('pageshow',restoreFromHistory);doc.removeEventListener('visibilitychange',resume);for(const timer of timers)clearTimeout(timer);timers.clear();messages.clear();receivers.clear();flights.clear();linkButton?.remove();}};
+  return {mount,bindMessage,command,tipFor,tipUser,refresh,invalidate,sync,connect,reviewGroup:id=>groups?.review(id),destroy(){destroyed=true;groups?.destroy();saveQueue();dialog?.close();dialog?.remove();win.removeEventListener('message',receive);win.removeEventListener('pageshow',restoreFromHistory);doc.removeEventListener('visibilitychange',resume);for(const timer of timers)clearTimeout(timer);timers.clear();messages.clear();receivers.clear();flights.clear();linkButton?.remove();}};
 }
