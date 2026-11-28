@@ -167,7 +167,9 @@ test('each desk toy requests its own long play story and visible prop', () => {
 
 test('PondOS wires command buttons to its existing window functions', () => {
   const shell = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
-  assert.match(shell, /commands:\s*\{\s*games:\s*gamesFolder,\s*passport:\s*frenPassport,\s*news:\s*bulletinApp,\s*tv:\s*pondTV\s*\}/);
+  assert.match(shell, /commands:\s*\{\s*games:\s*gamesFolder,\s*passport:\s*frenPassport,\s*news:\s*bulletinApp,\s*tv:\s*pondTV,/);
+  // Frog Post and the morning note open these windows (pepegochi-post.mjs)
+  assert.match(shell, /lan:\s*lanParty,\s*table:\s*gameTable,\s*lilies:\s*liliesApp,\s*guesser:\s*wheresPepe,\s*gazette:\s*function \(\) \{ frogMail\('gz'\); \},\s*spotted:\s*pepSpotted\s*\}/);
 });
 
 test('care buttons use one shared async handler, keep the panel open and report the result', async () => {
