@@ -2204,6 +2204,18 @@ footer.foot a { color: #edf3e3; }
 .pondos .pg-companion-fact:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #0008; }
 @keyframes pg-fact-pop { 0% { transform: translateY(4px); } 50% { transform: translateY(-3px); } 100% { transform: none; } }
 .pondos .pg-companion-fact[hidden] { display: none; }
+/* Frog Post (pepegochi-post.mjs): a parcel on the frog's other side, and the parcel / morning note balloons */
+.pondos .pg-companion-post { left: auto; right: -18px; font-size: 13px; line-height: 20px; background: #b8eaa6; }
+.pondos .pg-companion-post::after { right: auto; left: -6px; border-left: 4px solid transparent; border-right: 5px solid #000; }
+.pondos .pg-companion-post:hover, .pondos .pg-companion-post:focus-visible { background: #d6f7c8; }
+.pg-post .pg-fact-note { margin: 6px 12px 0; }
+.pg-post-list { margin: 0 12px; padding: 0; list-style: none; }
+.pg-post-list li { margin: 0 0 6px; padding: 6px 8px; background: #fff; border: 1px solid #aaa68c; overflow-wrap: anywhere; }
+.pg-post-list a { color: #000080; font-size: 13px; white-space: nowrap; }
+.pg-post .pg-fact-answers { margin-top: 10px; }
+.pg-post-item { margin: 0 0 8px; }
+.pg-post-item .pg-fact-out { margin-top: 0; }
+.pg-post-item .pg-fact-a { display: block; margin: 6px 12px 0; min-height: 36px; }
 .pg-fact { position: fixed; z-index: 98950; width: min(360px, calc(100vw - 16px)); padding: 0 0 10px; color: #000; color-scheme: light;
   background: #fffbe0; border: 2px solid #000; box-shadow: 3px 3px 0 #0007; font: 14px/1.4 var(--f-body); }
 .pg-fact-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 3px 2px 8px;
