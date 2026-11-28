@@ -73,6 +73,9 @@ Scenariusz dla 2–3 testerów z Discordem (`pepecoinhub.com/meme/?beta=gochi`):
 
 ## 4. Lista kroków startu
 
+00. **Dzień startu, PIERWSZY krok (właściciel, 2026-11-29):** `deploy/PEPEGOCHI_LAUNCH_RESET.sql`. Wszyscy testerzy od zera
+   (żaba, pokój, wycieczki, pamiętnik, punkty quizu, stemple PepeGochi/quizu, Night Signal); właściciel zachowuje
+   wszystko i jest ukryty w rankingu quizu. Bez dokładnie jednego właściciela nic nie kasuje. Dopiero potem pliki stempli.
 0. Beta A12: jeszcze raz cały `PEPEGOCHI_BETA.sql` (teraz zawiera też `update_pepegochi_life.sql`; bezpieczny do
    ponownego uruchomienia). Żadnych stempli: `passport_award()` na produkcji ich jeszcze nie zna.
 1. Po becie (B) zostają pliki stempli: `update_pepegochi_passport.sql`, `update_pepegochi_rewards.sql`, funkcja
