@@ -495,7 +495,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     // 99 right answers = every question: a Keeper of the Pond
     for (const r of b.top) { const li = el('li'); li.append(el('span', null, r.rank + '. ' + r.nick + (r.points >= 99 ? ' ★' : '')), el('b', null, String(r.points))); if (r.points >= 99) li.title = 'Keeper of the Pond: all 99 questions'; ol.append(li); }
     box.append(b.top.length ? ol : el('p', 'pg-fact-note', 'No points yet. Be the first!'));
-    if (b.me) box.append(el('p', 'pg-fact-note', b.me.rank ? `You: #${b.me.rank} with ${b.me.points}.` : 'You have no points yet.'));
+    if (b.me) box.append(el('p', 'pg-fact-note', b.me.hidden ? `You: ${b.me.points} points (owner, hidden from the ranking).` : b.me.rank ? `You: #${b.me.rank} with ${b.me.points}.` : 'You have no points yet.'));
   }
   function openKeeper() {
     balloon = el('div', 'pg-fact');

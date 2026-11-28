@@ -48,6 +48,11 @@ then the PRIVATE `update_pond_quiz_questions.sql`. The game stays behind `?beta=
 stamp during the beta; on PepeGochi day the stamp files below deliver every milestone and quiz threshold reached.
 
 ## Later: PepeGochi day (owner, 2026-11-09: PepeGochi launches after the Passport)
+**First, before any file below (owner, 2026-11-29):** `deploy/PEPEGOCHI_LAUNCH_RESET.sql`. Every tester starts from zero
+(frog, room, trips, diary, quiz points, the PepeGochi/quiz stamps and Night Signal); the owner keeps everything. It
+stops without changes unless exactly one owner account is configured. Only then run the files below, which deliver
+the beta milestones as stamps (to the owner only, after the reset). The owner is hidden from the Pond Quiz ranking
+(update_pond_quiz.sql).
 Not in LAUNCH_ALL.sql. On PepeGochi day, in this order: `update_pepegochi_v2.sql`, `update_pepegochi_passport.sql`,
 `update_pepegochi_room_v1.sql`, `update_pepegochi_rewards.sql`, `update_pepegochi_room_departure.sql` (Room-4: the frog
 takes one random starter item when it moves out); then its five stamps go `live` and the `?beta=gochi` gate
