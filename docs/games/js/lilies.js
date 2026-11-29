@@ -27,6 +27,8 @@
   function show(tab) {
     TABS.forEach(function (t) { $('tab-' + t).hidden = t !== tab; });
     $('leaders').hidden = tab !== 'open';
+    // Create / accept / a duel report: the hero goes away so the whole allocator, up to Create Challenge, fits a laptop screen
+    if (!GADGET) document.body.classList.toggle('ly-focus', tab === 'create' || tab === 'result');
     if (tab !== 'mine') $('posted').hidden = true;
     document.querySelectorAll('.menubar [data-tab]').forEach(function (b) {
       var on = b.dataset.tab === tab || (tab === 'result' && b.dataset.tab === 'mine'); b.setAttribute('aria-pressed', String(on));
