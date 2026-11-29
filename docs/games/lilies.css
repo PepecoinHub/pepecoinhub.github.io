@@ -296,3 +296,33 @@
   .tables li.invite { grid-template-columns: 28px minmax(0, 1fr); }
   .tables li.invite > button { grid-column: 1 / -1; justify-self: stretch; }
 }
+
+/* ---------- Create / accept / duel report fit one laptop screen (owner, 29 Nov 2026) ----------
+   lilies.js puts .ly-focus on <body> for these tabs: the hero hides (the tabs stay) and the allocator gets
+   tighter. The lily art follows the frame height, so "Create Challenge" is visible without scrolling. */
+.ly-focus .ly-hero { display: none; }
+.ly-focus .pk-body { padding-top: 4px; gap: 6px; }
+.ly-focus #tab-create, .ly-focus #tab-result { padding: 14px 10px 8px; }
+.ly-focus #tab-create > #alloc-sub { margin: 2px 0 6px; font-size: 13px; line-height: 1.3; }
+.ly-focus .ly-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 6px; padding: 5px 8px; font-size: 12px; }
+.ly-focus .ly-presets { gap: 4px; }
+.ly-focus .ly-presets button { min-height: 28px; padding: 3px 8px; font-size: 13px; }
+.ly-focus .pond { margin: 2px 0 6px; padding: 6px; }
+.ly-focus .pad { gap: 4px; }
+.ly-focus .pad h3 { padding: 2px 8px; font-size: 13px; }
+.ly-focus .pad .art { max-width: clamp(84px, calc(100vh - 360px), 152px); }
+.ly-focus #tab-result .pad .art { max-width: clamp(96px, calc(100vh - 360px), 152px); }
+.ly-focus .pad .steps button { width: 44px; height: 34px; min-height: 34px; font-size: 18px; }
+.ly-focus .msg { margin: 4px 0 0; }
+.ly-focus .nick-hint { margin-top: 4px; }
+/* the fly jar and the name + button share one row when there is room */
+@media (min-width: 640px) {
+  .ly-focus #tab-create { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; }
+  .ly-focus #tab-create > * { grid-column: 1 / -1; }
+  .ly-focus #tab-create > .jar-row { grid-column: 1; }
+  .ly-focus #tab-create > .submit-row { grid-column: 2; margin: 0; padding: 0; border: 0; justify-content: flex-end; }
+  .ly-focus #tab-create > .submit-row input { width: 150px; }
+  .ly-focus #tab-create > .submit-row .go { margin-left: 0; }
+  .ly-focus #tab-create > [hidden] { display: none; }
+}
+@media (max-width: 560px) { .ly-focus .ly-presets button { flex: 1 1 auto; } }
