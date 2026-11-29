@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" href="img/pondos-192.png">
 <meta name="theme-color" content="#263451">
 <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="meme.css?v=20261128post">
+<link rel="stylesheet" href="meme.css?v=20261129pepmas">
 <script src="boot.js?v=20261119status"></script>
 <script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -59,8 +59,9 @@
       </aside>
     </div>
     <div class="strip">
-      <figure class="panel comic p1"><picture id="gm-pic"><source srcset="img/gm-015-still.webp" media="(prefers-reduced-motion: reduce)"><img alt="Pepe saying good morning" width="300" height="300" loading="lazy"></picture><noscript><img src="img/gm-015.webp" alt="Pepe waving good morning, with a big GM" width="300" height="300" loading="lazy"></noscript><figcaption class="cap">GIF: Lily in Pyjamas</figcaption></figure>
-      <script>/* a different friendly Pepe (gm, hello, coffee, love) on every visit; only the chosen one is downloaded */(function(){var G=[['gm-015','Pepe waving good morning, with a big GM',300,300],['gm-019','Pepe popping out of a hole: hello!',320,241],['gm-041','Pepe waving hello',320,213],['gm-073','Pepe saying henlo through a glass',320,225],['gm-033','Pepe asking: this gm is for me?',320,321],['gif-045','Pepe making a heart with his hands at sunset',240,120],['gif-071','Pepe with a morning coffee in a P mug',240,198],['gif-072','Pepe with a hand on a fren\u2019s shoulder',240,142]],k=0;try{k=(+localStorage.getItem('gm-last')+1+Math.floor(Math.random()*(G.length-1)))%G.length;localStorage.setItem('gm-last',k)}catch(e){k=Math.floor(Math.random()*G.length)}var g=G[k],p=document.getElementById('gm-pic'),i=p.querySelector('img');p.querySelector('source').srcset='img/'+g[0]+'-still.webp';i.alt=g[1];i.width=g[2];i.height=g[3];i.src='img/'+g[0]+'.webp'})();</script>
+      <a class="panel comic p1 pepmas" id="pepmas" href="https://www.reddit.com/r/pepecoin/comments/1y7kpi1/25_days_of_pepmas_announcement/" target="_blank" rel="noopener noreferrer"><img src="img/pepmas-2026.webp" alt="25 Days of Pepmas: Pepe in a Santa hat and a Christmas sweater" width="952" height="314"><span class="pm-t"><b>25 Days of Pepmas</b> 1 to 25 December on r/pepecoin: free PEP for everyone who joins, every day. 100 PEP on day 1, up to 2,500 on Christmas Day.</span><span class="pm-go">Join or chip in with Lily →</span></a>
+      <figure class="panel comic p1" id="gm-fig" hidden><picture id="gm-pic"><source srcset="img/gm-015-still.webp" media="(prefers-reduced-motion: reduce)"><img alt="Pepe saying good morning" width="300" height="300" loading="lazy"></picture><noscript><img src="img/gm-015.webp" alt="Pepe waving good morning, with a big GM" width="300" height="300" loading="lazy"></noscript><figcaption class="cap">GIF: Lily in Pyjamas</figcaption></figure>
+      <script>/* a different friendly Pepe (gm, hello, coffee, love) on every visit; only the chosen one is downloaded */(function(){var pm=document.getElementById('pepmas');if(Date.now()<Date.UTC(2026,11,26))return;if(pm)pm.remove();document.getElementById('gm-fig').hidden=false;var G=[['gm-015','Pepe waving good morning, with a big GM',300,300],['gm-019','Pepe popping out of a hole: hello!',320,241],['gm-041','Pepe waving hello',320,213],['gm-073','Pepe saying henlo through a glass',320,225],['gm-033','Pepe asking: this gm is for me?',320,321],['gif-045','Pepe making a heart with his hands at sunset',240,120],['gif-071','Pepe with a morning coffee in a P mug',240,198],['gif-072','Pepe with a hand on a fren\u2019s shoulder',240,142]],k=0;try{k=(+localStorage.getItem('gm-last')+1+Math.floor(Math.random()*(G.length-1)))%G.length;localStorage.setItem('gm-last',k)}catch(e){k=Math.floor(Math.random()*G.length)}var g=G[k],p=document.getElementById('gm-pic'),i=p.querySelector('img');p.querySelector('source').srcset='img/'+g[0]+'-still.webp';i.alt=g[1];i.width=g[2];i.height=g[3];i.src='img/'+g[0]+'.webp'})();</script>
       <figure class="panel comic p2">
         <p class="bubble">Every number here has a source. I checked, fren.</p>
         <img src="img/pepe-search.webp" alt="Pepe looking through a magnifying glass" width="250" height="218" loading="lazy">
@@ -302,7 +303,7 @@
 
 <footer class="foot"></footer>
 <script src="../prices.js?v=20261106quote"></script>
-<script src="meme.js?v=20261128post"></script><script>(function () {
+<script src="meme.js?v=20261129pepmas"></script><script>(function () {
   var M = window.Meme, f = M.fmt;
   // live numbers from the serious site's data files
   function refreshQuotes() { return Promise.all([M.json('ticker.json'), window.PepPrices.pepQuote(), M.json('network.json')]).then(function (r) {
