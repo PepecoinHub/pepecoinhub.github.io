@@ -2806,3 +2806,14 @@ footer.foot a { color: #edf3e3; }
 .pondos body[data-page="index"] .hero .strip .pepmas .pm-t { font: 12px/1.35 var(--f-chrome); }
 .pondos body[data-page="index"] .hero .strip .pepmas .pm-t b { font-size: 14px; }
 .pondos body[data-page="index"] .hero .strip .pepmas .pm-go { font: 700 12px/1.2 var(--f-chrome); box-shadow: inset -1px -1px 0 #5c100e, inset 1px 1px 0 #e66; }
+
+/* PEP SPOTTED stage 1 (29 Nov 2026): raids. "I raided ✅" on fresh finds, a raid counter, a red RAID badge on the icon */
+.sp-head .sp-how { margin-top: 4px; color: var(--ink); }
+.sp-item.is-live { border-left-color: #d61f1f !important; }
+.sp-acts .sp-raid { padding: 4px 10px; font-size: 12px; font-weight: 700; color: #fff; background: #b8231f; box-shadow: inset -1px -1px 0 #5c100e, inset 1px 1px 0 #e66; }
+.sp-acts .sp-raid:hover:not(:disabled) { background: #d12a25; }
+.sp-acts .sp-raid.is-done, .sp-acts .sp-raid:disabled { color: #1d4a2a; background: #d5edc6; box-shadow: inset 1px 1px 0 #8fb58a; cursor: default; }
+.sp-acts .sp-raids { color: #7a1a16; font-weight: 700; }
+.mail-badge.sp-raid-badge { padding: 0 4px; border-radius: 3px; font-size: 9px; letter-spacing: .04em; animation: sp-raid-pulse 1.2s steps(2) 20;   /* about 25 s of pulsing, then it stays red */ }
+@keyframes sp-raid-pulse { 50% { background: #ff4a3d; box-shadow: 0 0 0 1.5px #fff, 0 0 8px 2px rgba(255, 60, 50, .75); } }
+@media (prefers-reduced-motion: reduce) { .mail-badge.sp-raid-badge { animation: none; } }
