@@ -1945,11 +1945,35 @@
     var path = decodeURIComponent(m[2].replace(/%(?![0-9a-f]{2})/gi, '%25')).replace(/\/+$/, '');
     return m[1] + (path.length > 34 ? path.slice(0, 33) + '…' : path);
   }
+  // NEW RAID: a red RAID badge on the PEP Spotted icon (and one balloon) while there is a find of the last 24 hours
+  // that this browser has not seen in PEP Spotted yet. Opening PEP Spotted clears it.
+  function spottedSeen(id) {
+    var seen = 0; try { seen = +localStorage.getItem('sp-seen') || 0; } catch (e) {}
+    if (id > seen) try { localStorage.setItem('sp-seen', String(id)); } catch (e) {}
+    pondBadge('spotted', 0);
+  }
+  var spNoted = 0;
+  function spottedPulse() {
+    if (document.hidden || apps.spotted) return;
+    rpc('gry_spotted_latest', {}).then(function (r) {
+      var id = r && +r.id; if (!id || apps.spotted) return;
+      var seen = 0; try { seen = +localStorage.getItem('sp-seen') || 0; } catch (e) {}
+      if (id <= seen) return;
+      pondBadge('spotted', 'RAID');
+      document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { b.classList.add('sp-raid-badge'); b.title = 'New raid in PEP Spotted'; });
+      if (spNoted === id) return; spNoted = id;
+      var src = SPOT_SRC[r.kind] || SPOT_SRC.article;
+      pondNote('NEW RAID ⚔️', '<b>' + esc(r.nick) + '</b> spotted PEP (' + esc(src[1]) + '). Go say something of your own and press I raided ✅' +
+        (r.live > 1 ? ' <small>(' + r.live + ' raids open)</small>' : ''), 'mentioned', function () { pepSpotted(); });
+    }, function () {});
+  }
+  if (mainEl) { setTimeout(spottedPulse, 5000); setInterval(spottedPulse, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) spottedPulse(); }); }
   function pepSpotted() {
     return openApp('spotted', 'PEP SPOTTED.EXE', 'mentioned', function (A) {
       A.body.classList.add('sp-body');
       A.body.innerHTML = '<div class="sp-head"><img src="' + ico('mentioned') + '" alt="" width="64" height="64"><div><b>Spotted PEP in the wild?</b>' +
-        '<p>Pin the link: a post on X, a Reddit thread, a video, an article. Frens tip the best finds 💚</p></div></div>' +
+        '<p>Pin the link: a post on X, a Reddit thread, a video, an article. Frens tip the best finds 💚</p>' +
+        '<p class="sp-how"><b>Raid it:</b> open the link, like it, reply with something <i>of your own</i> (copy-paste replies look like bots), then press <b>I raided ✅</b>.</p></div></div>' +
         '<form class="sp-form" hidden><input class="ac-in sp-url" type="text" inputmode="url" maxlength="400" placeholder="https://x.com/…/status/…" aria-label="Link to the post or article" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '<input class="ac-in sp-note" type="text" maxlength="140" placeholder="What is in it? (optional)" aria-label="A short note (optional)" autocomplete="off">' +
         '<button type="submit" class="app-btn go sp-pin">📌 Pin it</button></form>' +
@@ -1998,6 +2022,15 @@
         t.textContent = (x.tips ? '💚 ' + x.tips + (x.tips === 1 ? ' tip' : ' tips') : open ? 'No tips yet' : '') +
           (open ? (x.tips ? ' · ' : ' · ') + 'open ' + Math.max(1, Math.round((Date.parse(x.tip_until) - Date.now()) / 36e5)) + ' h' : '');
         if (t.textContent) side.appendChild(t);
+        // I raided ✅: one click per fren while the find is fresh (24 h), never on your own find
+        var live = x.raid_until && Date.parse(x.raid_until) > Date.now();
+        if (live && !x.mine) {
+          var rb = act(x.raided ? '✅ Raided' : 'I raided ✅', 'sp-raid' + (x.raided ? ' is-done' : ''), function () { raid(x, rb); },
+            x.raided ? 'You were there. Thanks, fren!' : 'Press after you liked it and wrote something of your own');
+          rb.disabled = !!x.raided; side.appendChild(rb);
+        }
+        if (x.raids || live) { var rc = el('small', { class: 'sp-raids' }); rc.textContent = x.raids ? '⚔️ ' + x.raids + (x.raids === 1 ? ' fren raided' : ' frens raided') : 'Be the first raider'; side.appendChild(rc); }
+        if (live) li.classList.add('is-live');
         if (mod) side.appendChild(act(x.featured ? '★ Unmark' : '☆ Gazette', 'sp-mini', function () { feature(x); }, 'Mark this find as picked for the Gazette'));
         if (x.mine || mod) side.appendChild(act('Take down', 'sp-mini', function () { hide(x); }));
         li.appendChild(side);
@@ -2008,6 +2041,7 @@
       function paint(d) {
         last = d;
         var items = d.items || [];
+        spottedSeen(items.reduce(function (a, x) { return Math.max(a, +x.id || 0); }, 0));
         list.textContent = '';
         items.forEach(function (x) { list.appendChild(item(x, d.mod)); });
         if (!items.length) {
@@ -2025,6 +2059,13 @@
           list.innerHTML = '<li class="sp-empty">' + esc(/function|not find|404/i.test(e.message || '') ? 'PEP Spotted opens soon. Check back in a bit.' : 'The pond did not answer. Try again in a minute.') + '</li>';
           gate.hidden = discord(); form.hidden = true;
         });
+      }
+      function raid(x, b) {
+        if (!anySession()) { msg.textContent = 'Log on first (Discord or guest), then press I raided ✅ again.'; logOn(); return; }
+        b.disabled = true;
+        chatRpc('gry_spotted_raid', { p_id: x.id }).then(function (r) {
+          x.raided = true; x.raids = (r && r.raids) || (x.raids || 0) + 1; msg.textContent = 'Raid logged. Thanks, fren! ⚔️'; if (last) paint(last);
+        }, function (e) { b.disabled = false; msg.textContent = e.message || 'That did not work. Try again.'; });
       }
       function hide(x) {
         if (busy) return; busy = true;
