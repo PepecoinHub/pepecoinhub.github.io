@@ -4809,7 +4809,8 @@
     lilies: ['Battle of Three Lilies', function () { liliesApp(); }], miner: ['Pepe Miner', function () { minerApp(); }],
     yeet: ['YEET THE PEP', function () { yeetApp(); }], frog: ['FROGAGEDDON', function () { pondWarsApp(); }],
     sweep: ['PEPE SWEEPER', function () { pepeSweeperApp(); }], tv: ['PEP-TV Ads folder', function () { adsFolder(); }],
-    laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }]
+    laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
+    spotted: ['PEP Spotted', function () { pepSpotted(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   function gzAll() {
