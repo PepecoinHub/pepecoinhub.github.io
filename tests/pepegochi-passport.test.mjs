@@ -57,12 +57,12 @@ test('the hook replaces the A1 no-op exactly, and stays closed to the browser', 
 // PepeGochi comes after the Passport (owner, 2026-11-09). Its stamps show as Coming soon in the Passport and stay
 // in passport_award()'s allowlist: only the PepeGochi SQL awards them, and it is installed on PepeGochi's own launch day,
 // when the catalog turns them live (games/LAUNCH_FREN_PASSPORT_PEPEGOCHI.md).
-test('PepeGochi stamps: in the catalog as Coming soon, accepted by passport_award() for the later launch', () => {
+test('PepeGochi stamps: live in the catalog since PepeGochi day (2026-11-30), accepted by passport_award()', () => {
   for (const s of Object.values(MAP)) {
     const c = catalog.achievements.find(x => x.id === s);
     assert.ok(c, s + ' is in the Passport catalog');
     assert.equal(c.category, 'pepegachi');
-    assert.equal(c.status, 'planned', s + ' waits for PepeGochi');
+    assert.equal(c.status, 'live', s + ' is live since PepeGochi day');
     assert.ok(allowlist.includes(s), s + ': passport_award() must accept it once the PepeGochi SQL runs');
   }
 });

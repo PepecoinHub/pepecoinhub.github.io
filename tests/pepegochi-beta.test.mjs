@@ -136,28 +136,23 @@ test('local only: the page cannot reach any server, and its scripts use no netwo
   assert.match(read('docs/games/js/pepegochi-beta-view.mjs'), /export const STORAGE_KEY = 'pepegochi-local-sim-v1'/);
 });
 
-test('PondOS: the window exists only for ?beta=gochi testers and opens the local page', () => {
+test('PondOS: PepeGochi is on for everyone; the local rules simulator is no longer in PondOS', () => {
   const pond = read('docs/meme/meme.js');
-  assert.match(pond, /if \(q === 'gochi'\) localStorage\.setItem\('pondos-gochi-beta', '1'\);/);
-  assert.match(pond, /if \(q === 'off'\) localStorage\.removeItem\('pondos-gochi-beta'\);/);
-  // every place that can open it is behind the flag
-  const uses = [...pond.matchAll(/pepegochi(Test)?App\(\)/g)].map(m => m.index);
-  assert.equal(uses.length, 7, 'two definitions + Start menu + Find (real game and local test) + the Passport card');
-  for (const i of uses) {
-    const line = pond.slice(pond.lastIndexOf('\n', i) + 1, pond.indexOf('\n', i));
-    if (/function pepegochi(Test)?App/.test(line)) continue;
-    const before = pond.slice(Math.max(0, i - 2500), i);
-    assert.match(before, /GOCHI \? \[|if \(GOCHI\) \{/, 'not behind the flag: ' + line.trim().slice(0, 80));
-  }
-  assert.match(pond, /games\/pepegochi\.html\?embed=1" title="PEPEGOCHI\.EXE \(local test\)"/);
-  // not linked from anywhere else on the site
+  // PepeGochi day (owner, 2026-11-30): the ?beta=gochi gate is off
+  assert.match(pond, /\n  var GOCHI = true;\n/);
+  assert.doesNotMatch(pond, /localStorage\.setItem\('pondos-gochi-beta'/);
+  assert.doesNotMatch(pond, /pepegochiTestApp|PEPEGOCHI \(local test\)/);
+  // the real game opens from the Start menu, Find, the Passport card and its PEP-TV ad
+  assert.ok([...pond.matchAll(/pepegochiApp\(\)/g)].length >= 5);
+  assert.match(pond, /games\/pepegochi-live\.html\?embed=1/);
+  // the local simulator page is not linked from anywhere on the site
   const hits = [];
   const walkDir = dir => {
     for (const e of readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })) {
       const p = dir + '/' + e.name;
       if (e.isDirectory()) { if (!['data', 'assets', 'vendor'].includes(e.name)) walkDir(p); }
-      else if (/\.(html|js|mjs|json)$/.test(e.name) && !/pepegochi(\.html|-beta(-view)?\.mjs)$|meme\/meme\.js$/.test(p)
-               && /pepegochi\.html/.test(read(p))) hits.push(p);
+      else if (/\.(html|js|mjs|json)$/.test(e.name) && !/pepegochi(\.html|-beta(-view)?\.mjs)$/.test(p)
+               && /pepegochi\.html\b/.test(read(p))) hits.push(p);
     }
   };
   walkDir('docs');
