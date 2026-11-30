@@ -85,8 +85,8 @@ export const T = {
   best: (total) => `Best on this device: ${n(total)} PEP`,
   share: 'Share',
   shareText: (total, level, finished) => finished
-    ? `I cleared all 20 levels of Pepe Gold Hook and dug up ${n(total)} PEP! ⛏️🐸`
-    : `I reached level ${level} in Pepe Gold Hook and dug up ${n(total)} PEP! ⛏️🐸`,
+    ? `I cleared all 20 levels of Pepe Gold Hook in the Pepecoin arcade and dug up ${n(total)} PEP! ⛏️🐸`
+    : `I reached level ${level} in Pepe Gold Hook, the Pepecoin mining game, and dug up ${n(total)} PEP! ⛏️🐸`,
   shared: 'Shared!',
   copied: 'Copied to the clipboard.',
   shareFailed: 'Sharing is not available here.',

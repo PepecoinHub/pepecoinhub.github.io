@@ -4275,7 +4275,7 @@
         // the last line says, without the word "faucet", that good guesses pay a little PEP
         var pts = r.points || 0;
         return "🐸 Pepe Guesser #" + r.num + '\n' + (r.g_lat == null ? '📍 no guess' : '📍 ' + fmtKm(r.km)) + ' · ' + pts.toLocaleString('en-US') + '/5000' +
-          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, get some free PEP in your pocket\nhttps://pepecoinhub.com/meme/';
+          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, earn a little $PEP. Real Pepecoin, in your pocket\nhttps://pepecoinhub.com/meme/';
       };
       var result = function (r) {
         countdownOnly();
@@ -4832,7 +4832,7 @@
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
     var it = gzAll().filter(function (x) { return x.num === num; })[0];
     var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
-    var text = 'The Pond Gazette #' + num + (it && it.title ? ': ' + it.title : '') + ' 🐸📰';
+    var text = 'The Pond Gazette #' + num + ', news from the Pepecoin pond' + (it && it.title ? ': ' + it.title : '') + ' 🐸📰';
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +
       '<a class="app-btn go" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '">Post on X</a>' +

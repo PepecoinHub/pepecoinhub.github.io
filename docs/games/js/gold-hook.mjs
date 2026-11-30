@@ -12,7 +12,7 @@ import {
 import { loadAssets, reactionDurations } from './gold-hook-assets.mjs';
 import { createRenderer } from './gold-hook-render.mjs';
 import { attachInput } from './gold-hook-input.mjs';
-import { T } from './gold-hook-text.mjs';
+import { T } from './gold-hook-text.mjs?v=20261130share';
 import { validateCampaign } from './gold-hook-validation.mjs';
 import { createScores, fetchRpc, readSession, ensureSession, isNotDeployed } from './gold-hook-scores.mjs?v=20261125session';
 
