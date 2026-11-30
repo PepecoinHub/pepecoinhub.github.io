@@ -81,11 +81,52 @@ const items = [
         await win.locator('.sp-url').fill('https://x.com/frog/status/42'); await win.locator('.sp-note').fill('Big frog news');
         await win.locator('.sp-pin').click();
         await page.waitForFunction(() => /Pinned!/.test(document.querySelector('.sp-msg').textContent));
-        assert.deepEqual(calls, [{ p_url: 'https://x.com/frog/status/42', p_note: 'Big frog news' }]);
+        assert.deepEqual(calls, [{ p_url: 'https://x.com/frog/status/42', p_note: 'Big frog news', p_address: null }]);
+        assert.equal(await win.locator('.sp-addr').isVisible(), false, 'Discord frens get Haze tips, no address field');
       }
       // the window and everything in it fit the screen (the PondOS desktop itself is not this test's business)
       assert.equal(await win.evaluate(w => { const r = w.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && w.querySelector('.app-body').scrollWidth <= w.querySelector('.app-body').clientWidth + 1; }), true, 'PEP Spotted fits at ' + width + 'px');
       await page.close();
+    }
+    // 3. a guest pins with a PEP address (checked before it leaves the page); the Editor sees the queue
+    {
+      const guestFind = { id: 9, user_id: '00000000-0000-4000-8000-000000000009', nick: 'Guest-9', url: 'https://x.com/g/status/9', host: 'x.com', kind: 'x',
+        note: 'guest find', at: ago(1), featured: false, mine: false, chat_id: null, tip_until: null, tips: 0, status: 'pending', guest: true, tip_address: 'PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t' };
+      const liveGuest = Object.assign({}, guestFind, { id: 8, status: 'live', raid_until: ahead(20), raids: 0, raided: false, chat_id: 50, tip_until: ahead(20) });
+      for (const role of ['guest', 'editor']) {
+        const page = await browser.newPage({ viewport: { width: 1100, height: 900 } }), calls = [];
+        await page.route('**/*', r => {
+          const u = r.request().url();
+          if (u.includes('/rpc/gry_spotted_list')) return r.fulfill({ json: role === 'guest'
+            ? { can_pin: true, needs_review: true, mod: false, total: 1, week: 1, items: [liveGuest], waiting: [Object.assign({}, guestFind, { mine: true })], queue: [] }
+            : { can_pin: true, needs_review: false, mod: true, total: 1, week: 1, items: [liveGuest], waiting: [], queue: [guestFind] } });
+          if (u.includes('/rpc/gry_spotted_pin')) { calls.push(JSON.parse(r.request().postData())); return r.fulfill({ json: Object.assign({}, guestFind, { status: 'pending' }) }); }
+          if (u.includes('/rpc/gry_spotted_review')) { calls.push(JSON.parse(r.request().postData())); return r.fulfill({ json: liveGuest }); }
+          if (u.startsWith(origin)) return r.continue();
+          return u.includes('/rpc/') ? r.fulfill({ json: null }) : r.abort();
+        });
+        await page.goto(origin + '/meme/#spotted');
+        const win = page.locator('.app-win[aria-label="PEP SPOTTED.EXE"]');
+        await win.locator('.sp-item').first().waitFor({ timeout: 20000 });
+        assert.match(await win.locator('.sp-list:not(.sp-qlist) .sp-addr-t').textContent(), /PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t/, 'a live guest find shows its tip address');
+        if (role === 'guest') {
+          assert.equal(await win.locator('.sp-addr').isVisible(), true);
+          assert.match(await win.locator('.sp-queue').textContent(), /Waiting for the Editor/);
+          await win.locator('.sp-url').fill('https://x.com/g/status/10');
+          await win.locator('.sp-addr').fill('PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3u'); await win.locator('.sp-pin').click();
+          await page.waitForFunction(() => /does not check out/.test(document.querySelector('.sp-msg').textContent));
+          assert.equal(calls.length, 0, 'a mistyped address never reaches the server');
+          await win.locator('.sp-addr').fill('PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t'); await win.locator('.sp-pin').click();
+          await page.waitForFunction(() => /Editor checks it soon/.test(document.querySelector('.sp-msg').textContent));
+          assert.deepEqual(calls, [{ p_url: 'https://x.com/g/status/10', p_note: '', p_address: 'PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t' }]);
+        } else {
+          assert.match(await win.locator('.sp-queue').textContent(), /Waiting for review \(1\)/);
+          await win.locator('.sp-queue').getByRole('button', { name: '✓ Approve' }).click();
+          await page.waitForFunction(() => /raid is live/.test(document.querySelector('.sp-msg').textContent));
+          assert.deepEqual(calls, [{ p_id: 9, p_ok: true }]);
+        }
+        await page.close();
+      }
     }
     console.log('PASS: Pond Bulletin game invitation (360/900px) and PEP SPOTTED.EXE list, pin, guest note (390/1100px). Fixture RPCs only.');
   } finally { await browser.close(); server.close(); }

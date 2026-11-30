@@ -1968,6 +1968,24 @@
     }, function () {});
   }
   if (mainEl) { setTimeout(spottedPulse, 5000); setInterval(spottedPulse, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) spottedPulse(); }); }
+  // a Pepecoin address: Base58Check (the last 4 bytes are the double SHA-256 of the rest), starts with P. Empty is fine.
+  function pepAddrOk(a) {
+    if (!a) return Promise.resolve(true);
+    if (!/^P[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(a)) return Promise.resolve(false);
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(true);   // the server checks the shape anyway
+    // plain numbers in bytes (no BigInt): base-58 digits multiplied into a byte array
+    var ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', bytes = [];
+    for (var i = 0; i < a.length; i++) {
+      var carry = ALPHA.indexOf(a[i]);
+      for (var k = bytes.length - 1; k >= 0; k--) { carry += bytes[k] * 58; bytes[k] = carry & 255; carry >>= 8; }
+      while (carry) { bytes.unshift(carry & 255); carry >>= 8; }
+    }
+    if (bytes.length !== 25) return Promise.resolve(false);
+    var body = new Uint8Array(bytes.slice(0, 21)), sum = bytes.slice(21);
+    return crypto.subtle.digest('SHA-256', body).then(function (h) { return crypto.subtle.digest('SHA-256', h); }).then(function (h2) {
+      var v = new Uint8Array(h2); return v[0] === sum[0] && v[1] === sum[1] && v[2] === sum[2] && v[3] === sum[3];
+    }, function () { return true; });
+  }
   function pepSpotted() {
     return openApp('spotted', 'PEP SPOTTED.EXE', 'mentioned', function (A) {
       A.body.classList.add('sp-body');
@@ -1976,8 +1994,11 @@
         '<p class="sp-how"><b>Raid it:</b> open the link, like it, reply with something <i>of your own</i> (copy-paste replies look like bots), then press <b>I raided ✅</b>.</p></div></div>' +
         '<form class="sp-form" hidden><input class="ac-in sp-url" type="text" inputmode="url" maxlength="400" placeholder="https://x.com/…/status/…" aria-label="Link to the post or article" autocomplete="off" autocapitalize="off" spellcheck="false">' +
         '<input class="ac-in sp-note" type="text" maxlength="140" placeholder="What is in it? (optional)" aria-label="A short note (optional)" autocomplete="off">' +
-        '<button type="submit" class="app-btn go sp-pin">📌 Pin it</button></form>' +
-        '<div class="sp-gate app-row" hidden><span class="grow">Log on with Discord to pin a find and get tips. Everyone can read the links.</span><button type="button" class="app-btn go sp-logon">Log on</button></div>' +
+        '<button type="submit" class="app-btn go sp-pin">📌 Pin it</button>' +
+        '<input class="ac-in sp-addr" type="text" maxlength="40" placeholder="Your PEP address for tips (optional)" aria-label="Your PEP address for tips (optional)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
+        '<p class="sp-review" hidden>Guest finds go live after a quick check by the Editor. Then the 24-hour raid starts. Log on with Discord to skip the queue and get Haze tips.</p></form>' +
+        '<div class="sp-gate app-row" hidden><span class="grow">Log on (Discord or guest) to pin a find. Everyone can read the links.</span><button type="button" class="app-btn go sp-logon">Log on</button></div>' +
+        '<div class="sp-queue" hidden></div>' +
         '<p class="sp-msg" role="status" aria-live="polite"></p>' +
         '<ol class="sp-list" aria-label="PEP sightings, newest first"><li class="sp-empty">Looking for PEP sightings…</li></ol>' +
         '<div class="sp-foot"><span class="sp-count"></span><span class="sp-haze"></span></div>' +
@@ -2018,7 +2039,7 @@
         var side = el('div', { class: 'sp-acts' });
         var slot = el('span', { class: 'sp-tip' }); side.appendChild(slot);
         var t = el('small', { class: 'sp-tips' });
-        var open = x.tip_until && Date.parse(x.tip_until) > Date.now();
+        var open = !x.guest && x.tip_until && Date.parse(x.tip_until) > Date.now();
         t.textContent = (x.tips ? '💚 ' + x.tips + (x.tips === 1 ? ' tip' : ' tips') : open ? 'No tips yet' : '') +
           (open ? (x.tips ? ' · ' : ' · ') + 'open ' + Math.max(1, Math.round((Date.parse(x.tip_until) - Date.now()) / 36e5)) + ' h' : '');
         if (t.textContent) side.appendChild(t);
@@ -2031,11 +2052,28 @@
         }
         if (x.raids || live) { var rc = el('small', { class: 'sp-raids' }); rc.textContent = x.raids ? '⚔️ ' + x.raids + (x.raids === 1 ? ' fren raided' : ' frens raided') : 'Be the first raider'; side.appendChild(rc); }
         if (live) li.classList.add('is-live');
+        // a guest's find: their own PEP address, copied into any wallet (Haze tips need a Discord account)
+        if (x.guest && x.tip_address) {
+          var ad = el('p', { class: 'sp-addr-t' }), code = el('code'); code.textContent = x.tip_address;
+          ad.appendChild(document.createTextNode('💚 Tip ' + x.nick + ': ')); ad.appendChild(code);
+          var cp = act('Copy', 'sp-mini sp-copy', function () {
+            var done = function () { cp.textContent = 'Copied ✓'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(x.tip_address).then(done, function () { msg.textContent = x.tip_address; });
+            else msg.textContent = x.tip_address;
+          }, 'Copy the address, then send PEP from any wallet');
+          ad.appendChild(cp); main.appendChild(ad);
+        }
+        if (x.status === 'pending') { li.classList.add('is-pending'); var w8 = el('small', { class: 'sp-wait' }); w8.textContent = '⏳ Waiting for the Editor'; side.appendChild(w8); }
+        if (mod && x.status === 'pending') {
+          side.appendChild(act('✓ Approve', 'sp-mini sp-ok', function () { review(x, true); }, 'Goes live now: the 24-hour raid starts'));
+          side.appendChild(act('✕ Reject', 'sp-mini', function () { review(x, false); }));
+          li.appendChild(side); return li;
+        }
         if (mod) side.appendChild(act(x.featured ? '★ Unmark' : '☆ Gazette', 'sp-mini', function () { feature(x); }, 'Mark this find as picked for the Gazette'));
         if (x.mine || mod) side.appendChild(act('Take down', 'sp-mini', function () { hide(x); }));
         li.appendChild(side);
         // the 💚 Tip: the Haze tip on this find's LAN Party line, for 24 hours (not on your own find)
-        if (tips && open && !x.mine && x.chat_id) tips.bindMessage(slot, { id: x.chat_id, user_id: x.user_id, nick: x.nick, verified: true });
+        if (tips && open && !x.mine && x.chat_id && x.status !== 'pending') tips.bindMessage(slot, { id: x.chat_id, user_id: x.user_id, nick: x.nick, verified: true });
         return li;
       }
       function paint(d) {
@@ -2056,6 +2094,21 @@
         if (tips) tips.sync();
         var can = !!d.can_pin;
         form.hidden = !can; gate.hidden = can;
+        $('.sp-addr').hidden = !d.needs_review; $('.sp-review').hidden = !d.needs_review;
+        // the Editor's queue (guest finds) and my own finds that wait for it
+        var q = $('.sp-queue'), wait = (d.mod ? d.queue : d.waiting) || [];
+        q.textContent = ''; q.hidden = !wait.length;
+        if (wait.length) {
+          var h = el('p', { class: 'sp-queue-h' }); h.textContent = d.mod ? '📥 Waiting for review (' + wait.length + ')' : '⏳ Your finds waiting for the Editor';
+          var ql = el('ol', { class: 'sp-list sp-qlist' });
+          wait.forEach(function (x) { ql.appendChild(item(x, d.mod)); });
+          q.appendChild(h); q.appendChild(ql);
+        }
+      }
+      function review(x, ok) {
+        if (busy) return; busy = true;
+        chatRpc('gry_spotted_review', { p_id: x.id, p_ok: ok }).then(function () { msg.textContent = ok ? 'Approved: the raid is live for 24 hours. ⚔️' : 'Rejected.'; return load(); },
+          function (e) { msg.textContent = e.message || 'That did not work.'; }).then(function () { busy = false; });
       }
       function load() {
         return chatRpc('gry_spotted_list', { p_limit: 30 }).then(function (d) { if (alive && d) paint(d); }, function (e) {
@@ -2082,12 +2135,17 @@
       }
       form.addEventListener('submit', function (e) {
         e.preventDefault(); if (busy) return;
-        var url = $('.sp-url').value.trim(), note = $('.sp-note').value.trim();
+        var url = $('.sp-url').value.trim(), note = $('.sp-note').value.trim(), guest = !!(last && last.needs_review);
+        var addr = guest ? $('.sp-addr').value.trim() : '';
         if (!/^https:\/\/\S+\.\S+/.test(url)) { msg.textContent = 'Paste a full link that starts with https://'; $('.sp-url').focus(); return; }
-        busy = true; $('.sp-pin').disabled = true; msg.textContent = 'Pinning it to the board…';
-        chatRpc('gry_spotted_pin', { p_url: url, p_note: note }).then(function () {
+        busy = true; $('.sp-pin').disabled = true; msg.textContent = addr ? 'Checking your address…' : 'Pinning it to the board…';
+        pepAddrOk(addr).then(function (good) {
+          if (!good) throw new Error('That PEP address does not check out. Copy it again from your wallet (it starts with P).');
+          return chatRpc('gry_spotted_pin', { p_url: url, p_note: note, p_address: addr || null });
+        }).then(function (r) {
           $('.sp-url').value = ''; $('.sp-note').value = '';
-          msg.textContent = 'Pinned! LAN Party heard about it too. Frens can tip you for the next 24 hours. 💚';
+          msg.textContent = r && r.status === 'pending' ? 'Sent! The Editor checks it soon, then the 24-hour raid starts. 🐸'
+            : 'Pinned! LAN Party heard about it too. Frens can tip you for the next 24 hours. 💚';
           return load();
         }, function (err) { msg.textContent = err.message || 'That did not work. Try again.'; })
           .then(function () { busy = false; $('.sp-pin').disabled = false; });
