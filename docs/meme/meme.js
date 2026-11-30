@@ -2037,7 +2037,8 @@
         }
         li.appendChild(main);
         var side = el('div', { class: 'sp-acts' });
-        var slot = el('span', { class: 'sp-tip' }); side.appendChild(slot);
+        // the 💚 Tip and its receipts get their own full-width row under the find, so a receipt never squeezes the link
+        var slot = el('div', { class: 'sp-tip' });
         var t = el('small', { class: 'sp-tips' });
         var open = !x.guest && x.tip_until && Date.parse(x.tip_until) > Date.now();
         t.textContent = (x.tips ? '💚 ' + x.tips + (x.tips === 1 ? ' tip' : ' tips') : open ? 'No tips yet' : '') +
@@ -2071,7 +2072,7 @@
         }
         if (mod) side.appendChild(act(x.featured ? '★ Unmark' : '☆ Gazette', 'sp-mini', function () { feature(x); }, 'Mark this find as picked for the Gazette'));
         if (x.mine || mod) side.appendChild(act('Take down', 'sp-mini', function () { hide(x); }));
-        li.appendChild(side);
+        li.appendChild(side); li.appendChild(slot);
         // the 💚 Tip: the Haze tip on this find's LAN Party line, for 24 hours (not on your own find)
         if (tips && open && !x.mine && x.chat_id && x.status !== 'pending') tips.bindMessage(slot, { id: x.chat_id, user_id: x.user_id, nick: x.nick, verified: true });
         return li;
