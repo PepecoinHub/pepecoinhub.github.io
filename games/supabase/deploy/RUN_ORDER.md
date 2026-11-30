@@ -47,6 +47,12 @@ Paste `deploy/PEPEGOCHI_BETA.sql` (one transaction: the game, the room, Room-4 a
 then the PRIVATE `update_pond_quiz_questions.sql`. The game stays behind `?beta=gochi`. Nothing awards a Passport
 stamp during the beta; on PepeGochi day the stamp files below deliver every milestone and quiz threshold reached.
 
+## PepeGochi day: ONE paste (owner, 2026-11-30)
+`deploy/PEPEGOCHI_LAUNCH.sql` (built by `scripts/build_pepegochi_launch_sql.py`): the reset (testers from zero, the owner
+keeps everything), the six A12 stamps in `passport_award()`, `update_pepegochi_passport.sql`, `update_pepegochi_rewards.sql`,
+`update_pond_quiz.sql` and `update_pepegochi_life.sql`, in one transaction. It replaces the file-by-file list below,
+which stays as the record of what the kit contains. Run it right before the release merge.
+
 ## Later: PepeGochi day (owner, 2026-11-09: PepeGochi launches after the Passport)
 Not in LAUNCH_ALL.sql. On PepeGochi day, in this order: `update_pepegochi_v2.sql`, `update_pepegochi_passport.sql`,
 `update_pepegochi_room_v1.sql`, `update_pepegochi_rewards.sql`, `update_pepegochi_room_departure.sql` (Room-4: the frog

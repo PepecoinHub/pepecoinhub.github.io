@@ -26,7 +26,10 @@ test('Fren Passport has unique and well-formed public catalog IDs', () => {
 
 test('every live casual secret is server allowlisted and discoverable', () => {
   // Chat and share secrets have dedicated server paths and cannot use the casual discovery RPC.
-  const live = catalog.secrets.filter(x => x.status === 'live' && !['chat','share'].includes(x.source)).map(x => x.id).sort();
+  // pepegochi: given by the PepeGochi server files (Night Signal, update_pepegochi_life.sql), never claimable either
+  const live = catalog.secrets.filter(x => x.status === 'live' && !['chat','share','pepegochi'].includes(x.source)).map(x => x.id).sort();
+  for (const x of catalog.secrets.filter(x => x.status === 'live' && x.source === 'pepegochi'))
+    assert.match(readFileSync(new URL('../games/supabase/update_pepegochi_life.sql', import.meta.url), 'utf8'), new RegExp("'" + x.id + "'"), x.id);
   const chat = catalog.secrets.filter(x => x.status === 'live' && x.source === 'chat').map(x => x.id);
   const block = sql.match(/p_secret\s+not\s+in\s*\(([^)]*)\)/i);
   assert.ok(block, 'SQL casual-secret whitelist missing');
@@ -240,8 +243,8 @@ test('launch: the Fren Passport and Avatar Maker are on for everyone; only teste
   assert.match(pond, /function frenRpc\(name, args\) \{\s*var s = sbSession\(\);\s*if \(!FREN_BETA\) return rpc\(name, args\);/);
   assert.match(pond, /if \(FREN_BETA && passportCache && passportCache\.preview\) return passportCache;/);
   assert.match(pond, /if \(!FREN_BETA && \(!session \|\| !session\.discord\)\) \{/);
-  // PepeGochi launches later (owner, 2026-11-09): still behind ?beta=gochi
-  assert.match(pond, /return localStorage\.getItem\('pondos-gochi-beta'\) === '1';/);
+  // PepeGochi day (owner, 2026-11-30): PepeGochi is on for everyone too
+  assert.match(pond, /\n  var GOCHI = true;\n/);
 });
 
 // ---------- another fren's passport (static checks; tests/passport-public-sql.test.mjs runs the SQL for real) ----------

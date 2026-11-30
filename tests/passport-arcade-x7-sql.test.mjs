@@ -21,7 +21,7 @@ test('expansion 7: seven planned catalog entries, seven new atlas tiles at the e
   assert.equal(new Set(ids).size, ids.length, 'distinct ids');
   assert.equal(ids.length, 73, '57 earlier + 7 new + the two Haze stamps + Crown Breaker + 6 PepeGochi A12');
   // owner, 2026-11-17: the two Three Lilies stamps are live; the rest wait (Gold Hook is still in beta)
-  for (const id of X7) assert.equal(catalog.achievements.find(x => x.id === id).status, id === 'lord_of_the_lilies' || id === 'master_tactician' ? 'live' : 'planned', id);
+  for (const id of X7) assert.equal(catalog.achievements.find(x => x.id === id).status, ['lord_of_the_lilies', 'master_tactician', 'super_parent'].includes(id) ? 'live' : 'planned', id);   // Super Parent: PepeGochi day, 2026-11-30
   const v3 = file('docs/meme/meme.js').match(/var PP_V3 = \[([^\]]*)\]/)[1].match(/'([a-z_0-9]+)'/g).map(s => s.slice(1, -1));
   assert.deepEqual(v3.slice(55, 62), X7, 'appended after the 55 earlier tiles, which keep their places');
   assert.deepEqual(v3.slice(62), ['tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop'], 'then PepeGochi A12');
