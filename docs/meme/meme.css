@@ -2164,12 +2164,12 @@ footer.foot a { color: #edf3e3; }
 @keyframes ad-rec { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .look-nature .ptv-stage::before { animation: none; } }
 
-/* Saturday Morning Toys (pepegochi.mpg, PepeGochi day 2026-11-30): a 90s toy commercial. Candy colours, a
-   checkered floor, the frog's own pixel art. Readable sans-serif only (no script fonts in ads). */
-.look-toy { background: linear-gradient(transparent 68%, rgba(0,0,0,.12) 68%),
-    repeating-conic-gradient(#ffe45c 0 25%, #ffb3d9 0 50%) 0 100% / 36px 36px, linear-gradient(#36c6f4, #7be0ff); }
-.look-toy .ptv-stage::before { content: "COLLECT THEM ALL!*"; position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 4px 8px;
-  font: 400 12px/1 Impact, "Arial Black", sans-serif; letter-spacing: .04em; color: #fff; background: #e6007e; border: 2px solid #000; transform: rotate(-4deg); }
+/* Saturday Morning Toys (pepegochi.mpg, PepeGochi day 2026-11-30): a 90s toy commercial. Candy colours, a thin
+   checkered floor (kept below the text), the frog's own pixel art. Readable sans-serif only (no script fonts in ads). */
+.look-toy { background: linear-gradient(#2fb8ef, #8ee6ff) 0 0 / 100% 88% no-repeat,
+    linear-gradient(rgba(0,0,0,.18), transparent 40%) 0 100% / 100% 12% no-repeat,
+    repeating-conic-gradient(#ffe45c 0 25%, #ff9fcf 0 50%) 0 100% / 40px 40px; }
+.look-toy .ptv-stage { padding-bottom: 8%; }
 .look-toy .ad-kick { color: #1a1a6e; text-shadow: none; }
 .look-toy .ad-big { color: #fff; text-shadow: 3px 3px 0 #e6007e, 5px 5px 0 #000; }
 .look-toy .ad-big em { color: #ffe45c; font-style: normal; }

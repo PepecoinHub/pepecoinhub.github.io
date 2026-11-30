@@ -25,7 +25,7 @@ export async function getBackend(){return {session:()=>({user:{id:'u1',is_anonym
 }};}`;
 // Exercise the actual parent window handler in isolation from the rest of the desktop.
 const desktop=fs.readFileSync(path.join(root,'meme/meme.js'),'utf8');
-const start=desktop.indexOf('  function pepegochiApp() {'), end=desktop.indexOf('  // the rules simulator for testers',start);
+const start=desktop.indexOf('  function pepegochiApp() {'), end=desktop.indexOf('  // Read-only PepeGochi companion',start);
 assert.ok(start>=0&&end>start);
 const shell=`<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{width:100%;height:900px;border:0}</style><script>
 let GOCHI=true,BASE='/',tvOpens=0,app;function pondTV(){tvOpens++}
