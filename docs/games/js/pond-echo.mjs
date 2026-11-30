@@ -119,8 +119,8 @@ function showResult(run) {
 function shareText(run) {
   const rp = replay(run), parents = chainOf(run).slice(1).map(r => r.n);
   if (rp.result?.res === 'win' && parents.length) return '🐸 ' + run.n + ' crossed the pond on ' + parents[0] + '’s wave. Play with our echo:';
-  if (rp.result?.res === 'win') return '🐸 I crossed POND ECHO in ' + (rp.result.t / HZ).toFixed(1) + ' s. Can you do it with my echo?';
-  return '🌊 I fell in just before the far bank. OK, how do you get across here? My splash is still in the pond:';
+  if (rp.result?.res === 'win') return '🐸 I crossed POND ECHO in ' + (rp.result.t / HZ).toFixed(1) + ' s in the Pepecoin arcade. Can you do it with my echo?';
+  return '🌊 I fell in just before the far bank of the Pepecoin pond. OK, how do you get across here? My splash is still there:';
 }
 
 async function share(run) {
