@@ -81,7 +81,7 @@ const items = [
         await win.locator('.sp-url').fill('https://x.com/frog/status/42'); await win.locator('.sp-note').fill('Big frog news');
         await win.locator('.sp-pin').click();
         await page.waitForFunction(() => /Pinned!/.test(document.querySelector('.sp-msg').textContent));
-        assert.deepEqual(calls, [{ p_url: 'https://x.com/frog/status/42', p_note: 'Big frog news', p_address: null }]);
+        assert.deepEqual(calls, [{ p_url: 'https://x.com/frog/status/42', p_note: 'Big frog news' }]);
         assert.equal(await win.locator('.sp-addr').isVisible(), false, 'Discord frens get Haze tips, no address field');
       }
       // the window and everything in it fit the screen (the PondOS desktop itself is not this test's business)

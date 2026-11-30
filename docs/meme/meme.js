@@ -2141,7 +2141,9 @@
         busy = true; $('.sp-pin').disabled = true; msg.textContent = addr ? 'Checking your address…' : 'Pinning it to the board…';
         pepAddrOk(addr).then(function (good) {
           if (!good) throw new Error('That PEP address does not check out. Copy it again from your wallet (it starts with P).');
-          return chatRpc('gry_spotted_pin', { p_url: url, p_note: note, p_address: addr || null });
+          // p_address only for guests: until update_pep_spotted_guests.sql runs, the old two-argument pin still answers Discord frens
+          var args = { p_url: url, p_note: note }; if (guest) args.p_address = addr || null;
+          return chatRpc('gry_spotted_pin', args);
         }).then(function (r) {
           $('.sp-url').value = ''; $('.sp-note').value = '';
           msg.textContent = r && r.status === 'pending' ? 'Sent! The Editor checks it soon, then the 24-hour raid starts. 🐸'
