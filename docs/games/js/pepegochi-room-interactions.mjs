@@ -35,7 +35,16 @@ const LAMP_OFF=['Lights out. Maximum comfy.','Night mode: hardware edition.','Ti
 const LAMP_ON=['The lava flows again.','Maximum lime glow restored.','The room has entered 1999 mode.','The blobs are back on duty.','No RGB software required.'];
 const BED=['Time for a nap, fren.','The cushion calls my name.','Reboot in sleep mode.','Dreaming of flies and soft blankets.','Nap.exe is ready.','Let me recharge my tiny batteries.','The bed wins this round.','This counts as professional resting.','I demand one comfy minute.','Goodnight, extremely briefly.'];
 const pick=(arr,n)=>arr[Math.abs(Math.trunc(n||0))%arr.length];
-function propLine(id,index) { return pick([PROPS[id][1],...PROP_LINES[id]],index); }
+// The four decorations earned with Passport stamps say where they came from (owner, 2026-11-30): the first click is
+// the frog telling the story, and the caption under the room always names the stamp. Later clicks rotate the jokes.
+export const REWARD_ORIGIN = {
+  golden_fly: ['Not a bee! A golden fly, for the 10 secrets you found. I helped. Mostly emotionally.', 'Treasure Hunter stamp: 10 PondOS secrets found'],
+  floppy_disk: ['The Genesis Key. You got it for finding your very first secret. Where it all began.', 'Secret Starter stamp: your first PondOS secret'],
+  moon_rock: ['You YEETed the PEP 6000 m high and this came back down. Straight from the moon.', 'Moonwalker stamp: 6000 m in YEET THE PEP'],
+  paper_crown: ['The crown of a Frog of the Week: number one in Pepe Guesser for a whole week.', 'Frog of the Week stamp: weekly #1 in Pepe Guesser'],
+};
+function propLine(id,index) { return pick([REWARD_ORIGIN[id]?.[0] || PROPS[id][1],...PROP_LINES[id]],index); }
+const withOrigin = (id, text) => REWARD_ORIGIN[id] ? text + ' (' + REWARD_ORIGIN[id][1] + ')' : text;
 
 export function roomTargets(opts, owned = false) {
   if (opts.mode !== 'pet') return [];
@@ -99,7 +108,7 @@ export function roomResponse(id, view, { lampOn = true, busy = false, embedded =
   if (id === 'lava_lamp') return { text: pick(lampOn?LAMP_OFF:LAMP_ON,Math.floor(propIndex/2)), lamp: !lampOn };
   if (id === 'pepe_table_lamp') return { text:propLine(id,propIndex), effect:'spark', speech:propIndex%10===0 ? {speaker:'frog',line:PROPS[id][1]} : undefined };
   if (id === 'chrome_rocking_horse') { const text=propLine(id,propIndex); return { text, effect:'horse', speech:{speaker:'frog',line:text} }; }
-  if (id === 'floppy_disk') { const text=propLine(id,propIndex); return { text, effect:'spark', speech:{speaker:'frog',line:text} }; }
+  if (REWARD_ORIGIN[id]) { const line=propLine(id,propIndex); return { text: withOrigin(id, line), effect:'spark', speech:{speaker:'frog',line} }; }
   if (id === 'potted_plant') return { text:propLine(id,propIndex), effect:'lemon', speech:propIndex%10===0 ? {speaker:'frog',line:PROPS[id][1]} : undefined };
   return { text: propLine(id,propIndex), effect: id === 'mug' ? 'mug' : 'spark', painting: id === 'p_poster' };
 }
