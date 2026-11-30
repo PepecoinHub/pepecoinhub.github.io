@@ -14,6 +14,8 @@ export const TRAILS = [
   ['find_fren', 'Looking Glass', 'There is a magnifying glass in the Start menu. Ask it for anything, and then actually go where it points.'],
   ['address_check', 'Trust, But Verify', 'Before coins go anywhere, a careful frog checks where they are going. There is a tool here just for that. Give it a real PEP address, the rich list has plenty.'],
   ['share_fren', 'Share Fren', 'After a round of Pepe Guesser the score is only half of the fun. Telling somebody how it went is the other half.'],
+  // PepeGochi day (owner, 2026-11-30): the frog's own secret, given by the server (update_pepegochi_life.sql)
+  ['night_signal', 'Night Signal', 'The old television in my room is not as broken as it looks. Deep in the night, when even I am asleep, it seems to pick something up. Somebody should sit up and watch it.'],
 ];
 
 // What the Secret Journal shows: the live secrets this account has found. No awards, read only.
@@ -21,7 +23,7 @@ export function rumorProgress(state) {
   if (state?.signed_in !== true || state.preview || !Array.isArray(state.secrets)) return null;
   const earned = new Set(state.secrets.filter(s => typeof s?.discovered_at === 'string' && Number.isFinite(Date.parse(s.discovered_at))).map(s => s.id));
   const hit = TRAILS.filter(([id]) => earned.has(id));
-  // the latest find among the 12 (PepeGochi only nudges players who are clearly not hunting)
+  // the latest find among the live ones (PepeGochi only nudges players who are clearly not hunting)
   const times = state.secrets.filter(s => TRAILS.some(t => t[0] === s?.id) && typeof s?.discovered_at === 'string')
     .map(s => Date.parse(s.discovered_at)).filter(Number.isFinite);
   return { found: hit.map(([, title]) => title), foundIds: hit.map(([id]) => id), allFoundIds: [...earned],

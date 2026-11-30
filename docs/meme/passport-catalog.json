@@ -317,70 +317,70 @@
       "title": "First Hatch",
       "description": "Hatch your first PepeGochi: adopt an egg and give it its first care.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "little_fren",
       "title": "Little Fren",
       "description": "Come back to your PepeGochi on a second day: it grows into a froglet.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "grown_fren",
       "title": "One Small Step",
       "description": "Your PepeGochi grows up on its 7th care day. One small step for a man, one giant leap for a frog.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "good_parent",
       "title": "Good Parent",
       "description": "Keep your PepeGochi well cared for on 30 days.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "interior_designer",
       "title": "Pond Decorator",
       "description": "Find 3 of the 4 secret decorations for your PepeGochi room (they come with other Passport stamps).",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "quiz_first",
       "title": "Here We Go!",
       "description": "Answer your first Pond Quiz question right. The frog on your taskbar has more.",
       "category": "pond_quiz",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "quiz_10",
       "title": "Is That a Lot?",
       "description": "10 right answers in the Pond Quiz. Is that a lot? Asking for a fren.",
       "category": "pond_quiz",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "quiz_25",
       "title": "Pond Scholar",
       "description": "25 right answers in the Pond Quiz.",
       "category": "pond_quiz",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "quiz_50",
       "title": "Halfway Hopper",
       "description": "50 right answers in the Pond Quiz: more than half of the pond's secrets.",
       "category": "pond_quiz",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "quiz_99",
       "title": "Keeper of the Pond",
       "description": "All 99 Pond Quiz questions answered right. The pond has no secrets left for you.",
       "category": "pond_quiz",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "lord_of_the_lilies",
@@ -429,49 +429,49 @@
       "title": "Super Parent",
       "description": "Give the same PepeGochi 100 good-care days.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "tourist",
       "title": "Tourist",
       "description": "Your PepeGochi came back from its first trip with a postcard.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "globetrotter",
       "title": "Globetrotter",
       "description": "Postcards from all 9 places your PepeGochi can travel to.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "moon_frog",
       "title": "Moon Frog",
       "description": "Your PepeGochi made it to the Moon. Pep was already there.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "golden_harvest",
       "title": "Golden Harvest",
       "description": "Water the lemon tree in the PepeGochi room 14 days in a row.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "dear_diary",
       "title": "Dear Diary",
       "description": "Read your PepeGochi's diary on 7 different days.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "snoop",
       "title": "Snoop",
       "description": "Read your PepeGochi's diary at 3 AM. It noticed.",
       "category": "pepegachi",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "secret_starter",
@@ -663,7 +663,8 @@
       "title": "Night Signal",
       "hint": "Some channels only broadcast while everyone should be asleep.",
       "description": "Caught the numbers on the room's TV at 3 AM.",
-      "status": "planned"
+      "status": "live",
+      "source": "pepegochi"
     }
   ],
   "items": [
