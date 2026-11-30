@@ -34,10 +34,12 @@ jobs:
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-drop-layout.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-fren-tip-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pep-spotted-browser.cjs
+      # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: haze-drop-layout
+          retention-days: 3
           path: /tmp/haze-layout-*.png
           if-no-files-found: ignore
       - name: Exercise PepeGochi integrated beta in Chromium
@@ -54,10 +56,12 @@ jobs:
             node "$test_file" || status=1
           done
           exit "$status"
+      # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: pepegochi-beta-screenshots
+          retention-days: 3
           path: /tmp/pepegochi-qa/*.png
           if-no-files-found: ignore
   pepegochi-database:
