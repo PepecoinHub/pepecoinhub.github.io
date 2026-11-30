@@ -17,7 +17,10 @@ const items = [
   { id: 2, user_id: '00000000-0000-4000-8000-000000000002', nick: 'dissectionx', url: 'https://changenow.io/blog/pepe-crypto-difference', host: 'changenow.io', kind: 'article',
     note: 'PEP vs PEPE <b>explained</b>', at: ago(3), featured: true, mine: false, chat_id: 41, tip_until: ahead(21), tips: 3 },
   { id: 1, user_id: '00000000-0000-4000-8000-000000000001', nick: 'Byl', url: 'https://x.com/PepecoinHub/status/1', host: 'x.com', kind: 'x',
-    note: '', at: ago(30), featured: false, mine: true, chat_id: 39, tip_until: null, tips: 0 }
+    note: '', at: ago(5), featured: false, mine: true, chat_id: 39, tip_until: null, tips: 0 },
+  // older than 24 hours: the raid is over, so it leaves the board (owner, 30 Nov 2026)
+  { id: 0, user_id: '00000000-0000-4000-8000-000000000003', nick: 'OldFrog', url: 'https://x.com/old/status/7', host: 'x.com', kind: 'x',
+    note: '', at: ago(30), featured: false, mine: false, chat_id: 30, tip_until: null, tips: 0 }
 ];
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -53,7 +56,7 @@ const items = [
       const page = await browser.newPage({ viewport: { width, height: 860 } }), calls = [];
       await page.route('**/*', r => {
         const u = r.request().url();
-        if (u.includes('/rpc/gry_spotted_list')) return r.fulfill({ json: { can_pin: canPin, mod: false, total: 2, week: 1, items } });
+        if (u.includes('/rpc/gry_spotted_list')) return r.fulfill({ json: { can_pin: canPin, mod: false, total: 3, week: 1, items } });
         if (u.includes('/rpc/gry_spotted_pin')) { calls.push(JSON.parse(r.request().postData())); return r.fulfill({ json: items[0] }); }
         if (u.startsWith(origin)) return r.continue();
         return u.includes('/rpc/') ? r.fulfill({ json: null }) : r.abort();
@@ -62,6 +65,7 @@ const items = [
       const win = page.locator('.app-win[aria-label="PEP SPOTTED.EXE"]');
       await win.locator('.sp-item').first().waitFor({ timeout: 20000 });
       assert.equal(await win.locator('.sp-item').count(), 2);
+      assert.equal(await win.locator('.sp-item', { hasText: 'OldFrog' }).count(), 0, 'a find older than 24 h is gone');
       assert.match(await win.locator('.sp-item').first().textContent(), /In the Gazette/);
       assert.equal(await win.locator('.sp-item b', { hasText: 'explained' }).count(), 0, 'a note is text, never HTML');
       const link = win.locator('.sp-link').first();
