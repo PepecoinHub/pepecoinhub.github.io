@@ -24,7 +24,7 @@ test('slots: same IDs and anchors as games.pepegochi_room_slots', () => {
   for (const [id, x, y, z] of rows) assert.deepEqual([SLOTS[id].x, SLOTS[id].y, SLOTS[id].z], [x, y, z], id);
 });
 
-test('Secret Starter keeps its legacy ownership ID but displays Genesis Key under the trophy shelf', () => {
+test('Secret Starter keeps its legacy ownership ID but displays Genesis Key on the dresser; nothing floats in the room', () => {
   assert.equal(propSrc('floppy_disk'), HD_IMG + 'genesis_key.png');
   assert.equal(DECORATIONS.length, 4);
   assert.ok(DECORATIONS.includes('floppy_disk'));
@@ -34,9 +34,13 @@ test('Secret Starter keeps its legacy ownership ID but displays Genesis Key unde
   assert.equal(items.length, 4);
   assert.equal(key.slotId, 'rug_right');
   assert.match(key.src, /genesis_key\.png/);
-  assert.equal(key.left, 297 / ROOM_W * 100);
-  assert.equal(key.top, 202 / ROOM_H * 100);
+  assert.equal(key.left, 132 / ROOM_W * 100);   // on the dresser, leaning on the lava lamp (owner, 2026-11-30: nothing floats)
+  assert.equal(key.top, 222 / ROOM_H * 100);
   assert.equal(key.width, 8);
+  assert.equal(key.wall, false);
+  // the three trophies stand side by side on the wall shelf, none of them on the wall
+  const shelf = ['moon_rock', 'golden_fly', 'paper_crown'].map(id => items.find(i => i.itemId === id));
+  assert.deepEqual(shelf.map(i => [i.left * ROOM_W / 100, i.top * ROOM_H / 100, i.wall]), [[250, 151, false], [297, 151, false], [345, 151, false]]);
 });
 
 test('starter props: same items in the same slots as the room SQL catalog', () => {

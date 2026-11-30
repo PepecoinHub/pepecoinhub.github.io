@@ -74,13 +74,23 @@ test('props are cosmetic except an explicit TV request and the two care shortcut
   assert.equal(roomResponse('not_owned_item',view()),null);
 });
 
-test('Genesis Key is a cosmetic Secret Starter reward with its own mystery dialogue', () => {
+test('the four stamp decorations tell where they came from: the first click, and always in the caption', () => {
+  // owner, 2026-11-30: players should know what each trophy was for (the golden fly looks like a bee)
   const r = roomResponse('floppy_disk', view());
-  assert.equal(r.text, 'Every great mystery starts somewhere.');
-  assert.deepEqual(r.speech, { speaker:'frog', line:r.text });
+  assert.match(r.speech.line, /very first secret/);
+  assert.equal(r.text, r.speech.line + ' (Secret Starter stamp: your first PondOS secret)');
+  assert.equal(r.speech.speaker, 'frog');
   assert.equal(r.effect, 'spark');
   assert.equal(r.care, undefined);
-  assert.equal(roomResponse('floppy_disk', view(), {propIndex:1}).text, 'Not every key opens a door.');
+  assert.equal(roomResponse('floppy_disk', view(), {propIndex:1}).speech.line, 'Not every key opens a door.');
+  assert.match(roomResponse('floppy_disk', view(), {propIndex:1}).text, /\(Secret Starter stamp/);
+  const fly = roomResponse('golden_fly', view());
+  assert.match(fly.speech.line, /^Not a bee!.*10 secrets/);
+  assert.match(roomResponse('golden_fly', view(), {propIndex:4}).text, /\(Treasure Hunter stamp: 10 PondOS secrets found\)$/);
+  assert.match(roomResponse('moon_rock', view()).text, /Moonwalker stamp/);
+  assert.match(roomResponse('paper_crown', view()).text, /Frog of the Week stamp/);
+  // other props stay as they were
+  assert.equal(roomResponse('mug', view()).text, 'Emergency copium brew. No refunds.');
 });
 
 test('room objects rotate ten distinct contextual replies without changing their actions',()=>{
