@@ -1149,9 +1149,9 @@ declare
   me jsonb := null;
 begin
   if u is not null and games.discord_identity(u) is not null then
-    select jsonb_build_object('points', p.points, 'rank', case when p.points > 0 then 1 + (
+    select jsonb_build_object('points', p.points, 'hidden', games.is_owner(u), 'rank', case when p.points > 0 and not games.is_owner(u) then 1 + (
         select count(*) from games.quiz_players o
-        where o.points > p.points or (o.points = p.points and o.last_point_at < p.last_point_at)) end)
+        where (o.points > p.points or (o.points = p.points and o.last_point_at < p.last_point_at)) and not games.is_owner(o.user_id)) end)
       into me from games.quiz_players p where p.user_id = u;
   end if;
   return jsonb_build_object(
@@ -1159,7 +1159,7 @@ begin
       from (select row_number() over (order by p.points desc, p.last_point_at) rank, p.points,
                    left(coalesce(games.discord_identity(p.user_id)->>'name', 'Discord fren'), 32) nick
             from games.quiz_players p
-            where p.points > 0 and games.discord_identity(p.user_id) is not null
+            where p.points > 0 and games.discord_identity(p.user_id) is not null and not games.is_owner(p.user_id)
             order by p.points desc, p.last_point_at limit 10) r), '[]'::jsonb),
     'me', me);
 end

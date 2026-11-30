@@ -124,8 +124,8 @@ test('Pond Quiz: one question a day, +1 for a right answer, wrong ones come back
       }
       const b = await ok(1, 'gry_quiz_board()', day(3));
       assert.deepEqual(b.top.map(r => [r.rank, r.nick, r.points]), [[1, 'Fren 4', 2], [2, 'Fren 1', 1], [3, 'Fren 3', 1]]);
-      assert.deepEqual(b.me, { points: 1, rank: 2 });
-      assert.deepEqual((await ok(2, 'gry_quiz_board()', day(3))).me, { points: 0, rank: null }, 'no points, no place');
+      assert.deepEqual(b.me, { points: 1, hidden: false, rank: 2 });
+      assert.deepEqual((await ok(2, 'gry_quiz_board()', day(3))).me, { points: 0, hidden: false, rank: null }, 'no points, no place');
     });
 
     await t.test('when every question is answered right: done, nothing more to ask', async () => {
