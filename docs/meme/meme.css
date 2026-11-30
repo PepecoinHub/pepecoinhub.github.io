@@ -2164,6 +2164,26 @@ footer.foot a { color: #edf3e3; }
 @keyframes ad-rec { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .look-nature .ptv-stage::before { animation: none; } }
 
+/* Saturday Morning Toys (pepegochi.mpg, PepeGochi day 2026-11-30): a 90s toy commercial. Candy colours, a thin
+   checkered floor (kept below the text), the frog's own pixel art. Readable sans-serif only (no script fonts in ads). */
+.look-toy { background: linear-gradient(#2fb8ef, #8ee6ff) 0 0 / 100% 88% no-repeat,
+    linear-gradient(rgba(0,0,0,.18), transparent 40%) 0 100% / 100% 12% no-repeat,
+    repeating-conic-gradient(#ffe45c 0 25%, #ff9fcf 0 50%) 0 100% / 40px 40px; }
+.look-toy .ptv-stage { padding-bottom: 8%; }
+.look-toy .ad-kick { color: #1a1a6e; text-shadow: none; }
+.look-toy .ad-big { color: #fff; text-shadow: 3px 3px 0 #e6007e, 5px 5px 0 #000; }
+.look-toy .ad-big em { color: #ffe45c; font-style: normal; }
+.look-toy .ad-sub { color: #0d1240; text-shadow: none; }
+.look-toy .ad-fine { color: #1a1a6e; }
+.ad-gochi-stages { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.ad-gochi-stages b { font: 400 26px/1 Impact, "Arial Black", sans-serif; color: #e6007e; text-shadow: 2px 2px 0 #000; }
+.ad-gochi-card { width: 150px; max-width: 38%; border: 4px solid #fff; box-shadow: 4px 4px 0 #000; transform: rotate(-5deg); background: #fff; }
+.ad-gochi-stamp { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.5)); }
+.ad-wobble { animation: ad-gochi-wobble 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes ad-gochi-wobble { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-9deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+@media (max-width: 560px) { .ad-gochi-stages .ad-px { width: 48px; height: 48px; } .ad-gochi-card { width: 104px; } .ad-gochi-stamp { width: 72px; height: 72px; } }
+@media (prefers-reduced-motion: reduce) { .ad-wobble { animation: none; } }
+
 /* Bounded PepeGochi actions: no perpetual CSS loop or extra network requests. */
 .pondos .pg-companion-sleep { position: absolute; bottom: calc(100% + var(--pg-lift, 3px) + 40px); right: -4px; z-index: 3; font: bold 12px/1 var(--f-chrome);
   color: var(--ink); pointer-events: none; }
@@ -2836,3 +2856,4 @@ footer.foot a { color: #edf3e3; }
 /* PEP SPOTTED: the 💚 Tip button and Haze tip receipts sit in a full-width row under the find (30 Nov 2026) */
 .sp-item > .sp-tip { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
 .sp-item > .sp-tip .haze-chat-receipt, .sp-item > .sp-tip .haze-pending-tip { align-self: stretch; margin: 0; box-sizing: border-box; max-width: 100%; }
+

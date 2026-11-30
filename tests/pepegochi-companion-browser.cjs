@@ -208,7 +208,7 @@ const server = http.createServer((req, res) => {
  const rumorText=rumors.locator('.pg-conversation .pg-fact-q');
  await menuAction(rumors,'How is PEP?','tap');assert.match(await rumorText.textContent(),/green/i);
  assert.equal(await rumors.evaluate(()=>t.calls.filter(x=>x==='gry_passport_state').length),0);
- await menuAction(rumors,'Secret Journal','tap');await rumors.waitForFunction(()=>document.querySelector('.pg-fact-q')?.textContent.includes('0 / 12'));
+ await menuAction(rumors,'Secret Journal','tap');await rumors.waitForFunction(()=>document.querySelector('.pg-fact-q')?.textContent.includes('0 / 13'));
  await capture(rumors,'rumors-320');
  assert.match(await rumorText.textContent(),/No discoveries recorded/);
  assert.equal(await rumors.evaluate(()=>t.calls.filter(x=>x==='gry_passport_state').length),1);
@@ -223,7 +223,7 @@ const server = http.createServer((req, res) => {
  assert.doesNotMatch(await rumorText.textContent(),/dozen little secrets/);
  await rumors.evaluate(()=>{t.passport.secrets=[{id:'wrong_frog',discovered_at:new Date().toISOString()}];window.dispatchEvent(new CustomEvent('pondos:secret-found',{detail:{owner:t.owner}}))});
  await menuAction(rumors,'Secret Journal','tap');await rumors.waitForFunction(()=>document.querySelector('.pg-fact-q')?.textContent.includes('The Wrong Frog'));
- assert.match(await rumorText.textContent(),/1 \/ 12/);
+ assert.match(await rumorText.textContent(),/1 \/ 13/);
  const rumorBox=await rumors.locator('.pg-conversation').boundingBox();assert.ok(rumorBox.x>=0&&rumorBox.x+rumorBox.width<=320&&rumorBox.y>=0);
  await rumors.getByRole('button',{name:'View journal in Fren Passport',exact:true}).tap();assert.equal(await rumors.evaluate(()=>t.passportOpened),1);
  await rumors.locator('.pg-companion-button').tap();await rumors.evaluate(()=>{t.time+=16000;t.deferPassport=true});

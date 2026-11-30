@@ -61,18 +61,10 @@
     document.addEventListener('visibilitychange', fit);
     set(measure());
   })();
-  // PepeGochi in testing: hidden for everyone except a browser that opened /meme/?beta=gochi once
-  // (?beta=off hides it again). Testers get the real game (games/pepegochi-live.html: the frog on the server,
-  // Discord only; it needs the PepeGochi SQL) and the LOCAL rules simulator (games/pepegochi.html, no network).
-  // Launch day: the gate comes off together with the Passport's.
-  var GOCHI = (function () {
-    try {
-      var q = new URLSearchParams(location.search).get('beta');
-      if (q === 'gochi') localStorage.setItem('pondos-gochi-beta', '1');
-      if (q === 'off') localStorage.removeItem('pondos-gochi-beta');
-      return localStorage.getItem('pondos-gochi-beta') === '1';
-    } catch (e) { return false; }
-  })();
+  // PepeGochi is live for everyone (owner, PepeGochi day 2026-11-30: the ?beta=gochi gate is off).
+  // The flag stays so the PepeGochi code paths remain easy to find; the local rules simulator is gone from the menus.
+  var GOCHI = true;
+  try { localStorage.removeItem('pondos-gochi-beta'); } catch (e) {}
 
 
   /* ------------------------------------------------------------------ pages */
@@ -282,8 +274,7 @@
       ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }],
       ["Pepe Guesser", 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['All games…', 'Chess, Checkers, Sea Battle, Pepe Miner and more', 'pond-playground', function () { gamesFolder(); }]].concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : []).concat([['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }]]).concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }],
-        ['PEPEGOCHI (local test)', 'Rules simulator with a time machine · nothing is saved', 'pep-logo', function () { pepegochiTestApp(); }]] : []).forEach(function (g) {
+      ['All games…', 'Chess, Checkers, Sea Battle, Pepe Miner and more', 'pond-playground', function () { gamesFolder(); }]].concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : []).concat([['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }]]).concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []).forEach(function (g) {
       var b = el('a', { href: '#', role: 'button' }, '<img src="' + ico(g[2]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>');
       b.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); g[3](); });
       gl.appendChild(b);
@@ -2236,13 +2227,6 @@
     }
     return A;
   }
-  // the rules simulator for testers: a local copy of the rules with a time machine, no server, no stamps
-  function pepegochiTestApp() {
-    var A = openApp('pepegochi-test', 'PEPEGOCHI · LOCAL TEST', 'pep-logo', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi.html?embed=1" title="PEPEGOCHI.EXE (local test)"></iframe>';
-    }, 760);
-    return A;
-  }
   // Read-only PepeGochi companion on the PondOS taskbar; beta gate stays in place.
   // The real game and server own the pet; this module never invents a local pet.
   var gochiReceive = null;
@@ -2369,8 +2353,7 @@
       ['Fren Passport', 'Your Fren, achievements and secrets', 'pep-logo', 'passport profile achievements badges secrets items account', function () { frenPassport(); }],
       ['Create Your Fren', 'Avatar Maker for your Fren Passport', 'fresh-fren', 'avatar maker profile picture face hat outfit glasses look character fresh fren', function () { avatarMaker(); }]
     ] : []).concat(GOCHI ? [
-      ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }],
-      ['PEPEGOCHI (local test)', 'Rules simulator for the PepeGochi beta', 'pep-logo', 'pepegochi test beta simulator time machine', function () { pepegochiTestApp(); }]
+      ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
     ] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
     NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@\/-]/g, ' '), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
@@ -2496,7 +2479,7 @@
   // The last snapshot stays in memory for the same Discord user, so the Avatar Maker can show the saved
   // look and refresh the Passport after a save without asking the server again.
   var passportCache = null; // { userId, state, catalog, opts }
-  var PP_CATALOG = 'passport-catalog.json?v=20261118crown';
+  var PP_CATALOG = 'passport-catalog.json?v=20261130gochi';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
       document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261122a12'}));
@@ -5456,9 +5439,20 @@
   function adPhone(text) { return '<p class="ad-phone">' + text + '</p>'; }
   function adTesti(face, quote, who) { return '<div class="ad-testi"><span class="ad-testi-pic">' + face + '<small>REAL FROG*</small></span><div><p class="ad-testi-q">“' + quote + '”</p><p class="ad-testi-who">' + who + '</p></div></div>'; }
   // the pond duels' own pixel art (docs/games/img/pond/), scaled up in whole steps, never smoothed
+  function adGochi(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pepegochi/' + name + '.png" alt="">'; }
   function adPx(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pond/' + name + '.png" alt="">'; }
   function adLilies() { return '<span class="ad-lilies" aria-hidden="true">' + ['a', 'b', 'c'].map(function (k) { return '<span>' + adPx('lily-pad-' + k) + '<i>?</i></span>'; }).join('') + '</span>'; }
   var ADS = [
+    // 30 November, PepeGochi day: PEPEGOCHI.EXE opens for everyone. A 90s toy commercial, with the frog's own art.
+    { file: 'pepegochi.mpg', added: '2026-11-30', look: 'toy', kitsch: true, ms: 4800, title: 'PepeGochi: a frog of your own', ch: 'CH 98 · SATURDAY MORNING TOYS', icon: 'pep-logo', scenes: [
+      adBurst('NEW!', 'b-tr', 'b-pink') + '<div class="ad-row">' + adGochi('pepegochi_egg_idle', 'ad-px-xl ad-wobble') + '<div><p class="ad-kick">Tired of frogs that never need you?</p><h3 class="ad-big">Meet your<br><em>PepeGochi!</em></h3><p class="ad-sub">A real frog egg on your PondOS desktop. One per Discord fren. It is waiting for you right now.</p></div></div>',
+      '<p class="ad-kick">Collect all four stages!*</p><div class="ad-gochi-stages">' + adGochi('pepegochi_egg_idle') + '<b>→</b>' + adGochi('pepegochi_tadpole_idle') + '<b>→</b>' + adGochi('pepegochi_froglet_idle') + '<b>→</b>' + adGochi('pepegochi_adult_idle') + '</div><h3 class="ad-big">It hatches. It grows.<br><em>It judges you.</em></h3><p class="ad-sub">Feed it, clean it, play with it, let it sleep. Your very first care hatches the egg.</p><p class="ad-fine">*You get one frog. The stages come with good care, not with your wallet.</p>',
+      '<div class="ad-row"><img class="ad-gochi-card" src="' + '../games/img/pepegochi/a12/postcard_moon.png" alt=""><div><p class="ad-kick">What does it do while you are away?</p><h3 class="ad-big">It has a<br><em>life of its own!</em></h3><p class="ad-sub">It keeps a diary. It goes on trips and sends postcards. It paints, it knocks on your screen, it hides in the Recycle Bin. Keep an eye on your taskbar.</p></div></div>',
+      adBurst('CAUTION!', 'b-br', 'b-red') + '<div class="ad-row">' + adGochi('pepegochi_adult_packing', 'ad-px-xl') + '<div><p class="ad-kick">Warning: batteries not included. Feelings are.</p><h3 class="ad-big">Forget it too long and…<br><em>it packs a suitcase.</em></h3><p class="ad-sub">How long is too long? Nobody will tell you. Your frog will. In a letter.</p></div></div>',
+      adTesti(adFren('clothing_shirt_tie', 'mouth_flat', 'eyes_bloodshot', 'hat_beanie', 'accessory_none'), 'I went to my cousin\'s wedding for a few days. My frog wrote about it in his diary. It was not kind.', 'A forgetful parent, illustrated') + '<p class="ad-fine">*A drawing. The diary is real.</p>',
+      adGlitter() + '<div class="ad-row"><img class="ad-gochi-stamp ad-shine" src="' + '../games/img/pepegochi/a12/stamp_tourist.png" alt=""><div><p class="ad-kick">And that is not all, folks!</p><h3 class="ad-big">17 new stamps<br>for your <em>Passport!</em></h3><p class="ad-sub">First Hatch, Good Parent, Tourist, Golden Harvest… plus a question from your frog every day, with a ranking. 99 right answers make you Keeper of the Pond.</p></div></div>',
+      adBurst('ADOPT<br>NOW!', 'b-tr') + '<p class="ad-kick ad-blink">Kids! Grown-ups! Frogs!</p><h3 class="ad-big">Get yours<br><em>today!</em></h3>' + adPhone('☎ NO PHONE · IT\'S IN THE GAMES MENU') + '<p class="ad-fine">Free. No PEP, nothing to buy, nothing to win but stamps. Log on with Discord to adopt. Your frog will never ask for your seed phrase, and neither will anyone honest.</p><button type="button" class="ad-cta ad-gochibtn">Adopt an egg →</button>'
+    ] },
     // 28 November: PEP SPOTTED.EXE, frens pin PEP mentions and tip the finder. A wildlife documentary, filmed in the reeds.
     { file: 'pep_spotted.mpg', added: '2026-11-28', look: 'nature', kitsch: false, ms: 4800, title: 'PEP Spotted: in the wild', ch: 'CH 12 · THE POND WILDLIFE CHANNEL', icon: 'mentioned', scenes: [
       '<p class="ad-kick">Shhh… we are filming in the wild</p><h3 class="ad-big">A rare sight:<br><em>PEP, spotted!</em></h3><p class="ad-sub">Somewhere on X, a post about Pepecoin. It blends into the feed. Most frogs scroll right past it.</p>',
@@ -5681,6 +5675,7 @@
       var wb = A.body.querySelector('.ad-wpbtn'); if (wb) wb.addEventListener('click', function () { wheresPepe(); });
       var yb = A.body.querySelector('.ad-yeetbtn'); if (yb) yb.addEventListener('click', function () { yeetApp(); });
       var lnb = A.body.querySelector('.ad-lanbtn'); if (lnb) lnb.addEventListener('click', function () { lanParty(); });
+      var gcb = A.body.querySelector('.ad-gochibtn'); if (gcb) gcb.addEventListener('click', function () { pepegochiApp(); });
       var spb = A.body.querySelector('.ad-spotbtn'); if (spb) spb.addEventListener('click', function () { pepSpotted(); });
       var mlb = A.body.querySelector('.ad-mailbtn'); if (mlb) mlb.addEventListener('click', function () { frogMail('write'); });
       var sb = A.body.querySelector('.ad-sweepbtn'); if (sb) sb.addEventListener('click', function () { pepeSweeperApp(); });

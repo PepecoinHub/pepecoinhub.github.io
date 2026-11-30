@@ -23,7 +23,8 @@ test('every live stamp has a server award path, and only live stamps do', () => 
   // A12 (owner, 2026-11-22): trips, the golden lemon and the diary (update_pepegochi_life.sql)
   assert.deepEqual(later.sort(), ['dear_diary', 'first_hatch', 'globetrotter', 'golden_harvest', 'good_parent', 'grown_fren',
     'interior_designer', 'little_fren', 'moon_frog', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99', 'quiz_first', 'snoop', 'super_parent', 'tourist']);
-  for (const id of later) assert.equal(catalog.achievements.find(x => x.id === id).status, 'planned', id);
+  // PepeGochi day (owner, 2026-11-30): all of them are live now
+  for (const id of later) assert.equal(catalog.achievements.find(x => x.id === id).status, 'live', id);
   const live = catalog.achievements.filter(x => x.status === 'live' || later.includes(x.id)).map(x => x.id);
   // Bug Hunter (owner, 2026-11-16): live, but given by the owner by hand in the Supabase SQL editor, never by an RPC
   const ownerGranted = ['bug_hunter'];
