@@ -2040,16 +2040,20 @@
       }
       function paint(d) {
         last = d;
-        var items = d.items || [];
-        spottedSeen(items.reduce(function (a, x) { return Math.max(a, +x.id || 0); }, 0));
+        // a raid lives 24 hours after it was pinned, then it leaves the board (owner, 30 Nov 2026)
+        var items = (d.items || []).filter(function (x) { return Date.parse(x.at) > Date.now() - 864e5; });
+        spottedSeen((d.items || []).reduce(function (a, x) { return Math.max(a, +x.id || 0); }, 0));
         list.textContent = '';
         items.forEach(function (x) { list.appendChild(item(x, d.mod)); });
         if (!items.length) {
           var e = el('li', { class: 'sp-empty' });
-          e.innerHTML = '<img src="img/peek.webp" alt="" width="72" height="54"><span><b>No sightings yet.</b> Seen Pepecoin on X, Reddit or in an article? Be the first to pin it.</span>';
+          e.innerHTML = '<img src="img/peek.webp" alt="" width="72" height="54"><span><b>No raid right now.</b> Seen Pepecoin on X, Reddit or in an article? Pin it and start the next one.</span>';
           list.appendChild(e);
         }
-        $('.sp-count').textContent = items.length ? fmt.int(d.total || items.length) + (d.total === 1 ? ' find' : ' finds') + ' · ' + fmt.int(d.week || 0) + ' this week' : '';
+        $('.sp-count').textContent = (items.length ? items.length + (items.length === 1 ? ' raid live' : ' raids live') + ' · ' : '') +
+          (d.total ? fmt.int(d.total) + (d.total === 1 ? ' find' : ' finds') + ' so far' : '');
+        // the 💚 Tip buttons ask the server once whether each finder has a receiving wallet linked; without this they stay on "Checking wallet…"
+        if (tips) tips.sync();
         var can = !!d.can_pin;
         form.hidden = !can; gate.hidden = can;
       }
