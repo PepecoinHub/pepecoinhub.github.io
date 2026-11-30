@@ -59,11 +59,13 @@ export const ITEMS = {
   rubber_duck: { size: 14, dy: 0 },
   mug: { size: 13, dy: 20 },
   // earned decorations (update_pepegochi_rewards.sql; sprite pack 2026-11-09)
-  moon_rock: { size: 11, dy: 6 },
-  paper_crown: { size: 11, dy: 6 },
-  golden_fly: { size: 11, dy: 6 },
-  // Genesis Key hangs just below the middle of the trophy shelf, away from the other rewards.
-  floppy_disk: { size: 8, dy: 0, anchor: { x: 297, y: 202, z: 40 } },
+  // Nothing floats in the room (owner, 2026-11-30): the three trophies stand side by side on the wall shelf
+  // (its plank runs x 224-370) and the Genesis Key leans against the lava lamp on the dresser. The slot ids stay as the
+  // server knows them; only the picture moves.
+  moon_rock: { size: 10, dy: 11, anchor: { x: 250, y: 140, z: 40 } },
+  golden_fly: { size: 10, dy: 11, anchor: { x: 297, y: 140, z: 40 } },
+  paper_crown: { size: 10, dy: 11, anchor: { x: 345, y: 140, z: 40 } },
+  floppy_disk: { size: 8, dy: 7, anchor: { x: 132, y: 215, z: 50 } },
 };
 
 // the six starter props and where they stand (starter_slot_id in the room SQL)
