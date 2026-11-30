@@ -160,7 +160,7 @@
       show('mine');
       var box = $('posted'); box.textContent = ''; box.hidden = false;
       box.appendChild(mk('p', null, 'Challenge posted for 48 hours. Your fren can play later while you are away; the result will be in My Matches.'));
-      box.appendChild(N.shareRow({ text: 'I hid 10 flies on 3 lily pads in BATTLE OF THREE LILIES on PondOS 98. Find them and beat me 🐸🪰', url: N.SITE + '#lilies=' + r.challenge.id }, 'Share my challenge'));
+      box.appendChild(N.shareRow({ text: 'I hid 10 flies on 3 lily pads in the Pepecoin arcade. BATTLE OF THREE LILIES: find them and beat me 🐸🪰', url: N.SITE + '#lilies=' + r.challenge.id }, 'Share my challenge'));
     }, function (e) {
       busy = false; paint();
       $('alloc-msg').textContent = e.status === 401 ? 'Your log-on ran out. Log on again.' : 'The pond did not answer. Try again.';
@@ -205,7 +205,7 @@
     var bt = function (label, cls, fn) { var b = mk('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); };
     bt('Rematch', 'go', function () { startRematch(m.id, other); });
     if (m.outcome === 'win') {
-      var brag = N.shareRow({ text: 'I just beat ' + other + ' ' + won + ':' + lost + ' in BATTLE OF THREE LILIES on PondOS 98. Who is next? 🐸🪰', url: N.SITE + '#lilies' }, 'Share your win');
+      var brag = N.shareRow({ text: 'I just beat ' + other + ' ' + won + ':' + lost + ' in BATTLE OF THREE LILIES, down in the Pepecoin arcade. Who is next? 🐸🪰', url: N.SITE + '#lilies' }, 'Share your win');
       brag.classList.add('brag'); acts.parentNode.insertBefore(brag, acts.nextSibling);
     }
     if (otherPass) bt('View Passport', '', function () { N.open('passport', otherPass); });
@@ -293,7 +293,7 @@
         li.appendChild(t);
         var acts = mk('div', 'acts');
         if (c.mine) {
-          if (!GADGET) t.appendChild(N.shareRow({ text: 'I hid 10 flies on 3 lily pads in BATTLE OF THREE LILIES on PondOS 98. Find them and beat me 🐸🪰', url: N.SITE + '#lilies=' + c.id }, 'Share'));
+          if (!GADGET) t.appendChild(N.shareRow({ text: 'I hid 10 flies on 3 lily pads in the Pepecoin arcade. BATTLE OF THREE LILIES: find them and beat me 🐸🪰', url: N.SITE + '#lilies=' + c.id }, 'Share'));
           var cx = mk('button', null, 'Cancel'); cx.type = 'button'; cx.addEventListener('click', function () { cancel(c.id); }); acts.appendChild(cx);
         } else if (!c.invitee || c.for_me) {
           var ac = mk('button', 'go accept', 'Play now'); ac.type = 'button';
