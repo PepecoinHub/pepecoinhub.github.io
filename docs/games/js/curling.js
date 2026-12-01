@@ -76,12 +76,16 @@
     FROG.forEach(function (row, y) { for (var x = 0; x < row.length; x++) if (col[row[x]]) { g.fillStyle = col[row[x]]; g.fillRect(x, y, 1, 1); } });
     return c;
   });
-  var SPX = 1.8;   // one sprite pixel, in pond units
+  var SPX = 1.6;   // one sprite pixel, in pond units (the frog sits on its base disc)
+  var BASE = ['rgba(28,70,32,.55)', 'rgba(90,62,10,.55)'];
   function drawFrog(x, y, p, ang, alpha) {
     m2.save(); m2.globalAlpha = alpha; m2.imageSmoothingEnabled = false;
-    m2.fillStyle = 'rgba(0,0,0,.3)'; m2.beginPath(); m2.ellipse(x + 2, y + 4, FR, FR * 0.85, 0, 0, 7); m2.fill();
+    // the base: a disc of exactly the size the physics uses (a frog is not round, its reach is)
+    m2.fillStyle = 'rgba(0,0,0,.35)'; m2.beginPath(); m2.arc(x + 1.5, y + 2.5, FR, 0, 7); m2.fill();
+    m2.fillStyle = BASE[p]; m2.beginPath(); m2.arc(x, y, FR, 0, 7); m2.fill();
+    m2.strokeStyle = COL[p]; m2.lineWidth = 2; m2.beginPath(); m2.arc(x, y, FR - 1, 0, 7); m2.stroke();
     m2.translate(x, y); m2.rotate(ang + Math.PI / 2);
-    m2.drawImage(SPRITES[p], -8.5 * SPX, -8 * SPX, 17 * SPX, 15 * SPX);
+    m2.drawImage(SPRITES[p], -8.5 * SPX, -7.5 * SPX, 17 * SPX, 15 * SPX);
     m2.restore();
   }
   function scene(now) {
@@ -150,7 +154,7 @@
       var n = Math.max(1, 3 - Math.floor((now - G.replay.t0) / 350));
       text(String(n), W / 2, H / 2 + 100, 60, '#ffd36b');
     }
-    if (G.mode !== 'idle') raf = requestAnimationFrame(draw);
+    if (G.mode !== 'idle' && !raf) raf = requestAnimationFrame(draw);
   }
   var raf = 0;
   function kick() { if (!raf) raf = requestAnimationFrame(draw); }
@@ -411,6 +415,16 @@
       return;
     }
     if (R.phase === 'run') {
+      R.acc = Math.min((R.acc || 0) + (R.last ? now - R.last : 1000 / 60), 100); R.last = now;
+      var moving = true;
+      while (R.acc >= 1000 / 60 && moving) { R.acc -= 1000 / 60; moving = runStep(R); }
+      if (!moving || R.frames >= S.MAXF) finishRound();
+      return;
+    }
+    if (R.phase === 'hold' && now - R.t0 > 1900) { banner(null); nextRound(); }
+  }
+  function runStep(R) {
+    {
       var moving = S.step(G.frogs, function (x, y, rel) { cheer = Math.max(cheer, Math.min(1, rel / 3)); splash.push({ x: x, y: y, t: 0, c: '#fff' }); },
         function (f) { cheer = 1; splash.push({ x: Math.max(FX0, Math.min(FX1, f.x)), y: Math.max(0, Math.min(H, f.y)), t: 0, c: COL[f.p] }); });
       G.frogs.forEach(function (f) {
@@ -418,10 +432,8 @@
         if (v > 0.04) { f.ang = Math.atan2(f.vy, f.vx); f.rot = (f.rot || 0) + f.s * 0.012 * Math.min(v, 3); }
       });
       R.frames = (R.frames || 0) + 1;
-      if (!moving || R.frames >= S.MAXF) finishRound();
-      return;
+      return moving && R.frames < S.MAXF;
     }
-    if (R.phase === 'hold' && now - R.t0 > 1900) { banner(null); nextRound(); }
   }
   function finishRound() {
     var R = G.replay, r = R.r;
