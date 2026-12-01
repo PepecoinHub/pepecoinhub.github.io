@@ -6010,19 +6010,21 @@
     var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm ' + String(s % 60).padStart(2, '0') + 's';
   }
+  function dropMins(m) { m = Number(m) || 0; return m >= 60 && m % 60 === 0 ? (m / 60) + (m === 60 ? ' hour' : ' hours') : m + ' minutes'; }
   function dropPep(x) { return (Math.floor(Number(x) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   // address,amount lines for a finished drop: the same equal split as the Haze payout (in 0.00000001 PEP, the remainder to the first joiners)
   function dropCsv(g) {
     var n = g.list.length, tot = Math.round(Number(g.pool) * 1e8), q = Math.floor(tot / n), rem = tot - q * n;
-    return g.list.map(function (e, i) { return e.address + ',' + ((q + (i < rem ? 1 : 0)) / 1e8).toFixed(8).replace(/\.?0+$/, ''); }).join('\n');
+    // once the first payout batch is prepared the server has fixed every share: use those
+    return g.list.map(function (e, i) { var a = e.share != null ? Number(e.share) : q + (i < rem ? 1 : 0); return e.address + ',' + (a / 1e8).toFixed(8).replace(/\.?0+$/, ''); }).join('\n');
   }
   function dropRules() {
     openApp('droprules', 'PEP Drop - rules.txt', 'news', function (A) {
       A.body.innerHTML = '<div class="drop-rules"><p><b>PEP Drop: free PEP, shared equally.</b></p><ul>' +
         '<li>Free. Nothing to buy, no entry fee. 18+ only.</li>' +
-        '<li>Join while the timer runs. When it ends, the pool is split equally among everyone who joined (at least 1 PEP each, up to 200 people).</li>' +
-        '<li>One entry per person, per network and per address. Extra accounts are removed, and so is their share.</li>' +
-        '<li>The host pays from their own wallet with Haze, usually the same day. You see the transaction here when it is done.</li>' +
+        '<li>Join while the timer runs. When it ends, the pool is split equally among everyone who joined (at least 1 PEP each, so a drop has room for as many frens as it has whole PEP, up to 10 000).</li>' +
+        '<li>One entry per person and per address. Guests: one entry per network (on a shared network, log on with Discord). Extra accounts are removed, and so is their share.</li>' +
+        '<li>The host pays from their own wallet with Haze, usually the same day (big drops go out in batches of 200 addresses). You see the transaction here when it is done.</li>' +
         '<li>Leave only a PEP address (it starts with P). Never give anyone your seed phrase or a password. PondOS never asks for them.</li>' +
         '<li>The host can remove entries that break the rules and can pause drops at any time.</li>' +
         '<li>A small gift to try PEP, not an investment and no promise about the price. DYOR.</li></ul>' +
@@ -6060,11 +6062,11 @@
         var share = Number(l.pool) / Math.max(1, l.entries);
         h = '<p class="drop-head"><b>🪂 ' + esc(l.title) + '</b> · ' + l.entries + (l.entries === 1 ? ' fren' : ' frens') + ' · ' + dropPep(share) + ' PEP each</p>' +
           '<p class="drop-line">' + (l.phase === 'paid' ? 'Paid ✓ <a href="https://pepeblocks.com/tx/' + esc(l.txid) + '" target="_blank" rel="noopener">see the transaction</a>' + (l.mine ? ': your ' + dropPep(share) + ' PEP went to <code>' + esc(l.mine.address.slice(0, 6) + '…') + '</code>' : '') + '.'
-            : (l.mine ? '✓ You are in. ' : '') + 'The payout is on its way: the host sends it with Haze, usually the same day.') + '</p>';
+            : (l.mine ? '✓ You are in. ' : '') + 'The payout is on its way: the host sends it with Haze, usually the same day.' + (l.batches > 1 ? ' Batches paid: ' + l.batches_done + ' of ' + l.batches + '.' : '')) + '</p>';
         if (st.next_at && st.enabled) h += '<p class="drop-line">Next drop: <b>' + at(st.next_at) + '</b> (<span class="drop-clock"></span>).</p>';
       } else if (st.enabled && st.next_at) {
         h = '<p class="drop-head"><b>🪂 Next PEP Drop: ' + at(st.next_at) + '</b> · <span class="drop-clock"></span></p>' +
-          '<p class="drop-line">' + dropPep(st.pool) + ' PEP shared equally by everyone who joins in ' + st.minutes + ' minutes. Free, guests welcome: you only need a PEP address.</p>';
+          '<p class="drop-line">' + dropPep(st.pool) + ' PEP shared equally by everyone who joins in ' + dropMins(st.minutes) + '. Free, guests welcome: you only need a PEP address.</p>';
       } else if (st.enabled) {
         h = '<p class="drop-head"><b>🪂 PEP Drop</b></p><p class="drop-line">No drop right now. The host starts them from time to time: keep an eye on the chat.</p>';
       } else {
@@ -6102,20 +6104,31 @@
         var s = d.settings;
         hb.innerHTML = '<form class="drop-set"><p class="drop-line"><b>Daily drop</b> (time in ' + esc(s.tz) + ')</p>' +
           '<label><input type="checkbox" name="en"' + (s.enabled ? ' checked' : '') + '> Drops on</label> <label><input type="checkbox" name="dy"' + (s.daily ? ' checked' : '') + '> Every day at</label> <input class="ac-in" name="at" type="time" value="' + esc(s.daily_at) + '">' +
-          '<label>Pool <input class="ac-in" name="pool" type="number" min="1" max="100000" step="1" value="' + Number(s.pool) + '"> PEP</label> <label>for <input class="ac-in" name="min" type="number" min="5" max="720" value="' + s.minutes + '"> min</label>' +
-          '<label>max <input class="ac-in" name="max" type="number" min="1" max="200" value="' + s.max_entries + '"> people</label> <button type="submit" class="app-btn">Save</button></form>' +
+          '<label>Pool <input class="ac-in" name="pool" type="number" min="1" max="100000" step="1" value="' + Number(s.pool) + '"> PEP</label> <label>for <input class="ac-in" name="min" type="number" min="5" max="1440" value="' + s.minutes + '"> min</label>' +
+          '<label>max <input class="ac-in" name="max" type="number" min="1" max="10000" value="' + s.max_entries + '"> people</label> <button type="submit" class="app-btn">Save</button></form>' +
+          (d.schedule && d.schedule.days ? '<p class="drop-line wp-small">Schedule: ' + d.schedule.days + ' days (' + esc(d.schedule.first) + ' to ' + esc(d.schedule.last) + '), ' + dropPep(d.schedule.total) + ' PEP in total. Each day\'s pool comes from the schedule; the pool above is used only for days without one.' + (s.until_day ? ' No daily drop after ' + esc(s.until_day) + '.' : '') + '</p>' : '') +
           '<div class="app-row"><button type="button" class="app-btn drop-now">🪂 Start a drop now</button><span class="wp-small">uses the pool and minutes above</span></div>' +
           (d.haze_linked ? '' : '<p class="drop-line bad">Link your Haze wallet (◇ Haze above) to pay drops.</p>') +
           '<ol class="drop-list">' + d.drops.map(function (g) {
-            var pay = g.phase === 'waiting' ? '<button type="button" class="app-btn" data-pay="' + g.id + '">💚 Pay with Haze</button>' : g.phase === 'paying' ? '<button type="button" class="app-btn" data-review="' + g.id + '">Review payout</button>' : '';
+            var bt = g.batches > 1 ? ' (' + g.batches_done + '/' + g.batches + ' batches paid)' : g.entries > 200 && !g.locked ? ' (' + Math.ceil(g.entries / 200) + ' batches of 200)' : '';
+            var pay = g.phase === 'waiting' ? '<button type="button" class="app-btn" data-pay="' + g.id + '">💚 Pay with Haze' + (g.locked && g.batches > 1 ? ': next batch' : '') + '</button>' : g.phase === 'paying' ? '<button type="button" class="app-btn" data-review="' + g.id + '">Review payout</button>' : '';
+            if (g.phase === 'waiting' || g.phase === 'paying') pay += ' <button type="button" class="app-btn" data-mark="' + g.id + '">Mark paid…</button>';
             var can = (g.phase === 'open' || g.phase === 'waiting');
-            return '<li><b>' + esc(g.title) + '</b> · ' + dropPep(g.pool) + ' PEP · ' + g.entries + ' in · <i>' + g.phase + '</i>' + (g.txid ? ' · <a href="https://pepeblocks.com/tx/' + esc(g.txid) + '" target="_blank" rel="noopener">tx</a>' : '') +
+            var rm = can && !g.locked;
+            var flags = function (e) {
+              var fl = []; if (!e.verified) fl.push('guest'); if (e.same_network) fl.push('⚠ ' + e.same_network + ' more on this network'); if (e.account_days != null && e.account_days < 2) fl.push('⚠ new account');
+              if (e.other_drops) fl.push(e.other_drops + ' earlier drop(s)'); if (e.wp_other_players) fl.push('⚠ address used by ' + e.wp_other_players + ' other Guesser player(s)');
+              return fl;
+            };
+            var item = function (e) {
+              return '<li>' + esc(e.nick) + (e.verified ? ' ✓' : '') + ' <code>' + esc(e.address) + '</code> <span class="wp-small">' + flags(e).join(' · ') + '</span>' + (rm ? ' <button type="button" class="app-btn" data-rm="' + g.id + '" data-u="' + esc(e.user_id) + '">Remove</button>' : '') + '</li>';
+            };
+            var warn = g.list.filter(function (e) { return flags(e).some(function (f) { return f.charAt(0) === '⚠'; }); });
+            return '<li><b>' + esc(g.title) + '</b> · ' + dropPep(g.pool) + ' PEP · ' + g.entries + ' in · <i>' + g.phase + '</i>' + bt + (g.txid ? ' · <a href="https://pepeblocks.com/tx/' + esc(g.txid) + '" target="_blank" rel="noopener">tx</a>' : '') +
               ' ' + pay + (can ? ' <button type="button" class="app-btn" data-cancel="' + g.id + '">Cancel</button>' : '') +
               (g.list.length && g.phase !== 'open' && g.phase !== 'cancelled' ? '<details><summary class="wp-small">Copy the list (address,amount)</summary><textarea class="sc-in drop-csv" rows="4" readonly>' + esc(dropCsv(g)) + '</textarea><button type="button" class="app-btn" data-copy>Copy</button></details>' : '') +
-              (g.list.length ? '<details><summary class="wp-small">Who joined</summary><ul>' + g.list.map(function (e) {
-                var fl = []; if (!e.verified) fl.push('guest'); if (e.other_drops) fl.push(e.other_drops + ' earlier drop(s)'); if (e.wp_other_players) fl.push('⚠ address used by ' + e.wp_other_players + ' other Guesser player(s)');
-                return '<li>' + esc(e.nick) + (e.verified ? ' ✓' : '') + ' <code>' + esc(e.address) + '</code> <span class="wp-small">' + fl.join(' · ') + '</span>' + (can ? ' <button type="button" class="app-btn" data-rm="' + g.id + '" data-u="' + esc(e.user_id) + '">Remove</button>' : '') + '</li>';
-              }).join('') + '</ul></details>' : '') + '</li>';
+              (warn.length ? '<details><summary class="wp-small">⚠ Check these first (' + warn.length + ')</summary><ul>' + warn.map(item).join('') + '</ul></details>' : '') +
+              (g.list.length ? '<details><summary class="wp-small">Who joined (' + g.list.length + ')</summary><ul>' + g.list.map(item).join('') + '</ul></details>' : '') + '</li>';
           }).join('') + '</ol>';
         var act = function (p, ok) { p.then(function (r) { if (ok) ok(r); load(); }, function (e) { say(e.message, true); }); };
         hb.querySelectorAll('[data-copy]').forEach(function (b) { b.addEventListener('click', function () {
@@ -6133,7 +6146,11 @@
         });
         hb.querySelectorAll('[data-pay]').forEach(function (b) { b.addEventListener('click', function () {
           b.disabled = true; say('Preparing the Haze payout…');
-          act(wpRpc('gry_gdrop_host_payout', { p_id: +b.getAttribute('data-pay') }), function (r) { say('Ready: ' + r.addresses + ' addresses, ' + dropPep(r.each) + ' PEP each. Check it and approve it in Haze.'); if (ctx.review) ctx.review(r.id); });
+          act(wpRpc('gry_gdrop_host_payout', { p_id: +b.getAttribute('data-pay') }), function (r) { say('Ready' + (r.batches > 1 ? ' (batch ' + r.batch + ' of ' + r.batches + ')' : '') + ': ' + r.addresses + ' addresses, ' + dropPep(r.each) + ' PEP each. Check it and approve it in Haze.' + (r.batch < r.batches ? ' When it is sent, press Pay again for the next batch.' : '')); if (ctx.review) ctx.review(r.id); });
+        }); });
+        hb.querySelectorAll('[data-mark]').forEach(function (b) { b.addEventListener('click', function () {
+          var t = prompt('Paid outside Haze (e.g. Pepecoin Core with the copied list)? Paste the transaction id. This marks the whole drop as paid.');
+          if (t) act(wpRpc('gry_gdrop_host_mark_paid', { p_id: +b.getAttribute('data-mark'), p_txid: t.trim() }), function () { say('Marked as paid.'); });
         }); });
         hb.querySelectorAll('[data-review]').forEach(function (b) { b.addEventListener('click', function () { say('Open ◇ Haze → Community drops → Review payout.'); if (ctx.review) ctx.review(null); }); });
         hb.querySelectorAll('[data-cancel]').forEach(function (b) { b.addEventListener('click', function () {
