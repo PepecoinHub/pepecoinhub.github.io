@@ -112,17 +112,29 @@
     });
   }
   // o: { text, url } (url: a PondOS link such as SITE + '#king'). Returns a row of 98-style buttons.
+  // share a result or a challenge. The big button (label) opens the phone's share sheet, or copies where there is
+  // none; next to it always Post on X, and on phones also a plain Copy (text + link), which also works in PondOS.
   function shareRow(o, label) {
-    var row = mk('div', 'share-row'), b = mk('button', 'go', label || (navigator.share ? 'Share' : 'Copy link')); b.type = 'button';
+    var row = mk('div', 'share-row'), full = o.text + ' ' + o.url;
+    function copyBtn(b) {
+      var old = b.textContent;
+      copy(full).then(function () { b.textContent = 'Copied ✓'; }, function () { b.textContent = 'Copy failed'; });
+      setTimeout(function () { b.textContent = old; }, 2200);
+    }
+    var b = mk('button', 'go', label || (navigator.share ? 'Share' : 'Copy link')); b.type = 'button';
     b.addEventListener('click', function () {
       if (navigator.share) { navigator.share({ title: 'PondOS 98', text: o.text, url: o.url }).catch(function () {}); return; }
-      var old = b.textContent;
-      copy(o.text + ' ' + o.url).then(function () { b.textContent = 'Link copied ✓'; }, function () { b.textContent = 'Copy failed'; });
-      setTimeout(function () { b.textContent = old; }, 2200);
+      copyBtn(b);
     });
+    row.appendChild(b);
+    if (navigator.share) {
+      var c = mk('button', null, 'Copy'); c.type = 'button';
+      c.addEventListener('click', function () { copyBtn(c); });
+      row.appendChild(c);
+    }
     var x = mk('a', 'btn-x', 'Post on X'); x.target = '_blank'; x.rel = 'noopener';
     x.href = 'https://x.com/intent/post?text=' + encodeURIComponent(o.text + '\n' + o.url);
-    row.appendChild(b); row.appendChild(x);
+    row.appendChild(x);
     return row;
   }
   // a length of time, short: 45 min, 3 h 20 min, 2 d 5 h
