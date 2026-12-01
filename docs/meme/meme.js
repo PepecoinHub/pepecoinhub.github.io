@@ -270,10 +270,10 @@
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
       ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }],
       ['BATTLE OF THREE LILIES', 'The classic: 10 flies, 3 lily pads', 'lilies', function () { liliesApp(); }]])));
     smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
+      ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
       ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
       ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
@@ -839,7 +839,7 @@
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026)
       ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'],
-        ['#king', 'Pond King', 'pond-king'], ['#frog', 'FROGAGEDDON', 'pondwars'], ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
+        ['#king', 'Pond King', 'pond-king'], ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
@@ -2478,7 +2478,7 @@
   // the ARCADE: games you play alone (the games with frens are on the desktop)
   function gamesFolder() {
     gameFolder('games', 'C:\\Pond\\Arcade', [['🏆 LEADERS', 'leaders', function () { highScores(); }],
-      ['YEET THE PEP', 'yeet', function () { yeetApp(); }], ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
+      ['FROGAGEDDON', 'pondwars', function () { pondWarsApp(); }], ['YEET THE PEP', 'yeet', function () { yeetApp(); }], ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'gif-008-still', invaders], ['PEP Snake', 'gif-027-still', snake], ['Pepe Miner', 'pickaxe', minerApp],
       ['Pepe Pictures', 'unclesam', pepePictures]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []),
       'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop.');
@@ -5456,8 +5456,13 @@
       '  do nothing for 2 minutes',
       '  green bar at the very right = show desktop',
       '',
-      'games folder: FUD Invaders, PEP Snake, YEET THE PEP,',
-      '  PEPE SWEEPER, Pepe Miner, chess and frens.',
+      'with frens (on the desktop): Pond Curling, Pond King,',
+      '  PEPaint, board games (chess, checkers, connect four,',
+      '  sea battle, three lilies). no need to be online together',
+      '  for curling: shoot, go to bed, watch the replay later.',
+      'arcade folder (solo): FROGAGEDDON, YEET THE PEP,',
+      '  PEPE SWEEPER, FUD Invaders, PEP Snake, Pepe Miner.',
+      'Pond Bulletin = every open challenge and every result.',
       'Pepe Guesser = a new photo every day (and free PEP).',
       'LEADERS = every top 10 in one place.',
       'high score or it did not happen.',
