@@ -1667,7 +1667,8 @@ footer.foot a { color: #edf3e3; }
   .desk-corner li { width: 92px; height: 72px; }
   /* the bottom rows wait behind open windows, like the rest of the desktop */
   .desk-corner { z-index: 1; }
-  .desk-mid { right: auto; left: 50%; transform: translateX(-50%); }
+  /* centred without transform: translateX(-50%) put the row on half pixels and blurred the labels on laptops */
+  .desk-mid { left: 0; right: 0; width: max-content; margin-inline: auto; }
 }
 /* labels stay readable on the bright sky */
 .desk .icons a span, .desk-corner a span { text-shadow: 0 0 3px #000, 1px 1px 2px #000, 0 0 6px rgba(0,0,0,.6); }
@@ -2560,7 +2561,10 @@ footer.foot a { color: #edf3e3; }
   padding: 2px 4px;
   background: rgba(5, 18, 12, .62);
   border: 1px solid rgba(255, 255, 255, .15);
-  text-shadow: 1px 1px 1px #000;
+  /* sharp Win98 labels: a hard shadow (no blur) and the regular weight. MS Sans Serif has no bold face,
+     so the old 600 weight was a synthetic bold the browser smeared */
+  text-shadow: 1px 1px 0 #000;
+  font-weight: 400;
 }
 .pondos body[data-page="index"] .desk .icons a:hover span,
 .pondos body[data-page="index"] .desk .icons a:focus-visible span,
