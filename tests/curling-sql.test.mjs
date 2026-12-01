@@ -134,6 +134,11 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     const want = js3.score[0] > js3.score[1] ? 'win' : js3.score[0] < js3.score[1] ? 'lose' : 'draw';
     assert.equal(fin.outcome, want);
     assert.equal((await shoot(A, id, 3, a3)).error, 'over');
+    const ev = (await db.query("select kind, data from games.bulletin_events where game = 'curling'")).rows;
+    assert.equal(ev.length, 1, 'one line on the Pond Bulletin');
+    assert.equal(ev[0].kind, js3.score[0] === js3.score[1] ? 'curl_draw' : 'curl_win');
+    const board = await call(null, 'select public.gry_bulletin(20) as v');
+    assert.equal(board.events[0].game, 'curling'); assert.equal(board.events[0].ref, id);
     const myA = await my(A);
     assert.equal(myA.stats.wins + myA.stats.losses + myA.stats.draws, 1);
 

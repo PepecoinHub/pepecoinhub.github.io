@@ -295,7 +295,18 @@ begin
 exception when others then null;   -- a notification must never break a match
 end $$;
 
--- end a match: result, stats of both frogs, a note for the frog who is not here
+-- the Pond Bulletin learns two new kinds of news: a curling win and a curling draw
+do $$ begin
+  if to_regclass('games.bulletin_events') is not null then
+    alter table games.bulletin_events drop constraint if exists bulletin_events_game_check;
+    alter table games.bulletin_events add constraint bulletin_events_game_check check (game in ('lilies', 'pond_king', 'curling'));
+    alter table games.bulletin_events drop constraint if exists bulletin_events_kind_check;
+    alter table games.bulletin_events add constraint bulletin_events_kind_check
+      check (kind in ('lily_win', 'lily_draw', 'king_crowned', 'king_defended', 'curl_win', 'curl_draw'));
+  end if;
+end $$;
+
+-- end a match: result, stats of both frogs, a note for the frog who is not here, a line on the Pond Bulletin
 create or replace function games.curl_finish(p_id uuid, p_result text, p_walkover boolean, p_tell uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare m games.curl_matches;
@@ -305,6 +316,18 @@ begin
    where id = p_id returning * into m;
   perform games.curl_stat_add(m.creator, m.creator_nick, case p_result when 'creator_win' then 'win' when 'opponent_win' then 'lose' else 'draw' end);
   perform games.curl_stat_add(m.opponent, m.opponent_nick, case p_result when 'opponent_win' then 'win' when 'creator_win' then 'lose' else 'draw' end);
+  if to_regprocedure('games.bulletin_post(text,text,text,text,uuid,text,uuid,text,jsonb)') is not null then
+    if p_result = 'draw' then
+      perform games.bulletin_post('curl:' || m.id, 'curling', 'curl_draw', m.creator_nick, m.creator, m.opponent_nick, m.opponent, m.id::text,
+                                  jsonb_build_object('score', to_jsonb(m.score)));
+    else
+      perform games.bulletin_post('curl:' || m.id, 'curling', 'curl_win',
+        case when p_result = 'creator_win' then m.creator_nick else m.opponent_nick end, m.winner,
+        case when p_result = 'creator_win' then m.opponent_nick else m.creator_nick end,
+        case when p_result = 'creator_win' then m.opponent else m.creator end, m.id::text,
+        jsonb_build_object('score', to_jsonb(array[greatest(m.score[1], m.score[2]), least(m.score[1], m.score[2])]), 'walkover', p_walkover));
+    end if;
+  end if;
   if p_tell is not null then
     perform games.curl_push(p_tell,
       case when p_walkover then 'Pond Curling: match over' else 'Pond Curling: final round played' end,
