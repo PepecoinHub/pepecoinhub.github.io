@@ -17,7 +17,7 @@
   var GADGET = /[?&]gadget=1(&|$)/.test(location.search);
   if (GADGET) N.gadget();
   // what the arena shows: m = the match (or null for a new challenge), mode = aim | replay | wait | final | public
-  var G = { m: null, mode: 'idle', kind: null, side: 0, board: [], frogs: [], aim: null, spin: 0, names: ['', ''], replay: null, poll: null };
+  var G = { m: null, mode: 'idle', kind: null, side: 0, board: [], frogs: [], aim: null, spin: 0, names: ['', ''], replay: null, poll: null, frogWatch: null };
 
   var ERR = {
     signin: 'Log on first, fren.', shot: 'That shot is not allowed. Pull back a little and try again.',
@@ -299,6 +299,28 @@
     });
   });
 
+  // ---------- your PepeGochi watches the last round (owner, 2 Dec 2026) ----------
+  // Only the first time you see a finished match: one line as round 3 starts, one at the final whistle.
+  // Cosmetic only: the frog on the PondOS taskbar talks, nothing is saved or awarded.
+  function tellFrog(phase, extra) {
+    if (window.parent === window || !G.frogWatch) return;
+    try { window.parent.postMessage(Object.assign({ type: 'pondos:arcade-round', game: 'curling', run: G.frogWatch.run, phase: phase }, extra || {}), location.origin); } catch (e) {}
+  }
+  function frogFinalStarts() {
+    var w = G.frogWatch; if (!w || w.started) return;
+    w.started = true; tellFrog('start', { final: true });
+  }
+  function frogResult() {
+    var w = G.frogWatch; if (!w) return;
+    if (!w.started) { w.started = true; tellFrog('start', { final: false }); }
+    var m = w.m, side = m.side || 0, before = (m.rounds[1] && m.rounds[1].score) || [0, 0];
+    var mineB = before[side], theirsB = before[1 - side];
+    var outcome = m.outcome === 'win' ? 'win' : m.outcome === 'lose' ? 'loss' : 'draw';
+    var swing = outcome === 'win' && mineB <= theirsB ? 'clutch' : outcome === 'loss' && mineB > theirsB ? 'heartbreak' : null;
+    tellFrog('finish', { outcome: outcome, record: false, swing: swing });
+    G.frogWatch = null;
+  }
+
   // ---------- one match of yours: replays first, then aim / wait / the final whistle ----------
   function openMatch(m) {
     enterArena(m.status === 'playing' ? 'shoot' : 'view'); G.m = m; G.side = m.side || 0; G.names = [m.creator, m.opponent || m.invitee || '?'];
@@ -308,7 +330,9 @@
       var before = unseen[0].round > 1 ? m.rounds[unseen[0].round - 2].score : [0, 0];
       led(G.names, before, unseen[0].round, -1);
       G.frogs = frogsOf(unseen[0].start);
-      playRounds(unseen, function () { markSeen(m); settle(m); });
+      G.frogWatch = m.status === 'completed' && !m.walkover && unseen.some(function (r) { return r.round === 3; })
+        ? { m: m, run: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random(), started: false } : null;
+      playRounds(unseen, function () { frogResult(); markSeen(m); settle(m); });
     } else settle(m);
   }
   function markSeen(m) {
@@ -409,6 +433,7 @@
   function nextRound() {
     var r = G.queue.shift();
     if (!r) { var d = G.after; G.after = null; G.replay = null; if (d) d(); return; }
+    if (r.round === 3) frogFinalStarts();
     G.frogs = S.setup(r.start, r.shots).map(function (f) { f.ang = -Math.PI / 2; f.rot = 0; return f; });
     G.replay = { r: r, phase: REDUCED ? 'run' : 'count', t0: performance.now(), hold: 0 };
     if (REDUCED) { finishRound(); return; }

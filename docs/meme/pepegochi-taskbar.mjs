@@ -1,12 +1,12 @@
 import { TOYS } from './pepegochi-personality.mjs?v=20261118dialog1';
-import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261116sass1';
+import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // PepeGochi taskbar companion for PondOS. The server remains the only source of pet state and validates every care action.
 // Loaded only behind the existing ?beta=gochi gate. Local conversations are cosmetic; no polling, rewards or fake pet.
 // Based on PR #299; adds the Pond Quiz (one server question a day once the frog has hatched; update_pond_quiz.sql)
 // and the hop out of the PEPEGOCHI.EXE window.
 import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261130shelf';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
-import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261123fun1';
+import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261202curl';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
 import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
@@ -14,7 +14,7 @@ import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
 import { createBond } from './pepegochi-bond.mjs?v=20261120notes3';
 import { createNotebook } from './pepegochi-notes.mjs?v=20261121map';
 
-import { EXPRESSIONS, expressionFrames, expressionFor } from './pepegochi-expressions.mjs?v=20261120notes3';
+import { EXPRESSIONS, expressionFrames, expressionFor } from './pepegochi-expressions.mjs?v=20261202curl';
 // A12 life of its own (owner spec 2026-11-21): habits on the taskbar, the diary, the day's rare event.
 import { pickHabit, habitSequence, HABITS } from './pepegochi-habits.mjs?v=20261123calm';
 import { createDiary, sameBook, adoptedMs } from './pepegochi-diary.mjs?v=20261124day2';
@@ -58,7 +58,7 @@ export const ANIMS = {
 };
 // what the frog just did or saw -> its own animation (only over the healthy sitting pose; otherwise the old expressions)
 export const ACTION_ANIM = { fed: 'eat', clean: 'wash', rested: 'sleep', stamp: 'celebrate', stampBatch: 'celebrate',
-  quizWin: 'celebrate', gameRecord: 'celebrate', gameMoon: 'celebrate', desktopFind: 'search', desktopGuesser: 'search', desktopNotes: 'read' };
+  quizWin: 'celebrate', gameRecord: 'celebrate', gameMoon: 'celebrate', curlClutch: 'celebrate', curlWin: 'celebrate', desktopFind: 'search', desktopGuesser: 'search', desktopNotes: 'read' };
 // Longer, user-visible stories assembled only from approved frames. They keep the frog lively without inventing
 // a new look or letting a cosmetic action override its authoritative care state.
 export const ACTION_SEQUENCES = Object.freeze({
@@ -855,7 +855,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   }
   function onMessage(event) {
     const reaction = arcade.accept(event, { origin: location.origin, frames: [...document.querySelectorAll('iframe')], owner: session()?.discord ? session()?.userId : null, life: lastLife });
-    if (reaction) { if (reaction.memory) bond.keep(reaction.memory); conversation?.react(reaction.action); return; }
+    if (reaction) { if (reaction.memory) bond.keep(reaction.memory); conversation?.react(reaction.action, { game: !!reaction.game }); return; }
     if (event.origin !== location.origin || !event.data ||
         event.data.type !== 'pondos:pepegochi-changed') return;
     const frame = [...document.querySelectorAll('iframe[src*="pepegochi-live.html"]')]
@@ -885,7 +885,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     closeQuiz: cancelQuiz, quizAvailable: () => !factBtn.hidden,
     openQuiz: requestQuiz, commands, care: taskbarCare, bond, fireflyAvailable: () => desktop?.fireflyAvailable(), catchFirefly: () => desktop?.catchNearby(),
     readRumors: rumorsEnabled ? rumors.read : null, notebook: rumorsEnabled ? notebook : null, lifeId: () => lastLife, openPassport, getQuote,
-    canReact: () => !balloon && !desktop?.active && !document.querySelector('.reward98') && document.activeElement?.tagName !== 'IFRAME', now });
+    canReact: game => !balloon && !desktop?.active && !document.querySelector('.reward98') && (game || document.activeElement?.tagName !== 'IFRAME'), now });
   const unsubscribeSiteEvents = subscribeSiteEvents(event => {
     const current = session();
     if (disposed || !current?.discord || current.userId !== lastUser) return;

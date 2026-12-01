@@ -22,6 +22,12 @@ const lines = {
   gameLoss: ["Bold strategy. The losing part needs work. Rematch?", "We saw nothing. The pond saw nothing. Queue another one."],
   gameRecord: ["New personal best. Fine, that was actually sick.", "New record. My coaching is clearly working. Invoice pending."],
   gameMoon: ["TO THE MOON. And you brought back a rock. Peak human behaviour."],
+  curlFinal: ["Last round. I'm not nervous. My legs are just doing that on their own.", "Final slide. Nobody breathe. Especially you, fren, you breathe loud.", "Round three. I can't watch. I'm watching."],
+  curlWin: ["Curling champion of the pond. I'll start polishing the ice for your statue.", "Clean win. The broom wasn't even needed."],
+  curlClutch: ["WON IT ON THE LAST SLIDE?! I fainted. Briefly. Majestically.", "Comeback in the final round. I'm telling the whole pond. Twice."],
+  curlLoss: ["The ice was slippery. That's my official statement.", "They read the ice better today. Rematch, and this time I sweep."],
+  curlHeartbreak: ["We were ahead... The ice betrayed us. I'm writing it a strongly worded letter.", "Lost it on the very last slide. I need a minute. And a fly."],
+  curlDraw: ["A draw. The pond stays divided. So do the snacks.", "Nobody blinked. Respect. Now blink, fren, it's been a while."],
   gameDone: ["Solid landing. By which I mean the ground remains undefeated.", "Flight complete. Dignity still in transit."],
   hello: ["I'm supervising the pond. Very important frog business.", "Oh hey, fren. I was just thinking about flies.", "PondOS looks better with me on the taskbar.", "Welcome to my extremely small office.", "I'm busy doing nothing. It's a full-time job.", "I checked the floppy drive. Still no flies.", "The modem screamed. I screamed back.", "My screen saver is called staring at the ceiling."],
   joke: ["Why did the frog cross the road? The pond was on the other side. I never said it was a good joke.", "I tried to mine PEP with a potato. It was a chip.", "I have a great joke about flies. It went over my head.", "A frog walks into a bar. It was the taskbar.", "What does a frog call a broken keyboard? A croak-board.", "My computer has 64 MB of RAM and zero patience.", "I opened a new window. A mosquito flew in.", "I asked the printer for a lily pad. It gave me a paper jam."],
@@ -142,9 +148,11 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
     if (noticeTimer !== null) win.clearTimeout(noticeTimer);
     noticeTimer = null; notice?.remove(); notice = null;
   }
-  function react(action) {
+  function react(action, opts = {}) {
     bond?.remember(action);
-    if (panel || bond?.muted || !canReact() || doc.visibilityState === 'hidden' || now() - lastReaction < 45000 || !getView()?.hasPet) return;
+    // a game window keeps the focus while you watch it; a game reaction may speak anyway, 8 s after the last one
+    const gap = opts.game ? 8000 : 45000;
+    if (panel || bond?.muted || !canReact(!!opts.game) || doc.visibilityState === 'hidden' || now() - lastReaction < gap || !getView()?.hasPet) return;
     const r = companionReply(getView(), action, sequence++, context());
     clearNotice(); lastReaction = now();
     notice = el('div', 'pg-fact pg-companion-reaction');
