@@ -89,7 +89,7 @@
       ['network', 'Network', 'Blocks, supply, addresses', 'night-shift'],
       ['supply', 'Supply', 'No cap, falling inflation', 'farmer']
     ]],
-    ['Community', [
+    ['Links & press', [
       ['@links.html', 'Links', 'Official and community sites', 'fren-chain'],
       ['@press.html', 'For media', 'Facts, sources, logo', 'newspaper-still'],
       ['@', 'Serious edition', 'Same facts, no memes', 'serious']
@@ -254,6 +254,40 @@
     var findItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
     findItem.addEventListener('click', function () { setOpen(false); finder(); });
     smMain.appendChild(el('hr'));
+    // the games, sorted the way people look for them: with frens (async duels, live rooms, board games),
+    // alone (arcade), and the places where the pond talks (chat, newspaper, results, top 10s)
+    var gameList = function (items) {
+      var list = el('div', { class: 'sm-list' });
+      items.forEach(function (g) {
+        var b = el('a', { href: '#', role: 'button' }, '<img src="' + ico(g[2]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>');
+        b.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); g[3](); });
+        list.appendChild(b);
+      });
+      return list;
+    };
+    smMain.appendChild(subGroup('Play with frens', 'curling', gameList([
+      ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }],
+      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
+      ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
+      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
+      ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }],
+      ['BATTLE OF THREE LILIES', 'The classic: 10 flies, 3 lily pads', 'lilies', function () { liliesApp(); }]])));
+    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
+      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
+      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
+      ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
+      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
+      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]]
+      .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
+      .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
+    smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
+      ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }],
+      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }],
+      ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }],
+      ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }],
+      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }]])));
+    smMain.appendChild(el('hr'));
     NAV.forEach(function (g, gi) {
       var list = el('div', { class: 'sm-list' });
       g[1].forEach(function (p) {
@@ -263,24 +297,6 @@
       });
       smMain.appendChild(subGroup(g[0], GICON[gi], list));
     });
-    var gl = el('div', { class: 'sm-list' });
-    [['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
-      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
-      ['POND BULLETIN', 'Open duels and pond news', 'bulletin', function () { bulletinApp(); }],
-      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
-      ['BATTLE OF THREE LILIES', '10 flies, 3 lily pads, 1 fren', 'lilies', function () { liliesApp(); }],
-      ['POND CURLING', 'Slide a frog, 3 rounds, 1 fren', 'curling', function () { curlingApp(); }],
-      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
-      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
-      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }],
-      ["Pepe Guesser", 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
-      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['All games…', 'Chess, Checkers, Sea Battle, Pepe Miner and more', 'pond-playground', function () { gamesFolder(); }]].concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : []).concat([['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }]]).concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []).forEach(function (g) {
-      var b = el('a', { href: '#', role: 'button' }, '<img src="' + ico(g[2]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>');
-      b.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); g[3](); });
-      gl.appendChild(b);
-    });
-    smMain.appendChild(subGroup('Games', 'gif-061-still', gl));
     var winsUl = el('ul', { class: 'sm-wins' });
     var winsGroup = subGroup('Windows on this page', 'gif-045-still', winsUl, 'sm-windows');
     var arrange = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">▦</span><span>Arrange windows</span>');
@@ -821,14 +837,16 @@
     // Internet, Pond TV, NERDS ONLY and Find in the bottom-left corner; Official Store, Twitter, r/pepecoin and Discord in a row at the
     // bottom centre; Write a letter and the Recycle Bin in the bottom-right corner. Phones get one grid in the same order.
     var DESKTOP = [
-      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#frog', 'FROGAGEDDON', 'pondwars'],
-        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#king', 'Pond King', 'pond-king'], ['#lilies', 'Three Lilies', 'lilies'], ['#curling', 'Pond Curling', 'curling'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads'], ['#games', 'Games', 'games-folder']]],
+      // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026)
+      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'],
+        ['#king', 'Pond King', 'pond-king'], ['#frog', 'FROGAGEDDON', 'pondwars'], ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
+        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
       ['corner', [['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
-    var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
+    var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
         [{ label: 'Full side-by-side…', go: true, href: 'which-pepecoin.html#compare' }, { label: 'OK' }], 'wrongpep');
     } };
@@ -1215,10 +1233,10 @@
     card.querySelector('.tp-play').addEventListener('click', function () { wheresPepe(); });
     // "Click around": the pond is more than one page. Five big doors right under today's game.
     var doors = el('div', { class: 'pond-do', role: 'group', 'aria-label': 'Things to do in the pond' }, '<p>Click, check, search. It is a whole pond in here:</p>');
+    // rows (owner, 1 Dec 2026): Pond King | Pond Curling, Gazette | Bulletin, LAN Party | PEP Spotted, LEADERS | Find
     [['newspaper-still', 'Read the Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); }],
       ['gif-085-still', 'Drop by the LAN Party', 'Say gm in the chat', function () { lanParty(); }],
-      ['games-folder', 'Play something', 'Snake, Chess, YEET and more', function () { gamesFolder(); }],
-      ['pepe-search', 'Check an address', 'PEP or the wrong frog?', function () { addressCheck(); }],
+      ['mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); }],
       ['leaders', 'See the LEADERS', 'Every top 10 in one place', function () { highScores(); }],
       ['search', 'Find anything', 'Games, pages, tools', function () { finder(); }]].forEach(function (d) {
       var b = el('button', { type: 'button', class: 'pd-door' }, '<img src="' + ico(d[0]) + '" alt="" width="36" height="36" loading="lazy"><span><b>' + d[1] + '</b><small>' + d[2] + '</small></span>');
@@ -1231,13 +1249,23 @@
     var kingDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('pond-king') + '" alt="" width="36" height="36" loading="lazy"><span><b>Challenge the Pond King</b><small>Rock, paper, scissors for the throne</small></span>');
     kingDoor.addEventListener('click', function () { pondKingApp(); });
     doors.insertBefore(kingDoor, doors.children[1] || null);
-    var boardDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('bulletin') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Bulletin</b><small>Open duels: 10 flies, 3 lily pads</small></span>');
+    var curlDoor = el('button', { type: 'button', class: 'pd-door pd-king pd-curl' }, '<img src="' + ico('curling') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Curling</b><small>Slide a frog, 3 rounds, play anytime</small></span>');
+    curlDoor.addEventListener('click', function () { curlingApp(); });
+    doors.insertBefore(curlDoor, kingDoor.nextSibling);
+    var boardDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('bulletin') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Bulletin</b><small>Duels, results and pond news</small></span>');
     boardDoor.addEventListener('click', function () { bulletinApp(); });
-    doors.insertBefore(boardDoor, kingDoor.nextSibling);
+    doors.insertBefore(boardDoor, doors.children[4] || null);   // after the Gazette
+    // the curling door counts what waits for you, or the open challenges
+    setTimeout(function () {
+      var small = curlDoor.querySelector('small'), say = function (t) { if (t) small.textContent = t; };
+      rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
+        var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
+        say(n ? n + (n === 1 ? ' challenge' : ' challenges') + ' waiting for a fren' : '');
+      }, function () {});
+    }, 0);
     setTimeout(function () {
       rpc('gry_bulletin', { p_limit: 20 }).then(function (b) {
         var n = (b && b.open || []).length; pondOpenN = n; gadgetCount();
-        if (n) boardDoor.querySelector('small').textContent = n + (n === 1 ? ' open challenge' : ' open challenges') + ' waiting for a fren';
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
@@ -1808,20 +1836,23 @@
   function gadgetClosedToday() { try { return localStorage.getItem('pk-gadget-closed') === new Date().toISOString().slice(0, 10); } catch (e) { return false; } }
   // two tabs: POND KING (the duel itself) and LILIES (the newest open challenges); a fren on a POND KING
   // cooldown starts on LILIES, so the window always offers something to play now
-  var pondOpenN = 0;
+  var pondOpenN = 0, curlTodo = 0;
   function gadgetCount() {
+    document.querySelectorAll('.gd-c').forEach(function (b) { b.textContent = curlTodo ? String(curlTodo) : ''; b.hidden = !curlTodo; });
     document.querySelectorAll('.gd-n').forEach(function (b) { b.textContent = pondOpenN ? String(pondOpenN) : ''; b.hidden = !pondOpenN; });
   }
   function gadgetBody(lilies) {
-    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', lsrc = BASE + 'games/lilies.html?embed=1&gadget=1';
+    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', lsrc = BASE + 'games/lilies.html?embed=1&gadget=1', csrc = BASE + 'games/curling.html?embed=1&gadget=1';
     var box = el('div', { class: 'gd' },
       '<div class="gd-tabs" role="tablist" aria-label="Pond games">' +
         '<button type="button" role="tab" data-g="king"><img src="' + ico('pond-king') + '" alt="" width="16" height="16">Pond King</button>' +
+        '<button type="button" role="tab" data-g="curling"><img src="' + ico('curling') + '" alt="" width="16" height="16">Curling <b class="gd-c" hidden></b></button>' +
         '<button type="button" role="tab" data-g="lilies"><img src="' + ico('lilies') + '" alt="" width="16" height="16">Lilies <b class="gd-n" hidden></b></button>' +
       '</div>' +
       '<iframe class="app-frame gadget-frame" data-g="king" title="Pond King" allow="web-share; clipboard-write"></iframe>' +
+      '<iframe class="app-frame gadget-frame" data-g="curling" title="Pond Curling" allow="web-share; clipboard-write"></iframe>' +
       '<iframe class="app-frame gadget-frame" data-g="lilies" title="Battle of Three Lilies" allow="web-share; clipboard-write"></iframe>');
-    var urls = { king: src, lilies: lsrc };
+    var urls = { king: src, curling: csrc, lilies: lsrc };
     box.show = function (g) {
       box.querySelectorAll('[role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-g') === g)); });
       box.querySelectorAll('iframe').forEach(function (f) {
@@ -1831,7 +1862,7 @@
       if (box.onshow) box.onshow();
     };
     box.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { box.show(t.getAttribute('data-g')); }); });
-    box.show(lilies ? 'lilies' : 'king');
+    box.show(lilies ? 'curling' : 'king');
     setTimeout(gadgetCount, 0);
     return box;
   }
@@ -1916,6 +1947,7 @@
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
         var todo = (r && r.matches || []).filter(function (m) { return m.your_turn || (m.rounds || []).length > (m.seen || 0); });
         pondBadge('curling', todo.length);
+        curlTodo = todo.length; gadgetCount();
         var told = {}; try { told = JSON.parse(store.get('curl-told') || '{}') || {}; } catch (e) {}
         var now = {}, fresh = [];
         todo.forEach(function (m) { var k = m.id + ':' + m.round + ':' + m.status + ':' + (m.rounds || []).length; now[k] = 1; if (!told[k]) fresh.push(m); });
@@ -2366,7 +2398,8 @@
       ['Sea Battle', 'vs the bot or with a fren', 'pond-playground', 'game board battleship ships sea bot friend statki', function () { boardGame('battleship', 'Sea Battle'); }],
       ['PEPaint.exe', 'The party room: draw and guess with frens', 'pepaint', 'game draw guess charades kalambury paint party multiplayer room pepaint', drawGuess],
       ['Pepe Pictures', 'Weekly quiz night: host wanted', 'unclesam', 'game quiz pictures host night', pepePictures],
-      ['Games folder', 'All the games', 'games-folder', 'games play folder', gamesFolder],
+      ['Arcade folder', 'Games you play alone', 'games-folder', 'games play folder arcade solo single player', gamesFolder],
+      ['Board Games folder', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', 'games board chess checkers connect four sea battle folder multiplayer', boardsFolder],
       ['LAN Party', 'The lobby chat', 'gif-085-still', 'chat talk frens online lobby messages', lanParty],
       ['Pond TV', 'Videos from the Pepecoin channel', 'pond-tv', 'tv video youtube channel watch', pondTV],
       ['PEP-TV Ads', 'Fake late-night infomercials', 'pep-tv-ads', 'ads tv commercials videos funny', adsFolder],
@@ -2425,20 +2458,11 @@
 
   // Pepe Pictures (the weekly quiz night) has no host yet: its icon plays the "host wanted" ad
   function pepePictures() { for (var k = 0; k < ADS.length; k++) if (ADS[k].file === 'host_wanted.mpg') { adPlayer(k); return; } }
-  function gamesFolder() {
-    openApp('games', 'C:\\Pond\\Games', 'games-folder', function (A) {
-      var G = [['🏆 LEADERS', 'leaders', function () { highScores(); }], ['FUD Invaders', 'gif-008-still', invaders], ['PEP Snake', 'gif-027-still', snake],
-        ['POND BULLETIN', 'bulletin', function () { bulletinApp(); }],
-        ['POND KING', 'pond-king', function () { pondKingApp(); }],
-        ['Three Lilies', 'lilies', function () { liliesApp(); }],
-        ['Pond Curling', 'curling', function () { curlingApp(); }],
-        ['YEET THE PEP', 'yeet', function () { yeetApp(); }],
-        ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
-        ['Chess', '♟️', function () { boardGame('chess', 'Chess'); }], ['Checkers', '⚫', function () { boardGame('checkers', 'Checkers'); }],
-        ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }],
-        ['PEPaint.exe', 'pepaint', drawGuess], ['Pepe Pictures', 'unclesam', pepePictures], ['Pepe Miner', 'pickaxe', minerApp]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []);
+  // a folder window of games: G = [[name, icon (ico name or an emoji), open], ...]
+  function gameFolder(id, title, G, tip) {
+    openApp(id, title, 'games-folder', function (A) {
       A.body.innerHTML = '<ul class="folder">' + G.map(function (g, i) { var ic = /^[a-z]/.test(g[1]) ? '<img src="' + ico(g[1]) + '" alt="" width="40" height="40">' : '<i class="emo" aria-hidden="true">' + g[1] + '</i>'; return '<li><button type="button" data-i="' + i + '">' + ic + '<span>' + g[0] + '</span></button></li>'; }).join('') + '</ul>' +
-        '<p class="bin-tip">Click a game to open it. Chess, Checkers, Connect Four and Sea Battle: play the bot, or get a link for a fren. PEPaint: the party room, draw and guess with frens. 🏆 LEADERS has every top 10.</p>';
+        '<p class="bin-tip">' + tip + '</p>';
       A.body.querySelectorAll('.folder button').forEach(function (b) {
         var go = function () { G[+b.getAttribute('data-i')][2](); };
         // Single click opens (desktop used to require double-click, which made FUD/Snake look broken).
@@ -2450,6 +2474,21 @@
         b.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       });
     }, 520);
+  }
+  // the ARCADE: games you play alone (the games with frens are on the desktop)
+  function gamesFolder() {
+    gameFolder('games', 'C:\\Pond\\Arcade', [['🏆 LEADERS', 'leaders', function () { highScores(); }],
+      ['YEET THE PEP', 'yeet', function () { yeetApp(); }], ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
+      ['FUD Invaders', 'gif-008-still', invaders], ['PEP Snake', 'gif-027-still', snake], ['Pepe Miner', 'pickaxe', minerApp],
+      ['Pepe Pictures', 'unclesam', pepePictures]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []),
+      'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop.');
+  }
+  // BOARD GAMES: with a fren (a link) or against the bot; and the classic Three Lilies
+  function boardsFolder() {
+    gameFolder('boards', 'C:\\Pond\\Board Games', [['Chess', '♟️', function () { boardGame('chess', 'Chess'); }], ['Checkers', '⚫', function () { boardGame('checkers', 'Checkers'); }],
+      ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }],
+      ['Three Lilies', 'lilies', function () { liliesApp(); }]],
+      'Play the bot, or get a link for a fren. Three Lilies: the classic duel, 10 flies on 3 lily pads.');
   }
 
   // ---------- Pond TV: a small video player window (YouTube, no-cookie embed, loads only when opened) ----------

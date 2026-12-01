@@ -60,3 +60,13 @@
   .cu-board, .cu-ctl, .cu-nick, .cu-say, #tab-game .msg, #g-actions { width: 100%; }
   .cu-ctl #shoot { flex: 1 1 100%; min-height: 44px; }
 }
+
+/* ---------- the CURLING tab of the POND DUELS gadget on the PondOS desktop (curling.html?embed=1&gadget=1) ---------- */
+.gadget .menubar, .gadget #leaders, .gadget #tab-open > h2, .gadget #tab-open > p, .gadget .statusbar, .gadget #signin { display: none !important; }
+.gadget #tab-open { margin: 0; padding: 0; border: 0; }
+.gadget .pk-body { padding: 4px 2px; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.gadget .cards li.card { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 6px; padding: 4px; }
+.gadget .cards .card .cu-ic { width: 24px; height: 24px; }
+.gadget .cards .card p { font-size: 12px; }
+.gadget .cu-new-row { margin-top: 4px; }
+.gadget .cu-new-row .go { width: 100%; }

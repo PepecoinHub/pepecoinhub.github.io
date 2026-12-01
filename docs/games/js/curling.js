@@ -12,6 +12,10 @@
   var PXF = '"VT323", "Lucida Console", monospace';
 
   var me = null, busy = false;
+  // ?gadget=1: the CURLING tab of the small POND DUELS window on the PondOS desktop: your matches that wait for
+  // you and the newest open challenges; everything opens the full game window
+  var GADGET = /[?&]gadget=1(&|$)/.test(location.search);
+  if (GADGET) N.gadget();
   // what the arena shows: m = the match (or null for a new challenge), mode = aim | replay | wait | final | public
   var G = { m: null, mode: 'idle', kind: null, side: 0, board: [], frogs: [], aim: null, spin: 0, names: ['', ''], replay: null, poll: null };
 
@@ -41,13 +45,13 @@
       b.setAttribute('aria-pressed', String(on));
     });
     $('signin').hidden = !!me || !(tab === 'create' || tab === 'mine');
-    if (tab === 'open') { loadOpen(); loadLeaders(); }
+    if (tab === 'open' && !GADGET) { loadOpen(); loadLeaders(); }
     if (tab === 'mine') loadMine();
   }
   document.querySelectorAll('.menubar [data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { if (b.dataset.tab === 'create') startCreate(); else show(b.dataset.tab); });
   });
-  $('open-new').addEventListener('click', function () { startCreate(); });
+  $('open-new').addEventListener('click', function () { if (GADGET) N.open('curling', 'new'); else startCreate(); });
   $('logon').addEventListener('click', function () { N.open('logon'); });
 
   // ---------- the pond, drawn small and blown up without smoothing (a little pixelated) ----------
@@ -60,14 +64,25 @@
   var splash = [], cheer = 0;
 
   function circ(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  // the frogs: a little pixel-art frog seen from above (head, bulging eyes, spots, folded legs), one sprite per
+  // side, drawn on the sharp canvas and turned the way it slides
+  var FROG = ['...kkk.....kkk...', '..kwwwk...kwwwk..', '..kwbbk...kbbwk..', '..kGGGkkkkkGGGk..', '.kGGLLGGGGGLLGGk.',
+    'kfkGLLGGGGGLLGkfk', 'kfkGGGGGDGGGGGkfk', '.kGGGDGGGGGGDGGk.', '.kGGGGGGGGGGGGGk.', '.kGGDGGGGGGGDGGk.',
+    'kfkGGGGGDGGGGGkfk', 'kffkGGGGGGGGGkffk', 'kfffkkGGGGGkkfffk', '.kfffk.kkk.kfffk.', '..kkk.......kkk..'];
+  var FROG_PAL = [{ G: '#5fcf4f', L: '#b4f08a', D: '#2f8a2a', f: '#3f9e37' }, { G: '#f5b52e', L: '#ffe39a', D: '#b5780c', f: '#d0901a' }];
+  var SPRITES = FROG_PAL.map(function (pal) {
+    var c = document.createElement('canvas'); c.width = 17; c.height = 15; var g = c.getContext('2d');
+    var col = { k: '#142016', w: '#ffffff', b: '#111111', G: pal.G, L: pal.L, D: pal.D, f: pal.f };
+    FROG.forEach(function (row, y) { for (var x = 0; x < row.length; x++) if (col[row[x]]) { g.fillStyle = col[row[x]]; g.fillRect(x, y, 1, 1); } });
+    return c;
+  });
+  var SPX = 1.8;   // one sprite pixel, in pond units
   function drawFrog(x, y, p, ang, alpha) {
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2);
-    circ(2, 4, FR, 'rgba(0,0,0,.33)'); circ(0, 0, FR, DARK[p]); circ(0, 0, FR - 2.5, COL[p]);
-    ctx.fillStyle = 'rgba(255,255,255,.33)'; ctx.fillRect(-7, -4, 5, 5);
-    ctx.fillStyle = '#fff'; ctx.fillRect(-11, -14, 8, 8); ctx.fillRect(3, -14, 8, 8);
-    ctx.fillStyle = '#111'; ctx.fillRect(-8, -13, 4, 4); ctx.fillRect(5, -13, 4, 4);
-    ctx.fillStyle = DARK[p]; ctx.fillRect(-5, 2, 10, 2);
-    ctx.restore();
+    m2.save(); m2.globalAlpha = alpha; m2.imageSmoothingEnabled = false;
+    m2.fillStyle = 'rgba(0,0,0,.3)'; m2.beginPath(); m2.ellipse(x + 2, y + 4, FR, FR * 0.85, 0, 0, 7); m2.fill();
+    m2.translate(x, y); m2.rotate(ang + Math.PI / 2);
+    m2.drawImage(SPRITES[p], -8.5 * SPX, -8 * SPX, 17 * SPX, 15 * SPX);
+    m2.restore();
   }
   function scene(now) {
     ctx.fillStyle = '#0b2f3a'; ctx.fillRect(0, 0, W, H);
@@ -113,9 +128,6 @@
     cheer *= 0.985;
     scene(now);
     var best = bestIndex();
-    G.frogs.forEach(function (f) { if (f.alive !== false) drawFrog(f.x, f.y, f.p, f.ang == null ? -Math.PI / 2 : f.ang + (f.rot || 0), 1); });
-    if (G.mode === 'aim') { var L = LAUNCH[G.side]; drawFrog(L[0], L[1], G.side, G.aim ? Math.atan2(G.aim.vy, G.aim.vx) : -Math.PI / 2, 1); }
-    if (G.mode === 'wait' && G.ghost) { var L2 = LAUNCH[G.side]; drawFrog(L2[0], L2[1], G.side, Math.atan2(G.ghost[1], G.ghost[0]), 0.5); }
     splash = splash.filter(function (s) { return s.t < 1; });
     splash.forEach(function (s) {
       s.t += 0.03; ctx.globalAlpha = 1 - s.t; ctx.fillStyle = s.c; var r = 6 + s.t * 26;
@@ -127,6 +139,9 @@
     text('POND CURLING CUP', 200, 27, 17, '#ffd36b');
     m2.font = '16px ' + PXF; m2.textAlign = 'center';
     [['5', PAD.y + 5, '#ffffffdd'], ['3', PAD.y - 43, '#efe6c8'], ['1', PAD.y - 85, '#efe6c8']].forEach(function (t) { m2.fillStyle = t[2]; m2.fillText(t[0], PAD.x, t[1]); });
+    G.frogs.forEach(function (f) { if (f.alive !== false) drawFrog(f.x, f.y, f.p, f.ang == null ? -Math.PI / 2 : f.ang + (f.rot || 0), 1); });
+    if (G.mode === 'aim') { var L = LAUNCH[G.side]; drawFrog(L[0], L[1], G.side, G.aim ? Math.atan2(G.aim.vy, G.aim.vx) : -Math.PI / 2, 1); }
+    if (G.mode === 'wait' && G.ghost) { var L2 = LAUNCH[G.side]; drawFrog(L2[0], L2[1], G.side, Math.atan2(G.ghost[1], G.ghost[0]), 0.5); }
     if (best >= 0 && G.mode !== 'replay') { var b = G.frogs[best]; text('+2', b.x, b.y - FR - 6, 16, '#fff'); }
     if (G.mode === 'aim' || G.mode === 'wait') text('YOU', LAUNCH[G.side][0], LAUNCH[G.side][1] + 42, 16, COL[G.side]);
     if (G.mode === 'aim' && G.aim) arrow(LAUNCH[G.side], G.aim, G.spin, COL[G.side]);
@@ -361,6 +376,7 @@
   // ---------- replays: both frogs slide again, frame by frame, from the server's shots ----------
   function playRounds(list, done) {
     G.mode = 'replay'; G.queue = list.slice(); G.after = done;
+    hud();
     actions([{ label: 'Skip replay', go: function () { skipReplay(); } }]);
     nextRound();
   }
@@ -517,6 +533,31 @@
     var ul = $('open-list'); ul.textContent = ''; ul.appendChild(mk('li', 'muted', e && e.status === 404 ? 'Opens soon.' : 'Offline.'));
   }
 
+  // ---------- the desktop gadget ----------
+  function gadgetCard(title, line, label, go) {
+    var li = mk('li', 'card');
+    var ic = mk('img', 'cu-ic'); ic.src = 'img/curling.svg'; ic.alt = ''; li.appendChild(ic);
+    var t = mk('div'); var p = mk('p'); p.appendChild(mk('b', null, title)); p.appendChild(document.createTextNode(line)); t.appendChild(p); li.appendChild(t);
+    var acts = mk('div', 'acts'), b = mk('button', 'go', label); b.type = 'button'; b.addEventListener('click', go); acts.appendChild(b); li.appendChild(acts);
+    return li;
+  }
+  function loadGadget() {
+    $('leaders').hidden = true;
+    Promise.all([me ? N.rpc('gry_curl_my', {}).catch(function () { return null; }) : Promise.resolve(null), N.rpc('gry_curl_open', { p_limit: 10 })]).then(function (r) {
+      var ul = $('open-list'); ul.textContent = '';
+      var mine = ((r[0] && r[0].matches) || []).filter(function (m) { return m.your_turn || (m.rounds || []).length > (m.seen || 0); });
+      mine.slice(0, 2).forEach(function (m) {
+        var other = m.side === 0 ? m.opponent : m.creator;
+        ul.appendChild(gadgetCard(other || 'A fren', m.your_turn ? ': round ' + m.round + ' of 3, your turn.' : ': new replay to watch.', m.your_turn ? 'Play' : 'Watch', function () { N.open('curling', m.id); }));
+      });
+      var open = (r[1] || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); });
+      open.slice(0, mine.length ? 1 : 2).forEach(function (c) {
+        ul.appendChild(gadgetCard(c.creator, taunt(c), 'Play now', function () { N.open('curling', c.id); }));
+      });
+      if (!ul.children.length) ul.appendChild(mk('li', 'muted', 'No challenge waiting right now. Leave one: a fren can take it while you are away.'));
+    }, offline);
+  }
+
   // ---------- start ----------
   function openById(id) {
     N.rpc('gry_curl_match', { p_id: id }).then(function (r) {
@@ -541,6 +582,7 @@
     me = N.me(s); who();
     if (me && me.name) nick.value = me.name;
     if (document.fonts && document.fonts.load) document.fonts.load('16px VT323').then(kick, function () {});
+    if (GADGET) { show('open'); loadGadget(); return; }
     var q = new URLSearchParams(location.search), id = q.get('m'), waiting = me && taken();
     if (waiting) openById(waiting);
     else if (id && /^[0-9a-f-]{36}$/i.test(id)) openById(id);
@@ -565,7 +607,8 @@
   window.addEventListener('focus', relog);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
-    if (G.mode === 'wait' && G.m) refresh(G.m.id);
+    if (GADGET) loadGadget();
+    else if (G.mode === 'wait' && G.m) refresh(G.m.id);
     else if (!$('tab-open').hidden) loadOpen();
   });
 })();
