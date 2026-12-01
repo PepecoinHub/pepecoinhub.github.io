@@ -5521,6 +5521,15 @@
   function adPx(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pond/' + name + '.png" alt="">'; }
   function adLilies() { return '<span class="ad-lilies" aria-hidden="true">' + ['a', 'b', 'c'].map(function (k) { return '<span>' + adPx('lily-pad-' + k) + '<i>?</i></span>'; }).join('') + '</span>'; }
   var ADS = [
+    // 1 December: POND CURLING opens on the PondOS desktop. A big-fight style sports promo for the first Cup.
+    { file: 'pond_curling.mpg', added: '2026-12-01', look: 'fight', kitsch: true, ms: 4800, title: 'Pond Curling Cup: tonight, live from the lily pad', ch: 'CH 5 · POND SPORTS, LIVE', icon: 'curling', scenes: [
+      adBurst('NEW<br>SPORT!', 'b-tr', 'b-pink') + '<p class="ad-kick">Live from the lily pad stadium…</p><div class="ad-row"><img class="ad-px ad-px-xl ad-shine" src="../games/img/curling.svg" alt=""><h3 class="ad-big">The POND<br><em>CURLING CUP!</em></h3></div><p class="ad-sub">A brand-new duel on your PondOS desktop. Slide a frog at the lily pad. Your rival slides at the very same moment.</p>',
+      '<div class="ad-row"><img class="ad-px ad-px-xl" src="../games/img/curling.svg" alt=""><div><p class="ad-kick">Rule number one: aim in secret</p><h3 class="ad-big">Pull back.<br><em>Let go!</em></h3><p class="ad-sub">Drag back like a slingshot, pick a spin, slide. Nobody sees your shot until both frogs are in. Then BOTH frogs hit the water at once.</p></div></div>',
+      adBurst('BONK!', 'b-br', 'b-red') + '<p class="ad-kick">Three rounds. Every frog stays on the water.</p><h3 class="ad-big">Knock them off.<br><em>Curl around!</em></h3><p class="ad-sub">Bump their frog off the pad. Curl past a blocker with spin. Nudge your own into the pink middle: 5 points, and +2 for the frog closest to it.</p>',
+      '<p class="ad-kick">The sport for busy frogs</p><h3 class="ad-big">No need to be<br><em>online together!</em></h3><p class="ad-sub">Shoot and go to bed. Next time you open PondOS you watch the replay of both shots first, then aim the next round. 48 hours per round.</p>',
+      adTesti(adFren('clothing_shirt_tie', 'mouth_teeth', 'eyes_happy', 'hat_none', 'accessory_none'), 'I curled my frog around TWO blockers into the pink. My rival watched the replay four times. Then asked for a rematch.', 'Pond Curling Cup contender, illustrated') + '<p class="ad-fine">*A drawing. The replays are real.</p>',
+      adBurst('SLIDE<br>NOW!', 'b-tr') + '<p class="ad-kick ad-blink">Frogs, take your stones!</p><h3 class="ad-big">Come on,<br><em>slide!</em></h3>' + adPhone('☎ NO PHONE · IT\'S ON YOUR DESKTOP') + '<p class="ad-fine">Free. No PEP, no stakes: only glory, a scoreboard and your name on the Pond Bulletin. Discord frogs and guests welcome.</p><button type="button" class="ad-cta ad-curlbtn">Play Pond Curling →</button>'
+    ] },
     // 30 November, PepeGochi day: PEPEGOCHI.EXE opens for everyone. A 90s toy commercial, with the frog's own art.
     { file: 'pepegochi.mpg', added: '2026-11-30', look: 'toy', kitsch: true, ms: 4800, title: 'PepeGochi: a frog of your own', ch: 'CH 98 · SATURDAY MORNING TOYS', icon: 'pep-logo', scenes: [
       adBurst('NEW!', 'b-tr', 'b-pink') + '<div class="ad-row">' + adGochi('pepegochi_egg_idle', 'ad-px-xl ad-wobble') + '<div><p class="ad-kick">Tired of frogs that never need you?</p><h3 class="ad-big">Meet your<br><em>PepeGochi!</em></h3><p class="ad-sub">A real frog egg on your PondOS desktop. One per Discord fren. It is waiting for you right now.</p></div></div>',
@@ -5764,6 +5773,7 @@
       var ghl = A.body.querySelector('.ad-ghlead'); if (ghl) ghl.addEventListener('click', function () { highScores('goldhook'); });
       var kgb = A.body.querySelector('.ad-kingbtn'); if (kgb) kgb.addEventListener('click', function () { pondKingApp(); });
       var lyb = A.body.querySelector('.ad-lilybtn'); if (lyb) lyb.addEventListener('click', function () { liliesApp(); });
+      var cub = A.body.querySelector('.ad-curlbtn'); if (cub) cub.addEventListener('click', function () { curlingApp(); });
       gzWire(A.body);
       var wl = A.body.querySelector('.ad-launch'); if (wl) { wl.innerHTML = launchText(); var wlt = setInterval(function () { if (!document.body.contains(wl)) clearInterval(wlt); else wl.innerHTML = launchText(); }, 1000); }
       liveFacts().then(function (items) { var txt = items.map(function (x) { return x[0] + ' ' + x[1]; }).join('  •  ') + '  •  '; A.body.querySelector('.ptv-run').textContent = txt + txt; });
