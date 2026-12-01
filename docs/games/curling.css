@@ -70,3 +70,54 @@
 .gadget .cards .card p { font-size: 12px; }
 .gadget .cu-new-row { margin-top: 4px; }
 .gadget .cu-new-row .go { width: 100%; }
+
+/* ---------- the dark look of the first prototype (owner, 1 Dec 2026): a dark grey window on a dark dotted desk,
+   light, readable fields; everything of a round (scoreboard, power, the pond, spin and Slide!) on one screen ---------- */
+@font-face { font-family: "Silkscreen"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/silkscreen-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Silkscreen"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/silkscreen-latin-700-normal.woff2) format("woff2"); }
+:root {
+  color-scheme: dark;
+  --chrome: #3b403d; --chrome-hi: #858b87; --chrome-lo: #2a2e2b; --chrome-dk: #0b0e0c; --chrome-face: #5d635f;
+  --pane: #e4e8df; --ink: #f1f5ef; --muted: #b9c4bb; --title: #9fe08f; --desk: #16201b;
+  --field-ink: #121a14; --f-led: "Silkscreen", var(--f-px);
+}
+html, body, .embed, .embed body { background: var(--desk) radial-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 14px 14px; }
+.embed .window { background: var(--chrome); padding: 3px 4px; }
+a { color: #9fd3ff; }
+/* light fields keep dark text */
+.cards, .feed, .top, .stat, .pane, input, .cu-meter, .cu-spinlbl, .posted, .rules, .statusbar > span { color: var(--field-ink); }
+.statusbar > span { background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-dk), inset -1px -1px 0 var(--chrome-hi); }
+.cards small, .feed time, .stat small, .top li.muted, .feed li.muted, .cards li.muted { color: #4a5a4e; }
+.tag { background: #d8ddd3; }
+.tag.win { color: #0a7a2a; } .tag.lose, .tag.turn { color: #b0170c; } .tag.wait, .tag.playing, .tag.open { color: #0c4a24; }
+.stat b { color: #0c4a24; }
+button:disabled { color: #8a918c; text-shadow: none; }
+button[aria-pressed="true"], .cu-spin button[aria-pressed="true"] { color: var(--field-ink); }
+.msg { color: #ff8a7a; }
+.cu-banner b { font-family: var(--f-led); font-size: 24px; font-weight: 700; color: #ffd36b; }
+.cu-banner.w b { color: #8ff07c; } .cu-banner.l b { color: #ff7a6a; }
+.cu-led, .cu-led .nm b, .cu-led .nm small, .cu-mid { font-family: var(--f-led); }
+.cu-side .pts, .cu-mid b { font-family: var(--f-led); font-weight: 700; }
+.cu-side .pts { font-size: 30px; }
+.cu-mid b { font-size: 18px; }
+
+/* the arena: no group box around it, the pond as big as the screen allows (--bw is set by curling.js) */
+#tab-game.panel { margin-top: 4px; padding: 0; border: 0; }
+#tab-game > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cu-led { margin: 0 0 4px; padding: 5px 8px; }
+.cu-hud { margin-bottom: 4px; }
+.cu-board, .cu-ctl, .cu-nick, .cu-say, #tab-game .msg, #g-actions { width: var(--bw, min(100%, calc(62vh * 400 / 640))); }
+.cu-ctl { margin-top: 6px; }
+.cu-say { margin-top: 6px; font-size: 12px; font-weight: 400; }
+.cu-say:empty, #tab-game .msg:empty { display: none; }
+.cu-nick { margin-top: 6px; }
+.pk-body { padding: 4px 2px; gap: 4px; }
+@media (max-width: 560px) {
+  .cu-board, .cu-ctl, .cu-nick, .cu-say, #tab-game .msg, #g-actions { width: var(--bw, 100%); }
+  .cu-ctl #shoot { flex: 0 0 auto; min-height: 40px; }
+  .cu-spin { flex: 1 1 0; }
+}
+
+.menubar button[aria-pressed="true"], .mini-tabs button[aria-selected="true"] { color: var(--ink); }
+.cards .card small, .cards .card p { color: var(--field-ink); }
+.cards .card small { color: #4a5a4e; }

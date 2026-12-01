@@ -9,7 +9,7 @@
   var COL = ['#6bdc5a', '#ffc23d'], DARK = ['#2f7a2a', '#a8700a'];
   var SPIN_NAME = { '-2': 'strong left', '-1': 'light left', '0': 'straight', '1': 'light right', '2': 'strong right' };
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var PXF = '"VT323", "Lucida Console", monospace';
+  var PXF = '"Silkscreen", "VT323", "Lucida Console", monospace';
 
   var me = null, busy = false;
   // ?gadget=1: the CURLING tab of the small POND DUELS window on the PondOS desktop: your matches that wait for
@@ -117,7 +117,7 @@
     LAUNCH.forEach(function (L) { circ(L[0] + 2, L[1] + 5, 22, 'rgba(0,0,0,.33)'); circ(L[0], L[1], 22, '#55625c'); circ(L[0], L[1], 18, '#76857f'); ctx.fillStyle = '#93a29b'; ctx.fillRect(L[0] - 12, L[1] - 12, 8, 4); });
   }
   function text(t, x, y, size, col) {
-    m2.font = size + 'px ' + PXF; m2.textAlign = 'center'; m2.lineWidth = Math.max(2, size / 6); m2.strokeStyle = '#000';
+    m2.font = '700 ' + size + 'px ' + PXF; m2.textAlign = 'center'; m2.lineWidth = Math.max(2, size / 6); m2.strokeStyle = '#000';
     m2.strokeText(t, x, y); m2.fillStyle = col; m2.fillText(t, x, y);
   }
 
@@ -136,19 +136,19 @@
     });
     m2.setTransform(1, 0, 0, 1, 0, 0); m2.imageSmoothingEnabled = false; m2.drawImage(off, 0, 0, 800, 1280);
     m2.setTransform(2, 0, 0, 2, 0, 0);
-    text('POND CURLING CUP', 200, 27, 17, '#ffd36b');
-    m2.font = '16px ' + PXF; m2.textAlign = 'center';
-    [['5', PAD.y + 5, '#ffffffdd'], ['3', PAD.y - 43, '#efe6c8'], ['1', PAD.y - 85, '#efe6c8']].forEach(function (t) { m2.fillStyle = t[2]; m2.fillText(t[0], PAD.x, t[1]); });
+    text('POND CURLING CUP', 200, 25, 10, '#ffd36b');
+    m2.font = '700 11px ' + PXF; m2.textAlign = 'center';
+    [['5', PAD.y + 4, '#ffffffdd'], ['3', PAD.y - 44, '#efe6c8'], ['1', PAD.y - 86, '#efe6c8']].forEach(function (t) { m2.fillStyle = t[2]; m2.fillText(t[0], PAD.x, t[1]); });
     G.frogs.forEach(function (f) { if (f.alive !== false) drawFrog(f.x, f.y, f.p, f.ang == null ? -Math.PI / 2 : f.ang + (f.rot || 0), 1); });
     if (G.mode === 'aim') { var L = LAUNCH[G.side]; drawFrog(L[0], L[1], G.side, G.aim ? Math.atan2(G.aim.vy, G.aim.vx) : -Math.PI / 2, 1); }
     if (G.mode === 'wait' && G.ghost) { var L2 = LAUNCH[G.side]; drawFrog(L2[0], L2[1], G.side, Math.atan2(G.ghost[1], G.ghost[0]), 0.5); }
-    if (best >= 0 && G.mode !== 'replay') { var b = G.frogs[best]; text('+2', b.x, b.y - FR - 6, 16, '#fff'); }
-    if (G.mode === 'aim' || G.mode === 'wait') text('YOU', LAUNCH[G.side][0], LAUNCH[G.side][1] + 42, 16, COL[G.side]);
+    if (best >= 0 && G.mode !== 'replay') { var b = G.frogs[best]; text('+2', b.x, b.y - FR - 6, 10, '#fff'); }
+    if (G.mode === 'aim' || G.mode === 'wait') text('YOU', LAUNCH[G.side][0], LAUNCH[G.side][1] + 40, 10, COL[G.side]);
     if (G.mode === 'aim' && G.aim) arrow(LAUNCH[G.side], G.aim, G.spin, COL[G.side]);
     if (G.mode === 'wait' && G.ghost) arrow(LAUNCH[G.side], { vx: G.ghost[0], vy: G.ghost[1], pow: S.dist(G.ghost[0], G.ghost[1]) / S.MAXV }, G.ghost[2], 'rgba(255,255,255,.55)');
     if (G.replay && G.replay.phase === 'count') {
       var n = Math.max(1, 3 - Math.floor((now - G.replay.t0) / 350));
-      text(String(n), W / 2, H / 2 + 100, 90, '#ffd36b');
+      text(String(n), W / 2, H / 2 + 100, 60, '#ffd36b');
     }
     if (G.mode !== 'idle') raf = requestAnimationFrame(draw);
   }
@@ -167,6 +167,18 @@
     return S.score(G.frogs.map(function (f) { return { p: f.p, x: f.x, y: f.y, alive: f.alive }; })).best;
   }
   function frogsOf(board) { return (board || []).map(function (b) { return { p: b[0], x: b[1], y: b[2], alive: true }; }); }
+
+  // the pond as big as the screen allows, with the scoreboard above and spin + Slide! below still in view.
+  // Inside a PondOS window the frame grows with the page, so the height comes from the PondOS screen itself.
+  function sizeBoard() {
+    var avail = window.innerHeight;
+    try { if (window.top !== window && window.top.innerHeight) avail = window.top.innerHeight - 140; } catch (e) {}
+    var box = document.querySelector('.cu-board'), wrap = box && box.parentNode; if (!wrap || !box.offsetParent) return;
+    var top = box.getBoundingClientRect().top + window.scrollY;   // scoreboard, power bar and menus above the pond
+    var w = Math.max(220, Math.min(wrap.clientWidth, (avail - top - 64) * 400 / 640));
+    document.documentElement.style.setProperty('--bw', Math.floor(w) + 'px');
+  }
+  window.addEventListener('resize', sizeBoard);
 
   // ---------- aiming: drag back from your frog like a slingshot ----------
   function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
@@ -226,7 +238,7 @@
 
   // ---------- a new challenge, or taking one ----------
   function enterArena(kind) {
-    G.kind = kind; show('game'); G.aim = null; G.spin = 0; G.ghost = null; G.replay = null;
+    G.kind = kind; show('game'); G.aim = null; setTimeout(sizeBoard, 0); G.spin = 0; G.ghost = null; G.replay = null;
     $('g-msg').textContent = ''; banner(null); actions([]);
   }
   function startCreate(rematch) {
@@ -581,7 +593,7 @@
   N.session().then(function (s) {
     me = N.me(s); who();
     if (me && me.name) nick.value = me.name;
-    if (document.fonts && document.fonts.load) document.fonts.load('16px VT323').then(kick, function () {});
+    if (document.fonts && document.fonts.load) document.fonts.load('700 10px Silkscreen').then(kick, function () {});
     if (GADGET) { show('open'); loadGadget(); return; }
     var q = new URLSearchParams(location.search), id = q.get('m'), waiting = me && taken();
     if (waiting) openById(waiting);
