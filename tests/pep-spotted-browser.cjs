@@ -41,7 +41,7 @@ const items = [
       await page.goto(origin + '/games/bulletin.html');
       const invite = page.locator('#tables li.invite');
       await invite.waitFor();
-      assert.equal(await invite.locator('button').count(), 5, 'one big button and four small ones');
+      assert.equal(await invite.locator('button').count(), 6, 'one big button and five small ones');
       const box = await page.locator('.tables-panel').boundingBox(), win = await page.locator('.window').boundingBox();
       assert.ok(box.x >= win.x && box.x + box.width <= win.x + win.width + 1, 'the invitation stays inside the window at ' + width + 'px');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll at ' + width + 'px');
