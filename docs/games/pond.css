@@ -297,3 +297,38 @@ details.panel { padding-top: 12px; }
 
 /* Pond King: the advice after taking the throne */
 #result p.tip { background: #ffffe1; border: 1px solid #000; padding: 4px 6px; margin: 6px 0; font-size: 12px; text-align: left; }
+
+
+/* ---------- dark windows: the same greens as PondOS (owner, 1 Dec 2026) ----------
+   pond-net.js puts .pond-dark on <html> when PondOS runs dark (Start > Light / dark windows, or the system).
+   Dark green-grey windows, light green headings, pond-green title bars; every field, list and note stays a LIGHT
+   island with dark text, so nothing is dark-on-dark. */
+:root.pond-dark {
+  color-scheme: dark;
+  --chrome: #2a302b; --chrome-hi: #55605a; --chrome-lo: #161a17; --chrome-dk: #000000; --chrome-face: #3c443e;
+  --pane: #e8efe3; --ink: #eef6e8; --muted: #a9bbab; --title: #b6eba9; --sel: #3d8a57; --desk: #0d1a13;
+  --win: #8ff07c; --lose: #ff8a7a; --gold-deep: #f6c565;
+  --raised: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-face), inset -2px -2px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-hi);
+  --sunken: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk), inset -1px -1px 0 var(--chrome-hi), inset -2px -2px 0 var(--chrome-face);
+  --dither: repeating-conic-gradient(var(--chrome) 0 25%, var(--chrome-face) 0 50%) 0 0 / 2px 2px;
+}
+.pond-dark, .pond-dark body, .pond-dark.embed, .pond-dark.embed body { background: var(--desk) radial-gradient(rgba(182, 235, 169, .05) 1px, transparent 1px) 0 0 / 14px 14px; }
+.pond-dark .titlebar { background: linear-gradient(90deg, #1f7a40, #4fb36d); }
+.pond-dark a { color: #9fe0ff; }
+.pond-dark button:disabled { color: #7d877f; text-shadow: none; }
+.pond-dark :focus-visible { outline-color: #fff; }
+.pond-dark .site-bar a, .pond-dark .site-bar > span { color: var(--ink); }
+/* the light islands: fields, lists, notes, counters. Inside them the classic light 98 tokens come back. */
+.pond-dark :is(input, .pane, .stat, .slot, .fight, .top, .feed, .stamp, .nick-hint, .share-row.brag, .signin, .jar, .vsrow, .cards,
+  .note, .news, .king-face, .tables, .posted, .ttl-bar, .ly-ready, .statusbar > span, .cu-meter, .cu-spinlbl, #result p.tip) {
+  --chrome: #c3c3bd; --chrome-hi: #ffffff; --chrome-lo: #808080; --chrome-dk: #0a0a0a; --chrome-face: #dfdfdf;
+  --pane: #ffffff; --ink: #000000; --muted: #4a4a4a; --title: #0c4a24; --win: #0a7a2a; --lose: #b0170c; --gold-deep: #6b4a00;
+  --raised: inset -1px -1px 0 #0a0a0a, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #ffffff;
+  --sunken: inset 1px 1px 0 #808080, inset 2px 2px 0 #0a0a0a, inset -1px -1px 0 #ffffff, inset -2px -2px 0 #dfdfdf;
+  --dither: repeating-conic-gradient(#c3c3bd 0 25%, #ffffff 0 50%) 0 0 / 2px 2px;
+  color: var(--ink);
+}
+.pond-dark .statusbar > span { background: var(--pane); }
+.pond-dark .signin { background: #fffbd8; }
+.pond-dark .cu-spin button[aria-pressed="true"], .pond-dark .ly-presets button[aria-pressed="true"] { color: #000; }
+.pond-dark .scoreboard [role="tabpanel"] { background: transparent; }
