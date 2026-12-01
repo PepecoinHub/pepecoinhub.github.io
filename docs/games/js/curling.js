@@ -318,6 +318,7 @@
   // the match as it stands now
   function settle(m) {
     G.replay = null; G.frogs = frogsOf(m.board); G.ghost = null; banner(null);
+    if (m.status === 'playing' || m.status === 'open') watch(m);
     var other = G.side === 0 ? (m.opponent || m.invitee) : m.creator, tagYou = G.side === 0 ? ['you', ''] : ['', 'you'];
     if (m.status === 'playing' && m.your_turn) {
       G.kind = 'shoot'; G.mode = 'aim'; G.aim = null; G.spin = 0;
@@ -377,9 +378,15 @@
     hud();
   }
   // waiting: look again now and then (and when the window comes back)
+  // while a match of yours is on screen: every 10 seconds a look at the server. Waiting, that brings the other
+  // frog's shot almost live; aiming or watching, it only tells the server you are here (no notification then).
   function watch(m) {
     if (G.poll) clearInterval(G.poll);
-    G.poll = setInterval(function () { refresh(m.id); }, 45000);
+    G.poll = setInterval(function () {
+      if (document.hidden || !G.m || G.m.id !== m.id) return;
+      if (G.mode === 'wait') refresh(m.id);
+      else if (G.mode === 'aim' || G.mode === 'replay' || G.mode === 'final') N.rpc('gry_curl_seen', { p_id: m.id, p_round: G.m.seen || 0 }).catch(function () {});
+    }, 10000);
   }
   function refresh(id) {
     if (G.mode !== 'wait' || !G.m || G.m.id !== id) return;
