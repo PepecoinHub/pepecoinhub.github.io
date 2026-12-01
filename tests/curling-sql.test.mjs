@@ -51,6 +51,8 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     const my = who => call(who, 'select public.gry_curl_my() as v');
     const open = who => call(who, 'select public.gry_curl_open(30) as v');
     const pushes = async () => (await db.query('select * from games.push_test')).rows;
+    // nobody has the match on screen (a player who does gets no notification: see step 6b)
+    const idle = () => db.query("update games.curl_seen set active_at = now() - interval '5 minutes'");
 
     // ---------- 2. closed doors ----------
     await assert.rejects(call(null, 'select public.gry_curl_create(0, -5, 0) as v'), /permission denied/);
@@ -83,6 +85,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
 
     // ---------- 5. B accepts: round 1 is played at once ----------
     const b1 = aim(1, 200, 215, 0.58, -1);
+    await idle();
     const acc = await accept(B, id, b1, 'Tadpole');
     assert.equal(acc.ok, true);
     let mb = acc.match;
@@ -100,6 +103,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
 
     // ---------- 6. round 2: A shoots, B cannot see where ----------
     const a2 = aim(0, 180, 230, 0.6, 0);
+    await idle();
     const s2 = await shoot(A, id, 2, a2);
     assert.equal(s2.ok, true); assert.equal(s2.match.round, 2); assert.equal(s2.match.your_turn, false);
     mb = (await match(B, id)).match;
@@ -113,13 +117,16 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     p = await pushes(); assert.equal(p.length, 2); assert.equal(p[1].to_user, B.user); assert.match(p[1].title, /your turn/);
 
     const b2 = aim(1, 220, 200, 0.62, 2);
+    await idle();
     mb = (await shoot(B, id, 2, b2)).match;
     assert.equal(mb.round, 3); assert.equal(mb.rounds.length, 2);
     const js2 = S.run(js1.board, [a2, b2]);
     assert.deepEqual(mb.rounds[1].start, js1.board); assert.deepEqual(mb.rounds[1].end, js2.board);
     p = await pushes(); assert.equal(p[2].to_user, A.user, 'the frog who shot first hears that the round is in');
 
-    // ---------- 7. round 3, both at the same moment on two connections ----------
+    // ---------- 6b + 7. both frogs have the match on screen and shoot round 3 at the same moment ----------
+    await match(A, id); await match(B, id);
+    const before = (await pushes()).length;
     const db2 = await connect(); const call2 = caller(db2);
     const a3 = aim(0, 200, 215, 0.55, 0), b3 = aim(1, 200, 215, 0.55, 0);
     const [x3, y3] = await Promise.all([
@@ -127,6 +134,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
       call2(B, 'select public.gry_curl_shoot($1, 3, $2, $3, $4) as v', [id, ...b3])]);
     await db2.end();
     assert.equal(x3.ok && y3.ok, true);
+    assert.equal((await pushes()).length, before, 'a frog with the match open is not buzzed');
     const fin = (await match(A, id)).match;
     assert.equal(fin.status, 'completed'); assert.equal(fin.rounds.length, 3);
     const js3 = S.run(js2.board, [a3, b3]);
