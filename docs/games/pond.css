@@ -332,3 +332,4 @@ details.panel { padding-top: 12px; }
 .pond-dark .signin { background: #fffbd8; }
 .pond-dark .cu-spin button[aria-pressed="true"], .pond-dark .ly-presets button[aria-pressed="true"] { color: #000; }
 .pond-dark .scoreboard [role="tabpanel"] { background: transparent; }
+.share-row button:not(.go) { min-height: 28px; padding: 4px 12px; font-size: 12px; }

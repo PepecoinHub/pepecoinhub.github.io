@@ -357,7 +357,10 @@
         { label: 'Replay the match', go: function () { replayAll(m); } }];
       var pass = G.side === 0 ? m.opponent_passport : m.creator_passport;
       if (pass) acts.push({ label: other + '’s Passport', go: function () { N.open('passport', pass); } });
-      if (m.outcome === 'win') acts.push({ node: N.shareRow({ text: 'I just beat ' + other + ' ' + mine + ':' + theirs + ' at POND CURLING, down in the Pepecoin arcade. Who is next? 🐸🥌', url: N.SITE + '#curling' }, 'Share your win') });
+      var brag = m.outcome === 'win' ? 'I just beat ' + other + ' ' + mine + ':' + theirs + ' at POND CURLING, down in the Pepecoin arcade. Who is next? 🐸🥌'
+        : m.outcome === 'lose' ? other + ' just beat me ' + theirs + ':' + mine + ' at POND CURLING in the Pepecoin arcade. Rematch is on. Who slides for me? 🐸🥌'
+          : mine + ':' + theirs + ' draw with ' + other + ' at POND CURLING in the Pepecoin arcade. Nobody blinked. Your turn? 🐸🥌';
+      acts.push({ node: N.shareRow({ text: brag, url: N.SITE + '#curling' }, m.outcome === 'win' ? 'Share your win' : 'Share') });
       actions(acts);
     } else {
       G.mode = 'final'; led(G.names, m.score, m.round, -1);
@@ -489,6 +492,9 @@
         li.appendChild(t);
         var acts = mk('div', 'acts');
         if (c.mine) {
+          var sh = mk('button', 'small', 'Copy link'); sh.type = 'button';
+          sh.addEventListener('click', function () { N.copy('Take my POND CURLING challenge in the Pepecoin arcade 🐸🥌 ' + N.SITE + '#curling=' + c.id).then(function () { sh.textContent = 'Copied ✓'; setTimeout(function () { sh.textContent = 'Copy link'; }, 2000); }, function () {}); });
+          acts.appendChild(sh);
           var cx = mk('button', null, 'Cancel'); cx.type = 'button'; cx.addEventListener('click', function () { cancel(c.id); }); acts.appendChild(cx);
         } else {
           var ac = mk('button', 'go', 'Play now'); ac.type = 'button'; ac.setAttribute('aria-label', 'Take the challenge from ' + c.creator);
