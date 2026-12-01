@@ -95,6 +95,8 @@ create table if not exists games.curl_seen (
 );
 alter table games.curl_seen enable row level security;
 revoke all on games.curl_seen from public, anon, authenticated;
+-- when the frog last had this match open (the page checks in every few seconds while it is on screen)
+alter table games.curl_seen add column if not exists active_at timestamptz;
 
 -- a submitted shot can never change (on top of the missing grants)
 create or replace function games.curl_shots_frozen() returns trigger language plpgsql set search_path = '' as $$
@@ -286,11 +288,21 @@ language sql stable security definer set search_path = '' as $$
     from (select 1) one left join games.curl_stats s on s.user_id = u
 $$;
 
--- a notification, when update_push.sql is installed (otherwise nothing happens)
+-- the frog has this match open right now (called by every request a player makes about the match)
+create or replace function games.curl_here(p_id uuid, p_user uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into games.curl_seen as s (match_id, player, round, active_at) values (p_id, p_user, 0, now())
+  on conflict (match_id, player) do update set active_at = now();
+$$;
+
+-- a notification, when update_push.sql is installed (otherwise nothing happens). A frog who has the match on
+-- screen right now (checked in within 45 seconds) gets none: they see it happen, and a phone buzzing during
+-- a live game is what makes Chrome call the site spam.
 create or replace function games.curl_push(p_to uuid, p_title text, p_body text, p_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if p_to is null or to_regprocedure('games.push_enqueue(text,uuid,uuid,text,text,text,text)') is null then return; end if;
+  if exists (select 1 from games.curl_seen where match_id = p_id and player = p_to and active_at > now() - interval '45 seconds') then return; end if;
   perform games.push_enqueue('challenge_mine', p_to, null, p_title, p_body, '/meme/#curling=' || p_id, 'curl-' || p_id);
 exception when others then null;   -- a notification must never break a match
 end $$;
@@ -418,6 +430,7 @@ begin
   insert into games.curl_matches (creator, creator_nick, creator_ip, invitee, invitee_nick, rematch_of)
   values (u, nm ->> 'nick', ip, inv, inv_nick, p_rematch_of) returning * into m;
   insert into games.curl_shots (match_id, round, player, vx, vy, spin) values (m.id, 1, u, p_vx, p_vy, p_spin);
+  perform games.curl_here(m.id, u);
   if inv is not null then
     perform games.curl_push(inv, 'Pond Curling: rematch!', (nm ->> 'nick') || ' wants a rematch. Your shot.', m.id);
   end if;
@@ -446,6 +459,7 @@ begin
 
   update games.curl_matches set opponent = u, opponent_nick = nm ->> 'nick', status = 'playing' where id = m.id;
   insert into games.curl_shots (match_id, round, player, vx, vy, spin) values (m.id, 1, u, p_vx, p_vy, p_spin);
+  perform games.curl_here(m.id, u);
   perform games.curl_play(m.id, u);
   select * into m from games.curl_matches where id = p_id;
   return jsonb_build_object('ok', true, 'match', games.curl_view(m, u));
@@ -467,6 +481,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'already', 'match', games.curl_view(m, u)); end if;
 
   insert into games.curl_shots (match_id, round, player, vx, vy, spin) values (m.id, m.round, u, p_vx, p_vy, p_spin);
+  perform games.curl_here(m.id, u);
   other := case when m.creator = u then m.opponent else m.creator end;
   if exists (select 1 from games.curl_shots where match_id = m.id and round = m.round and player = other) then
     perform games.curl_play(m.id, u);
@@ -485,8 +500,8 @@ declare u uuid := auth.uid(); m games.curl_matches;
 begin
   select * into m from games.curl_matches where id = p_id;
   if u is null or m.id is null or u not in (m.creator, coalesce(m.opponent, m.creator)) or p_round is null then return false; end if;
-  insert into games.curl_seen as s (match_id, player, round) values (m.id, u, least(greatest(p_round, 0), 3))
-  on conflict (match_id, player) do update set round = greatest(s.round, excluded.round);
+  insert into games.curl_seen as s (match_id, player, round, active_at) values (m.id, u, least(greatest(p_round, 0), 3), now())
+  on conflict (match_id, player) do update set round = greatest(s.round, excluded.round), active_at = now();
   return true;
 end $$;
 
@@ -513,7 +528,10 @@ begin
   perform games.curl_expire();
   select * into m from games.curl_matches where id = p_id;
   if m.id is null then return jsonb_build_object('ok', false, 'error', 'missing'); end if;
-  if u is not null and u in (m.creator, m.opponent) then return jsonb_build_object('ok', true, 'match', games.curl_view(m, u)); end if;
+  if u is not null and u in (m.creator, m.opponent) then
+    perform games.curl_here(m.id, u);
+    return jsonb_build_object('ok', true, 'match', games.curl_view(m, u));
+  end if;
   return jsonb_build_object('ok', true, 'match', games.curl_public(m, u));
 end $$;
 
@@ -557,7 +575,8 @@ $$;
 revoke all on function games.curl_shots_frozen(), games.curl_check(double precision, double precision, int),
   games.curl_sim(jsonb, jsonb), games.curl_public(games.curl_matches, uuid), games.curl_view(games.curl_matches, uuid),
   games.curl_stat_add(uuid, text, text), games.curl_stat(uuid), games.curl_push(uuid, text, text, uuid),
-  games.curl_finish(uuid, text, boolean, uuid), games.curl_expire(), games.curl_play(uuid, uuid) from public, anon, authenticated;
+  games.curl_finish(uuid, text, boolean, uuid), games.curl_expire(), games.curl_play(uuid, uuid),
+  games.curl_here(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.gry_curl_create(double precision, double precision, int, text, uuid),
   public.gry_curl_accept(uuid, double precision, double precision, int, text),
   public.gry_curl_shoot(uuid, int, double precision, double precision, int), public.gry_curl_seen(uuid, int),
