@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>POND CURLING: slide a frog, three rounds, one fren | Pepecoin Hub</title>
+<meta name="description" content="Curling on a frog pond for two frens who never have to be online together. Aim in secret, both frogs slide at once, three rounds.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://pepecoinhub.com/games/curling.html"><link rel="icon" href="img/curling.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pond.css?v=20261115pattern"><link rel="stylesheet" href="lilies.css?v=20261129fit"><link rel="stylesheet" href="curling.css?v=20261201a">
+<script src="js/config.js"></script><script src="js/pond-net.js?v=20261201curl" defer></script>
+<script src="js/curling-sim.js?v=20261201a" defer></script><script src="js/curling.js?v=20261201a" defer></script>
+</head><body>
+<header class="site-bar"><a href="../meme/">← Pepecoin Hub</a><span>FREN SOFTWARE · POND CURLING CUP</span><a href="bulletin.html">Pond Bulletin ↗</a></header>
+<main class="desk">
+<section class="window" aria-labelledby="cu-title">
+  <div class="titlebar"><span><img src="img/curling.svg" alt="" width="16" height="16"> <b id="cu-title">POND CURLING.EXE</b></span><a href="../meme/" title="Back to PondOS" aria-label="Back to PondOS">×</a></div>
+  <nav class="menubar" aria-label="Pond Curling">
+    <button type="button" data-tab="open" aria-pressed="true">Open Challenges</button>
+    <button type="button" data-tab="create" aria-pressed="false">New Challenge</button>
+    <button type="button" data-tab="mine" aria-pressed="false">My Matches <b class="cu-dot" id="turn-n" hidden></b></button>
+    <button type="button" data-tab="help" aria-pressed="false">How to Play</button>
+  </nav>
+  <div class="pk-body">
+    <div class="panel signin" id="signin" hidden>
+      <h2>Log on to slide</h2>
+      <p class="muted">Every frog needs a pilot. Log on once with Discord or as a guest, and your matches follow you. A challenge you picked opens right after.</p>
+      <button type="button" class="go" id="logon">Log On to the Pond</button>
+    </div>
+
+    <!-- open challenges -->
+    <section class="panel" id="tab-open">
+      <h2>Open challenges</h2>
+      <p class="muted">Each one already has a secret first shot. Take it: aim your frog, both slide at once, round 1 is played right away. Rounds 2 and 3 whenever you both have time.</p>
+      <ul class="cards" id="open-list"><li class="muted">Asking the pond…</li></ul>
+      <div class="row cu-new-row"><button type="button" class="go" id="open-new">Leave a challenge for a fren</button></div>
+    </section>
+    <section class="panel scoreboard" id="leaders" aria-label="Curling hall">
+      <div class="mini-tabs" role="tablist" data-store="cu-board">
+        <button type="button" role="tab" data-pane="pane-wins" aria-selected="true">Most wins</button>
+        <button type="button" role="tab" data-pane="pane-streak" aria-selected="false">Win streaks</button>
+      </div>
+      <div id="pane-wins" role="tabpanel"><p class="pane-h">Pond Curling Cup: most matches won</p><ol class="top" id="lead-wins"><li class="muted">…</li></ol></div>
+      <div id="pane-streak" role="tabpanel" hidden><p class="pane-h">Pond Curling Cup: longest win streaks</p><ol class="top" id="lead-streak"><li class="muted">…</li></ol></div>
+    </section>
+
+    <!-- the arena: aim, replays, waiting and the final whistle -->
+    <section class="panel cu-arena" id="tab-game" hidden>
+      <h2 id="g-title">Pond Curling</h2>
+      <div class="cu-led" aria-live="polite">
+        <div class="cu-side s0" id="led0"><span class="chip"></span><span class="nm"><b id="n0">–</b><small id="t0"></small></span><b class="pts" id="p0">0</b></div>
+        <div class="cu-mid"><small>round</small><b id="g-round">1/3</b></div>
+        <div class="cu-side s1" id="led1"><span class="chip"></span><span class="nm"><b id="n1">–</b><small id="t1"></small></span><b class="pts" id="p1">0</b></div>
+      </div>
+      <div class="cu-hud" id="hud">
+        <span>Power</span><div class="cu-meter"><i id="pw"></i></div><span class="cu-spinlbl" id="spl">straight</span>
+      </div>
+      <div class="cu-board"><canvas id="cv" width="800" height="1280" aria-label="The pond: lily pad target, frogs and both launch stones"></canvas>
+        <div class="cu-banner" id="banner" hidden><b id="ban-t"></b><small id="ban-s"></small></div>
+      </div>
+      <div class="cu-ctl" id="ctl">
+        <div class="cu-spin" role="group" aria-label="Spin">
+          <button type="button" data-s="-2" aria-label="Strong spin left">↺↺</button><button type="button" data-s="-1" aria-label="Light spin left">↺</button><button type="button" data-s="0" aria-label="No spin" aria-pressed="true">●</button><button type="button" data-s="1" aria-label="Light spin right">↻</button><button type="button" data-s="2" aria-label="Strong spin right">↻↻</button>
+        </div>
+        <button type="button" class="go big-go" id="shoot" disabled>Slide!</button>
+      </div>
+      <div class="row submit-row cu-nick" id="nick-row" hidden>
+        <label for="nick">Your name</label><input id="nick" maxlength="20" autocomplete="nickname" spellcheck="false">
+      </div>
+      <p class="nick-hint" id="nick-hint" hidden>Name: 2 to 20 letters, digits, spaces or _ . - (no emoji).</p>
+      <p class="cu-say" id="say" role="status"></p>
+      <p class="msg" id="g-msg" role="alert"></p>
+      <div class="row" id="g-actions"></div>
+    </section>
+
+    <!-- my matches -->
+    <section class="panel" id="tab-mine" hidden>
+      <h2>My matches</h2>
+      <div class="posted" id="posted" hidden></div>
+      <div class="stats row5 ly-record">
+        <div class="stat"><b id="st-wins">0</b><small>wins</small></div>
+        <div class="stat"><b id="st-losses">0</b><small>losses</small></div>
+        <div class="stat"><b id="st-draws">0</b><small>draws</small></div>
+        <div class="stat" id="st-streak-box"><b id="st-streak">0</b><small>streak now</small></div>
+        <div class="stat"><b id="st-best">0</b><small>best streak</small></div>
+      </div>
+      <ul class="feed cu-feed" id="mine-list"><li class="muted">…</li></ul>
+    </section>
+
+    <section class="panel" id="tab-help" hidden>
+      <h2>How to play</h2>
+      <ul class="howto">
+        <li>A match has <b>3 rounds</b>. In each round you slide one frog at the lily pad. So does your fren, at the same moment.</li>
+        <li><b>Aim in secret:</b> drag back from your frog like a slingshot and let go. The longer the pull, the faster the slide. Nobody sees your shot until both frogs are in.</li>
+        <li><b>Spin</b> (↺ ↻) bends the slide, most at the end. Use it to curl around a frog in the way. A bump takes most of the spin away.</li>
+        <li>Frogs from earlier rounds stay on the water. Knock theirs away, guard yours, or bump yours into the middle.</li>
+        <li><b>Points after round 3:</b> pink middle 5, inner ring 3, the rest of the lily 1, the frog closest to the middle +2. A frog pushed onto the docks or off the pond is out.</li>
+        <li>No need to be online together. Shoot, close the window, and come back later: you first watch both frogs slide, then aim the next round.</li>
+        <li>An open challenge waits 48 hours. After that every round has 48 hours too: a frog who doesn’t shoot in time loses by walkover. No stakes, no PEP, only glory.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="statusbar"><span id="status">Connecting to the pond…</span><span id="who">not logged on</span></div>
+</section>
+<footer>Made for frens. <a href="privacy.html">Privacy</a> · <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/issues">Report a bug</a></footer>
+</main>
+</body></html>
