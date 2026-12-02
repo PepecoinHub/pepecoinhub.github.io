@@ -821,7 +821,7 @@ footer.foot a { color: #edf3e3; }
 .pondos header.top { height: 40px; }
 .pondos body { padding-bottom: 40px; }
 .pondos .start { height: 30px; font: 700 13px/1 var(--f-chrome); color: #000; }
-:root.pondos[data-theme="dark"] .pondos .start, :root.pondos[data-theme="dark"] .pondos .task { color: var(--ink); }
+:root.pondos[data-theme="dark"] .start, :root.pondos[data-theme="dark"] .pondos .task { color: var(--ink); }
 .pondos .task { height: 30px; font: 400 12px/1 var(--f-chrome); }
 .pondos .tray { height: 30px; border: 0; box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); font: 400 11px/1 var(--f-chrome); }
 .win-host.is-max { inset: 0 0 40px 0; }
@@ -2696,6 +2696,9 @@ footer.foot a { color: #edf3e3; }
 /* the Gazette is a paper page in both themes; in dark mode its grey buttons kept the dark paper ink: unreadable */
 @media (prefers-color-scheme: dark) { :root.pondos:not([data-theme="light"]) .gazette .app-btn:not(.go) { color: #f2f5ee; } }
 :root.pondos[data-theme="dark"] .gazette .app-btn:not(.go) { color: #f2f5ee; }
+/* dark mode, every window (Lily on Discord, 2 Dec 2026; owner chose light grey): grey buttons had black text on dark grey */
+@media (prefers-color-scheme: dark) { :root.pondos:not([data-theme="light"]) .app-btn:not(.go), :root.pondos:not([data-theme="light"]) .start { color: #cfd6cc; } }
+:root.pondos[data-theme="dark"] .app-btn:not(.go), :root.pondos[data-theme="dark"] .start { color: #cfd6cc; }
 /* the share row at the end of every Gazette issue */
 .gazette .gz-share { border-top: 2px dashed #b8b29a; }
 .gazette .gz-share .app-row { flex-wrap: wrap; }
