@@ -2061,7 +2061,7 @@
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
       var tips = null, alive = true, last = null, busy = false;
       var discord = function () { var s = anySession(); return !!(s && s.user && !s.user.is_anonymous); };
-      import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261202spot').then(function (m) {
         if (!alive) return;
         tips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: true,
           notify: function (t) { msg.textContent = t; } });
@@ -2107,10 +2107,19 @@
         }
         if (x.raids || live) { var rc = el('small', { class: 'sp-raids' }); rc.textContent = x.raids ? '⚔️ ' + x.raids + (x.raids === 1 ? ' fren raided' : ' frens raided') : 'Be the first raider'; side.appendChild(rc); }
         if (live) li.classList.add('is-live');
-        // a guest's find: their own PEP address, copied into any wallet (Haze tips need a Discord account)
+        // a guest's find: their own PEP address. Click it (or 💚 Tip with Haze) to tip through Haze from a linked
+        // wallet (gry_haze_tip_spotted, owner 2 Dec 2026), or Copy it into any other wallet.
         if (x.guest && x.tip_address) {
-          var ad = el('p', { class: 'sp-addr-t' }), code = el('code'); code.textContent = x.tip_address;
+          var ad = el('p', { class: 'sp-addr-t' });
+          var canHaze = !x.mine && x.status === 'live' && /^P[1-9A-HJ-NP-Za-km-z]{33}$/.test(x.tip_address);
+          var hz = function () {
+            if (!tips) { msg.textContent = 'Haze tips are still loading. Try again in a second, or Copy the address.'; return; }
+            tips.tipSpot(+x.id, x.nick);
+          };
+          var code = el(canHaze ? 'button' : 'code', canHaze ? { type: 'button', class: 'sp-addr-btn', title: 'Tip ' + x.nick + ' with Haze' } : {});
+          code.textContent = x.tip_address; if (canHaze) code.addEventListener('click', hz);
           ad.appendChild(document.createTextNode('💚 Tip ' + x.nick + ': ')); ad.appendChild(code);
+          if (canHaze) ad.appendChild(act('💚 Tip with Haze', 'sp-mini sp-hztip', hz, 'Send PEP to this address from your linked Haze wallet'));
           var cp = act('Copy', 'sp-mini sp-copy', function () {
             var done = function () { cp.textContent = 'Copied ✓'; setTimeout(function () { cp.textContent = 'Copy'; }, 1600); };
             if (navigator.clipboard) navigator.clipboard.writeText(x.tip_address).then(done, function () { msg.textContent = x.tip_address; });
@@ -5923,7 +5932,7 @@
   var postTips = null;
   function frogPost(userId, nick) {
     if (!GOCHI) return;
-    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
+    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261202spot').then(function (m) {
       return m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
         notify: function (text) {
           rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',
@@ -6201,7 +6210,7 @@
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261202spot').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
