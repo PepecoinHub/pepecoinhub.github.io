@@ -2768,6 +2768,9 @@ footer.foot a { color: #edf3e3; }
 .drop-foot { font-size: 11px; color: #444; }
 .drop-foot a, .lan-drop a { color: #0a3d91; }
 .drop-msg:empty { display: none; }
+.drop-pm { margin: 4px 0; }
+.drop-pm-bar { height: 8px; border: 1px solid #7a7a7a; background: #fff; overflow: hidden; }
+.drop-pm-bar i { display: block; height: 100%; background: repeating-linear-gradient(135deg, #c62828 0 6px, #fff 6px 12px); }
 .drop-msg.bad, .lan-drop .bad { color: #a60000; }
 .drop-host { border-top: 1px dashed #c9a227; margin-top: 4px; padding-top: 4px; }
 .drop-set { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 6px; }
