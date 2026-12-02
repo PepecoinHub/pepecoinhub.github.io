@@ -336,6 +336,9 @@
     aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
     smMain.appendChild(aboutItem);
     smMain.appendChild(findItem);
+    var welItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
+    welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
+    smMain.appendChild(welItem);
     smMain.appendChild(sd);
     nav.appendChild(el('div', { class: 'sm-band', 'aria-hidden': 'true' }, '<span>Pond<b>OS</b> 1.0</span>'));
     nav.appendChild(smMain);
@@ -6042,9 +6045,16 @@
   }
   function pepDrop(box, ctx) {
     var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false;
+    // Pepmas counter (update_pepmas_stats.sql): PEP sent so far and frens, through 1 January 2027; hidden if it cannot be read
+    var pm = null, PM_END = Date.UTC(2027, 0, 2);
+    var loadPm = function () {
+      if (Date.now() > PM_END) return;
+      chatRpc('gry_pepmas_stats').then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
+    };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {
       clearTimeout(timer);
+      loadPm();
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, document.hidden ? 180000 : st && st.drop ? 45000 : 120000); });
     };
@@ -6080,6 +6090,11 @@
         h = '<p class="drop-head"><b>🪂 PEP Drop</b></p><p class="drop-line">No drop right now. The host starts them from time to time: keep an eye on the chat.</p>';
       } else {
         h = '<p class="drop-head"><b>🪂 PEP Drop</b> (off)</p><p class="drop-line">Only you see this, host. Turn drops on below.</p>';
+      }
+      if (pm && Number(pm.total) > 0) {
+        var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
+        h += '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
+          '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div></div>';
       }
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html">No wallet? Get one</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
@@ -6870,6 +6885,127 @@
   }
   function notifyApp() { withNotify(function (N, env) { N.open(env); }).catch(function () { balloon('Notifications', 'Could not open Notifications right now.', 'alarm-still'); }); }
   // a tap on a notification: open the right window (LAN Party, a Gazette issue, a challenge, the Pond King)
+  // ---------- Welcome: the Windows 95 style "Welcome" dialog for someone new (owner, 2026-12-02) ----------
+  // Opens by itself once, on the first visit to the desktop (not when a link opens something, not for frens who were
+  // here before: any PondOS setting in this browser counts). The tick at the bottom brings it back on every visit.
+  // Start ▸ Welcome opens it any time. Buttons: today's free PEP (in December the Pepmas drop), a game, what PEP is,
+  // and WELCOME.TXT, the map of the desktop. "Next tip" answers the questions people ask in the chat.
+  var WEL_KEY = 'pondos-welcome';
+  var WEL_TIPS = [
+    'Pepecoin (PEP) has its own blockchain. It is not the PEPE token on Ethereum, and it is not any of the 30+ other Pepe tokens.',
+    'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
+    'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
+    'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
+    'Lost? Start ▸ Find… finds every game, page and tool in the pond.',
+    'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
+    'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
+    'Right-click the wallpaper. We will say no more.',
+    'Icons open with a double-click, like it is 1998. On a phone, one tap is enough.'
+  ];
+  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+  function welcomeApp(plain) {
+    if (PEPMAS_ON && !plain) return pepmasApp();
+    var pepmas = PEPMAS_ON;
+    var tip = Math.floor(Math.random() * WEL_TIPS.length), again = false;
+    try { again = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, again ? 'always' : 'seen'); } catch (e) {}
+    return openApp('welcome', 'Welcome', 'pep-logo', function (A) {
+      A.body.innerHTML = '<div class="wel">' +
+        '<div class="wel-top"><img src="img/gm-041.webp" alt="Pepe waving hello" width="96" height="64"><p class="wel-h">Welcome to <b>Pond</b>OS<sup>98</sup></p></div>' +
+        '<p class="wel-lede">A retro desktop where Pepecoin (PEP) frens hang out, play and chat. Everything here is free, no sign-up. Where to, fren?</p>' +
+        '<div class="wel-mid"><div class="wel-tip"><p class="wel-tip-h">💡 Did you know…</p><p class="wel-tip-t" aria-live="polite"></p></div>' +
+        '<div class="wel-btns">' +
+          (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
+          '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
+          '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
+          '<button type="button" class="app-btn" data-w="txt">📄 WELCOME.TXT<small>what is where</small></button>' +
+          '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
+          '<button type="button" class="app-btn" data-w="x">Close</button>' +
+        '</div></div>' +
+        '<label class="wel-again"><input type="checkbox"' + (again ? ' checked' : '') + '> Show this Welcome window every time I visit</label></div>';
+      var t = A.body.querySelector('.wel-tip-t');
+      var showTip = function () { t.textContent = WEL_TIPS[tip % WEL_TIPS.length]; };
+      showTip();
+      A.body.querySelector('.wel-again input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
+      A.body.querySelector('.wel-btns').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-w]'); if (!b) return;
+        var w = b.getAttribute('data-w');
+        if (w === 'tip') { tip++; showTip(); return; }
+        if (w === 'txt') { welcomeTxt(); return; }
+        A.close();
+        if (w === 'drop' || w === 'lan') lanParty();
+        else if (w === 'play') wheresPepe();
+        else if (w === 'pep') location.href = 'which-pepecoin.html';
+      });
+    }, 560);
+  }
+  // ---------- PEPMAS.EXE: the welcome window during Pepmas (the scene itself: /pepmas/scene.js, shared with /pepmas) ----------
+  var pmSceneP = null;
+  function loadPepmasScene() {
+    if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
+    if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261202s2'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261202s2'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+    });
+    return pmSceneP;
+  }
+  function pepmasApp() {
+    try { localStorage.setItem('pondos-pepmas26', '1'); } catch (e) {}
+    var again = false; try { again = localStorage.getItem(WEL_KEY) === 'always'; } catch (e) {}
+    return openApp('welcome', 'PEPMAS.EXE', 'pep-logo', function (A) {
+      A.host.classList.add('pmx-win');
+      A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">❄ Warming up the cocoa…</p></div><div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
+        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="txt">📄 WELCOME.TXT</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
+      loadPepmasScene().then(function (P) {
+        if (!A.host.isConnected) return;
+        var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
+        A.stop = m.stop;
+        chatRpc('gry_pepmas_stats').then(function (d) { m.stats(d); }, function () {});
+      }, function () { A.body.querySelector('.pmx-load').textContent = 'The snow is late. Close this and open LAN Party for today\'s drop.'; });
+      A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-w]'); if (!b) return;
+        var w = b.getAttribute('data-w');
+        if (w === 'txt') { welcomeTxt(); return; }
+        A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
+      });
+      A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
+    }, 700);
+  }
+  function welcomeTxt() {
+    openApp('welcometxt', 'WELCOME.TXT - Notepad', 'news', function (A) {
+      A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
+      A.body.querySelector('.notepad').textContent = ['WELCOME.TXT', '', 'New in the pond? Here is the map, fren.', '',
+        'LAN Party ....... the chat. Say gm.' + (Date.now() < Date.UTC(2026, 11, 31, 23) ? ' In December: free PEP every day.' : ''),
+        'Pepe Guesser .... find Pepe on the world map. New photo daily.',
+        'Pond Curling .... slide a frog vs a fren. Play when you like.',
+        'Pond King ....... rock, paper, scissors for the throne.',
+        'Frog Mail ....... The Pond Gazette, our weekly newspaper.',
+        'PEP Spotted ..... Pepecoin in the wild. Tips for finders.',
+        'Internet ........ the facts about PEP. With receipts.',
+        'Arcade .......... games for one. No fren needed.', '',
+        'LOG ON (DISCORD)?', '  Not needed. Guests can play and join drops.', '  Discord keeps your passport, stamps, avatars and ranks.', '',
+        'THE GOLDEN RULE', '  PondOS only ever asks for a PEP address (starts with P).', '  Never type your seed phrase. Not here. Not anywhere.', '',
+        'LOST?', '  Start > Find... finds anything.', '  Start > Welcome brings this back.', '',
+        'Welcome to the pond. Be nice, have fun.', '- the frogs'].join('\n');
+    }, 520);
+  }
+  // first visit to the desktop: a short pause after the boot so the desktop is there first
+  if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
+    var pmNow = false;
+    try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
+    if (pmNow) setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200);
+  } else if (PAGE === 'index' && mainEl && !location.hash) {
+    var welNow = false;
+    try {
+      var wv = localStorage.getItem(WEL_KEY);
+      if (wv === 'always') welNow = true;
+      else if (!wv) {
+        var known = false;
+        for (var wi = 0; wi < localStorage.length; wi++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(wi) || '')) { known = true; break; }
+        if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
+      }
+    } catch (e) {}
+    if (welNow) setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200);
+  }
   function openFromNote(url) {
     var h = '';
     try { h = new URL(url, location.href).hash; } catch (e) { return; }
