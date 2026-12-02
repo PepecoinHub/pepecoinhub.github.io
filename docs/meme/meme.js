@@ -6890,8 +6890,10 @@
     'Right-click the wallpaper. We will say no more.',
     'Icons open with a double-click, like it is 1998. On a phone, one tap is enough.'
   ];
-  function welcomeApp() {
-    var pepmas = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+  function welcomeApp(plain) {
+    if (PEPMAS_ON && !plain) return pepmasApp();
+    var pepmas = PEPMAS_ON;
     var tip = Math.floor(Math.random() * WEL_TIPS.length), again = false;
     try { again = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, again ? 'always' : 'seen'); } catch (e) {}
     return openApp('welcome', 'Welcome', 'pep-logo', function (A) {
@@ -6924,6 +6926,104 @@
       });
     }, 560);
   }
+  // ---------- PEPMAS.EXE: the welcome window during Pepmas (2 to 31 December 2026; owner, 2026-12-02) ----------
+  // A winter night in a 98 window: falling snow, blinking lights, Santa Pepe with his cocoa, a gift to open.
+  // The gift opens on today's drop (gry_gdrop_state, public) with a burst of PEP coins; the calendar below shows the
+  // 30 days and their pools (day k = k × 2150 PEP, like the schedule in update_pepmas_drops.sql).
+  function pepmasDay() {
+    var w = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Warsaw' }));
+    return w.getMonth() === 11 ? w.getDate() - 1 : 0;   // 2 December = day 1
+  }
+  function pepmasApp() {
+    try { localStorage.setItem('pondos-pepmas26', '1'); } catch (e) {}
+    var again = false; try { again = localStorage.getItem(WEL_KEY) === 'always'; } catch (e) {}
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var A = openApp('welcome', 'PEPMAS.EXE', 'pep-logo', function (A) {
+      var day = Math.max(1, Math.min(30, pepmasDay()));
+      var bulbs = ''; for (var i = 0; i < 22; i++) bulbs += '<i style="--d:' + (i % 4) + '"></i>';
+      var cal = ''; for (var k = 1; k <= 30; k++) {
+        var dd = k + 1, pool = (k * 2150).toLocaleString('en-US');
+        cal += '<li class="' + (k < day ? 'past' : k === day ? 'now' : 'soon') + (dd === 24 || dd === 31 ? ' big' : '') + '" title="' + dd + ' December: ' + pool + ' PEP"><b>' + dd + '</b><span>' + (k < day ? '✓' : k === day ? '🎁' : dd === 24 ? '🎄' : dd === 31 ? '🎆' : '') + '</span></li>';
+      }
+      A.host.classList.add('pmx-win');
+      A.body.innerHTML = '<div class="pmx">' +
+        '<div class="pmx-scene"><canvas class="pmx-snow" aria-hidden="true"></canvas><div class="pmx-lights" aria-hidden="true">' + bulbs + '</div>' +
+          '<img class="pmx-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">' +
+          '<div class="pmx-main"><p class="pmx-kick">✦ Welcome to PondOS 98 ✦</p><h2 class="pmx-title"><span>PEPMAS</span></h2>' +
+            '<p class="pmx-sub"><b>1,000,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.</p>' +
+            '<div class="pmx-stage"><button type="button" class="pmx-gift" aria-label="Open your Pepmas gift"><span class="pmx-lid"></span><span class="pmx-box"></span><span class="pmx-bow"></span></button>' +
+            '<p class="pmx-hint">Psst, fren. This one has your name on it. <b>Click the gift.</b></p></div>' +
+          '</div><div class="pmx-burst" aria-hidden="true"></div></div>' +
+        '<div class="pmx-cal"><p>🗓️ <b>PEPMAS CALENDAR</b> · day ' + day + ' of 30 · the pool grows every day</p><ol>' + cal + '</ol></div>' +
+        '<div class="pmx-foot"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
+          '<span><button type="button" class="app-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="app-btn" data-w="txt">📄 WELCOME.TXT</button><button type="button" class="app-btn" data-w="x">Close</button></span></div></div>';
+      var scene = A.body.querySelector('.pmx-scene'), cv = A.body.querySelector('.pmx-snow'), cx = cv.getContext('2d');
+      // snow: three layers of flakes, the near ones bigger and faster, a little wind
+      var flakes = [], raf = 0, W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
+      var size = function () { W = scene.clientWidth; H = scene.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      size();
+      for (var f = 0; f < (still ? 40 : 110); f++) { var z = Math.random(); flakes.push({ x: Math.random() * W, y: Math.random() * H, r: .6 + z * 2.4, v: .25 + z * 1.1, p: Math.random() * 6.28, z: z }); }
+      var t0 = 0;
+      var frame = function (t) {
+        cx.clearRect(0, 0, W, H);
+        flakes.forEach(function (k) {
+          if (!still) { k.y += k.v; k.p += .012; k.x += Math.sin(k.p) * .35 + .15; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * W; } if (k.x > W + 4) k.x = -4; }
+          cx.globalAlpha = .45 + k.z * .55; cx.beginPath(); cx.arc(k.x, k.y, k.r, 0, 6.283); cx.fillStyle = '#fff'; cx.fill();
+        });
+        if (!still) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+      var onRs = function () { size(); };
+      window.addEventListener('resize', onRs);
+      A.stop = function () { cancelAnimationFrame(raf); window.removeEventListener('resize', onRs); clearInterval(clockT); };
+      // the gift: shakes, opens with a burst of PEP coins and sparkles, then today's drop
+      var clockT = 0, st = null;
+      chatRpc('gry_gdrop_state').then(function (x) { st = x; }, function () {});
+      var burst = function () {
+        var bx = A.body.querySelector('.pmx-burst'), g = A.body.querySelector('.pmx-gift').getBoundingClientRect(), sr = scene.getBoundingClientRect();
+        var ox = g.left - sr.left + g.width / 2, oy = g.top - sr.top + g.height / 3;
+        for (var i = 0; i < (still ? 0 : 46); i++) {
+          var coin = i % 3 === 0, e = document.createElement(coin ? 'img' : 'i');
+          if (coin) { e.src = ico('pep-logo'); e.alt = ''; }
+          var a = Math.random() * 6.283, d = 70 + Math.random() * 190;
+          e.className = coin ? 'pmx-coin' : 'pmx-spark';
+          e.style.left = ox + 'px'; e.style.top = oy + 'px';
+          e.style.setProperty('--x', Math.cos(a) * d + 'px'); e.style.setProperty('--y', (Math.sin(a) * d * .8 - 60) + 'px');
+          e.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); e.style.animationDelay = (Math.random() * .15) + 's';
+          if (!coin) e.style.background = ['#ffd54a', '#fff6c2', '#ff5a4f', '#7cff7a'][i % 4];
+          bx.appendChild(e);
+        }
+        setTimeout(function () { bx.innerHTML = ''; }, 1900);
+      };
+      var reveal = function () {
+        var stage = A.body.querySelector('.pmx-stage'), d = st && st.drop, n = d ? d.entries : null;
+        var left = function () {
+          var c = d ? Date.parse(d.closes_at) - Date.now() : 0, q = Math.max(0, Math.floor(c / 1000));
+          return Math.floor(q / 3600) + 'h ' + String(Math.floor(q % 3600 / 60)).padStart(2, '0') + 'm ' + String(q % 60).padStart(2, '0') + 's';
+        };
+        stage.innerHTML = '<div class="pmx-reveal"><p class="pmx-r-k">🎁 Your gift today</p>' +
+          '<p class="pmx-r-big">' + (d ? dropPep(d.pool) : (day * 2150).toLocaleString('en-US')) + ' <small>PEP</small></p>' +
+          '<p class="pmx-r-line">' + (d ? 'shared equally by everyone who joins · <b>' + n + '</b> ' + (n === 1 ? 'fren' : 'frens') + ' in · closes in <b class="pmx-clock">' + left() + '</b>' : 'shared equally by everyone who joins today') + '</p>' +
+          '<button type="button" class="app-btn go pmx-join">🪂 Grab my share</button><p class="pmx-r-small">Paste a PEP address, press Join. No sign-up. Never a seed phrase.</p></div>';
+        stage.querySelector('.pmx-join').addEventListener('click', function () { A.close(); lanParty(); });
+        if (d) clockT = setInterval(function () { var c = A.body.querySelector('.pmx-clock'); if (c) c.textContent = left(); }, 1000);
+      };
+      A.body.querySelector('.pmx-gift').addEventListener('click', function () {
+        var g = this; if (g.classList.contains('open')) return;
+        g.classList.add('open'); burst();
+        A.body.querySelector('.pmx-hint').textContent = '✨ Ho ho hop! ✨';
+        setTimeout(reveal, still ? 0 : 900);
+      });
+      A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-w]'); if (!b) return;
+        var w = b.getAttribute('data-w');
+        if (w === 'txt') { welcomeTxt(); return; }
+        A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
+      });
+      A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
+    }, 640);
+    return A;
+  }
   function welcomeTxt() {
     openApp('welcometxt', 'WELCOME.TXT - Notepad', 'news', function (A) {
       A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
@@ -6943,7 +7043,11 @@
     }, 520);
   }
   // first visit to the desktop: a short pause after the boot so the desktop is there first
-  if (PAGE === 'index' && mainEl && !location.hash) {
+  if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
+    var pmNow = false;
+    try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
+    if (pmNow) setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200);
+  } else if (PAGE === 'index' && mainEl && !location.hash) {
     var welNow = false;
     try {
       var wv = localStorage.getItem(WEL_KEY);
