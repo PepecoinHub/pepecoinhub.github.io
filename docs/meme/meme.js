@@ -2061,7 +2061,7 @@
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
       var tips = null, alive = true, last = null, busy = false;
       var discord = function () { var s = anySession(); return !!(s && s.user && !s.user.is_anonymous); };
-      import(BASE + 'games/js/haze-tips.mjs?v=20261130modes').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
         if (!alive) return;
         tips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: true,
           notify: function (t) { msg.textContent = t; } });
@@ -5923,7 +5923,7 @@
   var postTips = null;
   function frogPost(userId, nick) {
     if (!GOCHI) return;
-    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261130modes').then(function (m) {
+    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
       return m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
         notify: function (text) {
           rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',
@@ -6037,7 +6037,7 @@
     var load = function () {
       clearTimeout(timer);
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); }, function () { if (alive) { st = null; box.hidden = true; } })
-        .then(function () { if (alive) timer = setTimeout(load, st && st.drop ? 20000 : 60000); });
+        .then(function () { if (alive) timer = setTimeout(load, document.hidden ? 180000 : st && st.drop ? 45000 : 120000); });
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
     var paintClock = function () {
@@ -6198,10 +6198,10 @@
       var main = A.body.querySelector('.lan-main'), listBtn = A.body.querySelector('.lan-list-btn'), bl = A.body.querySelector('.lan-bl');
       var stEl = A.body.querySelector('.lan-st'), hostTag = A.body.querySelector('.lan-host-tag'), alertsBtn = A.body.querySelector('.lan-alerts');
       var canMod = false, who = null, whoT = 0;
-      var last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
+      var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261130modes').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261202poll').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
@@ -6518,6 +6518,7 @@
           paintUnread();
           if (hazeTips) hazeTips.sync();
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
+          if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
@@ -6526,7 +6527,8 @@
             if (!alive) return;
             if (rerun) { rerun = false; poll(); return; }
             // Keep the Realtime doorbell while minimized; only slow down fallback polling.
-            timer = setTimeout(poll, live ? 60000 : document.hidden ? 60000 : isMinimized() ? 30000 : 4000);
+            // fallback polling only (no Realtime doorbell): 8 s while you watch, slower when quiet (Supabase logs, 2 Dec 2026)
+            timer = setTimeout(poll, live ? 60000 : document.hidden ? 60000 : isMinimized() ? 30000 : Date.now() - lastNew > 120000 ? 15000 : 8000);
           });
       };
       // a burst of rings makes one call, spread over a second so not every open chat asks at the same moment
