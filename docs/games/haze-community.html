@@ -1,13 +1,71 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://azbwciqfbsdpwubznncg.supabase.co; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
-<title>Connect Haze Community Beta · PepecoinHub</title><link rel="stylesheet" href="js/haze-community.css?v=scoped-v1-20261120">
-<script src="js/config.js"></script><script src="vendor/supabase-2.117.3.js"></script><script type="module" src="js/haze-community.mjs?v=app-links-20261121"></script></head>
-<body><main><a href="/games/">← PepecoinHub</a><p class="brand">PEPECOINHUB × HAZE WALLET <span>Beta</span></p><h1>Connect community access</h1>
-<p>Sign in here on PepecoinHub. Haze receives a separate, limited community connection—not your PepecoinHub login or refresh token.</p>
-<p id="status" role="status">Checking this connection…</p><p id="error" role="alert"></p>
-<section id="consent" hidden><h2 id="client-name"></h2><ul id="permissions"></ul><p>PepecoinHub keeps moderation and access controls. Haze signs payments locally only after you approve them. Linking shares your public PEP address; confirmed transfers are public on-chain.</p><p>You can disconnect here or in Haze. On supported phones, Haze remembers this connection for up to 30 days. Other connections last up to 8 hours. Revoking Haze Wallet mobile here disconnects all your phones.</p><button id="approve" type="button">Connect limited community access</button><button id="cancel" type="button" class="secondary">Cancel</button></section>
-<button id="signin" type="button" hidden>Sign in with Discord on PepecoinHub</button>
-<section id="native-return" hidden><a id="open-haze-app" rel="noreferrer">Open Haze Wallet</a></section>
-<section id="connections"><h2>Your connected community apps</h2><div id="sessions"></div><p>Revoking access does not delete posts, unlink your PH receiving address or erase public blockchain records. Manage wallet linking on PepecoinHub.</p></section>
-</main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://azbwciqfbsdpwubznncg.supabase.co; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Pond chat · PepecoinHub × Haze Wallet</title>
+  <link rel="stylesheet" href="js/haze-community.css?v=pond-consent-1">
+  <script src="js/config.js"></script>
+  <script src="vendor/supabase-2.117.3.js"></script>
+  <script type="module" src="js/haze-community.mjs?v=app-links-20261121"></script>
+</head>
+<body>
+  <main>
+    <nav class="topline" aria-label="PepecoinHub">
+      <a href="/games/"><span aria-hidden="true">←</span> PepecoinHub</a>
+      <span>Pond chat beta</span>
+    </nav>
+    <article class="card" aria-labelledby="screen-title">
+      <header class="landscape" aria-label="Connection from PepecoinHub to Haze Wallet">
+        <div class="brands">
+          <div class="partner"><span class="mark pond"><img src="img/icon.svg" alt="" width="38" height="38"></span><span>PepecoinHub</span></div>
+          <div class="bridge" aria-hidden="true"><span class="chain"></span></div>
+          <div class="partner"><span class="mark haze"><img src="img/haze-wallet-mark.png" alt="" width="42" height="42"></span><span>HazeWallet</span></div>
+        </div>
+      </header>
+      <div class="content">
+        <h1 id="screen-title">
+          <span class="title-start">Connect to Pond chat</span>
+          <span class="title-review">Review access</span>
+          <span class="title-return">Return to Haze</span>
+          <span class="title-manage">Community access</span>
+        </h1>
+        <p class="intro">Use your Discord account on PepecoinHub to chat in Haze Wallet.</p>
+        <p id="status" role="status">Checking this connection…</p>
+        <p id="error" role="alert"></p>
+        <noscript><p>Enable JavaScript to connect your community account.</p></noscript>
+        <button id="signin" class="primary forward" type="button" hidden>Continue with Discord</button>
+        <section id="consent" aria-labelledby="client-name" hidden>
+          <p class="client">Permissions for <strong id="client-name"></strong></p>
+          <ul id="permissions"></ul>
+          <p class="safety">PepecoinHub moderates chat. Linking shares your public PEP address. You approve payments in Haze before your device signs them. Confirmed transfers are public.</p>
+          <p class="duration">Access lasts up to 30 days on supported phones and up to 8 hours elsewhere. Disconnect anytime here or in Haze.</p>
+          <div class="actions">
+            <button id="approve" type="button" class="primary">Allow access</button>
+            <button id="cancel" type="button" class="secondary">Cancel</button>
+          </div>
+        </section>
+        <section id="native-return" hidden>
+          <a id="open-haze-app" class="primary forward" rel="noreferrer">Open Haze Wallet</a>
+        </section>
+        <p class="signin-note">Haze receives a limited community connection. Your Discord sign-in stays with PepecoinHub.</p>
+      </div>
+      <section id="connections" aria-labelledby="connections-title">
+        <h2 id="connections-title">Your connections</h2>
+        <p>You can disconnect here or in Haze. Disconnecting Haze mobile here signs out all your phones from Pond chat.</p>
+        <details>
+          <summary>Manage connected apps</summary>
+          <div class="manage-content">
+            <div id="sessions" aria-live="polite"></div>
+            <p class="managed-duration">Supported phones remember this connection for up to 30 days. Other connections last up to 8 hours.</p>
+            <p>Disconnecting preserves your posts, linked PEP address and public blockchain records. Manage your linked address on PepecoinHub.</p>
+          </div>
+        </details>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
