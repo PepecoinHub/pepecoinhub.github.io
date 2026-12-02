@@ -359,10 +359,22 @@
     tray.appendChild(el('time', { class: 'tray-clock' }));
     bar.appendChild(tray);
     var mb = bar.querySelector('.start');
+    // the Start menu never runs past the screen onto the taskbar (meme.css .sm-tight / .sm-scroll, desktop only)
+    var fitStart = function () {
+      if (nav.hidden) return;
+      var main = nav.querySelector('.sm-main');
+      nav.classList.remove('sm-tight', 'sm-scroll');
+      if (!main || innerWidth <= 760) return;
+      var over = function () { return main.scrollHeight > nav.clientHeight - 6; };
+      if (over()) nav.classList.add('sm-tight');
+      if (over()) nav.classList.add('sm-scroll');
+    };
+    addEventListener('resize', fitStart);
     setOpen = function (o) {
       if (!o) nav.querySelectorAll('.sm-sub').forEach(function (x) { x.hidden = true; x.previousSibling.setAttribute('aria-expanded', 'false'); });
       nav.hidden = !o; top.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o));
       root.classList.toggle('menu-lock', o);
+      if (o) fitStart();
     };
     mb.addEventListener('click', function (e) { e.stopPropagation(); setOpen(nav.hidden); });
     bar.appendChild(nav);
