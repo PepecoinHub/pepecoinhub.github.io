@@ -336,6 +336,9 @@
     aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
     smMain.appendChild(aboutItem);
     smMain.appendChild(findItem);
+    var welItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
+    welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
+    smMain.appendChild(welItem);
     smMain.appendChild(sd);
     nav.appendChild(el('div', { class: 'sm-band', 'aria-hidden': 'true' }, '<span>Pond<b>OS</b> 1.0</span>'));
     nav.appendChild(smMain);
@@ -6870,6 +6873,89 @@
   }
   function notifyApp() { withNotify(function (N, env) { N.open(env); }).catch(function () { balloon('Notifications', 'Could not open Notifications right now.', 'alarm-still'); }); }
   // a tap on a notification: open the right window (LAN Party, a Gazette issue, a challenge, the Pond King)
+  // ---------- Welcome: the Windows 95 style "Welcome" dialog for someone new (owner, 2026-12-02) ----------
+  // Opens by itself once, on the first visit to the desktop (not when a link opens something, not for frens who were
+  // here before: any PondOS setting in this browser counts). The tick at the bottom brings it back on every visit.
+  // Start ▸ Welcome opens it any time. Buttons: today's free PEP (in December the Pepmas drop), a game, what PEP is,
+  // and WELCOME.TXT, the map of the desktop. "Next tip" answers the questions people ask in the chat.
+  var WEL_KEY = 'pondos-welcome';
+  var WEL_TIPS = [
+    'Pepecoin (PEP) has its own blockchain. It is not the PEPE token on Ethereum, and it is not any of the 30+ other Pepe tokens.',
+    'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
+    'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
+    'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
+    'Lost? Start ▸ Find… finds every game, page and tool in the pond.',
+    'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
+    'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
+    'Right-click the wallpaper. We will say no more.',
+    'Icons open with a double-click, like it is 1998. On a phone, one tap is enough.'
+  ];
+  function welcomeApp() {
+    var pepmas = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var tip = Math.floor(Math.random() * WEL_TIPS.length), again = false;
+    try { again = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, again ? 'always' : 'seen'); } catch (e) {}
+    return openApp('welcome', 'Welcome', 'pep-logo', function (A) {
+      A.body.innerHTML = '<div class="wel">' +
+        '<div class="wel-top"><img src="img/gm-041.webp" alt="Pepe waving hello" width="96" height="64"><p class="wel-h">Welcome to <b>Pond</b>OS<sup>98</sup></p></div>' +
+        '<p class="wel-lede">A retro desktop where Pepecoin (PEP) frens hang out, play and chat. Everything here is free, no sign-up. Where to, fren?</p>' +
+        '<div class="wel-mid"><div class="wel-tip"><p class="wel-tip-h">💡 Did you know…</p><p class="wel-tip-t" aria-live="polite"></p></div>' +
+        '<div class="wel-btns">' +
+          (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
+          '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
+          '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
+          '<button type="button" class="app-btn" data-w="txt">📄 WELCOME.TXT<small>what is where</small></button>' +
+          '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
+          '<button type="button" class="app-btn" data-w="x">Close</button>' +
+        '</div></div>' +
+        '<label class="wel-again"><input type="checkbox"' + (again ? ' checked' : '') + '> Show this Welcome window every time I visit</label></div>';
+      var t = A.body.querySelector('.wel-tip-t');
+      var showTip = function () { t.textContent = WEL_TIPS[tip % WEL_TIPS.length]; };
+      showTip();
+      A.body.querySelector('.wel-again input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
+      A.body.querySelector('.wel-btns').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-w]'); if (!b) return;
+        var w = b.getAttribute('data-w');
+        if (w === 'tip') { tip++; showTip(); return; }
+        if (w === 'txt') { welcomeTxt(); return; }
+        A.close();
+        if (w === 'drop' || w === 'lan') lanParty();
+        else if (w === 'play') wheresPepe();
+        else if (w === 'pep') location.href = 'which-pepecoin.html';
+      });
+    }, 560);
+  }
+  function welcomeTxt() {
+    openApp('welcometxt', 'WELCOME.TXT - Notepad', 'news', function (A) {
+      A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
+      A.body.querySelector('.notepad').textContent = ['WELCOME.TXT', '', 'New in the pond? Here is the map, fren.', '',
+        'LAN Party ....... the chat. Say gm.' + (Date.now() < Date.UTC(2026, 11, 31, 23) ? ' In December: free PEP every day.' : ''),
+        'Pepe Guesser .... find Pepe on the world map. New photo daily.',
+        'Pond Curling .... slide a frog vs a fren. Play when you like.',
+        'Pond King ....... rock, paper, scissors for the throne.',
+        'Frog Mail ....... The Pond Gazette, our weekly newspaper.',
+        'PEP Spotted ..... Pepecoin in the wild. Tips for finders.',
+        'Internet ........ the facts about PEP. With receipts.',
+        'Arcade .......... games for one. No fren needed.', '',
+        'LOG ON (DISCORD)?', '  Not needed. Guests can play and join drops.', '  Discord keeps your passport, stamps, avatars and ranks.', '',
+        'THE GOLDEN RULE', '  PondOS only ever asks for a PEP address (starts with P).', '  Never type your seed phrase. Not here. Not anywhere.', '',
+        'LOST?', '  Start > Find... finds anything.', '  Start > Welcome brings this back.', '',
+        'Welcome to the pond. Be nice, have fun.', '- the frogs'].join('\n');
+    }, 520);
+  }
+  // first visit to the desktop: a short pause after the boot so the desktop is there first
+  if (PAGE === 'index' && mainEl && !location.hash) {
+    var welNow = false;
+    try {
+      var wv = localStorage.getItem(WEL_KEY);
+      if (wv === 'always') welNow = true;
+      else if (!wv) {
+        var known = false;
+        for (var wi = 0; wi < localStorage.length; wi++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(wi) || '')) { known = true; break; }
+        if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
+      }
+    } catch (e) {}
+    if (welNow) setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200);
+  }
   function openFromNote(url) {
     var h = '';
     try { h = new URL(url, location.href).hash; } catch (e) { return; }
