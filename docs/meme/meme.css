@@ -1891,6 +1891,26 @@ footer.foot a { color: #edf3e3; }
   .wp-photo.big { bottom: calc(48px + var(--tb2) + var(--sab)); }
 }
 
+/* phones, one row again (owner, 2 Dec 2026: two rows were too tall, worst in the X app where the bar also
+   grows by X's own buttons). Start shows only the frog, the clock goes (the phone shows the time), the tray
+   items sit tighter and the Serious/Meme switch is smaller. --tb2 is 0, so nothing above the bar moves up. */
+@media (max-width: 560px) {
+  :root.pondos { --tb2: 0px; }
+  .pondos .bar { height: 40px; flex-wrap: nowrap; gap: 3px; padding: 0 3px; }
+  .pondos .start span { display: none; }
+  .pondos .start { padding: 0 5px; }
+  .tasks, .tasks:has(.app-task), .tasks:has(.task.is-min:not([hidden])) { gap: 2px; }
+  .pondos .task { flex: 0 0 34px; padding: 0 8px; }
+  .pondos .tray { order: 3; flex: none; justify-content: flex-start; gap: 0; padding: 0 2px; }
+  .pondos .show-desk { order: 4; margin: 0; }
+  .pondos .tray-clock, .bar:has(.app-task) .tray-clock, .bar:has(.task.is-min:not([hidden])) .tray-clock { display: none; }
+  .pondos .tray-logon, .pondos .tray-lan { padding-left: 3px; padding-right: 3px; }
+  .pondos .tray-mail { padding-left: 3px; padding-right: 8px; }
+  .pondos .tray .mode-link { height: 22px; }
+  .pondos .tray .mode-link span { padding: 0 5px; font-size: 10px; }
+  .pondos .tray .themebtn { width: 24px; }
+}
+
 /* Blue Screen of Fren (secret): classic 98 fatal-exception screen over everything */
 .bsod { position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; background: #0000aa; color: #fff; cursor: pointer;
   padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
