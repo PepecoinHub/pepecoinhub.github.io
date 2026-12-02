@@ -22,7 +22,8 @@
 .pms-main { position: relative; z-index: 5; flex: 1; min-width: 0; text-align: center; padding-bottom: 40px; align-self: center; }
 .pms-kick { margin: 0; font: 400 19px/1 var(--term); letter-spacing: 2px; color: #bfe6ff; text-shadow: 0 0 8px #5ab8ff; }
 .pms .pms-title { margin: 4px 0 2px; padding: 0; border: 0; background: none; font: 900 clamp(52px, 11vw, 82px)/1 var(--wordart); letter-spacing: 3px; }
-.pms-title span { color: transparent; background: linear-gradient(100deg, #fff3b0 0%, #ffd54a 30%, #c98a00 45%, #fff 50%, #ffd54a 55%, #ffb300 80%, #fff3b0 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text;
+.pms-title em { display: block; margin: 0 0 -.06em; font: 900 italic .46em/1 "Figtree", system-ui, sans-serif; letter-spacing: 1px; color: #fff; transform: rotate(-4deg); text-shadow: 0 0 12px rgba(255,90,79,.95), 3px 3px 0 #b5121b; }
+.pms-title span { display: inline-block; color: transparent; background: linear-gradient(100deg, #fff3b0 0%, #ffd54a 30%, #c98a00 45%, #fff 50%, #ffd54a 55%, #ffb300 80%, #fff3b0 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text;
   filter: drop-shadow(0 0 10px rgba(255,213,74,.55)) drop-shadow(3px 3px 0 #7a1010); animation: pms-shine 3.5s linear infinite; }
 @keyframes pms-shine { to { background-position: -250% 0; } }
 .pms-sub { margin: 0 0 12px; font-size: 15px; line-height: 1.35; text-shadow: 0 1px 3px #000; }
