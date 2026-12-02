@@ -8,11 +8,10 @@
 <!-- csp:end -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PEPMAS DROPS: 1,000,000 PEP airdrop | PondOS 98</title>
-<meta name="description" content="1,000,000 PEP in free daily Pepmas drops, 2 to 31 December, in LAN Party on PondOS 98. Paste your PEP address and press Join.">
-<!-- short share link for the Pepmas airdrop: own link preview, then straight to PondOS -->
+<meta name="description" content="1,000,000 PEP in free daily Pepmas drops, 2 to 31 December, in LAN Party on PondOS 98. Paste your PEP address and press Join. Every payout on chain.">
+<!-- Pepmas landing (owner, 2026-12-02): the counter, every payout with its transaction, and the three steps for someone new -->
 <meta name="robots" content="noindex, follow">
-<link rel="canonical" href="https://pepecoinhub.com/meme/">
-<meta http-equiv="refresh" content="0; url=/meme/">
+<link rel="canonical" href="https://pepecoinhub.com/pepmas/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pepecoin Hub">
 <meta property="og:title" content="PEPMAS DROPS: 1,000,000 PEP airdrop for the whole pond">
@@ -26,10 +25,73 @@
 <meta name="twitter:title" content="PEPMAS DROPS: 1,000,000 PEP airdrop for the whole pond">
 <meta name="twitter:description" content="Free every day, 2 to 31 December, in LAN Party on PondOS 98. Paste your PEP address, press Join.">
 <meta name="twitter:image" content="https://pepecoinhub.com/assets/og-meme-6.jpg">
-<meta name="theme-color" content="#263451">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1a14;color:#e8efe4;font:16px/1.5 system-ui,sans-serif;text-align:center}a{color:#6fd36a}</style>
+<meta name="theme-color" content="#0f1a14">
+<link rel="icon" href="/meme/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pepmas.css?v=20261202a">
+<script src="pepmas.js?v=20261202a" defer></script>
+<script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<p>🎁 Taking you to the Pepmas drops in PondOS…<br><a href="/meme/">Open pepecoinhub.com/meme</a></p>
+<main class="pm">
+  <header class="pm-hero">
+    <h1>🎄 Pepmas Drops: <span>1,000,000 PEP</span> for the whole pond</h1>
+    <p class="pm-lede">A free PEP drop every day, 2 to 31 December. Paste your PEP address, press Join, get your share. That's it.</p>
+  </header>
+
+  <section class="pm-count" aria-labelledby="pm-c-h">
+    <h2 id="pm-c-h" class="pm-sr">Live counter</h2>
+    <p class="pm-big"><b id="pm-sent">…</b> <span>PEP already sent of <b id="pm-total">1,000,000</b></span></p>
+    <div class="pm-bar" role="progressbar" aria-label="PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pm-fill"></i></div>
+    <ul class="pm-stats">
+      <li><b id="pm-day">…</b><span>Pepmas day</span></li>
+      <li><b id="pm-pool">…</b><span>PEP in today's pool</span></li>
+      <li><b id="pm-today">…</b><span>frens in today</span></li>
+      <li><b id="pm-frens">…</b><span>frens so far</span></li>
+    </ul>
+    <p class="pm-clock" id="pm-clock"></p>
+    <a class="pm-go" href="/meme/#lan">🪂 Join today's drop</a>
+    <p class="pm-small">Opens LAN Party on PondOS 98. No sign-up, no Discord needed.</p>
+  </section>
+
+  <section class="pm-card" aria-labelledby="pm-how">
+    <h2 id="pm-how">How to join in 3 steps</h2>
+    <ol class="pm-steps">
+      <li><b>Get a PEP wallet.</b> Already have one? Skip this. If not, <a href="/meme/wallets.html">pick a wallet</a> (Haze Wallet works in the browser and on the phone) and copy your receive address. It starts with <code>P</code>.</li>
+      <li><b>Open LAN Party and paste it.</b> Press <a href="/meme/#lan">Join today's drop</a>, paste your address, press <i>Join as guest</i>. One entry per person, every day.</li>
+      <li><b>Get your share.</b> At midnight (Warsaw time) the pool is split equally among everyone who joined and sent to your wallet, usually within a day. A new, bigger drop opens right away.</li>
+    </ol>
+    <p class="pm-warn">🔒 You only ever paste an address. Nobody here will ask for your seed phrase or a password. If anyone does, it's a scam.</p>
+  </section>
+
+  <section class="pm-card" aria-labelledby="pm-log-h">
+    <h2 id="pm-log-h">Every payout, on chain</h2>
+    <p>Don't trust, verify: each finished day shows its transactions on the Pepecoin explorer.</p>
+    <div class="pm-tablewrap"><table class="pm-log"><thead><tr><th>Day</th><th>Pool</th><th>Frens</th><th>Status</th></tr></thead><tbody id="pm-log"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <a class="pm-card pm-lily" href="https://www.reddit.com/r/pepecoin/comments/1y7kpi1/25_days_of_pepmas_announcement/" target="_blank" rel="noopener noreferrer">
+    <img class="pm-banner" src="/meme/img/pepmas-2026.webp" alt="25 Days of Pepmas: Pepe in a Santa hat and a Christmas sweater" width="952" height="314" loading="lazy">
+    <span><b>Double the Pepmas:</b> Lily runs 25 Days of Pepmas on r/pepecoin too, 1 to 25 December, with free PEP every day. Join or chip in →</span>
+  </a>
+
+  <section class="pm-card" aria-labelledby="pm-what">
+    <h2 id="pm-what">Wait, what is Pepecoin?</h2>
+    <p>Pepecoin (PEP) is a proof-of-work coin with its <b>own blockchain</b>, mined together with Litecoin and Dogecoin. Not the PEPE token on Ethereum. No premine, launched in January 2024. <a href="/meme/which-pepecoin.html">Which frog is which? →</a></p>
+    <p class="pm-small">A small gift to try PEP, not an investment and no promise about the price. 18+ only. DYOR.</p>
+  </section>
+
+  <section class="pm-card" aria-labelledby="pm-more">
+    <h2 id="pm-more">While you're in the pond</h2>
+    <ul class="pm-more">
+      <li><a href="/meme/">🐸 PondOS 98</a> a retro frog desktop full of free games</li>
+      <li><a href="/meme/">🔎 Pepe Guesser</a> find Pepe on the world map, every week</li>
+      <li><a href="/meme/#curling">🥌 Pond Curling</a> a quick duel with a fren</li>
+      <li><a href="/meme/#gazette">📰 The Pond Gazette</a> the weekly pond newspaper</li>
+    </ul>
+    <p class="pm-small"><b>Why log on with Discord?</b> You don't have to. Guests can join every drop. Discord only keeps your passport, stamps and avatars, and lets you join from a shared network (work, school, mobile data).</p>
+  </section>
+
+  <footer class="pm-foot"><a href="/">Pepecoin Hub</a> · <a href="/meme/">PondOS 98</a> · <a href="https://www.reddit.com/r/pepecoin/" rel="noopener">r/pepecoin</a></footer>
+</main>
 </body>
 </html>
