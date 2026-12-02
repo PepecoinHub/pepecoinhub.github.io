@@ -6,7 +6,7 @@
 // Text and our own emotes only: the server rejects links, and the page never shows pictures from players.
 import { $, h, toast, nickStore } from './common.js?v=20261115haze';
 import { renderBody, attachPicker } from './emotes.js?v=20261122cc2';
-import {createHazeTips} from './haze-tips.mjs?v=20261130modes';
+import {createHazeTips} from './haze-tips.mjs?v=20261202poll';
 
 // Fren Passport beta (only a browser that opened /meme/?beta=fren): a verified (Discord) name links to that
 // fren's passport in PondOS. Guests have no passport, and without the beta every name stays plain text.
@@ -153,7 +153,7 @@ export function lobbyChat(be, { openLogin }) {
       if (first) { box.textContent = ''; box.append(h('p', { class: 'muted small cempty' }, 'The chat can\'t be reached right now. Trying again…')); }
     } finally {
       busy = false;
-      if (again) { again = false; poll(); } else timer = setTimeout(poll, live ? 60000 : watching() ? 4000 : 25000);
+      if (again) { again = false; poll(); } else timer = setTimeout(poll, live ? 60000 : watching() ? 8000 : 30000);   // fallback without Realtime (Supabase logs, 2 Dec 2026)
     }
   }
 

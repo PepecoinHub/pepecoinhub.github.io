@@ -85,7 +85,7 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     const me=currentUser();
     busy=(async()=>{
       try{const value=await rpc(me?'gry_haze_groups':'gry_haze_groups_public',{});if(currentUser()!==me)return;data=value;const serverNow=Date.parse(data?.now);clockOffset=Number.isFinite(serverNow)?serverNow-Date.now():0;if(!stopped){render();if(me)resume();}}catch{}
-      finally{busy=null;clearTimeout(timer);if(!stopped)timer=setTimeout(()=>void sync(),soon()?5000:20000);}
+      finally{busy=null;clearTimeout(timer);if(!stopped)timer=setTimeout(()=>void sync(),globalThis.document?.hidden?90000:soon()?6000:45000);}
     })();return busy;
   }
   // Ask every 5 s only while a round ends within 90 s; a 10-hour airdrop is checked every 20 s.
