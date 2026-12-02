@@ -109,6 +109,11 @@ const items = [
         const win = page.locator('.app-win[aria-label="PEP SPOTTED.EXE"]');
         await win.locator('.sp-item').first().waitFor({ timeout: 20000 });
         assert.match(await win.locator('.sp-list:not(.sp-qlist) .sp-addr-t').textContent(), /PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t/, 'a live guest find shows its tip address');
+        // 2 Dec 2026: on a live guest find the address is a button (Haze tip) plus 💚 Tip with Haze; Copy stays
+        assert.equal(await win.locator('.sp-list:not(.sp-qlist) .sp-addr-t button.sp-addr-btn').textContent(), 'PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t');
+        assert.equal(await win.locator('.sp-list:not(.sp-qlist) .sp-addr-t .sp-hztip').count(), 1);
+        assert.equal(await win.locator('.sp-list:not(.sp-qlist) .sp-addr-t .sp-copy').count(), 1);
+        if (role === 'editor') await page.screenshot({ path: '/tmp/pep-spotted-guest-tip.png', clip: await win.boundingBox() });
         if (role === 'guest') {
           assert.equal(await win.locator('.sp-addr').isVisible(), true);
           assert.match(await win.locator('.sp-queue').textContent(), /Waiting for the Editor/);
