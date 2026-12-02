@@ -760,6 +760,20 @@ footer.foot a { color: #edf3e3; }
   .sm-list small { display: none; }
 }
 
+/* desktop (owner, 2 Dec 2026): after the Pepmas entries the grouped Start menu could get taller than the screen,
+   and its bottom rows (Welcome, Shut down) ran over the taskbar, under the Start button. meme.js fitStart() measures
+   it on opening: too tall → .sm-tight (tighter rows); still too tall → .sm-scroll (the rows scroll inside the menu
+   and the submenus open inline, as on phones, since a scrolling list would cut off the side flyouts). */
+@media (min-width: 761px) {
+  .pondos .nav.startmenu.sm-tight .sm-item { padding-top: 2px; padding-bottom: 2px; }
+  .pondos .nav.startmenu.sm-tight .sm-item img { width: 22px; height: 22px; }
+  .pondos .nav.startmenu.sm-tight hr { margin: 2px; }
+  .pondos .nav.startmenu.sm-scroll { overflow: hidden; }
+  .pondos .nav.startmenu.sm-scroll .sm-main { max-height: calc(100vh - 66px); max-height: calc(100dvh - 66px); overflow-y: auto; overscroll-behavior: contain; }
+  .pondos .nav.startmenu.sm-scroll .sm-sub, .pondos .nav.startmenu.sm-scroll .sm-windows .sm-sub {
+    position: static; width: auto; max-height: none; margin: 0 0 4px 30px; box-shadow: none; border: 0; border-left: 2px solid var(--sel); background: none; }
+}
+
 /* ---------- desktop right-click menu ---------- */
 .ctx { position: fixed; z-index: 95; min-width: 210px; display: grid; padding: 3px; background: var(--chrome); color: var(--ink); border: 1px solid var(--chrome-dk); box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-lo), 3px 3px 0 rgba(0, 0, 0, 0.3); font-size: 0.86rem; }
 .ctx button { padding: 5px 24px 5px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
