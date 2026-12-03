@@ -188,5 +188,32 @@
     }, 460);
   }
 
-  window.PondNotify = { open: open, sync: sync, supported: supported, standalone: standalone, isIos: isIos };
+  // One tap from a game window ("🔔 Ping me when it's my turn", Pond Curling): ask the phone at once (the tap is
+  // still fresh), subscribe this device and save it with "My challenges" switched on. The other choices stay as
+  // they were (or the defaults). Resolves 'on'; rejects with 'denied', 'dismissed' or another reason, and
+  // meme.js then opens the full Notifications window where needed.
+  function quick(env) {
+    api = env || api;
+    if (!supported() || (isIos() && !standalone())) return Promise.reject(new Error('unsupported'));
+    if (Notification.permission === 'denied') return Promise.reject(new Error('denied'));
+    var key;
+    return Promise.resolve(Notification.requestPermission()).then(function (perm) {
+      if (perm !== 'granted') throw new Error(perm === 'denied' ? 'denied' : 'dismissed');
+      return api.rpc('gry_push_info', {});
+    }).then(function (info) {
+      key = info && info.key; if (!key) throw new Error('not ready');
+      return navigator.serviceWorker.register('sw.js?v=20261119', { scope: './' });
+    }).then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+      return r.pushManager.getSubscription().then(function (old) {
+        return old || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+      });
+    }).then(function (s) {
+      var prefs = {}, base = local() || DEF;
+      Object.keys(DEF).forEach(function (k) { prefs[k] = base.hasOwnProperty(k) ? !!base[k] : DEF[k]; });
+      prefs.challenge_mine = true;
+      return api.rpc('gry_push_save', subArgs(s, prefs));
+    }).then(function (p) { if (p) local(p); lastUser = api.userId(); return 'on'; });
+  }
+
+  window.PondNotify = { open: open, sync: sync, quick: quick, supported: supported, standalone: standalone, isIos: isIos };
 })();
