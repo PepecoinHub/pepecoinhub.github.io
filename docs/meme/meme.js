@@ -5007,7 +5007,8 @@
     yeet: ['YEET THE PEP', function () { yeetApp(); }], frog: ['FROGAGEDDON', function () { pondWarsApp(); }],
     sweep: ['PEPE SWEEPER', function () { pepeSweeperApp(); }], tv: ['PEP-TV Ads folder', function () { adsFolder(); }],
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
-    spotted: ['PEP Spotted', function () { pepSpotted(); }]
+    spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }],
+    gochi: ['PepeGochi', function () { pepegochiApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   function gzAll() {
@@ -6230,7 +6231,7 @@
         '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
         '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
         '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -6512,6 +6513,90 @@
         me = r; paintMent();
         if (r.items && r.items.length) seenMentions();
       }).catch(function () {});
+      // ----- chat polls (games/supabase/update_chat_polls.sql): a Discord fren starts one with 📊, the server writes the
+      // line "📊 Poll: <question>" and the ballot is drawn under it. Same voting as the Gazette polls: one vote per account,
+      // guests one per network, the split shows after you vote or once the poll closes. Typing "📊 Poll:" by hand draws nothing.
+      var pollBtn = form.querySelector('.lan-poll-btn'), pollMk = null, polls = {}, pollT = 0;
+      var POLL_RE = /^📊 Poll: /;
+      var pollLeft = function (at) {
+        var ms = new Date(at).getTime() - Date.now(); if (ms <= 0) return '';
+        var m = Math.ceil(ms / 60000); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
+      };
+      var paintPoll = function (p) {
+        var row = seen[p.chat_id]; if (!row || !p.options) return;
+        polls[p.chat_id] = p;
+        var box = row.querySelector('.lan-poll');
+        if (!box) { box = el('div', { class: 'lan-poll', 'aria-live': 'polite' }); row.appendChild(box); }
+        var left = p.open ? pollLeft(p.closes_at) : '', votes = p.voters || 0, html = '';
+        if (p.show_results) {
+          var tot = p.total || 0, max = 0;
+          p.options.forEach(function (o) { max = Math.max(max, o.votes || 0); });
+          html = '<ul class="lan-pbars">' + p.options.map(function (o) {
+            var n = o.votes || 0, pc = tot ? Math.round(100 * n / tot) : 0;
+            return '<li class="' + (n && n === max ? 'lead' : '') + (o.id === p.my_choice ? ' mine' : '') + '"><span class="lan-pl">' + esc(o.label) + (o.id === p.my_choice ? ' ✓' : '') +
+              '</span><span class="lan-pbar"><i style="width:' + pc + '%"></i></span><span class="lan-pn">' + pc + '%</span></li>';
+          }).join('') + '</ul>';
+        } else {
+          html = '<div class="lan-popts">' + p.options.map(function (o) {
+            return '<button type="button" class="app-btn lan-pv" data-c="' + esc(o.id) + '"' + (p.can_vote ? '' : ' disabled') + '>' + esc(o.label) + '</button>';
+          }).join('') + '</div>';
+        }
+        var foot = (p.open ? '🗳 ' : '🔒 ') + fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') +
+          (p.open ? (left ? ' · closes in ' + left : '') : ' · closed') + (p.by ? ' · by ' + esc(p.by) : '');
+        if (p.open && !p.show_results && !anySession()) foot += ' · <a href="#" class="lan-plog">Log on to vote</a>';
+        else if (p.open && p.show_results) foot += ' · results so far';
+        box.innerHTML = html + '<p class="lan-pfoot">' + foot + '</p><p class="lan-perr" hidden></p>';
+        var lg = box.querySelector('.lan-plog'); if (lg) lg.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
+      };
+      var loadPolls = function (ids) {
+        ids = ids.filter(function (id) { return seen[id]; }).slice(-100);
+        if (!ids.length) return Promise.resolve();
+        return chatRpc('gry_chat_polls', { p_ids: ids }).then(function (list) { (list || []).forEach(paintPoll); }, function () {});
+      };
+      // open ballots in view are refreshed every 20 s (vote counts, closing); nothing runs when there are none
+      var pollTick = function () {
+        clearTimeout(pollT); if (!alive) return;
+        var open = Object.keys(polls).filter(function (id) { return polls[id].open && seen[id]; }).map(Number);
+        if (open.length && !document.hidden && !isMinimized()) loadPolls(open);
+        pollT = setTimeout(pollTick, 20000);
+      };
+      log.addEventListener('click', function (e) {
+        var b = e.target.closest('.lan-pv'), r = b && b.closest('.lan-msg'), m = r && r._m, p = m && polls[m.id];
+        if (!p || b.disabled) return;
+        r.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = true; });
+        chatRpc('gry_poll_vote', { p_poll: p.id, p_choice: b.getAttribute('data-c') }).then(function () { return loadPolls([m.id]); }, function (err) {
+          var er = r.querySelector('.lan-perr'); if (er) { er.textContent = err.message; er.hidden = false; }
+          r.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = !p.can_vote; });
+        });
+      });
+      var closePollMk = function () { if (pollMk) { pollMk.remove(); pollMk = null; } pollBtn.setAttribute('aria-expanded', 'false'); };
+      pollBtn.addEventListener('click', function () {
+        if (pollMk) { closePollMk(); return; }
+        pop.hidden = true; eb.setAttribute('aria-expanded', 'false');
+        pollMk = el('form', { class: 'lan-pollmk', 'aria-label': 'Start a poll' });
+        pollMk.innerHTML = '<p class="lan-pmh">📊 Start a poll</p>' +
+          '<input name="q" maxlength="120" placeholder="Your question, e.g. Pizza or tacos?" aria-label="Question" required>' +
+          '<input name="o" maxlength="40" placeholder="Answer 1" aria-label="Answer 1" required><input name="o" maxlength="40" placeholder="Answer 2" aria-label="Answer 2" required>' +
+          '<input name="o" maxlength="40" placeholder="Answer 3 (optional)" aria-label="Answer 3"><input name="o" maxlength="40" placeholder="Answer 4 (optional)" aria-label="Answer 4">' +
+          '<div class="lan-pmrow"><label>Open for <select name="d"><option value="15">15 min</option><option value="60" selected>1 hour</option><option value="360">6 hours</option><option value="1440">24 hours</option></select></label>' +
+          '<span class="grow"></span><button type="button" class="app-btn lan-pmx">Cancel</button><button type="submit" class="app-btn go">Post poll</button></div>' +
+          '<p class="hs-note lan-pmnote">Everyone can vote once (guests too, after Log On). Results show after you vote. Up to 3 polls a day, no links.</p>';
+        form.before(pollMk);
+        pollBtn.setAttribute('aria-expanded', 'true');
+        pollMk.querySelector('.lan-pmx').addEventListener('click', closePollMk);
+        pollMk.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closePollMk(); pollBtn.focus(); } });
+        pollMk.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var f = pollMk, nt = f.querySelector('.lan-pmnote'), go = f.querySelector('[type=submit]');
+          var opts = Array.prototype.map.call(f.querySelectorAll('[name=o]'), function (x) { return x.value.trim(); }).filter(Boolean);
+          if (opts.length < 2) { nt.textContent = 'Give at least 2 answers.'; return; }
+          go.disabled = true;
+          chatRpc('gry_chat_poll_create', { p_question: f.q.value.trim(), p_options: opts, p_minutes: +f.d.value }).then(function () {
+            closePollMk(); force = true; poll();
+          }, function (err) { nt.textContent = err.message; go.disabled = false; });
+        });
+        pollMk.q.focus();
+      });
       var paintNote = function () {
         var s = anySession();
         // no sign-in needed to write: without one, a nickname goes with each message (limits are per network)
@@ -6525,6 +6610,7 @@
         // no name saved yet, or the one the old cleaning saved (Ᵽsilocybe became silocybe): use the Discord name
         if (s && dn.length >= 2 && (saved.length < 2 || (saved === cut(raw) && saved !== dn))) { saved = dn; nickIn.value = dn; try { localStorage.setItem('pepgry-nick', dn); } catch (e) {} }
         nickIn.hidden = !!s && saved.length >= 2;
+        pollBtn.hidden = !verifiedHere();
         note.innerHTML = s ? 'Signed in on PEP Games. Text and our emotes only, no links. Be nice, frens.' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
       };
@@ -6542,7 +6628,7 @@
           var initial = first;
           if (first) { log.innerHTML = ''; first = false; }
           (r.hidden || []).forEach(dropRow);
-          var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+          var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60, newPolls = [];
           (r.messages || []).forEach(function (m) {
             if (seen[m.id]) return;
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' : '') + ': ' + chatBody(m.body));
@@ -6552,6 +6638,7 @@
             if (!initial && (isMinimized() || document.hidden) && !mine &&
                 (alertMode === 'all' || alertMode === 'mentions' && mentioned)) unread++;
             row._m = m;
+            if (POLL_RE.test(m.body || '')) { row.classList.add('lan-pollrow'); newPolls.push(m.id); }
             if (hazeTips) hazeTips.bindMessage(row, m);
             if (mentioned) {
               row.classList.add('lan-me');
@@ -6569,6 +6656,7 @@
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
           if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
+          if (newPolls.length) loadPolls(newPolls).then(function () { if (atBottom || initial) log.scrollTop = log.scrollHeight; });
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
           .then(function () {
@@ -6605,10 +6693,10 @@
           poll();
         }, function (err) { note.textContent = err.message; if (/nickname/i.test(err.message)) { nickIn.hidden = false; nickIn.focus(); } }).then(function () { setTimeout(function () { b.disabled = false; }, 3000); });
       });
-      paintNote(); loadPepeEmotes().then(poll);
+      paintNote(); loadPepeEmotes().then(poll); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
-      A.stop = function () { alive = false; drop.stop(); clearTimeout(timer); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
+      A.stop = function () { alive = false; drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
     }, 480);
     return A;
   }

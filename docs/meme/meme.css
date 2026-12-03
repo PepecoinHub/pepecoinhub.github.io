@@ -2949,3 +2949,28 @@ footer.foot a { color: #edf3e3; }
 .pmx-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px 12px; background: #0e2618; color: #f6f0dc; font-size: 13px; border-top: 1px solid rgba(255,213,74,.35); }
 .pmx-foot span { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 560px) { .pmx-foot span { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .pmx-foot .pms-btn { padding: 9px 6px; font-size: 12px; } }
+
+/* LAN Party polls (games/supabase/update_chat_polls.sql): the ballot under a "📊 Poll:" line, and the 📊 form */
+.lan-msg.lan-pollrow { margin-top: 4px; margin-bottom: 4px; padding-top: 4px; padding-bottom: 4px; border-left: 3px solid #2e8a3a; padding-left: 6px; background: color-mix(in srgb, #2e8a3a 8%, transparent); }
+.lan-poll { margin: 4px 0 2px; }
+.lan-popts { display: flex; flex-wrap: wrap; gap: 4px; }
+.lan-popts .lan-pv { min-height: 32px; padding: 4px 12px; font: 400 13px/1.2 var(--f-chrome); }
+.lan-pbars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(48px, max-content) minmax(60px, 1fr) auto; gap: 3px 8px; align-items: center; max-width: 420px; }
+.lan-pbars li { display: contents; }
+.lan-pbars li > * { font: 400 12px/1.2 var(--f-chrome); }
+.lan-pbars li.lead > * { font-weight: 700; }
+.lan-pbars li.mine .lan-pl { text-decoration: underline; text-underline-offset: 2px; }
+.lan-pbar { display: block; height: 12px; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
+.lan-pbar i { display: block; height: 100%; background: #2e8a3a; }
+.lan-pfoot { margin: 4px 0 0; font: 400 11px/1.3 var(--f-chrome); color: var(--muted); }
+.lan-pfoot a { color: inherit; }
+.lan-perr { margin: 2px 0 0; font: 400 11px/1.3 var(--f-chrome); color: #c33; }
+.lan-perr[hidden] { display: none; }
+.lan-form .lan-poll-btn { padding: 2px 7px; font-size: 16px; }
+.lan-form .lan-poll-btn[hidden] { display: none; }
+.lan-pollmk { display: grid; gap: 4px; padding: 6px; background: var(--chrome); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-dk); }
+.lan-pmh { margin: 0; font: 700 12px/1.2 var(--f-chrome); }
+.lan-pollmk input, .lan-pollmk select { min-width: 0; padding: 5px 7px; font: 400 13px var(--f-chrome); border: 0; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.lan-pmrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 400 12px/1.2 var(--f-chrome); }
+.lan-pmrow .grow { flex: 1; }
+.lan-pmnote { margin: 0; }
