@@ -2992,3 +2992,23 @@ footer.foot a { color: #edf3e3; }
 .tipw-btns .grow { flex: 1; }
 .tipw-btns .app-btn { min-height: 32px; }
 .tipw-start { font: 400 12px/1.2 var(--f-chrome); display: flex; gap: 6px; align-items: center; }
+
+/* LAN Party: the pinned poll (one slim line over the chat, under the online list) */
+.lan-pin { min-width: 0; background: color-mix(in srgb, #2e8a3a 10%, var(--pane)); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); border-left: 3px solid #2e8a3a; }
+.lan-pin[hidden] { display: none; }
+.lan-pin-h { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: 400 12px/1.25 var(--f-chrome); }
+.lan-pin-h b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.lan-pin-h small { flex: none; color: var(--muted); font-size: 11px; }
+.lan-pin-h i { flex: none; font-style: normal; }
+.lan-pin .lan-poll { margin: 0; padding: 0 8px 6px; }
+.lan-ppin { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+@container (min-width: 560px) {
+  .lan-main.list-on .lan-pin { grid-column: 1; }
+  .lan-main.list-on .lan-log { grid-column: 1; }
+  .lan-main.list-on .lan-buddies { grid-column: 2; grid-row: 1 / span 2; }
+}
+.lan-main.list-on .lan-pin { order: 0; }
+.lan-main.list-on .lan-log { order: 1; }
+/* a small Fren in the online list instead of the flower */
+.lan-bav { flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; overflow: hidden; background: var(--chrome); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
+.lan-bav .fa-stack { width: 22px; height: 22px; }
