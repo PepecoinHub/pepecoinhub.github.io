@@ -83,12 +83,15 @@
   background: linear-gradient(transparent calc(100% - 20px), #e9f2fb calc(100% - 20px)) ; border-radius: 0 0 6px 6px; }
 .pms-gifts li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
 .pms-gifts li > b { font: 700 10px/20px "Figtree", system-ui, sans-serif; color: #36506b; height: 20px; }
-.pmg { position: relative; width: min(100%, 26px); height: var(--h); padding: 0; border: 0; background: none; cursor: pointer; display: block; }
-.pmg-box, .pmg-lid { position: absolute; left: 0; right: 0; background: linear-gradient(90deg, transparent 40%, var(--r) 40%, var(--r) 60%, transparent 60%), var(--p); }
-.pmg-box { bottom: 0; top: 6px; box-shadow: inset -3px -3px 0 rgba(0,0,0,.2), inset 2px 2px 0 rgba(255,255,255,.25); }
-.pmg-box::after { content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 3px; background: var(--r); }
-.pmg-lid { top: 0; height: 8px; left: -2px; right: -2px; box-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .3s; }
-.pmg-lid::after { content: ""; position: absolute; left: 50%; top: -6px; width: 10px; height: 7px; margin-left: -5px; border: 2px solid var(--r); border-radius: 50% 50% 0 0; }
+.pmg { position: relative; width: min(100%, 30px); aspect-ratio: 1 / var(--a, 1); height: auto; padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+/* a present: a box with a cross of ribbon, a lid a little wider, a bow of two loops */
+.pmg-box, .pmg-lid { position: absolute; left: 0; right: 0; background: linear-gradient(90deg, transparent 42%, var(--r) 42%, var(--r) 58%, transparent 58%), radial-gradient(circle at 30% 30%, rgba(255,255,255,.22) 0 1.5px, transparent 2px) 0 0 / 8px 8px, var(--p); }
+.pmg-box { bottom: 0; top: 8px; border-radius: 1px; box-shadow: inset -3px -3px 0 rgba(0,0,0,.2), inset 2px 2px 0 rgba(255,255,255,.22); }
+.pmg-box::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: var(--r); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+.pmg-lid { top: 2px; height: 8px; left: -2px; right: -2px; border-radius: 1px; box-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .3s; }
+.pmg-lid::before, .pmg-lid::after { content: ""; position: absolute; top: -7px; width: 9px; height: 7px; border: 2.5px solid var(--r); border-radius: 60% 60% 20% 60%; }
+.pmg-lid::before { left: calc(50% - 10px); transform: rotate(-18deg); }
+.pmg-lid::after { left: calc(50% + 1px); transform: rotate(18deg) scaleX(-1); }
 .pmg:hover .pmg-lid, .pmg:focus-visible .pmg-lid { transform: translateY(-4px) rotate(-6deg); }
 .pmg:focus-visible { outline: 2px dotted var(--gold); outline-offset: 3px; }
 .pmg.sel { filter: drop-shadow(0 0 6px #fff); }
