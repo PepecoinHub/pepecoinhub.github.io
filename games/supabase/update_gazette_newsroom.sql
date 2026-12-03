@@ -51,7 +51,7 @@ end $$;
 create or replace function public.gry_gazette_list() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'issues', coalesce((select jsonb_agg(jsonb_build_object('num', num, 'title', title, 'at', published_at) order by num desc)
+    'issues', coalesce((select jsonb_agg(jsonb_build_object('num', num, 'title', title, 'at', published_at, 'edition', edition) order by num desc)
                         from games.gazette_issues where published_at is not null and published_at <= now()), '[]'::jsonb),
     'ads', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'title', title, 'ch', ch, 'look', look, 'kitsch', kitsch,
                                                          'icon', icon, 'scenes', scenes, 'at', published_at) order by published_at)

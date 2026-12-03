@@ -4925,9 +4925,9 @@
   // The link opens PondOS straight on that issue (#gazette=11).
   function gzShare(pane, num) {
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
-    var it = gzAll().filter(function (x) { return x.num === num; })[0];
+    var it = gzInfo(num);
     var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
-    var text = 'The Pond Gazette #' + num + ', news from the Pepecoin pond' + (it && it.title ? ': ' + it.title : '') + ' 🐸📰';
+    var text = (it.leaf ? 'Pepmas leaflet ' + it.label.replace('🎄 ', '') + ' from The Pond Gazette' : 'The Pond Gazette ' + it.label + ', news from the Pepecoin pond') + (it.title ? ': ' + it.title : '') + (it.leaf ? ' 🎄🐸' : ' 🐸📰');
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +
       '<a class="app-btn go" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '">Post on X</a>' +
@@ -4943,7 +4943,7 @@
       else msg.textContent = all;
     });
     var nat = box.querySelector('.gz-native');
-    if (nat) nat.addEventListener('click', function () { navigator.share({ title: 'The Pond Gazette #' + num, text: text, url: url }).catch(function () {}); });
+    if (nat) nat.addEventListener('click', function () { navigator.share({ title: it.leaf ? 'Pepmas leaflet' : 'The Pond Gazette ' + it.label, text: text, url: url }).catch(function () {}); });
   }
   // Pond Poll in the Gazette (games/supabase/update_polls.sql): the server counts; the page only shows its answer
   function paintPoll(box) {
@@ -5015,11 +5015,22 @@
     gochi: ['PepeGochi', function () { pepegochiApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
+  // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
+  // (edition) says "Pepmas leaflet · …"; it keeps its row number inside, but the regular issues are counted without
+  // the leaflets, so the next Gazette is #17 again. Leaflets show "🎄 Day 3" instead of a number.
+  function gzIsLeaf(ed) { return /pepmas leaflet/i.test(String(ed || '')); }
   function gzAll() {
     var seen = {}, out = [];
-    gzRemote.issues.concat(GZ_BUILTIN).forEach(function (x) { var n = +x.num; if (n >= 2 && !seen[n]) { seen[n] = 1; out.push({ num: n, title: String(x.title || ''), at: String(x.at || '').slice(0, 10) }); } });
-    return out.sort(function (a, b) { return b.num - a.num; });
+    gzRemote.issues.concat(GZ_BUILTIN).forEach(function (x) { var n = +x.num; if (n >= 2 && !seen[n]) { seen[n] = 1; out.push({ num: n, title: String(x.title || ''), at: String(x.at || '').slice(0, 10), edition: String(x.edition || ''), leaf: gzIsLeaf(x.edition) }); } });
+    out.sort(function (a, b) { return a.num - b.num; });
+    var leaves = 0;
+    out.forEach(function (x) {
+      if (x.leaf) { leaves++; x.disp = 0; x.label = '🎄 ' + (x.edition.split('·')[1] || 'Pepmas leaflet').trim(); }
+      else { x.disp = x.num - leaves; x.label = '#' + x.disp; }
+    });
+    return out.reverse();
   }
+  function gzInfo(num) { return gzAll().filter(function (x) { return x.num === num; })[0] || { num: num, disp: num, label: '#' + num, leaf: false }; }
   function gzLoadIndex(force) {
     if (!force && gzRemote.t && Date.now() - gzRemote.t < 6e5) return Promise.resolve(gzRemote);
     return rpc('gry_gazette_list', {}).then(function (j) {
@@ -5108,8 +5119,12 @@
       (btns ? '<div class="app-row">' + btns + '</div>' : '') + '</section>';
   }
   function gzIssueHtml(is) {
-    var ed = String(is.edition || 'Weekly').slice(0, 40), sp = /special/i.test(ed);   // "Special edition": red ribbon, screenshots shown whole
-    return '<article class="gazette' + (sp ? ' gz-special' : '') + '"><header><p class="gz-top"><span>Issue #' + (+is.num || '?') + '</span><span>Price: 0 PEP</span><span>' + esc(ed) + '</span></p><h3>The Pond Gazette</h3><p class="gz-sub">All the news that fits in a pond</p></header>' +
+    var ed = String(is.edition || 'Weekly').slice(0, 40), sp = /special/i.test(ed), leaf = gzIsLeaf(ed);   // "Special edition": red ribbon, screenshots shown whole
+    if (leaf) return '<article class="gazette gz-leaflet"><header><p class="gz-lights" aria-hidden="true"></p><p class="gz-top"><span>🎄 Pepmas leaflet</span><span>Free, like the PEP</span><span>' + esc((ed.split('·')[1] || '').trim() || 'December') + '</span></p><h3>Merry Pepmas</h3><p class="gz-sub">A little flyer from The Pond Gazette · 2 to 31 December</p></header>' +
+      (is.draft ? '<p class="gz-stop">DRAFT · only you can see this until you publish it</p>' : '') +
+      (Array.isArray(is.blocks) ? is.blocks : []).map(gzBlock).join('') +
+      '<p class="gz-foot">' + gzInline(is.foot || 'Merry Pepmas, frens. 🎄🐸 The Editor') + '</p></article>';
+    return '<article class="gazette' + (sp ? ' gz-special' : '') + '"><header><p class="gz-top"><span>Issue #' + (+is.disp || +is.num || '?') + '</span><span>Price: 0 PEP</span><span>' + esc(ed) + '</span></p><h3>The Pond Gazette</h3><p class="gz-sub">All the news that fits in a pond</p></header>' +
       (sp ? '<p class="gz-ribbon">★ Special edition ★</p>' : '') +
       (is.draft ? '<p class="gz-stop">DRAFT · only you can see this until you publish it</p>' : '') +
       (Array.isArray(is.blocks) ? is.blocks : []).map(gzBlock).join('') +
@@ -5186,12 +5201,15 @@
       var paintDial = function () {
         var all = gzAll(), i = -1, k;
         for (k = 0; k < all.length; k++) if (all[k].num === cur) i = k;
-        var n = A.body.querySelector('.gz-odo-n'), digits = String(cur || gzLatest()), w = Math.max(3, digits.length);
+        var it0 = gzInfo(cur || gzLatest()), n = A.body.querySelector('.gz-odo-n'), digits = String(it0.leaf ? 0 : it0.disp), w = Math.max(3, digits.length);
         digits = ('000' + digits).slice(-w);
-        if (odoBuilt !== w) { odoBuilt = w; n.innerHTML = digits.split('').map(function () { return '<span class="odo-d"><span class="odo-roll">' + '0123456789'.split('').map(function (d) { return '<i>' + d + '</i>'; }).join('') + '</span></span>'; }).join(''); }
+        A.body.querySelector('.gz-dial').classList.toggle('leaf', !!it0.leaf);
+        A.body.querySelector('.gz-odo-l').textContent = it0.leaf ? '🎄' : 'No.';
+        if (it0.leaf) { odoBuilt = -1; n.innerHTML = '<span class="gz-leaf-tag">' + esc(it0.label.replace('🎄 ', '')) + '</span>'; }
+        else if (odoBuilt !== w) { odoBuilt = w; n.innerHTML = digits.split('').map(function () { return '<span class="odo-d"><span class="odo-roll">' + '0123456789'.split('').map(function (d) { return '<i>' + d + '</i>'; }).join('') + '</span></span>'; }).join(''); }
         n.querySelectorAll('.odo-roll').forEach(function (r, j) { r.style.setProperty('--d', digits.charAt(j)); });
         var it = i >= 0 ? all[i] : null;
-        A.body.querySelector('.gz-odo-sr').textContent = 'Issue ' + cur + (it && it.title ? ': ' + it.title : '') + '. Show all issues';
+        A.body.querySelector('.gz-odo-sr').textContent = (it0.leaf ? 'Pepmas leaflet ' + it0.label.replace('🎄 ', '') : 'Issue ' + it0.disp) + (it && it.title ? ': ' + it.title : '') + '. Show all issues';
         A.body.querySelector('.gz-odo-t').textContent = it ? it.title + (cur === gzLatest() ? ' · latest' : '') : '';
         A.body.querySelector('.gz-older').disabled = !cur || i < 0 || i >= all.length - 1;
         A.body.querySelector('.gz-newer').disabled = !cur || i <= 0;
@@ -5199,7 +5217,7 @@
       };
       var paintArch = function () {
         arch.innerHTML = gzAll().map(function (x) {
-          return '<li><button type="button" data-n="' + x.num + '"' + (x.num === cur ? ' aria-current="true"' : '') + '><b>#' + x.num + '</b><span>' + esc(x.title) + '</span><small>' +
+          return '<li' + (x.leaf ? ' class="gz-arch-leaf"' : '') + '><button type="button" data-n="' + x.num + '"' + (x.num === cur ? ' aria-current="true"' : '') + '><b>' + esc(x.leaf ? '🎄' : x.label) + '</b><span>' + esc(x.title) + '</span><small>' +
             (x.at ? new Date(x.at + 'T12:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) : '') + '</small></button></li>';
         }).join('');
         arch.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { toggleArch(false); show('gz' + b.getAttribute('data-n')); }); });
@@ -5234,6 +5252,7 @@
           pane.innerHTML = '<article class="gazette"><p class="gz-foot">Fetching issue #' + issue + ' from the printing press…</p></article>';
           rpc('gry_gazette_issue', { p_num: issue }).then(function (is) {
             if (cur !== issue) return;
+            if (is && is.num) is.disp = gzInfo(issue).disp;
             pane.innerHTML = is && is.num ? gzIssueHtml(is) : '<article class="gazette"><p class="gz-foot">Issue #' + issue + ' is not on the stands (yet).</p></article>';
             wire();
           }, function () { if (cur === issue) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The printing press is not answering. Try again in a minute.</p></article>'; });
@@ -6800,7 +6819,7 @@
       trayEl2.insertBefore(tb, trayEl2.firstChild);
       setTimeout(tipGlow, 0);   // TIPS is set further down this file
       paintMail();
-      if (!mailRead()) setTimeout(function () { if (!mailRead()) autoNotice(2, function () { if (mailRead()) return; var gzt = gzAll()[0] || {}; balloon('You\u2019ve got frog mail!', 'The Pond Gazette #' + gzLatest() + (gzt.num === gzLatest() && gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); }); }, 4000);
+      if (!mailRead()) setTimeout(function () { if (!mailRead()) autoNotice(2, function () { if (mailRead()) return; var gzt = gzInfo(gzLatest()); balloon('You\u2019ve got frog mail!', (gzt.leaf ? 'A new Pepmas leaflet' : 'The Pond Gazette ' + gzt.label) + (gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); }); }, 4000);
     }
   }
 
@@ -7235,8 +7254,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261204g1'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261204g1'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261204g2'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261204g2'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

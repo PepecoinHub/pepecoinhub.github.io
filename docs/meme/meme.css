@@ -3012,3 +3012,17 @@ footer.foot a { color: #edf3e3; }
 /* a small Fren in the online list instead of the flower */
 .lan-bav { flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; overflow: hidden; background: var(--chrome); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
 .lan-bav .fa-stack { width: 22px; height: 22px; }
+
+/* Pepmas leaflets (December 2026): the Gazette's daily Christmas flyer */
+.gazette.gz-leaflet { position: relative; border: 6px solid transparent; border-image: repeating-linear-gradient(45deg, #c62828 0 10px, #fff 10px 20px, #2e7d32 20px 30px, #fff 30px 40px) 6;
+  background: radial-gradient(circle at 12% 18%, rgba(198,40,40,.06) 0 2px, transparent 3px) 0 0 / 34px 34px, radial-gradient(circle at 70% 60%, rgba(46,125,50,.07) 0 2px, transparent 3px) 0 0 / 46px 46px, #fffdf6; }
+.gz-leaflet header { text-align: center; }
+.gz-leaflet .gz-lights { height: 18px; margin: -4px -4px 4px; background: radial-gradient(circle at 10px 8px, #e53935 0 4px, transparent 5px) 0 0 / 40px 18px, radial-gradient(circle at 30px 11px, #ffd54a 0 4px, transparent 5px) 0 0 / 40px 18px, radial-gradient(circle at 20px 4px, #2e7d32 0 3px, transparent 4px) 0 0 / 40px 18px; }
+.gz-leaflet h3 { color: #b71c1c; font-family: Georgia, "Times New Roman", serif; font-style: italic; letter-spacing: .02em; text-shadow: 2px 2px 0 #ffd54a; }
+.gz-leaflet .gz-top span:first-child { color: #1b5e20; font-weight: 700; }
+.gz-leaflet .gz-kick { color: #b71c1c; }
+.gz-leaflet .gz-foot { color: #1b5e20; }
+[data-theme="dark"] .gazette.gz-leaflet { background-color: #fffdf6; color: #222; }
+.gz-arch .gz-arch-leaf b { color: #c62828; }
+.gz-dial.leaf .gz-odo-n { min-width: 0; }
+.gz-leaf-tag { display: inline-block; white-space: nowrap; padding: 1px 8px; background: #c62828; color: #fff; font-weight: 700; letter-spacing: .03em; box-shadow: 0 0 0 2px #ffd54a; }
