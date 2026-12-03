@@ -59,23 +59,24 @@ function storageDel(storage, key) {
 // Anonymous guests link Discord onto the same user. Anyone else uses a normal Discord login.
 // If linking is refused (manual linking off, or that Discord account is already on another user),
 // fall back to sign-out plus a new login so the button still works.
-export async function startOAuth(sb, sess, provider, redirectTo, storage) {
+export async function startOAuth(sb, sess, provider, redirectTo, storage, go) {
   const user = sess && sess.user;
   if (oauthMode(user) === 'link') {
     storageSet(storage, LINK_UID_KEY, user.id);
     let res;
     try {
-      res = await sb.auth.linkIdentity({ provider, options: { redirectTo } });
+      res = await sb.auth.linkIdentity({ provider, options: go ? { redirectTo, skipBrowserRedirect: true } : { redirectTo } });
     } catch (e) {
-      return freshOAuth(sb, sess, provider, redirectTo, storage, e);
+      return freshOAuth(sb, sess, provider, redirectTo, storage, e, go);
     }
-    if (res && res.error) return freshOAuth(sb, sess, provider, redirectTo, storage, res.error);
+    if (res && res.error) return freshOAuth(sb, sess, provider, redirectTo, storage, res.error, go);
+    if (go && res && res.data && res.data.url) go(res.data.url);
     return { linked: true };
   }
-  return freshOAuth(sb, sess, provider, redirectTo, storage, null);
+  return freshOAuth(sb, sess, provider, redirectTo, storage, null, go);
 }
 
-async function freshOAuth(sb, sess, provider, redirectTo, storage, linkErr) {
+async function freshOAuth(sb, sess, provider, redirectTo, storage, linkErr, go) {
   storageDel(storage, LINK_UID_KEY);
   let note = null;
   if (linkErr) {
@@ -86,7 +87,7 @@ async function freshOAuth(sb, sess, provider, redirectTo, storage, linkErr) {
   if (sess) await sb.auth.signOut();
   let res;
   try {
-    res = await sb.auth.signInWithOAuth({ provider, options: { redirectTo } });
+    res = await sb.auth.signInWithOAuth({ provider, options: go ? { redirectTo, skipBrowserRedirect: true } : { redirectTo } });
   } catch (e) {
     const err = friendlyError(e);
     if (note) err.message = note + ' ' + err.message;
@@ -97,6 +98,7 @@ async function freshOAuth(sb, sess, provider, redirectTo, storage, linkErr) {
     if (note) err.message = note + ' ' + err.message;
     throw err;
   }
+  if (go && res.data && res.data.url) go(res.data.url);
   return { linked: false, note };
 }
 
@@ -284,6 +286,18 @@ class SupaBackend {
   async discord() { return this.oauth('discord'); }
   async reddit() { return this.oauth('reddit'); }
   async oauth(provider) {
+    // Inside a PondOS window (an iframe on the same site) Discord refuses to load: the whole page goes to Discord
+    // instead and comes back through the PondOS hand-off (games/?login=1&back=…), which returns to the desktop
+    // and opens the same window again (PEPEGOCHI.EXE → #pepegochi).
+    let top = null;
+    try { if (window.top !== window && window.top.location.origin === location.origin) top = window.top; } catch { top = null; }
+    if (top) {
+      const hash = /pepegochi-live\.html$/.test(location.pathname) ? '#pepegochi' : (/^#[A-Za-z0-9_-]+$/.test(top.location.hash) ? top.location.hash : '');
+      const back = top.location.pathname + top.location.search.replace(/[?&]signedin=1/, '').replace(/^&/, '?') + hash;
+      const redirectTo = location.origin + new URL('./', location.href).pathname + '?login=1&back=' + encodeURIComponent(back);
+      await startOAuth(this.sb, this.sess, provider, redirectTo, sessionStorage, (url) => { top.location.href = url; });
+      return;
+    }
     await startOAuth(this.sb, this.sess, provider, location.href.split('#')[0], sessionStorage);
   }
   async logout() { await this.sb.auth.signOut(); this.sess = null; }

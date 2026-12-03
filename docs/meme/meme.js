@@ -1290,6 +1290,7 @@
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
+    if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
     if (gzh) setTimeout(function () { frogMail(gzh[1] ? 'gz' + gzh[1] : 'gz'); }, 0);
     setTimeout(function () {
