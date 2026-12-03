@@ -6313,15 +6313,30 @@
         var tip = kind === 'fren' ? (p.me ? 'You' : 'Online now, verified with Discord') : 'Guest, wrote here in the last 15 minutes';
         var tag = FREN && kind === 'fren' && FREN_ID.test(p.user_id || '') ? 'button' : 'span';
         return '<li><' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="lan-who lan-buddy is-' + kind + '" data-u="' + esc(p.user_id || '') + '" data-n="' + esc(p.nick) + '" title="' + tip + '">' +
-          '<span class="lan-flower" aria-hidden="true"></span><span class="lan-bn">' + esc(p.nick) + (p.me ? ' <i>(you)</i>' : '') + '</span>' + (kind === 'fren' ? '<span class="hs-ok" aria-label="verified">✓</span>' : '') + '</' + tag + '></li>';
+          (kind === 'fren' && p.av ? '<span class="lan-bav" aria-hidden="true" data-i="' + whoAv.push(p.av) + '"><span class="lan-flower"></span></span>' : '<span class="lan-flower" aria-hidden="true"></span>') + '<span class="lan-bn">' + esc(p.nick) + (p.me ? ' <i>(you)</i>' : '') + '</span>' + (kind === 'fren' ? '<span class="hs-ok" aria-label="verified">✓</span>' : '') + '</' + tag + '></li>';
+      };
+      // the Fren of each fren (from their Passport) as a small face in the list; the flower stays until it loads
+      var whoAv = [];
+      var paintWhoAv = function () {
+        var spots = bl.querySelectorAll('.lan-bav'); if (!spots.length) return;
+        var av = whoAv;
+        avatarOptions().then(function (o) {
+          passportCss();
+          spots.forEach(function (sp) {
+            var look = avatarLook(o, av[+sp.getAttribute('data-i') - 1]);
+            if (look && sp.isConnected) sp.replaceChildren(avatarStack(o, look));
+          });
+        }, function () {});
       };
       var paintWho = function () {
         if (!who) return;
+        whoAv = [];
         var fr = who.frens || [], gu = who.guests || [], lurk = Math.max(0, who.lurkers || 0);
         bl.innerHTML = '<p class="lan-bh">Frens online (' + fr.length + ')</p>' + (fr.length ? '<ul>' + fr.map(function (p) { return row(p, 'fren'); }).join('') + '</ul>' : '<p class="lan-empty">No verified frens right now.</p>') +
           (gu.length ? '<p class="lan-bh">Guests chatting (' + gu.length + ')</p><ul>' + gu.map(function (p) { return row(p, 'guest'); }).join('') + '</ul>' : '') +
           (lurk ? '<p class="lan-lurk">+ ' + lurk + (lurk === 1 ? ' fren reading quietly' : ' frens reading quietly') + '</p>' : '') +
           (who.local ? '<p class="lan-empty">Names from the last 15 minutes of chat.</p>' : '');
+        paintWhoAv();
       };
       // until gry_lobby_who is in the database, the list is made from the chat itself (who wrote in the last 15 minutes)
       var localWho = function () {
@@ -6526,11 +6541,8 @@
         var ms = new Date(at).getTime() - Date.now(); if (ms <= 0) return '';
         var m = Math.ceil(ms / 60000); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
       };
-      var paintPoll = function (p) {
-        var row = seen[p.chat_id]; if (!row || !p.options) return;
-        polls[p.chat_id] = p;
-        var box = row.querySelector('.lan-poll');
-        if (!box) { box = el('div', { class: 'lan-poll', 'aria-live': 'polite' }); row.appendChild(box); }
+      // the ballot itself, for a chat line and for the pinned bar alike
+      var pollHtml = function (p) {
         var left = p.open ? pollLeft(p.closes_at) : '', votes = p.voters || 0, html = '';
         if (p.show_results) {
           var tot = p.total || 0, max = 0;
@@ -6549,29 +6561,80 @@
           (p.open ? (left ? ' · closes in ' + left : '') : ' · closed') + (p.by ? ' · by ' + esc(p.by) : '');
         if (p.open && !p.show_results && !anySession()) foot += ' · <a href="#" class="lan-plog">Log on to vote</a>';
         else if (p.open && p.show_results) foot += ' · results so far';
-        box.innerHTML = html + '<p class="lan-pfoot">' + foot + '</p><p class="lan-perr" hidden></p>';
-        var lg = box.querySelector('.lan-plog'); if (lg) lg.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
+        if (canMod) foot += ' · <button type="button" class="lan-ppin">' + (p.pinned ? 'Unpin' : '📌 Pin on top') + '</button>';
+        return html + '<p class="lan-pfoot">' + foot + '</p><p class="lan-perr" hidden></p>';
+      };
+      var paintPoll = function (p) {
+        if (!p || !p.options) return;
+        polls[p.chat_id] = p;
+        if (pinned && pinned.chat_id === p.chat_id) { pinned = p; paintPin(); }
+        var row = seen[p.chat_id]; if (!row) return;
+        var box = row.querySelector('.lan-poll');
+        if (!box) { box = el('div', { class: 'lan-poll', 'aria-live': 'polite' }); row.appendChild(box); }
+        box.setAttribute('data-cid', p.chat_id);
+        box.innerHTML = pollHtml(p);
+      };
+      // ----- the pinned poll (hosts and moderators pin one): a slim bar over the chat, under the online list.
+      // Folded it is one line (the question, votes, time); open it shows the ballot. Open by itself while you can vote.
+      var pinBar = el('div', { class: 'lan-pin', hidden: '' }), pinned = null, pinOpen = null;
+      main.insertBefore(pinBar, log);
+      var paintPin = function () {
+        if (!pinned || !pinned.options) { pinBar.hidden = true; pinBar.innerHTML = ''; return; }
+        var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
+        var meta = fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
+        pinBar.hidden = false;
+        pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">📌</span><b>' + esc(p.question) + '</b><small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
+          (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
+      };
+      pinBar.addEventListener('click', function (e) {
+        if (!e.target.closest('.lan-pin-h')) return;
+        pinOpen = !(pinOpen == null ? !!(pinned && pinned.can_vote) : pinOpen); paintPin();
+      });
+      var noPinRpc = false;
+      var loadPinned = function () {
+        if (noPinRpc) return Promise.resolve();
+        return chatRpc('gry_chat_poll_pinned', {}).then(function (p) {
+          var was = pinned && pinned.chat_id;
+          pinned = p && p.options ? p : null;
+          if (pinned) { if (was !== pinned.chat_id) pinOpen = null; polls[pinned.chat_id] = pinned; }
+          paintPin();
+          if (pinned && seen[pinned.chat_id]) paintPoll(pinned);
+        }, function (err) { if (err && /gry_chat_poll_pinned|function|schema cache/i.test(err.message || '')) noPinRpc = true; });
       };
       var loadPolls = function (ids) {
         ids = ids.filter(function (id) { return seen[id]; }).slice(-100);
         if (!ids.length) return Promise.resolve();
         return chatRpc('gry_chat_polls', { p_ids: ids }).then(function (list) { (list || []).forEach(paintPoll); }, function () {});
       };
-      // open ballots in view are refreshed every 20 s (vote counts, closing); nothing runs when there are none
+      // open ballots in view (and the pinned one) are refreshed every 20 s; nothing runs when there are none
       var pollTick = function () {
         clearTimeout(pollT); if (!alive) return;
-        var open = Object.keys(polls).filter(function (id) { return polls[id].open && seen[id]; }).map(Number);
-        if (open.length && !document.hidden && !isMinimized()) loadPolls(open);
+        if (!document.hidden && !isMinimized()) {
+          var open = Object.keys(polls).filter(function (id) { return polls[id].open && seen[id]; }).map(Number);
+          if (open.length) loadPolls(open);
+          loadPinned();
+        }
         pollT = setTimeout(pollTick, 20000);
       };
-      log.addEventListener('click', function (e) {
-        var b = e.target.closest('.lan-pv'), r = b && b.closest('.lan-msg'), m = r && r._m, p = m && polls[m.id];
+      // voting and pinning work the same in the chat and in the pinned bar
+      A.body.addEventListener('click', function (e) {
+        var lg = e.target.closest('.lan-plog'); if (lg) { e.preventDefault(); logOn(); return; }
+        var b = e.target.closest('.lan-pv, .lan-ppin'), box = b && b.closest('[data-cid]'), cid = box && +box.getAttribute('data-cid'), p = cid && polls[cid];
         if (!p || b.disabled) return;
-        r.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = true; });
-        chatRpc('gry_poll_vote', { p_poll: p.id, p_choice: b.getAttribute('data-c') }).then(function () { return loadPolls([m.id]); }, function (err) {
-          var er = r.querySelector('.lan-perr'); if (er) { er.textContent = err.message; er.hidden = false; }
-          r.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = !p.can_vote; });
-        });
+        var er = box.querySelector('.lan-perr'), fail = function (err) { if (er) { er.textContent = err.message; er.hidden = false; } b.disabled = false; };
+        b.disabled = true;
+        if (b.classList.contains('lan-ppin')) {
+          chatRpc('gry_chat_poll_pin', { p_poll: p.id, p_on: !p.pinned }).then(function () {
+            Object.keys(polls).forEach(function (k) { polls[k].pinned = false; });
+            return loadPinned().then(function () { return loadPolls(Object.keys(polls).map(Number)); });
+          }, fail);
+          return;
+        }
+        box.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = true; });
+        chatRpc('gry_poll_vote', { p_poll: p.id, p_choice: b.getAttribute('data-c') }).then(function () {
+          if (pinned && pinned.chat_id === cid) pinOpen = true;
+          return Promise.all([loadPolls([cid]), pinned && pinned.chat_id === cid ? loadPinned() : null]);
+        }, function (err) { fail(err); box.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = !p.can_vote; }); });
       });
       var closePollMk = function () { if (pollMk) { pollMk.remove(); pollMk = null; } pollBtn.setAttribute('aria-expanded', 'false'); };
       pollBtn.addEventListener('click', function () {
@@ -6627,7 +6690,7 @@
         chatRpc('gry_lobby_chat', { p_after: last, p_visitor: visitorId() }).then(function (r) {
           if (!alive) return;
           paintOnline(r.online);
-          if (!!r.can_mod !== canMod) { canMod = !!r.can_mod; hostTag.hidden = !canMod; A.host.classList.toggle('lan-mod', canMod); Object.keys(seen).forEach(function (id) { modBtns(seen[id]); }); }
+          if (!!r.can_mod !== canMod) { canMod = !!r.can_mod; hostTag.hidden = !canMod; A.host.classList.toggle('lan-mod', canMod); Object.keys(seen).forEach(function (id) { modBtns(seen[id]); }); Object.keys(polls).forEach(function (k) { paintPoll(polls[k]); }); paintPin(); }
           stEl.textContent = (live ? 'Connected' : 'Connected (checking every few seconds)') + ' · #pond';
           var initial = first;
           if (first) { log.innerHTML = ''; first = false; }
@@ -6697,7 +6760,7 @@
           poll();
         }, function (err) { note.textContent = err.message; if (/nickname/i.test(err.message)) { nickIn.hidden = false; nickIn.focus(); } }).then(function () { setTimeout(function () { b.disabled = false; }, 3000); });
       });
-      paintNote(); loadPepeEmotes().then(poll); pollT = setTimeout(pollTick, 20000);
+      paintNote(); loadPepeEmotes().then(poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
       A.stop = function () { alive = false; drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
