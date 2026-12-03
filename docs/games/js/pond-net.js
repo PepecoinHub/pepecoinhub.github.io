@@ -41,7 +41,17 @@
   // a display name the pond games accept: letters (Polish ones too), digits, space, _ . - ; 2 to 20 characters.
   // A Discord name like "Lemon 🍋 Ᵽ" becomes "Lemon" instead of a name the server refuses.
   var NICK_BAD = /[^A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]/g, NICK_OK = /^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]{2,20}$/;
-  function cleanNick(v) { v = String(v || '').replace(NICK_BAD, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim(); return v.length >= 2 ? v : ''; }
+// a lookalike letter the names do not take becomes its plain letter (Ᵽ→P, é→e, ｆｒｅｎ→fren) instead of vanishing
+  var NICK_MAP = { 'Ᵽ': 'P', 'ᵽ': 'p', '₱': 'P', 'Ꝑ': 'P', 'ꝑ': 'p', 'Ꝓ': 'P', 'ꝓ': 'p', 'Ƥ': 'P', 'ƥ': 'p', 'Ø': 'O', 'ø': 'o', 'Đ': 'D', 'đ': 'd', 'Ħ': 'H', 'ħ': 'h', 'Ŧ': 'T', 'ŧ': 't', 'Ɨ': 'I', 'ɨ': 'i', 'Ƀ': 'B', 'ƀ': 'b', 'Ꞥ': 'N', 'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe', 'Þ': 'Th', 'þ': 'th', 'Ð': 'D', 'ð': 'd', 'ı': 'i' };
+  function foldNick(v) {
+    return Array.from(String(v || '')).map(function (c) {
+      if (/[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]/.test(c)) return c;
+      if (NICK_MAP[c]) return NICK_MAP[c];
+      var d = ''; try { d = c.normalize('NFKD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+      return /^[A-Za-z0-9]+$/.test(d) ? d : c;
+    }).join('');
+  }
+  function cleanNick(v) { v = foldNick(v).replace(NICK_BAD, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim(); return v.length >= 2 ? v : ''; }
   function nickOk(v) { return NICK_OK.test(String(v || '').trim().replace(/\s+/g, ' ')); }
   var NICK_RULE = 'Name: 2 to 20 letters, digits, spaces or _ . - (no emoji).';
   function me(s) {

@@ -2564,6 +2564,16 @@
   // ---------- Log On: the PEP Games sign-in (Discord or a guest nickname), shared by chat and high scores ----------
   // Discord does not allow its login page inside a frame, so signing in happens on the PEP Games page,
   // which sends the visitor straight back here afterwards.
+  // a lookalike letter the names do not take becomes its plain letter (Ᵽ→P, é→e, ｆｒｅｎ→fren) instead of vanishing
+  var NICK_MAP = { 'Ᵽ': 'P', 'ᵽ': 'p', '₱': 'P', 'Ꝑ': 'P', 'ꝑ': 'p', 'Ꝓ': 'P', 'ꝓ': 'p', 'Ƥ': 'P', 'ƥ': 'p', 'Ø': 'O', 'ø': 'o', 'Đ': 'D', 'đ': 'd', 'Ħ': 'H', 'ħ': 'h', 'Ŧ': 'T', 'ŧ': 't', 'Ɨ': 'I', 'ɨ': 'i', 'Ƀ': 'B', 'ƀ': 'b', 'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe', 'Þ': 'Th', 'þ': 'th', 'Ð': 'D', 'ð': 'd', 'ı': 'i' };
+  function foldNick(v) {
+    return Array.from(String(v || '')).map(function (c) {
+      if (/[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]/.test(c)) return c;
+      if (NICK_MAP[c]) return NICK_MAP[c];
+      var d = ''; try { d = c.normalize('NFKD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+      return /^[A-Za-z0-9]+$/.test(d) ? d : c;
+    }).join('');
+  }
   function whoAmI() {
     var s = anySession(); if (!s || !s.user) return null;
     var d = discordOf(s.user);
@@ -6507,10 +6517,12 @@
         // signed in but no nickname saved in this browser (e.g. a Discord sign-in on a new phone): ask for one too;
         // a verified player's reserved name still wins on the server
         var saved = ''; try { saved = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
-        if (s && saved.length < 2) {   // a Discord sign-in: start from the Discord name, without emoji and symbols the chat does not take
-          var me = whoAmI(), dn = me && me.discord ? String(me.name || '').replace(/[^A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim() : '';
-          if (dn.length >= 2) { saved = dn; nickIn.value = dn; try { localStorage.setItem('pepgry-nick', dn); } catch (e) {} }
-        }
+        // a Discord sign-in: start from the Discord name; lookalike letters become plain ones (Ᵽ→P), emoji and symbols go
+        var me0 = whoAmI(), raw = me0 && me0.discord ? String(me0.name || '') : '';
+        var cut = function (v) { return v.replace(/[^A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż _.\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20).trim(); };
+        var dn = raw ? cut(foldNick(raw)) : '';
+        // no name saved yet, or the one the old cleaning saved (Ᵽsilocybe became silocybe): use the Discord name
+        if (s && dn.length >= 2 && (saved.length < 2 || (saved === cut(raw) && saved !== dn))) { saved = dn; nickIn.value = dn; try { localStorage.setItem('pepgry-nick', dn); } catch (e) {} }
         nickIn.hidden = !!s && saved.length >= 2;
         note.innerHTML = s ? 'Signed in on PEP Games. Text and our emotes only, no links. Be nice, frens.' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
