@@ -2267,6 +2267,7 @@
     if (!ok) return;
     if (m.open === 'passport' && FREN_ID.test(m.id || '')) frenPassport(false, { id: String(m.id).toLowerCase() });
     else if (m.open === 'logon') logOn();
+    else if (m.open === 'ping') pingMeOn();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'king') pondKingApp();
@@ -6992,9 +6993,21 @@
   }
   function withNotify(fn) {
     if (!notifyLoad) notifyLoad = new Promise(function (res, rej) {
-      var sc = document.createElement('script'); sc.src = 'notify.js?v=20261119tip'; sc.onload = res; sc.onerror = function () { notifyLoad = null; rej(); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'notify.js?v=20261203ping'; sc.onload = res; sc.onerror = function () { notifyLoad = null; rej(); }; document.head.appendChild(sc);
     });
     return notifyLoad.then(function () { return fn(window.PondNotify, notifyEnv()); });
+  }
+  // "🔔 Ping me when it's my turn" in a game window: notifications on in one tap; if the phone needs more
+  // (iPhone outside the installed app, settings, a server not ready), the Notifications window explains it
+  function pingMeOn() {
+    withNotify(function (N, env) { return N.quick(env); }).then(function () {
+      balloon('Notifications ON 🔔', 'You get a ping when it is your turn, even with PondOS closed. Change it any time in Start > Notifications.', 'alarm-still');
+    }, function (e) {
+      var why = e && e.message;
+      if (why === 'dismissed') return;
+      if (why === 'denied') { balloon('Notifications', 'Notifications are blocked for PondOS. Allow them in your phone or browser settings, then try again.', 'alarm-still'); return; }
+      notifyApp();
+    });
   }
   function notifyApp() { withNotify(function (N, env) { N.open(env); }).catch(function () { balloon('Notifications', 'Could not open Notifications right now.', 'alarm-still'); }); }
   // a tap on a notification: open the right window (LAN Party, a Gazette issue, a challenge, the Pond King)

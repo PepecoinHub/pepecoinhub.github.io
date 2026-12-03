@@ -99,3 +99,8 @@
   .cu-ctl #shoot { flex: 0 0 auto; min-height: 40px; }
   .cu-spin { flex: 1 1 0; }
 }
+
+/* 🔔 "Ping me when it's my turn" while you wait (curling.js pingNode) */
+.cu-ping { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; margin-top: 4px; font-size: 13px; }
+.cu-ping .cu-ping-go { flex: 1 1 auto; min-height: 36px; font-weight: 700; }
+.cu-ping .cu-ping-no { min-height: 36px; }
