@@ -339,6 +339,9 @@
     var welItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
     welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
     smMain.appendChild(welItem);
+    var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
+    tipItem.addEventListener('click', function () { setOpen(false); tipsApp(); });
+    smMain.appendChild(tipItem);
     smMain.appendChild(sd);
     nav.appendChild(el('div', { class: 'sm-band', 'aria-hidden': 'true' }, '<span>Pond<b>OS</b> 1.0</span>'));
     nav.appendChild(smMain);
@@ -1924,12 +1927,12 @@
     });
   }
   var pondNotes = 0;   // one balloon after another, not on top of each other
-  function pondNote(title, html, icon, go) {
-    setTimeout(function () {
+  function pondNote(title, html, icon, go, prio) {
+    autoNotice(prio == null ? 3 : prio, function () { setTimeout(function () {
       var t = balloon(title, html, icon);
       t.classList.add('is-link'); t.setAttribute('role', 'button'); t.tabIndex = 0;
       t.addEventListener('click', function (e) { if (e.target.closest('button')) return; go(); t.remove(); });
-    }, 6500 * pondNotes++);
+    }, 6500 * pondNotes++); });
   }
   function pondNews(st) {
     var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
@@ -2034,7 +2037,7 @@
       if (spNoted === id) return; spNoted = id;
       var src = SPOT_SRC[r.kind] || SPOT_SRC.article;
       pondNote('NEW RAID ⚔️', '<b>' + esc(r.nick) + '</b> spotted PEP (' + esc(src[1]) + '). Go say something of your own and press I raided ✅' +
-        (r.live > 1 ? ' <small>(' + r.live + ' raids open)</small>' : ''), 'mentioned', function () { pepSpotted(); });
+        (r.live > 1 ? ' <small>(' + r.live + ' raids open)</small>' : ''), 'mentioned', function () { pepSpotted(); }, 1);
     }, function () {});
   }
   if (mainEl) { setTimeout(spottedPulse, 5000); setInterval(spottedPulse, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) spottedPulse(); }); }
@@ -6711,10 +6714,12 @@
       chatRpc('gry_my_mentions').then(function (r) {
         var it = (r && r.items) || []; if (!it.length || apps.lan) return;
         var lastM = it[it.length - 1];
+        autoNotice(5, function () {
         var b = balloon(it.length === 1 ? esc(lastM.from) + ' mentioned you' : 'You were mentioned ' + it.length + '\u00d7',
           esc(String(lastM.body).slice(0, 90)) + '<br><u>Open the LAN Party chat</u>', 'gif-085-still');
         b.style.cursor = 'pointer';
         b.addEventListener('click', function (e) { if (!e.target.closest('button')) { lanParty(); b.remove(); } });
+        });
       }, function () {});
     }, 6000);
     setInterval(function () { if (!document.hidden && !apps.lan) pingOnline(); }, 45000);
@@ -6727,9 +6732,104 @@
         '<svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path class="mb-post" d="M11 13h2v7h-2z"/><path class="mb-box" d="M3 6a5 5 0 0 1 10 0v7H3zM8 1h8a5 5 0 0 1 5 5v7H13V6a5 5 0 0 0-5-5z"/><path class="mb-flag" d="M18 3h1v7h-1zM19 3h4l-1.5 1.5L23 6h-4z"/></svg><span class="mail-new mail-badge" hidden>1</span>');
       mb.addEventListener('click', frogMail);
       trayEl2.insertBefore(mb, trayEl2.firstChild);
+      var tb = el('button', { type: 'button', class: 'tray-tip', title: 'Did you know?', 'aria-label': 'Did you know? Tips about PondOS' }, '<span aria-hidden="true">💡</span>');
+      tb.addEventListener('click', function () { tipsApp(); });
+      trayEl2.insertBefore(tb, trayEl2.firstChild);
+      setTimeout(tipGlow, 0);   // TIPS is set further down this file
       paintMail();
-      if (!mailRead()) setTimeout(function () { if (!mailRead()) { var gzt = gzAll()[0] || {}; balloon('You\u2019ve got frog mail!', 'The Pond Gazette #' + gzLatest() + (gzt.num === gzLatest() && gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); } }, 17000);
+      if (!mailRead()) setTimeout(function () { if (!mailRead()) autoNotice(2, function () { if (mailRead()) return; var gzt = gzAll()[0] || {}; balloon('You\u2019ve got frog mail!', 'The Pond Gazette #' + gzLatest() + (gzt.num === gzLatest() && gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); }); }, 4000);
     }
+  }
+
+  // ---------- 💡 DID YOU KNOW? (owner idea, 3 Dec 2026): the Windows 95 "Tip of the Day", PondOS style ----------
+  // Frens learn what the pond can do without more pop-ups: a bulb in the tray glows once a day when there is a tip
+  // they have not seen yet; it never opens by itself unless they tick "Show tips when PondOS starts".
+  // Order matters: the best ones first. Each tip: [id, text (HTML allowed, our own words), button label, action].
+  var TIPS = [
+    ['paint', '<b>PEPaint</b> is a drawing game for <b>up to 12 frens</b> at once. Host a room any time, send your frens the code and take turns drawing and guessing.', 'Open PEPaint', function () { drawGuess(); }],
+    ['secrets', 'This page hides <b>secrets</b>. Some are in plain sight, some are not. Each one you find goes into your Fren Passport. How many can you collect?', 'My Passport', function () { frenPassport(); }],
+    ['phone', 'PondOS works like an app on your phone. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> browser menu → Install app. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
+    ['pitch', 'This whole pond started with <b>one email</b>: a pitch about Pepecoin for a journalist. It needed a page with the facts. Then a game. Then another one. It got a little out of hand.', '', null],
+    ['yeet', 'In <b>YEET THE PEP</b> a frog can fly <b>6,000 m</b> at most. Hit the full 6,000 and a special stamp lands in your Passport.', 'Play YEET', function () { yeetApp(); }],
+    ['discord', 'Guests can play almost everything. <b>Log on with Discord</b> and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi, ranks and the Hall of Fame.', 'Log On', function () { logOn(); }],
+    ['ideas', 'Something to change or add in PondOS? <b>Tell us!</b> Write in LAN Party or send a letter. Half of what is here started as a fren’s idea.', 'Open LAN Party', function () { lanParty(); }],
+    ['letters', 'Write a <b>letter to the editor</b> of The Pond Gazette. The best ones get published, with your name on them.', 'Write a letter', function () { frogMail('write'); }],
+    ['frogageddon', 'Can you guess which game inspired <b>FROGAGEDDON</b>? You will never guess. (Ask in LAN Party, maybe someone will tell you.)', 'Play FROGAGEDDON', function () { pondWarsApp(); }],
+    ['curling', '<b>Pond Curling</b> is played turn by turn: you and your fren never need to be online together. Tap 🔔 in a match and the pond pings you when it is your turn.', 'Pond Curling', function () { curlingApp(); }],
+    ['guesser', '<b>Pepe Guesser</b> has a new photo every day. Find Pepe on the world map. Best week wins the crown and a spot in the Hall of Fame.', 'Today’s photo', function () { wheresPepe(); }],
+    ['king', '<b>Pond King</b> is rock, paper, scissors for the throne. Defend it long enough and you earn the King Fren avatar.', 'Challenge the King', function () { pondKingApp(); }],
+    ['gochi', 'Your <b>PepeGochi</b> has a life of its own. It keeps a diary, goes on trips and brings back souvenirs. New things for its room unlock as it grows.', 'Open PepeGochi', function () { pepegochiApp(); }],
+    ['spotted', 'Seen Pepecoin somewhere online? Pin it in <b>PEP Spotted</b>. Frens go and say something there, and anyone can tip you PEP for the find.', 'PEP Spotted', function () { pepSpotted(); }],
+    ['polls', 'Frens logged on with Discord can start a <b>poll</b> in LAN Party: tap 📊 next to the emotes.', 'Open LAN Party', function () { lanParty(); }],
+    ['tips', 'You can <b>tip a fren in PEP</b> right in the chat with Haze. A nice message is worth more with a few PEP attached.', 'Open LAN Party', function () { lanParty(); }],
+    ['boards', 'Chess, checkers, Connect Four and Sea Battle: open a <b>table</b>, invite a fren or wait for anyone who wants a game.', 'Board games', function () { boardsFolder(); }],
+    ['find', 'Lost? <b>Start → Find…</b> searches the whole pond. Sometimes it finds more than you asked for.', 'Find…', function () { finder(); }],
+    ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
+    ['wallpaper', 'The wallpaper follows the clock: Pepe sets at 18:00 and the moon frog rises at 20:00. Pick another one in <b>Start → Wallpaper</b>.', '', null],
+    ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
+    ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
+    ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],
+    ['facts', 'Behind the fun there are the facts: <b>Internet</b> on the desktop has the rich list, supply, mining and how to buy PEP, with receipts.', '', null],
+    ['cheat', 'Old-school cheat codes? Try one on the desktop. No promises.', '', null],
+    ['seed', 'The golden rule: PondOS only ever asks for a <b>PEP address</b> (it starts with P). Never type your seed phrase anywhere. Not here, not anywhere.', '', null]
+  ];
+  var TIP_SEEN = 'pondos-tips-seen', TIP_DAY = 'pondos-tip-day', TIP_START = 'pondos-tips-start';
+  function tipStore(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function tipsSeen() { try { return JSON.parse(tipStore(TIP_SEEN) || '[]'); } catch (e) { return []; } }
+  function tipNext() {
+    var seen = tipsSeen(), i;
+    for (i = 0; i < TIPS.length; i++) if (seen.indexOf(TIPS[i][0]) < 0) return i;
+    return Math.floor(Math.random() * TIPS.length);
+  }
+  // the bulb glows when a tip is waiting and the last one was read more than 20 hours ago
+  function tipGlow() {
+    var b = document.querySelector('.tray-tip'); if (!b) return;
+    var last = +tipStore(TIP_DAY) || 0, fresh = tipsSeen().length < TIPS.length && Date.now() - last > 20 * 3600000;
+    b.classList.toggle('glow', fresh);
+    b.title = fresh ? 'Did you know? (a new tip)' : 'Did you know?';
+  }
+  function tipsApp(start) {
+    var at = start == null ? tipNext() : start;
+    return openApp('tips', 'Did you know?', 'pep-logo', function (A) {
+      A.body.innerHTML = '<div class="tipw"><div class="tipw-main"><div class="tipw-side" aria-hidden="true">💡</div><div class="tipw-txt">' +
+        '<p class="tipw-h">Did you know…</p><p class="tipw-t" aria-live="polite"></p><p class="tipw-n"></p></div></div>' +
+        '<div class="tipw-btns"><button type="button" class="app-btn tipw-go" hidden></button><span class="grow"></span>' +
+        '<button type="button" class="app-btn tipw-prev">◀ Back</button><button type="button" class="app-btn go tipw-next">Next tip ▶</button></div>' +
+        '<label class="tipw-start"><input type="checkbox"> Show tips when PondOS starts</label></div>';
+      var t = A.body.querySelector('.tipw-t'), n = A.body.querySelector('.tipw-n'), go = A.body.querySelector('.tipw-go'),
+        cb = A.body.querySelector('.tipw-start input');
+      cb.checked = tipStore(TIP_START) === '1';
+      cb.addEventListener('change', function () { tipStore(TIP_START, cb.checked ? '1' : '0'); });
+      var show = function (i) {
+        at = (i + TIPS.length) % TIPS.length;
+        var tip = TIPS[at];
+        t.innerHTML = tip[1]; n.textContent = 'Tip ' + (at + 1) + ' of ' + TIPS.length;
+        go.hidden = !tip[3]; go.textContent = tip[2] || '';
+        var seen = tipsSeen(); if (seen.indexOf(tip[0]) < 0) { seen.push(tip[0]); tipStore(TIP_SEEN, JSON.stringify(seen)); }
+        tipStore(TIP_DAY, String(Date.now())); tipGlow();
+      };
+      go.addEventListener('click', function () { var f = TIPS[at][3]; if (f) f(); });
+      A.body.querySelector('.tipw-prev').addEventListener('click', function () { show(at - 1); });
+      A.body.querySelector('.tipw-next').addEventListener('click', function () { var seen = tipsSeen(), j = tipNext(); show(seen.indexOf(TIPS[j][0]) < 0 ? j : at + 1); });
+      show(at);
+    }, 430);
+  }
+
+  // ---------- one pop-up at a time when PondOS starts (owner, 3 Dec 2026) ----------
+  // In the first 45 seconds the automatic balloons (mentions, your turn, a fallen throne, new mail, a raid,
+  // the push hint) do not pile up: the most important one shows, the rest only light their icons. If a window
+  // opened by itself (Welcome, PEPMAS.EXE, tips), no balloon at all. After that everything works as before.
+  var BOOT_T = Date.now(), bootQ = [], bootFlushed = false, bootWin = false;
+  function autoNotice(prio, fn) {
+    if (Date.now() - BOOT_T > 45000) { fn(); return; }
+    if (bootWin || bootFlushed) return;
+    bootQ.push([prio, fn]);
+    if (bootQ.length === 1) setTimeout(function () {
+      bootFlushed = true;
+      if (bootWin) return;
+      bootQ.sort(function (a, b) { return b[0] - a[0]; });
+      bootQ[0][1]();
+    }, Math.max(1500, BOOT_T + 8000 - Date.now()));
   }
 
   // ---------- balloon notices ----------
@@ -7118,7 +7218,7 @@
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
     var pmNow = false;
     try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
-    if (pmNow) setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200);
+    if (pmNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200); }
   } else if (PAGE === 'index' && mainEl && !location.hash) {
     var welNow = false;
     try {
@@ -7130,8 +7230,10 @@
         if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
       }
     } catch (e) {}
-    if (welNow) setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200);
+    if (welNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200); }
   }
+  // "Show tips when PondOS starts" (off unless the fren ticks it): instead of any start-up balloon
+  if (PAGE === 'index' && mainEl && !location.hash && !bootWin && tipStore(TIP_START) === '1') { bootWin = true; setTimeout(function () { if (!apps.tips) tipsApp(); }, 1500); }
   function openFromNote(url) {
     var h = '';
     try { h = new URL(url, location.href).hash; } catch (e) { return; }
@@ -7159,11 +7261,11 @@
     var standaloneNow = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     if (standaloneNow && 'PushManager' in window) {
       var hinted = '1'; try { hinted = localStorage.getItem('pondos-push-hint'); localStorage.setItem('pondos-push-hint', '1'); } catch (e) {}
-      if (!hinted && !(window.Notification && Notification.permission !== 'default')) setTimeout(function () {
+      if (!hinted && !(window.Notification && Notification.permission !== 'default')) setTimeout(function () { autoNotice(0, function () {
         var b = balloon('Notifications', 'Want a ping for mentions, new Gazette issues and challenges? Tap here, or Start > Notifications. Off any time.', 'alarm-still');
         b.style.cursor = 'pointer';
         b.addEventListener('click', function (ev) { if (!ev.target.closest('button')) notifyApp(); });
-      }, 4000);
+      }); }, 4000);
     }
   }
 

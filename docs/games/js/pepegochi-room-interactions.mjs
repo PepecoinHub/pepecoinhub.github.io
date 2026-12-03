@@ -81,6 +81,20 @@ const PAT_LINES = {
   adult: ['Pat accepted. Dignity temporarily compromised.', 'You may pet the frog. The frog allows it.', 'Certified comfy. No further questions.', 'Official mouse inspection complete.', 'My hoodie approves of this interaction.', 'Fren, this is peak frog service.', 'My face has passed quality control.', 'A respectable pat. Five stars.'],
 };
 
+// Every fifth pat a grown frog whispers something about the pond (owner, 3 Dec 2026: frens should learn what
+// PondOS can do). Short, in the frog's own voice; the full list lives in PondOS: Start > Did you know?
+export const POND_WHISPERS = [
+  'Psst, fren. PEPaint fits 12 frogs at once. Host a room, I will cheer.',
+  'Psst. This page has secrets. I know where one is. I am not telling.',
+  'Psst. In YEET a frog can fly 6,000 m. I tried once. Never again.',
+  'Did you know the whole pond started as one email to a journalist? Now look at us.',
+  'Psst. Want something new in PondOS? Write a letter to the editor. He reads them all.',
+  'Psst. Guess which game inspired FROGAGEDDON. You will never guess.',
+  'Psst. PondOS lives on your phone too. Add it to your Home Screen and take me with you.',
+  'Psst. Pond Curling waits for you. Tap the bell and the pond pings you when it is your turn.',
+  'Psst. Log on with Discord and the pond remembers everything. Including me.',
+  'Psst. Tap the 💡 bulb by the clock. It knows things.'
+];
 export function roomResponse(id, view, { lampOn = true, busy = false, embedded = false, patIndex = 0, patBurst = 0, propIndex = 0 } = {}) {
   if (view?.mode !== 'pet' || busy) return null;
   const p = view.pet;
@@ -92,6 +106,7 @@ export function roomResponse(id, view, { lampOn = true, busy = false, embedded =
     const low = [...(p.needs || [])].sort((a,b) => a.value - b.value)[0];
     if (low && low.value < 75) return { text: `I could use some ${low.label.toLowerCase()} care first.` };
     if (patBurst >= 3) return { text: 'Okay fren, personal pond space, please.' };
+    if (patIndex % 5 === 4 && p.stage !== 'tadpole') return { text: POND_WHISPERS[Math.floor(patIndex / 5) % POND_WHISPERS.length], effect: 'pet' };
     const lines = PAT_LINES[p.stage] || PAT_LINES.adult;
     return { text: lines[patIndex % lines.length], effect: 'pet' };
   }
