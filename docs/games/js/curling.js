@@ -238,6 +238,33 @@
       var b = mk('button', a.cls || '', a.label); b.type = 'button'; b.addEventListener('click', a.go); box.appendChild(b);
     });
   }
+  // 🔔 while you wait for the other frog: one tap turns on "your turn" notifications (PondOS does the asking).
+  // Shown only inside PondOS, when this device can get them, has not got them yet and nobody said no here.
+  var pingOk = false;
+  (function () {
+    var framed = window.parent !== window, seen = null;
+    try { seen = localStorage.getItem('curl-ping'); } catch (e) {}
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!framed || seen || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    if (Notification.permission === 'denied' || (ios && !app)) return;
+    if (Notification.permission !== 'granted') { pingOk = true; return; }
+    navigator.serviceWorker.getRegistration('/meme/').then(function (r) { return r && r.pushManager.getSubscription(); })
+      .then(function (s) { pingOk = !s; }, function () {});
+  })();
+  function pingNode() {
+    var box = mk('div', 'cu-ping'), go = mk('button', 'cu-ping-go', '🔔 Ping me when it’s my turn'), no = mk('button', 'cu-ping-no', 'No thanks');
+    go.type = no.type = 'button';
+    var done = function (v, t) { try { localStorage.setItem('curl-ping', v); } catch (e) {} pingOk = false; box.textContent = t || ''; if (!t) box.remove(); };
+    go.addEventListener('click', function () {
+      try { window.parent.postMessage({ type: 'pondos-open', open: 'ping' }, location.origin); } catch (e) {}
+      done('asked', 'Answer your browser’s question to switch them on. 🐸');
+    });
+    no.addEventListener('click', function () { done('no'); });
+    box.appendChild(go); box.appendChild(no);
+    return box;
+  }
+  function withPing(list) { return pingOk ? list.concat([{ node: pingNode() }]) : list; }
   function stopArena() { G.mode = 'idle'; G.replay = null; if (G.poll) { clearInterval(G.poll); G.poll = null; } }
 
   // ---------- a new challenge, or taking one ----------
@@ -289,6 +316,7 @@
         var box = $('posted'); box.textContent = ''; box.hidden = false;
         box.appendChild(mk('p', null, 'Challenge posted. Your round-1 shot is hidden for 48 hours. Close the window if you like: when a fren takes it, round 1 is played and you get the replay here.'));
         box.appendChild(N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.SITE + '#curling=' + r.match.id }, 'Share my challenge'));
+        if (pingOk) box.appendChild(pingNode());
         status('Challenge posted. 48 hours on the clock.');
         return;
       }
@@ -357,7 +385,7 @@
       led(G.names, m.score, m.round, G.side === 0 ? 1 : 0, tagYou);
       say('Your round-' + m.round + ' shot is in. Now ' + other + ' aims. Close the window if you like: the replay waits for you here. ' + N.left(m.turn_ends_at) + '.');
       status('Waiting for ' + other + '.');
-      actions([{ label: 'Replay the match', go: function () { replayAll(m); } }].filter(function () { return (m.rounds || []).length; }));
+      actions(withPing([{ label: 'Replay the match', go: function () { replayAll(m); } }].filter(function () { return (m.rounds || []).length; })));
       watch(m);
     } else if (m.status === 'open') {
       G.mode = 'wait'; G.ghost = m.my_shot; G.side = 0;
@@ -365,7 +393,7 @@
       say('Your challenge is posted with a secret round-1 shot. ' + N.left(m.expires_at) + '.');
       status('Waiting for a brave fren.');
       actions([{ node: N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.SITE + '#curling=' + m.id }, 'Share') },
-        { label: 'Cancel challenge', go: function () { cancel(m.id); } }]);
+        { label: 'Cancel challenge', go: function () { cancel(m.id); } }].concat(pingOk ? [{ node: pingNode() }] : []));
       watch(m);
     } else if (m.status === 'completed') {
       G.mode = 'final';
