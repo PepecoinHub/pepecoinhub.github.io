@@ -1604,8 +1604,19 @@ footer.foot a { color: #edf3e3; }
   .desk .icon-groups { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
   .desk .icon-group, .desk .icon-group .icons { display: contents; }
 }
+/* phones (owner, 2026-12-03): the groups of a big screen, in rows of 4. Games first, then the community,
+   then Internet / Pond TV / NERDS ONLY / Find, and Write a letter + Recycle Bin at the right end of the last row.
+   With "Show desktop" the last two rows stand on the taskbar, like the corners of a big screen. */
 @media (max-width: 760px) {
-  .desk .icon-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .desk .icon-groups { display: flex; flex-direction: column; gap: 10px; }
+  .desk .icon-group { display: block; }
+  .desk .icon-group .icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .desk .g-top { order: 1; } .desk .g-mid { order: 2; } .desk .g-low { order: 3; } .desk .g-corner { order: 4; margin-top: -8px; }
+  .desk .g-mid .icons { padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.28); }
+  .desk .g-corner .icons li:first-child { grid-column: 3; }
+  .pondos.desk-view body .desk { min-height: calc(100dvh - 120px); display: flex !important; flex-direction: column; }
+  .pondos.desk-view body .desk .icon-groups { flex: 1; }
+  .pondos.desk-view body .desk .g-low { margin-top: auto; }
 }
 .gz-wpbox { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; align-items: start; }
 .gz-wpbox img { width: 110px; height: auto; }
