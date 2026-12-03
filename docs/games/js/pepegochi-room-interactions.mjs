@@ -93,6 +93,7 @@ export const POND_WHISPERS = [
   'Psst. PondOS lives on your phone too. Add it to your Home Screen and take me with you.',
   'Psst. Pond Curling waits for you. Tap the bell and the pond pings you when it is your turn.',
   'Psst. Log on with Discord and the pond remembers everything. Including me.',
+  'Psst. My tips arrive with Haze. lewisbong built it. Say thanks to him.',
   'Psst. Tap the 💡 bulb by the clock. It knows things.'
 ];
 export function roomResponse(id, view, { lampOn = true, busy = false, embedded = false, patIndex = 0, patBurst = 0, propIndex = 0 } = {}) {
