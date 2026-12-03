@@ -228,11 +228,18 @@ end $$;
 -- a new Pond Gazette issue goes out (published now, not a draft)
 create or replace function games.push_on_gazette() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare leaf boolean := coalesce(new.edition, '') ~* 'pepmas leaflet'; shown int;
 begin
   if new.published_at is not null and new.published_at <= now() + interval '5 minutes'
      and (tg_op = 'INSERT' or old.published_at is null) then
-    perform games.push_enqueue('gazette', null, null, 'The Pond Gazette No. ' || new.num || ' is out',
-                               coalesce(nullif(btrim(new.title), ''), 'Fresh news from the pond'), '/meme/#gazette=' || new.num, 'gazette');
+    if leaf then   -- a Pepmas leaflet (December 2026): no number, "🎄 Pepmas leaflet · Day 3"
+      perform games.push_enqueue('gazette', null, null, '🎄 Pepmas leaflet · ' || coalesce(nullif(btrim(split_part(new.edition, '·', 2)), ''), 'news'),
+                                 coalesce(nullif(btrim(new.title), ''), 'Fresh Pepmas news from the pond'), '/meme/#gazette=' || new.num, 'gazette');
+    else           -- the issue number readers see: leaflets are not counted
+      select new.num - count(*) into shown from games.gazette_issues g where g.num < new.num and coalesce(g.edition, '') ~* 'pepmas leaflet';
+      perform games.push_enqueue('gazette', null, null, 'The Pond Gazette No. ' || shown || ' is out',
+                                 coalesce(nullif(btrim(new.title), ''), 'Fresh news from the pond'), '/meme/#gazette=' || new.num, 'gazette');
+    end if;
   end if;
   return new;
 end $$;
