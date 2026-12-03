@@ -2974,3 +2974,21 @@ footer.foot a { color: #edf3e3; }
 .lan-pmrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 400 12px/1.2 var(--f-chrome); }
 .lan-pmrow .grow { flex: 1; }
 .lan-pmnote { margin: 0; }
+
+/* 💡 Did you know? (tray bulb + the Windows 95 style tip window) */
+.pondos .tray-tip { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 3px; border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; filter: grayscale(1) opacity(.65); }
+.pondos .tray-tip.glow { filter: none; text-shadow: 0 0 6px #ffe066; animation: tip-glow 1.6s ease-in-out 4; }
+.pondos .tray-tip:hover, .pondos .tray-tip:focus-visible { filter: none; }
+@keyframes tip-glow { 0%, 100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 8px #ffe066, 0 0 2px #ffe066; } }
+@media (prefers-reduced-motion: reduce) { .pondos .tray-tip.glow { animation: none; text-shadow: 0 0 6px #ffe066; } }
+.tipw { display: grid; gap: 8px; padding: 8px; }
+.tipw-main { display: flex; min-height: 150px; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.tipw-side { flex: 0 0 64px; display: flex; justify-content: center; padding-top: 14px; font-size: 34px; background: #7b7b7b; }
+.tipw-txt { flex: 1; min-width: 0; padding: 12px 14px; }
+.tipw-h { margin: 0 0 8px; font: 700 20px/1.2 "Times New Roman", Georgia, serif; }
+.tipw-t { margin: 0; font: 400 14px/1.5 var(--f-chrome); }
+.tipw-n { margin: 10px 0 0; font: 400 11px/1.2 var(--f-chrome); color: var(--muted); }
+.tipw-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tipw-btns .grow { flex: 1; }
+.tipw-btns .app-btn { min-height: 32px; }
+.tipw-start { font: 400 12px/1.2 var(--f-chrome); display: flex; gap: 6px; align-items: center; }
