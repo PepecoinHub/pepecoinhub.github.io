@@ -50,7 +50,7 @@
     for (var k = 1; k <= DAYS; k++) {
       var p = PAPER[(k * 7) % PAPER.length], dd = k + 1, cls = k < day ? 'past' : k === day ? 'now' : 'soon';
       if (dd === 24) p = ['#e9b521', '#1f7a3a']; if (dd === 31) p = ['#7b2fbf', '#ffd54a'];
-      gifts += '<li><button type="button" class="pmg ' + cls + (dd === 24 || dd === 31 ? ' star' : '') + '" data-k="' + k + '" style="--h:' + (22 + k * 1.45).toFixed(1) + 'px;--p:' + p[0] + ';--r:' + p[1] + '" aria-label="' + dd + ' December: ' + fmt(k * STEP) + ' PEP">' +
+      gifts += '<li><button type="button" class="pmg ' + cls + (dd === 24 || dd === 31 ? ' star' : '') + '" data-k="' + k + '" style="--a:' + (0.8 + k * 0.018).toFixed(3) + ';--p:' + p[0] + ';--r:' + p[1] + '" aria-label="' + dd + ' December: ' + fmt(k * STEP) + ' PEP">' +
         (k === day ? '<em class="pmg-flag">TODAY</em>' : '') + '<i class="pmg-lid"></i><i class="pmg-box"></i>' + (k < day ? '<i class="pmg-ok">✓</i>' : '') +
         '</button><b>' + dd + '</b></li>';
     }
