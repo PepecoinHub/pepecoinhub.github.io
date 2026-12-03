@@ -131,3 +131,18 @@ test('a missing adopt function leaves the flag so the next visit can retry', asy
   assert.equal(out.pending, true);
   assert.equal(store.getItem(backend.LINK_UID_KEY), 'guest-1');
 });
+
+test('inside a PondOS window the sign-in is not loaded in the frame: the URL goes to the callback (the whole page)', async () => {
+  for (const [sess, kind] of [[{ user: guest }, 'link'], [null, 'signin']]) {
+    const { sb, calls } = auth(); const went = [];
+    await backend.startOAuth(sb, sess, 'discord', 'https://pepecoinhub.com/games/?login=1&back=%2Fmeme%2F%23pepegochi', memory(), (u) => went.push(u));
+    const call = calls.find(c => c[0] === kind);
+    assert.equal(call[1].options.skipBrowserRedirect, true, kind + ': no redirect inside the frame');
+    assert.deepEqual(went, ['https://discord.example/oauth'], kind + ': the top page goes to Discord');
+  }
+  // a refused link still falls back to a new login, also sent to the top page
+  const { sb, calls } = auth({ link: { data: null, error: { message: 'Manual linking is disabled' } } }); const went = [];
+  await backend.startOAuth(sb, { user: guest }, 'discord', 'https://x/', memory(), (u) => went.push(u));
+  assert.equal(calls.find(c => c[0] === 'signin')[1].options.skipBrowserRedirect, true);
+  assert.equal(went.length, 1);
+});
