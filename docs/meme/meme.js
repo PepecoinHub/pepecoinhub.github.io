@@ -5120,10 +5120,10 @@
   }
   function gzIssueHtml(is) {
     var ed = String(is.edition || 'Weekly').slice(0, 40), sp = /special/i.test(ed), leaf = gzIsLeaf(ed);   // "Special edition": red ribbon, screenshots shown whole
-    if (leaf) return '<article class="gazette gz-leaflet"><header><p class="gz-lights" aria-hidden="true"></p><p class="gz-top"><span>🎄 Pepmas leaflet</span><span>Free, like the PEP</span><span>' + esc((ed.split('·')[1] || '').trim() || 'December') + '</span></p><h3>Merry Pepmas</h3><p class="gz-sub">A little flyer from The Pond Gazette · 2 to 31 December</p></header>' +
+    if (leaf) return '<article class="gazette gz-leaflet"><header><p class="gz-lights" aria-hidden="true"></p><p class="gz-top"><span>🎄 Pepmas leaflet</span><span>Free, like the PEP</span><span>' + esc((ed.split('·')[1] || '').trim() || 'December') + '</span></p><h3>Happy Pepmas</h3><p class="gz-sub">A little flyer from The Pond Gazette · 2 to 31 December</p></header>' +
       (is.draft ? '<p class="gz-stop">DRAFT · only you can see this until you publish it</p>' : '') +
       (Array.isArray(is.blocks) ? is.blocks : []).map(gzBlock).join('') +
-      '<p class="gz-foot">' + gzInline(is.foot || 'Merry Pepmas, frens. 🎄🐸 The Editor') + '</p></article>';
+      '<p class="gz-foot">' + gzInline(is.foot || 'Happy Pepmas, frens. 🎄🐸 The Editor') + '</p></article>';
     return '<article class="gazette' + (sp ? ' gz-special' : '') + '"><header><p class="gz-top"><span>Issue #' + (+is.disp || +is.num || '?') + '</span><span>Price: 0 PEP</span><span>' + esc(ed) + '</span></p><h3>The Pond Gazette</h3><p class="gz-sub">All the news that fits in a pond</p></header>' +
       (sp ? '<p class="gz-ribbon">★ Special edition ★</p>' : '') +
       (is.draft ? '<p class="gz-stop">DRAFT · only you can see this until you publish it</p>' : '') +
@@ -7254,8 +7254,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261204g2'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261204g2'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261204hap'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261204hap'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

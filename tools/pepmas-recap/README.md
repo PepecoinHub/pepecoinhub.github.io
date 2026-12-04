@@ -1,12 +1,13 @@
 # Pepmas daily recap (2 to 31 December 2026)
 
-Every night after the drop is paid (about 00:40 Warsaw) the owner gets three things for the day that just ended:
+Every night after the drop is paid (about 00:40 Warsaw) the owner gets four things:
 
+0. **The ad of the day** (1200x630 PNG): `python3 tools/pepmas-recap/ad.py N+1 ad-day-N+1.png`, the PEPMAS DROPS card with the day that just opened marked (TODAY arrow and its pool), past days ticked.
 1. **The stats slide** (1200x630 PNG) for X and Reddit: `render.py`.
 2. **Post text** for Reddit and X in the owner's voice (casual, short, catchy, no price talk, no shill).
 3. **A Pepmas leaflet draft** in the Gazette Newsroom (never published by the task: the owner publishes it).
 
-The static ad image is fixed and needs no daily work: `docs/assets/og-pepmas-2026.jpg` (also the link preview of /pepmas and /merry).
+The static ad image is fixed and needs no daily work: `docs/assets/og-pepmas-2026b.jpg (made with `ad.py 0`)` (also the link preview of /pepmas and /merry).
 
 ## Steps
 
@@ -26,7 +27,7 @@ The static ad image is fixed and needs no daily work: `docs/assets/og-pepmas-202
    - The Editor's voice: funny, warm, honest numbers. 3 or 4 blocks: the day report, the pond in numbers,
      one fun story, a short notice if there is one.
    - Do not set `published_at`: the push to every subscriber goes out only when the owner presses Publish.
-5. Send the owner the PNG and the post text, and say the leaflet draft is waiting in Frog Mail → Newsroom.
+5. Send the owner both PNGs (the ad of the new day and the stats slide) and the post text, and say the leaflet draft is waiting in Frog Mail → Newsroom.
 
 ## Files
 
