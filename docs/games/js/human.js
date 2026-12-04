@@ -15,7 +15,7 @@ function load() {
   });
 }
 
-export async function humanToken(siteKey) {
+export async function humanToken(siteKey, action = 'guest') {
   const ts = await load();
   return new Promise((resolve, reject) => {
     const wrap = document.createElement('div');
@@ -31,7 +31,7 @@ export async function humanToken(siteKey) {
     const timer = setTimeout(() => { if (!wrap.classList.contains('show')) finish(reject, new Error(FAIL)); }, 30000);
     wrap.querySelector('button').onclick = () => finish(reject, new Error('Check cancelled.'));
     id = ts.render(wrap.querySelector('.ts-box'), {
-      sitekey: siteKey, action: 'guest', appearance: 'interaction-only',
+      sitekey: siteKey, action, appearance: 'interaction-only',
       callback: (t) => finish(resolve, t),
       'before-interactive-callback': () => wrap.classList.add('show'),
       'error-callback': () => finish(reject, new Error(FAIL)),
