@@ -4194,6 +4194,21 @@
       });
     });
   }
+  // PEP Drop human check (owner, 2026-12-04): Cloudflare Turnstile widget "PondOS Pepmas" (action gdrop), checked by
+  // the edge function human-pass, which gives the player a 30-minute pass for gry_gdrop_join. games.gdrop_human says
+  // who needs it (off / guests / all); the drop state tells the page ("human").
+  var DROP_TS_KEY = '0x4AAAAAAGgQsRG3EgAb1woc';
+  function dropHumanPass(say) {
+    if (say) say('One quick human check…');
+    return import(new URL(BASE + 'games/js/human.js', location.href).href).then(function (m) { return m.humanToken(DROP_TS_KEY, 'gdrop'); }).then(function (tok) {
+      return freshSession().then(function (s) {
+        if (!s || !s.access_token) throw new Error('Your login expired. Reload the page and try again.');
+        return fetch(SB_URL + '/functions/v1/human-pass', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.message) || 'The human check did not pass. Try again, or log on with Discord.'); return j; });
+    });
+  }
   // payout lines for a Discord tip bot, e.g. "send 12.5 PEPE to P..." for Filippy
   var WP_PAYOUT_TEMPLATE = 'send {amount} PEPE to {address}';   // Filippy's word for PEP
   // Start of the Pepe Guesser reward week (Monday 00:00 UTC), as on the server.
@@ -6162,9 +6177,15 @@
             btn.disabled = true;
             try { localStorage.setItem(DROP_ADDR, ad); } catch (err) {}
             var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (err) {}
+            var join = function () { return wpRpc('gry_gdrop_join', { p_address: ad, p_nick: nick }); };
             freshSession().then(function (s) { if (s) return s; say('Quick bot check…'); return guestSignIn(); })
-              .then(function () { return wpRpc('gry_gdrop_join', { p_address: ad, p_nick: nick }); })
-              .then(function () { say('You are in! Your share comes after the timer ends.'); load(); }, function (err) { btn.disabled = false; say(err.message, true); });
+              .then(function () { return st && st.human ? dropHumanPass(say) : null; })
+              .then(join)
+              .catch(function (err) {   // the server asked for a check the page did not know about (switch just turned on)
+                if (!/^HUMAN_CHECK/.test(String(err && err.message))) throw err;
+                return dropHumanPass(say).then(join);
+              })
+              .then(function () { say('You are in! Your share comes after the timer ends.'); load(); }, function (err) { btn.disabled = false; say(String(err.message || err).replace(/^HUMAN_CHECK:\s*/, ''), true); });
           });
         });
       }
