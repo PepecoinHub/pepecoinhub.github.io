@@ -57,7 +57,7 @@
     host.innerHTML = '<div class="pms">' +
       '<div class="pms-scene"><canvas class="pms-snow" aria-hidden="true"></canvas><div class="pms-lights" aria-hidden="true">' + bulbs + '</div>' +
         '<img class="pms-santa" src="' + ROOT + 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">' +
-        '<div class="pms-main"><p class="pms-kick">✦ ' + (opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>Merry</em><span>PEPMAS</span></h2>' +
+        '<div class="pms-main"><p class="pms-kick">✦ ' + (opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>Happy</em><span>PEPMAS</span></h2>' +
           '<p class="pms-sub"><b>1,000,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.</p>' +
           '<div class="pms-stage">' + (day >= 1 && day <= DAYS
             ? '<button type="button" class="pms-gift" aria-label="Open your Pepmas gift"><span class="pms-lid"></span><span class="pms-box"></span><span class="pms-bow"></span></button><p class="pms-hint">Psst, fren. This one has your name on it. <b>Click the gift.</b></p>'
