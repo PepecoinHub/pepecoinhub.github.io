@@ -4176,8 +4176,22 @@
   }
   // a guest player made right here (the same Supabase guest sign-in as PEP Games, with the same bot check)
   var TS_KEY = '0x4AAAAAAFUZHXoXT2P6KI_s';   // the public Turnstile site key from games/js/config.js
+  // Turnstile tokens fetched early (while the player pastes the address) and used once, within 4 minutes (they last 5)
+  var tsEarly = {};
+  function tsToken(key, action) {
+    var k = key + action, e = tsEarly[k]; delete tsEarly[k];
+    if (e && Date.now() - e.t < 240000) return e.p.catch(function () { return tsToken(key, action); });
+    return import(new URL(BASE + 'games/js/human.js', location.href).href).then(function (m) { return m.humanToken(key, action); });
+  }
+  function tsPrefetch(key, action) {
+    var k = key + action, e = tsEarly[k];
+    if (e && Date.now() - e.t < 240000) return;
+    var p = import(new URL(BASE + 'games/js/human.js', location.href).href).then(function (m) { return m.humanToken(key, action); });
+    p.catch(function () { if (tsEarly[k] && tsEarly[k].p === p) delete tsEarly[k]; });
+    tsEarly[k] = { t: Date.now(), p: p };
+  }
   function guestSignIn() {
-    return import(new URL(BASE + 'games/js/human.js', location.href).href).then(function (m) { return m.humanToken(TS_KEY); }).then(function (tok) {
+    return tsToken(TS_KEY, 'guest').then(function (tok) {
       return fetch(SB_URL + '/auth/v1/signup', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: {}, gotrue_meta_security: { captcha_token: tok } }) });
     }).then(function (r) {
@@ -4200,7 +4214,7 @@
   var DROP_TS_KEY = '0x4AAAAAAGgQsRG3EgAb1woc';
   function dropHumanPass(say) {
     if (say) say('One quick human check…');
-    return import(new URL(BASE + 'games/js/human.js', location.href).href).then(function (m) { return m.humanToken(DROP_TS_KEY, 'gdrop'); }).then(function (tok) {
+    return tsToken(DROP_TS_KEY, 'gdrop').then(function (tok) {
       return freshSession().then(function (s) {
         if (!s || !s.access_token) throw new Error('Your login expired. Reload the page and try again.');
         return fetch(SB_URL + '/functions/v1/human-pass', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
@@ -6169,6 +6183,17 @@
       if (f) {
         var inp = f.querySelector('.drop-addr');
         try { inp.value = localStorage.getItem(DROP_ADDR) || ''; } catch (e) {}
+        // start the bot checks while the player pastes the address, so Join is quick (most people never see them)
+        var early = function () {
+          if (!st || !st.drop || st.drop.mine) return;
+          freshSession().then(function (se) {
+            if (!se) tsPrefetch(TS_KEY, 'guest');
+            if (st && st.human) tsPrefetch(DROP_TS_KEY, 'gdrop');
+            if (st && st.human) fetch(SB_URL + '/functions/v1/human-pass', { method: 'OPTIONS' }).catch(function () {});   // wake the function
+          });
+        };
+        inp.addEventListener('focus', early, { once: true });
+        if (inp.value) setTimeout(early, 600);
         f.addEventListener('submit', function (e) {
           e.preventDefault();
           var ad = inp.value.replace(/\s+/g, ''), btn = f.querySelector('button');
@@ -6178,6 +6203,7 @@
             try { localStorage.setItem(DROP_ADDR, ad); } catch (err) {}
             var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (err) {}
             var join = function () { return wpRpc('gry_gdrop_join', { p_address: ad, p_nick: nick }); };
+            if (st && st.human) tsPrefetch(DROP_TS_KEY, 'gdrop');   // both checks at once, not one after the other
             freshSession().then(function (s) { if (s) return s; say('Quick bot check…'); return guestSignIn(); })
               .then(function () { return st && st.human ? dropHumanPass(say) : null; })
               .then(join)
