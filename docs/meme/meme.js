@@ -2298,6 +2298,11 @@
     else if (m.open === 'ping') pingMeOn();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
+    else if (m.open === 'curl-made' && /^[0-9a-f-]{36}$/i.test(m.id || '') && curlDuel && Date.now() - curlDuel.at < 1200000) {
+      var cd = curlDuel; curlDuel = null;
+      var cn = ''; try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+      chatRpc('gry_lobby_say', { p_text: '@' + cd.nick + ' 🥌 I challenge you to Pond Curling! [curl:' + m.id + ']', p_nick: cn }).catch(function () {});
+    }
     else if (m.open === 'king') pondKingApp();
     else if (m.open === 'bulletin') bulletinApp();
     else if (m.open === 'pepaint' && CODE_OK.test(m.id || '')) drawGuess(m.id);
@@ -2306,6 +2311,7 @@
     else if (m.open === 'newtable' && BOARD_NAME.hasOwnProperty(m.id)) boardGame(m.id, BOARD_NAME[m.id], 'fren');
   });
   // the board games a Pond Bulletin invite may start ("open a table with a fren")
+  var curlDuel = null;   // { nick, at }: the fren to @mention when the Curling challenge you are making is posted
   var BOARD_NAME = { chess: 'Chess', checkers: 'Checkers', connect4: 'Connect Four', battleship: 'Sea Battle' };
   // a room (Pepe Pictures) or a board-game table opened from the Pond Bulletin: a window, or the page on a phone
   var CODE_OK = /^[A-Za-z0-9]{3,12}$/;
@@ -6190,11 +6196,11 @@
       var top = '';
       if (xmas) {
         var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
-        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="52" height="51"><div><p class="pm-title">Happy Pepmas' + (di ? ' · ' + Number(String(pm.today).slice(8, 10)) + ' Dec' : '') + '</p>' +
+        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="52" height="51"><div><p class="pm-title">Happy Pepmas' + (di ? ' · day ' + di + ' of ' + pm.days.length : '') + '</p>' +
           '<p class="pm-sub">A free PEP drop every day until New Year</p></div></div>' +
-          '<ol class="pm-cal" aria-label="Pepmas drop calendar">' + pm.days.map(function (x) {
-            var dd = String(x.day).slice(8, 10).replace(/^0/, ''), now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
-            return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + '"' + (now ? ' aria-current="date"' : '') + ' title="' + esc(String(x.day)) + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '">' + (now ? '<b>' + dd + '</b>' : dd) + '</li>';
+          '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
+            var now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
+            return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + ' c' + (i % 4) + '"' + (now ? ' aria-current="date"' : '') + ' title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (now ? ': today' : Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"></li>';
           }).join('') + '</ol>';
       }
       if (d) {
@@ -6538,11 +6544,12 @@
         // fren gets pinged and a "Sit down" button; everyone else can only watch. The challenger sits down right away.
         var db = card.querySelector('.lan-c-duel'); if (db) db.addEventListener('click', function () {
           var act = card.querySelector('.lan-card-act');
-          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
+          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['curling', '🥌 Pond Curling'], ['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
             return '<button type="button" class="app-btn" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '<p class="lan-duel-n" aria-live="polite"></p>';
           act.querySelectorAll('[data-g]').forEach(function (gb) { gb.addEventListener('click', function () {
             var key = gb.getAttribute('data-g'), dn = act.querySelector('.lan-duel-n');
             if (!anySession()) { closeCard(); logOn(); return; }
+            if (key === 'curling') { curlDuel = { nick: nick, at: Date.now() }; closeCard(); curlingApp('new'); return; }
             act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = true; }); dn.textContent = 'Setting up the table…';
             var gnick = ''; try { gnick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
             var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: true, p_spectators: true }); };
@@ -6860,6 +6867,10 @@
           (r.messages || []).forEach(function (m) {
             if (seen[m.id]) return;
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' : '') + ': ' + chatBody(m.body));
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel)');
+            if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
+              var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
+              if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }
             var duelB = row.querySelector('.lan-duel');
             if (duelB) { var dme = whoAmI(), dses = anySession(), mineMsg = !!(dses && dses.user && dses.user.id === m.user_id);
               var forMeDuel = !!(dme && dme.name && String(m.body).toLowerCase().indexOf('@' + String(dme.name).toLowerCase()) >= 0);
