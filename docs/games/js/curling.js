@@ -318,6 +318,8 @@
         box.appendChild(N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.SITE + '#curling=' + r.match.id }, 'Share my challenge'));
         if (pingOk) box.appendChild(pingNode());
         status('Challenge posted. 48 hours on the clock.');
+        // PondOS: a fren challenged from the LAN Party fren card gets an @mention in the chat (owner, 2026-12-05)
+        if (window.parent !== window) try { window.parent.postMessage({ type: 'pondos-open', open: 'curl-made', id: r.match.id }, location.origin); } catch (e) {}
         return;
       }
       openMatch(r.match);

@@ -2298,6 +2298,11 @@
     else if (m.open === 'ping') pingMeOn();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
+    else if (m.open === 'curl-made' && /^[0-9a-f-]{36}$/i.test(m.id || '') && curlDuel && Date.now() - curlDuel.at < 1200000) {
+      var cd = curlDuel; curlDuel = null;
+      var cn = ''; try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+      chatRpc('gry_lobby_say', { p_text: cd.nick ? '@' + cd.nick + ' 🥌 I challenge you to Pond Curling! [curl:' + m.id + ']' : '🥌 Pond Curling challenge: who takes it? [curl:' + m.id + ']', p_nick: cn }).catch(function () {});
+    }
     else if (m.open === 'king') pondKingApp();
     else if (m.open === 'bulletin') bulletinApp();
     else if (m.open === 'pepaint' && CODE_OK.test(m.id || '')) drawGuess(m.id);
@@ -2306,6 +2311,7 @@
     else if (m.open === 'newtable' && BOARD_NAME.hasOwnProperty(m.id)) boardGame(m.id, BOARD_NAME[m.id], 'fren');
   });
   // the board games a Pond Bulletin invite may start ("open a table with a fren")
+  var curlDuel = null;   // { nick, at }: the fren to @mention when the Curling challenge you are making is posted
   var BOARD_NAME = { chess: 'Chess', checkers: 'Checkers', connect4: 'Connect Four', battleship: 'Sea Battle' };
   // a room (Pepe Pictures) or a board-game table opened from the Pond Bulletin: a window, or the page on a phone
   var CODE_OK = /^[A-Za-z0-9]{3,12}$/;
@@ -6087,6 +6093,10 @@
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
       if (PEPE_EMO && PEPE_EMO.by[c]) return '<img class="emo-img" src="' + EMO_DIR + c + '.webp' + EMO_V + '" alt=":' + c + ':" title=":' + c + ':" width="28" height="28">';
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
+    }).replace(/\[curl:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Curling challenge posted from the PEP Drop card (owner, 2026-12-05)
+      return '<button type="button" class="lan-curl" data-curl="' + id.toLowerCase() + '">🥌 Take the challenge</button>';
+    }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
+      return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
   }
   // a message of one to three emotes and nothing else is drawn big, like in the old messengers
@@ -6147,6 +6157,15 @@
   }
   function pepDrop(box, ctx) {
     var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false;
+    // after joining: challenge a fren (owner, 2026-12-05). myCurl = your open Pond Curling challenge, if any
+    var myCurl = null, CURL_TOLD = 'pondos-curl-told', curlTold = function () { try { return JSON.parse(localStorage.getItem(CURL_TOLD) || '[]'); } catch (e) { return []; } };
+    var loadCurl = function () {
+      if (!anySession()) return;
+      chatRpc('gry_curl_my', {}).then(function (r) {
+        var o = (r && r.matches || []).filter(function (m) { return m.status === 'open' && m.side === 0 && !m.invitee; })[0];
+        var id = o ? o.id : null; if (id !== myCurl) { myCurl = id; if (alive && st) paint(); }
+      }, function () {});
+    };
     // Pepmas counter (update_pepmas_stats.sql): PEP sent so far and frens, through 1 January 2027; hidden if it cannot be read
     var pm = null, PM_END = Date.UTC(2027, 0, 2);
     var loadPm = function () {
@@ -6157,7 +6176,7 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, document.hidden ? 180000 : st && st.drop ? 45000 : 120000); });
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -6172,11 +6191,31 @@
       if (!st || (!st.enabled && !st.drop && !st.last && !st.is_host)) { box.hidden = true; return; }
       box.hidden = false;
       var d = st.drop, l = st.last, h = '';
+      var xmas = !!(pm && Number(pm.total) > 0 && pm.days && pm.days.length);
+      box.classList.toggle('pepmas', xmas);
+      var top = '';
+      if (xmas) {
+        var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
+        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="52" height="51"><div><p class="pm-title">Happy Pepmas' + (di ? ' · day ' + di + ' of ' + pm.days.length : '') + '</p>' +
+          '<p class="pm-sub">A free PEP drop every day until New Year</p></div></div>' +
+          '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
+            var now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
+            return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + ' c' + (i % 4) + '"' + (now ? ' aria-current="date"' : '') + ' title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (now ? ': today' : Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"></li>';
+          }).join('') + '</ol>';
+      }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
         h = '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>' +
           '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
-        if (d.mine) h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+        if (d.mine) {
+          h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          var told = myCurl && curlTold().indexOf(myCurl) >= 0;
+          h += '<div class="drop-duel"><p class="drop-line"><b>While you wait, challenge a fren</b></p><div class="drop-duel-row">' +
+            (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
+              : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
+            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button></div>' +
+            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne.') + '</p></div>';
+        }
         else if (st.is_host) h += '<p class="drop-line">You are the host: you pay this one.</p>';
         else h += '<form class="app-row drop-form"><input class="ac-in drop-addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your PEP address" placeholder="Your PEP address (P…)"><button type="submit" class="app-btn">' + (st.signed_in ? 'Join' : 'Join as guest') + '</button></form>';
       } else if (l && (l.phase === 'waiting' || l.phase === 'paying' || l.phase === 'paid')) {
@@ -6200,9 +6239,21 @@
       }
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html">No wallet? Get one</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
-      box.innerHTML = h;
+      box.innerHTML = top + h;
       paintClock();
       box.querySelector('.drop-rules-l').addEventListener('click', function (e) { e.preventDefault(); dropRules(); });
+      var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
+      var bo = box.querySelector('.drop-curl-open'); if (bo) bo.addEventListener('click', function () { curlingApp(myCurl); });
+      var bk = box.querySelector('.drop-king'); if (bk) bk.addEventListener('click', function () { pondKingApp(); });
+      var bt = box.querySelector('.drop-tell'); if (bt) bt.addEventListener('click', function () {
+        var id = myCurl; if (!id) return; bt.disabled = true;
+        var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+        chatRpc('gry_lobby_say', { p_text: '🥌 My Pond Curling challenge is waiting. Who takes it? [curl:' + id + ']', p_nick: nick }).then(function (r) {
+          if (r && r.error) { bt.disabled = false; say(r.error, true); return; }
+          try { var t = curlTold(); t.push(id); localStorage.setItem(CURL_TOLD, JSON.stringify(t.slice(-20))); } catch (e) {}
+          say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
+        }, function (err) { bt.disabled = false; say(err.message, true); });
+      });
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
       if (hostOpen) host(box.querySelector('.drop-host'));
       var f = box.querySelector('.drop-form');
@@ -6327,7 +6378,7 @@
         '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
         '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
         '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -6339,13 +6390,28 @@
         lanCount.style.color = left <= 10 ? '#e66' : '';
       }
       inp.addEventListener('input', paintCount); inp.addEventListener('focus', paintCount);
+      // ⚔ in the chat bar (owner, 2026-12-05): throw an open challenge to everyone here. Curling: the challenge is
+      // posted to the chat with a Take button once your shot is in; Pond King: rock, paper, scissors for the throne.
+      var duelBtn = form.querySelector('.lan-duel-btn'), duelBar = null;
+      duelBtn.addEventListener('click', function () {
+        if (duelBar) { duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false'); return; }
+        duelBar = el('div', { class: 'app-row lan-duel-bar' }, '<span class="grow">Challenge the chat:</span><button type="button" class="app-btn go" data-d="curl">🥌 Pond Curling</button><button type="button" class="app-btn" data-d="king">👑 Pond King</button>');
+        form.before(duelBar); duelBtn.setAttribute('aria-expanded', 'true');
+        duelBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-d]'); if (!b) return;
+          var k = b.getAttribute('data-d'); duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false');
+          if (k === 'king') { pondKingApp(); return; }
+          if (!anySession()) { logOn(); return; }
+          curlDuel = { nick: null, at: Date.now() }; curlingApp('new');
+        });
+      });
       var main = A.body.querySelector('.lan-main'), listBtn = A.body.querySelector('.lan-list-btn'), bl = A.body.querySelector('.lan-bl');
       A.body.querySelector('.lan-help').addEventListener('click', hazeHowto);
       var stEl = A.body.querySelector('.lan-st'), hostTag = A.body.querySelector('.lan-host-tag'), alertsBtn = A.body.querySelector('.lan-alerts');
       var canMod = false, who = null, whoT = 0;
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
-      var drop = pepDrop(A.body.querySelector('.lan-drop'), { review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
+      var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
       import(BASE + 'games/js/haze-tips.mjs?v=20261202spot').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
@@ -6468,7 +6534,8 @@
           '<span class="lan-card-m">Member since <b class="lan-since">…</b></span></div></div>' +
           '<div class="lan-card-act"><button type="button" class="app-btn lan-c-pass">📘 Fren Passport</button>' +
           (!isMe && verifiedHere() ? '<button type="button" class="app-btn lan-c-at">@ Mention</button>' : '') +
-          (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') + '</div>' +
+          (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') +
+          (!isMe ? '<button type="button" class="app-btn go lan-c-duel">⚔ Challenge</button>' : '') + '</div>' +
           (!isMe && hazeTips ? '<p class="lan-card-tipnote" hidden></p>' : '');
         A.body.appendChild(card);
         var br = b.getBoundingClientRect(), hr = A.body.getBoundingClientRect();
@@ -6488,6 +6555,28 @@
           if (why && tip.state !== 'checking') { tn.textContent = why; tn.hidden = false; card.style.top = Math.max(4, Math.min(parseFloat(card.style.top) || 4, A.body.clientHeight - card.offsetHeight - 4)) + 'px'; }
           tb.addEventListener('click', function () { closeCard(); tip.open(); });
         }
+        // ⚔ Challenge (owner, 2026-12-05): a private board-game table, announced in the chat with an @mention, so the
+        // fren gets pinged and a "Sit down" button; everyone else can only watch. The challenger sits down right away.
+        var db = card.querySelector('.lan-c-duel'); if (db) db.addEventListener('click', function () {
+          var act = card.querySelector('.lan-card-act');
+          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['curling', '🥌 Pond Curling'], ['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
+            return '<button type="button" class="app-btn" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '<p class="lan-duel-n" aria-live="polite"></p>';
+          act.querySelectorAll('[data-g]').forEach(function (gb) { gb.addEventListener('click', function () {
+            var key = gb.getAttribute('data-g'), dn = act.querySelector('.lan-duel-n');
+            if (!anySession()) { closeCard(); logOn(); return; }
+            if (key === 'curling') { curlDuel = { nick: nick, at: Date.now() }; closeCard(); curlingApp('new'); return; }
+            act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = true; }); dn.textContent = 'Setting up the table…';
+            var gnick = ''; try { gnick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
+            var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: true, p_spectators: true }); };
+            make('').catch(function (err) { if (/nickname/i.test(err.message || '')) return make(gnick || 'Frog'); throw err; }).then(function (code) {
+              return chatRpc('gry_lobby_say', { p_text: '@' + nick + ' ⚔ I challenge you to ' + BOARD_NAME[key] + '! [table:' + code + ']', p_nick: gnick }).then(function (r) {
+                if (r && r.error) throw new Error(r.error);
+                closeCard(); force = true; poll(); gameTable('table', code);
+              });
+            }).catch(function (err) { dn.textContent = err.message || 'Could not set up the table.'; act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = false; }); });
+          }); });
+          card.style.top = Math.max(4, Math.min(parseFloat(card.style.top) || 4, A.body.clientHeight - card.offsetHeight - 4)) + 'px';
+        });
         var ab = card.querySelector('.lan-c-at'); if (ab) ab.addEventListener('click', function () {
           closeCard(); var v = inp.value; inp.value = (v && !/\s$/.test(v) ? v + ' ' : v) + '@' + nick + ' '; inp.focus(); paintCount();
         });
@@ -6514,6 +6603,7 @@
       // the ✕ opens a small host menu on that message: Delete it, or mute whoever wrote it for 24 h
       var closeMod = function () { log.querySelectorAll('.lan-modbox').forEach(function (x) { x.remove(); }); };
       log.addEventListener('click', function (e) {
+        var cu = e.target.closest('.lan-curl'); if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
         var d = e.target.closest('.lan-del');
         if (d && m) { var had = r.querySelector('.lan-modbox'); closeMod(); if (had) return;
@@ -6792,6 +6882,14 @@
           (r.messages || []).forEach(function (m) {
             if (seen[m.id]) return;
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' : '') + ': ' + chatBody(m.body));
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel)');
+            if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
+              var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
+              if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }
+            var duelB = row.querySelector('.lan-duel');
+            if (duelB) { var dme = whoAmI(), dses = anySession(), mineMsg = !!(dses && dses.user && dses.user.id === m.user_id);
+              var forMeDuel = !!(dme && dme.name && String(m.body).toLowerCase().indexOf('@' + String(dme.name).toLowerCase()) >= 0);
+              if (!mineMsg && !forMeDuel) { duelB.textContent = '👀 Watch'; duelB.classList.add('watch'); } else if (mineMsg) duelB.textContent = '⚔ Back to the table'; }
             var tipEl = log.querySelector('.bin-tip'); if (tipEl) tipEl.remove();
             var mentioned = forMe(m), sess = anySession();
             var mine = !!(sess && sess.user && sess.user.id === m.user_id);
