@@ -157,7 +157,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
       if (!targets.length) return;
       const feedback = doc.createElement('p');
       feedback.className = 'pgr-response'; feedback.setAttribute('role', 'status');
-      feedback.textContent = 'Your Fren is here. Pick something to do together.';
+      feedback.textContent = isAway() ? 'Your Fren is away on a trip. The room waits for them.' : 'Your Fren is here. Pick something to do together.';   // not 'here' while on a trip (Lemon, 2026-12-06)
       const toolbar = doc.createElement('div'); toolbar.className = 'pgr-toolbar';
       toolbar.append(feedback); frame.append(toolbar);
       const quick = doc.createElement('div'); quick.className = 'pgr-quick'; toolbar.append(quick);
@@ -225,7 +225,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
         btn.addEventListener('click', activate);
         stage.append(btn); buttons.push(btn);
         const quickLabels = { frog: 'Pet Fren', rubber_duck: 'Play with duck', bed: 'Rest on bed' };
-        if (quickLabels[t.id] && (t.id !== 'rubber_duck' || owned) && !t.unlockDay) {
+        if (quickLabels[t.id] && (t.id !== 'rubber_duck' || owned) && !t.unlockDay && !(isAway() && (t.id === 'bed' || t.id === 'frog'))) {
           const action = doc.createElement('button'); action.type = 'button'; action.className = 'pgr-quick-action';
           action.textContent = quickLabels[t.id]; action.addEventListener('click', activate); quick.append(action);
         }
