@@ -4,7 +4,7 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // Loaded only behind the existing ?beta=gochi gate. Local conversations are cosmetic; no polling, rewards or fake pet.
 // Based on PR #299; adds the Pond Quiz (one server question a day once the frog has hatched; update_pond_quiz.sql)
 // and the hop out of the PEPEGOCHI.EXE window.
-import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261130shelf';
+import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261205notes';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
 import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261202curl';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';

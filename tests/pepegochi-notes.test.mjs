@@ -121,3 +121,17 @@ test('the room shows the notes envelope on the table only for a living frog with
   assert.equal(sc.notes.count, 3);
   assert.ok(sc.notes.left > 60 && sc.notes.left < 70 && sc.notes.top > 65 && sc.notes.top < 72, 'on the side table, left of the mug');
 });
+
+test('the red number on the notes envelope counts only notes not opened yet (BeebleBoxn, 2026-12-05)', async () => {
+  const { unreadNotes, markNotesSeen } = await import('../docs/meme/pepegochi-notes.mjs');
+  const mem = new Map(), storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  const notes = [{ text: 'clue one' }, { text: 'clue two' }];
+  assert.equal(unreadNotes('u1', 'life1', notes, storage), 2);
+  assert.equal(markNotesSeen('u1', 'life1', notes, storage), true);
+  assert.equal(unreadNotes('u1', 'life1', notes, storage), 0);
+  // a new note shows as new again; another frog life starts fresh
+  assert.equal(unreadNotes('u1', 'life1', [...notes, { text: 'Pond Map: fragment 3' }], storage), 1);
+  assert.equal(unreadNotes('u1', 'life2', notes, storage), 2);
+  // no account: nothing written
+  assert.equal(markNotesSeen(null, 'life1', notes, storage), false);
+});
