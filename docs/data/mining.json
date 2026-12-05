@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "date": "2026-12-05",
- "updated_at": "2026-12-05T22:28:47Z",
- "hashrate_hs": 2645925888880416,
- "difficulty": 36566734.2574348,
+ "updated_at": "2026-12-05T22:46:07Z",
+ "hashrate_hs": 2552223839889973,
+ "difficulty": 36983299.24909645,
  "source": "https://pepeblocks.com/api/getnetworkhashps"
 }
