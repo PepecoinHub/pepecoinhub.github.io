@@ -271,7 +271,7 @@ export const TV_STATIC_MS = 160;
 
 // ---------- one description of what the scene shows, so it can be tested without a browser ----------
 // mode: 'adopt' (an egg waits for a name), 'pet' or 'departed'
-export function roomScene({ mode = 'pet', status = 'healthy', stage = 'adult', needs = [], placements = STARTER_ROOM, letterSeen = false, taken = TAKEN_BY_LETTER, notes = 0, rare = null, diary = -1, away = false, golden = false, day = null, keep = [] } = {}) {
+export function roomScene({ mode = 'pet', status = 'healthy', stage = 'adult', needs = [], placements = STARTER_ROOM, letterSeen = false, taken = TAKEN_BY_LETTER, notes = 0, notesUnread = null, rare = null, diary = -1, away = false, golden = false, day = null, keep = [] } = {}) {
   const departed = mode === 'departed';
   // locks only in a living frog's room (the egg, a moved-out room and the local test page without a day show all)
   const lockDay = mode === 'pet' && Number.isFinite(day) ? day : null;
@@ -326,7 +326,7 @@ export function roomScene({ mode = 'pet', status = 'healthy', stage = 'adult', n
     rare: ev ? { id: rare, ...ev } : null,
     // diary: -1 = no pages yet (no button), 0 = pages all read, n = unread pages
     diary: mode === 'pet' && Number.isInteger(diary) && diary >= 0 ? { unread: diary } : null,
-    notes: mode === 'pet' && notes > 0 ? { count: notes, src: NOTES.src, left: pct(NOTES.x, ROOM_W), top: pct(NOTES.y, ROOM_H), width: pct(NOTES.px, ROOM_W) } : null,
+    notes: mode === 'pet' && notes > 0 ? { count: notes, unread: Number.isInteger(notesUnread) ? Math.max(0, Math.min(notes, notesUnread)) : notes, src: NOTES.src, left: pct(NOTES.x, ROOM_W), top: pct(NOTES.y, ROOM_H), width: pct(NOTES.px, ROOM_W) } : null,
     letter: departed ? { src: letterSeen ? LETTER.open : LETTER.envelope, read: letterSeen,
       left: pct(LETTER.x, ROOM_W), top: pct(LETTER.y, ROOM_H), width: pct(LETTER.px, ROOM_W) } : null,
   };
@@ -409,11 +409,13 @@ export function renderRoom(doc, opts = {}) {
   if (sc.notes) {
     const b = mk('button', 'pgr-notes');
     b.type = 'button'; b.dataset.notes = '1';
-    const label = sc.notes.count === 1 ? '1 note from your Fren' : sc.notes.count + ' notes from your Fren';
-    b.setAttribute('aria-label', label + '. Read them'); b.title = label;
+    const u = sc.notes.unread ?? sc.notes.count;
+    const label = (sc.notes.count === 1 ? '1 note from your Fren' : sc.notes.count + ' notes from your Fren') + (u ? ', ' + u + ' new' : '');
+    b.setAttribute('aria-label', label + (u ? '. Read them' : '. Read them again')); b.title = label;
     pos(b, sc.notes.left, sc.notes.top, sc.notes.width);
     const im = mk('img'); im.src = sc.notes.src; im.alt = ''; b.append(im);
-    const n = mk('span', 'pgr-notes-n'); n.textContent = String(sc.notes.count); n.setAttribute('aria-hidden', 'true'); b.append(n);
+    // the red number counts only notes not opened yet; once read, the envelope stays without it
+    if (u) { const n = mk('span', 'pgr-notes-n'); n.textContent = String(u); n.setAttribute('aria-hidden', 'true'); b.append(n); }
     st.append(b);
   }
   if (sc.letter) {

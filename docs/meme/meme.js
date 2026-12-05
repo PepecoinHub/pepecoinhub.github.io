@@ -843,6 +843,31 @@
     }
   }
 
+  // How to link Haze, step by step (BeebleBoxn / Teqgator in LAN Party, 5 Dec 2026): the same text in the HazeWallet
+  // README.TXT and behind the "?" in LAN Party. One line per point, so it reflows on a phone.
+  var HAZE_HOWTO = [
+    '== HOW TO LINK HAZE (so frens can tip you) ==',
+    '1. Log On with Discord (the Log On icon). Guests cannot link a wallet.',
+    '2. Open LAN Party. In the top bar press \u25c7 Haze, then \u25c7 Link Haze for tips.',
+    '3. Press Continue with Haze Wallet. The Haze window opens right there.',
+    '4. No wallet yet? Press Create in that Haze window. Already have one? Unlock it, or Restore it, in that same window (not in a new tab). Then press Continue again.',
+    '5. Approve the connection in Haze. It only shares your public PEP address.',
+    '6. Done: you see "Haze Linked!" and get the Haze Linked stamp in your Passport.', '',
+    '== AM I LINKED? ==',
+    '- A green \u25c7 shows next to your name in the chat.',
+    '- In the top bar, \u25c7 Haze shows "\u25c7 Haze linked \u2713".',
+    '- No \u25c7 yet? Give it a minute, then close and open LAN Party again.', '',
+    '== DO I NEED MY PRIVATE KEYS? ==',
+    '- Not for PondOS. PondOS never asks for your seed phrase or private keys. Never paste them into the chat or a DM.',
+    '- Haze itself asks for them only if you Restore an old wallet, inside the Haze window.',
+    '- Linking cannot spend your PEP. To unlink: \u25c7 Haze > \u25c7 Haze linked \u2713 > Unlink wallet.'
+  ];
+  function hazeHowto() {
+    openApp('hazehowto', 'HOW_TO_LINK_HAZE.TXT - Notepad', 'haze-folder', function (A) {
+      A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
+      A.body.querySelector('.notepad').textContent = ['LAN PARTY - HELP', ''].concat(HAZE_HOWTO, ['', 'More about Haze: the HazeWallet folder on the desktop, README.TXT.', 'Still stuck? Ask in the chat, frens help frens.']).join('\n');
+    }, 460);
+  }
   var DESK_ACT = {};   // the desktop icon actions, also used by Find
   // ---------- desktop icons ----------
   // with a mouse: click selects, double-click opens, drag moves (remembered); on touch a tap opens
@@ -877,7 +902,7 @@
         A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
         A.body.querySelector('.notepad').textContent = ['HAZE WALLET - README.TXT', '',
           // one line per point (no hard breaks), so the text reflows on a phone
-          'Big thanks to Haze Wallet and lewisbong for building this with the pond. PEP tips in the LAN Party chat and Haze payouts in PondOS run on Haze. Frens helping frens.', '',
+          'Big thanks to Haze Wallet and lewisbong for building this with the pond. PEP tips in the LAN Party chat and Haze payouts in PondOS run on Haze. Frens helping frens.', ''].concat(HAZE_HOWTO, ['',
           '== WHO HOLDS WHAT (read this one) ==',
           '- PondOS never sees your seed phrase, password or private keys. Never. Anyone asking for them "from PondOS" is a scammer.',
           '- Your wallet, your keys and every payment you confirm live on the Haze side. Haze Wallet is a separate project with its own rules. Sending, receiving and wallet security are handled by Haze, not by this site.',
@@ -888,7 +913,7 @@
           '- Don\'t keep more in a hot wallet than you can afford to lose. Bigger bags belong on a hardware wallet.',
           '- Check the address before you send (PEP starts with P).',
           '- Crypto is risky. Nothing here is financial advice.', '',
-          'Ribbit responsibly.'].join('\n');
+          'Ribbit responsibly.']).join('\n');
       }, 460);
     };
     ACT['#haze'] = function () {
@@ -2438,6 +2463,7 @@
       ['Frog Mail', 'The Pond Gazette', 'frog-mail', 'mail news gazette newsletter', frogMail],
       ['Official Store', 'Official Pepecoin store', 'shop-bag', 'shop merch buy store official', act('#shop')],
       ['HazeWallet', 'The wallet behind PEP tips in the pond', 'haze-folder', 'haze wallet hazewallet tips tip pay payout lewisbong', act('#haze')],
+      ['How to link Haze', 'Step by step: link your wallet for tips', 'haze-folder', 'haze link linked linking connect wallet tips tip help howto keys', hazeHowto],
       ['Discord', 'The Pepecoin Discord', 'discord', 'discord chat community server invite', act('#discord')],
       ['About me', 'Who builds this pond (and how to support it)', 'night-shift', 'about me byl author tip donate support', aboutMe],
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
@@ -6293,7 +6319,7 @@
       A.host.classList.add('lan-win');
       A.body.innerHTML =
         '<div class="lan-top"><button type="button" class="app-btn lan-list-btn" aria-expanded="false" aria-controls="lan-buddies" title="Who is online"><span class="lan-dot" aria-hidden="true"></span> <b class="lan-n">' + (onlineN == null ? '…' : onlineN) + '</b> online</button>' +
-        '<span class="lan-room">#pond</span><span class="grow"></span><button type="button" class="app-btn lan-alerts" aria-label="Change LAN Party notification settings">Alerts: All</button><span class="lan-host-tag" hidden title="You can delete messages and mute people">Mod</span>' +
+        '<span class="lan-room">#pond</span><span class="grow"></span><button type="button" class="app-btn lan-help" aria-label="Help: how to link Haze for tips" title="Help: how to link Haze">?</button><button type="button" class="app-btn lan-alerts" aria-label="Change LAN Party notification settings">Alerts: All</button><span class="lan-host-tag" hidden title="You can delete messages and mute people">Mod</span>' +
         '<details class="lan-haze-tools" hidden><summary class="app-btn">◇ Haze</summary><div class="lan-haze-actions"></div></details></div>' +
         '<div class="lan-drop" hidden aria-label="PEP Drop"></div>' +
         '<div class="lan-main"><div class="lan-log" role="log" aria-live="polite"><p class="bin-tip">Connecting to the pond…</p></div>' +
@@ -6314,6 +6340,7 @@
       }
       inp.addEventListener('input', paintCount); inp.addEventListener('focus', paintCount);
       var main = A.body.querySelector('.lan-main'), listBtn = A.body.querySelector('.lan-list-btn'), bl = A.body.querySelector('.lan-bl');
+      A.body.querySelector('.lan-help').addEventListener('click', hazeHowto);
       var stEl = A.body.querySelector('.lan-st'), hostTag = A.body.querySelector('.lan-host-tag'), alertsBtn = A.body.querySelector('.lan-alerts');
       var canMod = false, who = null, whoT = 0;
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;

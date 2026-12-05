@@ -2021,6 +2021,7 @@ footer.foot a { color: #edf3e3; }
 .lan-top { display: flex; align-items: center; gap: 6px; font: 400 12px/1.2 var(--f-chrome); color: var(--ink); }
 .lan-top .grow { flex: 1; }
 .lan-alerts { flex: none; white-space: nowrap; padding: 4px 6px; font: 400 11px/1.2 var(--f-chrome); }
+.lan-help { flex: none; min-width: 26px; padding: 4px 6px; font: 700 12px/1.2 var(--f-chrome); }
 .lan-haze-tools { position: relative; flex: none; font: 400 12px/1.2 var(--f-chrome); }
 .lan-haze-tools[hidden] { display: none; }
 .lan-haze-tools summary { cursor: pointer; padding: 4px 8px; white-space: nowrap; }
