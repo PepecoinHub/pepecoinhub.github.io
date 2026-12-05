@@ -6129,7 +6129,7 @@
   // ---------- PEP Drop: a daily PEP airdrop in LAN Party that guests can join with only an address (owner, 2026-11-25).
   // Server: games/supabase/update_guest_drops.sql. The pool is split equally among everyone who joins; the host pays
   // it as one Haze group payout (reviewed in this chat, approved in Haze). The card hides itself while drops are off.
-  var DROP_ADDR = 'pondos-wp-addr';
+  var DROP_ADDR = 'pondos-wp-addr', DROP_MINI = 'pondos-drop-mini';
   function dropLeft(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm ' + String(s % 60).padStart(2, '0') + 's';
@@ -6193,6 +6193,24 @@
       var d = st.drop, l = st.last, h = '';
       var xmas = !!(pm && Number(pm.total) > 0 && pm.days && pm.days.length);
       box.classList.toggle('pepmas', xmas);
+      // fold the card to one line once you are in (owner, 2026-12-05): more room for the chat. Remembered per
+      // drop, so a new drop opens big again; never folded while the Join form is showing
+      var miniKey = d ? 'd' + d.id + (d.mine ? 'in' : '') : l ? 'l' + (l.id || '') + l.phase : 'none';
+      var canMini = !(d && !d.mine && !st.is_host), mini = false;
+      try { mini = canMini && localStorage.getItem(DROP_MINI) === miniKey; } catch (e) {}
+      box.classList.toggle('drop-mini', mini);
+      var setMini = function (on) { try { localStorage.setItem(DROP_MINI, on ? miniKey : ''); } catch (e) {} paint(); };
+      if (mini) {
+        var dn = 0; if (xmas) pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) dn = i + 1; });
+        box.innerHTML = '<button type="button" class="drop-unfold" aria-expanded="false" title="Show the drop">' +
+          '<span>' + (xmas ? '🎄 Pepmas' + (dn ? ' day ' + dn : '') : '🪂 PEP Drop') + '</span>' +
+          (d ? '<span>' + (d.mine ? '<b class="drop-in">✓ You are in</b> · ' : '') + d.entries + ' frens · <b class="drop-clock"></b></span>'
+            : l ? '<span>' + (l.phase === 'paid' ? 'Paid ✓' : 'Payout on its way') + '</span>' : '<span>No drop right now</span>') +
+          '<span class="drop-unfold-i">▾ Show</span></button>';
+        paintClock();
+        box.querySelector('.drop-unfold').addEventListener('click', function () { setMini(false); });
+        return;
+      }
       var top = '';
       if (xmas) {
         var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
@@ -6239,8 +6257,9 @@
       }
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html">No wallet? Get one</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
-      box.innerHTML = top + h;
+      box.innerHTML = (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
       paintClock();
+      var bf = box.querySelector('.drop-fold'); if (bf) bf.addEventListener('click', function () { setMini(true); });
       box.querySelector('.drop-rules-l').addEventListener('click', function (e) { e.preventDefault(); dropRules(); });
       var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
       var bo = box.querySelector('.drop-curl-open'); if (bo) bo.addEventListener('click', function () { curlingApp(myCurl); });
@@ -6427,8 +6446,20 @@
           // Community drops start as a thin closed bar under the chat (owner, 2026-12-05): the summary still says
           // how many and how many are live; the frog opens it when they want, and the choice is remembered
           var DROPS_OPEN = 'pondos-lan-drops-open';
+          // a drop you can still join lights the closed bar up (owner, 2026-12-05): the gift on the taskbar is not
+          // enough, the bar itself must say "join"
+          var markJoin = function (pn) {
+            var n = pn.querySelectorAll('.haze-drop-card.is-joinable').length, sm = pn.querySelector('summary'); if (!sm) return;
+            pn.classList.toggle('has-join', n > 0);
+            var b = sm.querySelector('.lan-drops-join');
+            if (n && !b) sm.appendChild(el('b', { class: 'lan-drops-join' }, '🎁 ' + n + ' to join'));
+            else if (n && b) { var t = '🎁 ' + n + ' to join'; if (b.textContent !== t) b.textContent = t; }
+            else if (!n && b) b.remove();
+          };
           var shut = function (pn) {
             if (pn._pondos) return; pn._pondos = true;
+            markJoin(pn);
+            if (window.MutationObserver) new MutationObserver(function () { markJoin(pn); }).observe(pn, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
             var want = false; try { want = localStorage.getItem(DROPS_OPEN) === '1'; } catch (e) {}
             pn.open = want;
             pn.addEventListener('toggle', function () { try { localStorage.setItem(DROPS_OPEN, pn.open ? '1' : '0'); } catch (e) {} });
