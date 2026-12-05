@@ -2068,6 +2068,8 @@ footer.foot a { color: #edf3e3; }
   .lan-main.list-on .lan-bl ul { display: block; padding: 0; }
   .lan-main.list-on .lan-buddy { width: 100%; min-height: 28px; }
   .lan-main.list-on .lan-log { height: var(--lan-h, min(52vh, 420px)); }
+  /* the online list scrolls inside the chat's height instead of stretching the row under a shorter chat (owner, 2026-12-06) */
+  .lan-main.list-on .lan-buddies { max-height: var(--lan-h, min(52vh, 420px)); }
 }
 .lan-bl { padding: 4px 0; }
 .lan-bl ul { list-style: none; margin: 0 0 4px; padding: 0; }
@@ -2103,6 +2105,7 @@ footer.foot a { color: #edf3e3; }
 .app-win.is-max .lan-status { cursor: default; }
 .app-win.is-max .lan-grip { visibility: hidden; }
 .app-win.is-max .lan-log, .app-win.is-sized .lan-log { height: auto; min-height: 120px; }
+.app-win.is-max .lan-main.list-on .lan-buddies, .app-win.is-sized .lan-main.list-on .lan-buddies { max-height: none; }
 .app-win.is-max .lan-main, .app-win.is-sized .lan-main { grid-template-rows: minmax(0, 1fr); }
 .app-win.is-max .lan-main.list-on, .app-win.is-sized .lan-main.list-on { grid-template-rows: auto minmax(0, 1fr); }
 @container (min-width: 560px) { .app-win.is-max .lan-main.list-on, .app-win.is-sized .lan-main.list-on { grid-template-rows: minmax(0, 1fr); } }
