@@ -3,9 +3,9 @@
 // PondOS opens this page in a window; it also works on its own.
 import { getBackend } from './backend.js?v=20261113link';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
-import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261130shelf';
+import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261203tips';
-import { notesFor } from '../../meme/pepegochi-notes.mjs?v=20261121map';
+import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261205read';
 import { openPondMap, noteLines } from './pond-map.mjs?v=20261121map';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
@@ -54,6 +54,12 @@ const myNotes = () => {
   if (game.last?.pet && game.last.pet.status !== 'departed') noteLines(mapNotes).forEach(text => shown.push({ text, day: null }));
   return shown;
 };
+// Which notes the owner has opened (BeebleBoxn, 5 Dec 2026: the red number on the envelope never went away). Kept in this
+// browser per account and frog life, by the text of each note, so a new clue or Pond Map note shows up as new again.
+const noteOwner = () => { const pet = game.last?.pet, user = backend?.session?.()?.user;
+  return pet && user && !user.is_anonymous ? [user.id, pet.life_id] : null; };
+const notesUnread = () => { const o = noteOwner(); return o ? unreadNotes(o[0], o[1], myNotes()) : myNotes().length; };
+function markNotesRead() { const o = noteOwner(); if (o) markNotesSeen(o[0], o[1], myNotes()); }
 function renderNotes(box) {
   const notes = myNotes();
   if (!notesOpen || !notes.length) { notesOpen = false; return; }
@@ -372,7 +378,7 @@ function renderScene(v) {
   let opts;
   if (v.mode === 'pet') {
     title.textContent = v.pet.title;
-    opts = { mode: 'pet', status: v.pet.status, stage: v.pet.stage, needs: v.pet.needs, notes: myNotes().length,
+    opts = { mode: 'pet', status: v.pet.status, stage: v.pet.stage, needs: v.pet.needs, notes: myNotes().length, notesUnread: notesUnread(),
       rare: todayRare(), diary: diaryState(), away: tripNow().status !== 'home', golden: !!life?.golden_at, ...at,
       // the room grows with the frog; a lemon tree already on a 7+ day watering run stays open, so no run breaks
       day: v.pet.day, keep: life?.shine > 0 ? ['potted_plant'] : [] };
@@ -381,7 +387,7 @@ function renderScene(v) {
     opts = { mode: 'departed', letterSeen: v.departed.letterSeen, taken: v.departed.taken, ...at };
   } else { title.textContent = 'Your room'; opts = { mode: 'adopt' }; }
   const lifeId = v.mode === 'pet' ? game.last?.pet?.life_id : null;
-  const key = JSON.stringify([opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
+  const key = JSON.stringify([opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
     v.mode === 'pet' ? frogLook(opts).sprite : null]);
   const care = careDone; careDone = null;
   if (key !== sceneKey || !scene.firstChild) {
@@ -463,7 +469,7 @@ function runCare(kind) {
 }
 
 function openNotes() {
-  notesOpen = true; render();
+  notesOpen = true; markNotesRead(); render();
   const pad = $('pgb-notes');
   if (pad) { pad.scrollIntoView({ block: 'start' }); pad.focus({ preventScroll: true }); }
 }

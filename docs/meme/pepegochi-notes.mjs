@@ -77,6 +77,26 @@ export function notesFor(owner, lifeId) {
   return readNotes(storage, notesKey(owner, lifeId)).notes;
 }
 
+// Which notes the owner has opened (BeebleBoxn, 5 Dec 2026: the red number on the envelope never went away). Kept in this
+// browser per account and frog life, by the text of each note, so a new clue or Pond Map note counts as new again.
+export const noteId = text => { let h = 2166136261; for (const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
+export const notesSeenKey = (owner, lifeId) => owner && lifeId ? 'pepegochi:notesread:v1:' + owner + ':' + lifeId : null;
+function seenSet(storage, key) {
+  try { const a = storage && key ? JSON.parse(storage.getItem(key) || '[]') : []; return new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []); } catch { return new Set(); }
+}
+// how many of these notes (objects with .text) were never opened
+export function unreadNotes(owner, lifeId, notes, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })()) {
+  const seen = seenSet(storage, notesSeenKey(owner, lifeId));
+  return (Array.isArray(notes) ? notes : []).filter(n => !seen.has(noteId(n?.text))).length;
+}
+// the owner opened NOTES.TXT: every note shown now counts as read
+export function markNotesSeen(owner, lifeId, notes, storage = (() => { try { return globalThis.localStorage; } catch { return null; } })()) {
+  const key = notesSeenKey(owner, lifeId);
+  if (!storage || !key) return false;
+  const ids = new Set([...seenSet(storage, key), ...(Array.isArray(notes) ? notes : []).map(n => noteId(n?.text))]);
+  try { storage.setItem(key, JSON.stringify([...ids].slice(-80))); return true; } catch { return false; }
+}
+
 // The notebook of the frog the taskbar shows: decides when the frog brings up a secret, and writes the notes.
 export function createNotebook({ storage, now = () => Date.now(), random = Math.random } = {}) {
   let key = null;
