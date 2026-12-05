@@ -6089,6 +6089,8 @@
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
     }).replace(/\[curl:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Curling challenge posted from the PEP Drop card (owner, 2026-12-05)
       return '<button type="button" class="lan-curl" data-curl="' + id.toLowerCase() + '">🥌 Take the challenge</button>';
+    }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
+      return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
   }
   // a message of one to three emotes and nothing else is drawn big, like in the old messengers
@@ -6511,7 +6513,8 @@
           '<span class="lan-card-m">Member since <b class="lan-since">…</b></span></div></div>' +
           '<div class="lan-card-act"><button type="button" class="app-btn lan-c-pass">📘 Fren Passport</button>' +
           (!isMe && verifiedHere() ? '<button type="button" class="app-btn lan-c-at">@ Mention</button>' : '') +
-          (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') + '</div>' +
+          (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') +
+          (!isMe ? '<button type="button" class="app-btn go lan-c-duel">⚔ Challenge</button>' : '') + '</div>' +
           (!isMe && hazeTips ? '<p class="lan-card-tipnote" hidden></p>' : '');
         A.body.appendChild(card);
         var br = b.getBoundingClientRect(), hr = A.body.getBoundingClientRect();
@@ -6531,6 +6534,27 @@
           if (why && tip.state !== 'checking') { tn.textContent = why; tn.hidden = false; card.style.top = Math.max(4, Math.min(parseFloat(card.style.top) || 4, A.body.clientHeight - card.offsetHeight - 4)) + 'px'; }
           tb.addEventListener('click', function () { closeCard(); tip.open(); });
         }
+        // ⚔ Challenge (owner, 2026-12-05): a private board-game table, announced in the chat with an @mention, so the
+        // fren gets pinged and a "Sit down" button; everyone else can only watch. The challenger sits down right away.
+        var db = card.querySelector('.lan-c-duel'); if (db) db.addEventListener('click', function () {
+          var act = card.querySelector('.lan-card-act');
+          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
+            return '<button type="button" class="app-btn" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '<p class="lan-duel-n" aria-live="polite"></p>';
+          act.querySelectorAll('[data-g]').forEach(function (gb) { gb.addEventListener('click', function () {
+            var key = gb.getAttribute('data-g'), dn = act.querySelector('.lan-duel-n');
+            if (!anySession()) { closeCard(); logOn(); return; }
+            act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = true; }); dn.textContent = 'Setting up the table…';
+            var gnick = ''; try { gnick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
+            var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: true, p_spectators: true }); };
+            make('').catch(function (err) { if (/nickname/i.test(err.message || '')) return make(gnick || 'Frog'); throw err; }).then(function (code) {
+              return chatRpc('gry_lobby_say', { p_text: '@' + nick + ' ⚔ I challenge you to ' + BOARD_NAME[key] + '! [table:' + code + ']', p_nick: gnick }).then(function (r) {
+                if (r && r.error) throw new Error(r.error);
+                closeCard(); force = true; poll(); gameTable('table', code);
+              });
+            }).catch(function (err) { dn.textContent = err.message || 'Could not set up the table.'; act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = false; }); });
+          }); });
+          card.style.top = Math.max(4, Math.min(parseFloat(card.style.top) || 4, A.body.clientHeight - card.offsetHeight - 4)) + 'px';
+        });
         var ab = card.querySelector('.lan-c-at'); if (ab) ab.addEventListener('click', function () {
           closeCard(); var v = inp.value; inp.value = (v && !/\s$/.test(v) ? v + ' ' : v) + '@' + nick + ' '; inp.focus(); paintCount();
         });
@@ -6557,7 +6581,7 @@
       // the ✕ opens a small host menu on that message: Delete it, or mute whoever wrote it for 24 h
       var closeMod = function () { log.querySelectorAll('.lan-modbox').forEach(function (x) { x.remove(); }); };
       log.addEventListener('click', function (e) {
-        var cu = e.target.closest('.lan-curl'); if (cu) { curlingApp(cu.getAttribute('data-curl')); return; }
+        var cu = e.target.closest('.lan-curl'); if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
         var d = e.target.closest('.lan-del');
         if (d && m) { var had = r.querySelector('.lan-modbox'); closeMod(); if (had) return;
@@ -6836,6 +6860,10 @@
           (r.messages || []).forEach(function (m) {
             if (seen[m.id]) return;
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' : '') + ': ' + chatBody(m.body));
+            var duelB = row.querySelector('.lan-duel');
+            if (duelB) { var dme = whoAmI(), dses = anySession(), mineMsg = !!(dses && dses.user && dses.user.id === m.user_id);
+              var forMeDuel = !!(dme && dme.name && String(m.body).toLowerCase().indexOf('@' + String(dme.name).toLowerCase()) >= 0);
+              if (!mineMsg && !forMeDuel) { duelB.textContent = '👀 Watch'; duelB.classList.add('watch'); } else if (mineMsg) duelB.textContent = '⚔ Back to the table'; }
             var tipEl = log.querySelector('.bin-tip'); if (tipEl) tipEl.remove();
             var mentioned = forMe(m), sess = anySession();
             var mine = !!(sess && sess.user && sess.user.id === m.user_id);
