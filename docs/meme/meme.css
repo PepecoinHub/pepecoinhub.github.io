@@ -1741,6 +1741,10 @@ footer.foot a { color: #edf3e3; }
 .lan-ment span:empty, .lan-note:empty { display: none; }
 .lan-ment .app-btn { padding: 3px 8px; font-size: 11px; }
 .lan-win .haze-drop-panel:not([open]) { padding: 3px 6px; }
+.lan-win .haze-drop-panel.has-join { border-color: #d9a441; background: #3a3018; }
+.lan-drops-join { margin-left: 8px; padding: 1px 7px; background: #b8323a; color: #fff; border-radius: 2px; font-size: 11px; animation: lan-join-pulse 1.4s ease-in-out 6; }
+@keyframes lan-join-pulse { 50% { background: #e8483f; } }
+@media (prefers-reduced-motion: reduce) { .lan-drops-join { animation: none; } }
 .app-win .sweep-frame { height: 560px; }
 .app-win.is-max .sweep-frame { height: calc(100dvh - 120px) !important; }
 
@@ -2277,6 +2281,13 @@ footer.foot a { color: #edf3e3; }
 .lan-duel-q { flex-basis: 100%; margin: 0; font: 700 12px/1.3 var(--f-chrome); }
 .lan-duel-n { flex-basis: 100%; margin: 0; font-size: 12px; }
 .lan-duel-n:empty { display: none; }
+.lan-drop { position: relative; }
+.drop-fold { float: right; margin: 0 0 4px 8px; padding: 2px 8px; border: 1px solid #c9a227; background: transparent; color: inherit; font: 700 11px/1.3 var(--f-chrome); cursor: pointer; }
+.lan-drop.drop-mini { padding: 0; }
+.drop-unfold { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; width: 100%; padding: 5px 8px; border: 0; background: transparent; color: inherit; font: 400 12px/1.3 var(--f-chrome); text-align: left; cursor: pointer; }
+.drop-unfold > span:first-child { font-weight: 700; }
+.drop-unfold-i { margin-left: auto; font-weight: 700; }
+.lan-drop.pepmas .drop-unfold > span:first-child { color: #f6e3a6; }
 .lan-curl { margin-left: 4px; padding: 3px 8px; border: 1px solid #d9a441; background: #b8323a; color: #f4f4f4; font: 700 12px/1.2 var(--f-chrome); cursor: pointer; border-radius: 2px; }
 
 /* Bounded PepeGochi actions: no perpetual CSS loop or extra network requests. */
