@@ -3087,5 +3087,5 @@ footer.foot a { color: #edf3e3; }
 .gz-leaflet .gz-foot { color: #1b5e20; }
 [data-theme="dark"] .gazette.gz-leaflet { background-color: #fffdf6; color: #222; }
 .gz-arch .gz-arch-leaf b { color: #c62828; }
-.gz-dial.leaf .gz-odo-n { min-width: 0; }
+.gz-dial.leaf .gz-odo-n { flex: none; }   /* the red Day tag keeps its width; the title shrinks instead (Psilocybe, 2026-12-06) */
 .gz-leaf-tag { display: inline-block; white-space: nowrap; padding: 1px 8px; background: #c62828; color: #fff; font-weight: 700; letter-spacing: .03em; box-shadow: 0 0 0 2px #ffd54a; }
