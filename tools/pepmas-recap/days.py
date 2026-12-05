@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Pepmas day links (owner, 2026-12-05): /pepmas/1/ ... /pepmas/30/, each with its own link preview.
+
+    python3 tools/pepmas-recap/days.py            # all 30 days
+    python3 tools/pepmas-recap/days.py 4 5        # only these days
+
+For every day N (1 = 2 December) it writes
+  docs/assets/og-pepmas-day-N.jpg   the PEPMAS DROPS card with day N marked (ad.py N)
+  docs/pepmas/N/index.html          a share page with that card as og:image, then straight to /pepmas/
+X and Reddit cache a link preview for days, so a new link per day always shows the right day.
+"""
+import asyncio
+import io
+import pathlib
+import sys
+
+from PIL import Image
+
+import ad
+
+ROOT = ad.HERE.parents[1]
+DOCS = ROOT / 'docs'
+CSP_PAGE = DOCS / 'merry/index.html'
+
+
+def csp_block():
+    text = CSP_PAGE.read_text(encoding='utf-8')
+    a = text.index('<!-- csp:begin')
+    b = text.index('<!-- csp:end -->') + len('<!-- csp:end -->')
+    return text[a:b]
+
+
+def page(day, csp):
+    pool = f'{day * ad.STEP:,}'
+    date = f'{day + 1} December'
+    title = f'Pepmas day {day} of 30: {pool} PEP today'
+    desc = (f'Happy Pepmas! {pool} PEP in today\'s free drop ({date}), split equally between every fren who joins. '
+            'Paste your PEP address, press Join. Never type a seed phrase.')
+    alt = (f'PEPMAS DROPS, day {day} of 30: today\'s pool is {pool} PEP, part of a 1,000,000 PEP Pepecoin airdrop, '
+           'free every day from 2 to 31 December. Join at pepecoinhub.com/pepmas.')
+    img = f'https://pepecoinhub.com/assets/og-pepmas-day-{day}.jpg'
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+{csp}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | PondOS 98</title>
+<meta name="description" content="{desc}">
+<!-- day share link (owner, 2026-12-05): made by tools/pepmas-recap/days.py, its own link preview, then straight to /pepmas -->
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://pepecoinhub.com/pepmas/">
+<meta http-equiv="refresh" content="0; url=/pepmas/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pepecoin Hub">
+<meta property="og:title" content="Happy Pepmas! Day {day}: {pool} PEP for the whole pond">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="https://pepecoinhub.com/pepmas/{day}/">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Happy Pepmas! Day {day}: {pool} PEP for the whole pond">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{img}">
+<meta name="theme-color" content="#0b1a3a">
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1a3a;color:#f6f0dc;font:16px/1.5 system-ui,sans-serif;text-align:center}}a{{color:#ffd54a}}</style>
+</head>
+<body>
+<p>🎄 Happy Pepmas! Day {day}: {pool} PEP today. Taking you to the gift…<br><a href="/pepmas/">Open pepecoinhub.com/pepmas</a></p>
+</body>
+</html>
+'''
+
+
+def main(days):
+    csp = csp_block()
+    tmp = ad.HERE / '_day.png'
+    try:
+        for day in days:
+            asyncio.run(ad.shoot(ad.build(day), tmp))
+            out = DOCS / f'assets/og-pepmas-day-{day}.jpg'
+            buf = io.BytesIO()
+            Image.open(tmp).convert('RGB').save(buf, 'JPEG', quality=86, optimize=True, progressive=True)
+            out.write_bytes(buf.getvalue())
+            html = DOCS / f'pepmas/{day}/index.html'
+            html.parent.mkdir(parents=True, exist_ok=True)
+            html.write_text(page(day, csp), encoding='utf-8')
+            print(f'day {day}: {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB), {html.relative_to(ROOT)}')
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+if __name__ == '__main__':
+    main([max(1, min(30, int(a))) for a in sys.argv[1:]] or range(1, 31))
