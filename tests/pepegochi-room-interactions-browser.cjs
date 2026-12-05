@@ -110,7 +110,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-room-action="pepe_table_lamp"]').click();assert.match(await page.locator('.pgr-response').textContent(),/Leave my lamp alone/);
   // the frog's notes lie on the side table; a click opens NOTES.TXT with both, keyboard reachable
   await page.goto(base+'/games/pepegochi-live.html?empty=1&notes=1&embed=1');await page.locator('[data-notes]').waitFor();
-  assert.equal(await page.locator('[data-notes]').getAttribute('aria-label'),'2 notes from your Fren. Read them');
+  assert.equal(await page.locator('[data-notes]').getAttribute('aria-label'),'2 notes from your Fren, 2 new. Read them');
   await page.locator('[data-notes]').click();await page.locator('#pgb-notes').waitFor();
   assert.match(await page.locator('#pgb-notes').textContent(),/I trust you now[\s\S]*A gentle clue[\s\S]*Good care day 50/);
   assert.ok(await page.locator('#pgb-notes').evaluate(e=>e===document.activeElement));
