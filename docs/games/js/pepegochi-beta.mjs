@@ -3,7 +3,7 @@
 // LOCAL TEST ONLY: the page CSP has connect-src 'none', so no request can leave it. No Supabase,
 // no Passport, no stamps. The test frog is kept in this tab's sessionStorage only.
 import { BetaGame, TIME_STEPS } from './pepegochi-beta-view.mjs';
-import { renderRoom, playDeparture, playFrames, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261130shelf';
+import { renderRoom, playDeparture, playFrames, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261203tips';
 import { renderCarePanel } from './pepegochi-care-ui.mjs?v=20261121compact';
 
