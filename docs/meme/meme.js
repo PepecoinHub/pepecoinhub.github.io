@@ -6087,6 +6087,8 @@
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
       if (PEPE_EMO && PEPE_EMO.by[c]) return '<img class="emo-img" src="' + EMO_DIR + c + '.webp' + EMO_V + '" alt=":' + c + ':" title=":' + c + ':" width="28" height="28">';
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
+    }).replace(/\[curl:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Curling challenge posted from the PEP Drop card (owner, 2026-12-05)
+      return '<button type="button" class="lan-curl" data-curl="' + id.toLowerCase() + '">🥌 Take the challenge</button>';
     });
   }
   // a message of one to three emotes and nothing else is drawn big, like in the old messengers
@@ -6147,6 +6149,15 @@
   }
   function pepDrop(box, ctx) {
     var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false;
+    // after joining: challenge a fren (owner, 2026-12-05). myCurl = your open Pond Curling challenge, if any
+    var myCurl = null, CURL_TOLD = 'pondos-curl-told', curlTold = function () { try { return JSON.parse(localStorage.getItem(CURL_TOLD) || '[]'); } catch (e) { return []; } };
+    var loadCurl = function () {
+      if (!anySession()) return;
+      chatRpc('gry_curl_my', {}).then(function (r) {
+        var o = (r && r.matches || []).filter(function (m) { return m.status === 'open' && m.side === 0 && !m.invitee; })[0];
+        var id = o ? o.id : null; if (id !== myCurl) { myCurl = id; if (alive && st) paint(); }
+      }, function () {});
+    };
     // Pepmas counter (update_pepmas_stats.sql): PEP sent so far and frens, through 1 January 2027; hidden if it cannot be read
     var pm = null, PM_END = Date.UTC(2027, 0, 2);
     var loadPm = function () {
@@ -6157,7 +6168,7 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, document.hidden ? 180000 : st && st.drop ? 45000 : 120000); });
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -6172,11 +6183,31 @@
       if (!st || (!st.enabled && !st.drop && !st.last && !st.is_host)) { box.hidden = true; return; }
       box.hidden = false;
       var d = st.drop, l = st.last, h = '';
+      var xmas = !!(pm && Number(pm.total) > 0 && pm.days && pm.days.length);
+      box.classList.toggle('pepmas', xmas);
+      var top = '';
+      if (xmas) {
+        var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
+        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="52" height="51"><div><p class="pm-title">Happy Pepmas' + (di ? ' · ' + Number(String(pm.today).slice(8, 10)) + ' Dec' : '') + '</p>' +
+          '<p class="pm-sub">A free PEP drop every day until New Year</p></div></div>' +
+          '<ol class="pm-cal" aria-label="Pepmas drop calendar">' + pm.days.map(function (x) {
+            var dd = String(x.day).slice(8, 10).replace(/^0/, ''), now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
+            return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + '"' + (now ? ' aria-current="date"' : '') + ' title="' + esc(String(x.day)) + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '">' + (now ? '<b>' + dd + '</b>' : dd) + '</li>';
+          }).join('') + '</ol>';
+      }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
         h = '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>' +
           '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
-        if (d.mine) h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+        if (d.mine) {
+          h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          var told = myCurl && curlTold().indexOf(myCurl) >= 0;
+          h += '<div class="drop-duel"><p class="drop-line"><b>While you wait, challenge a fren</b></p><div class="drop-duel-row">' +
+            (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
+              : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
+            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button></div>' +
+            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne.') + '</p></div>';
+        }
         else if (st.is_host) h += '<p class="drop-line">You are the host: you pay this one.</p>';
         else h += '<form class="app-row drop-form"><input class="ac-in drop-addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your PEP address" placeholder="Your PEP address (P…)"><button type="submit" class="app-btn">' + (st.signed_in ? 'Join' : 'Join as guest') + '</button></form>';
       } else if (l && (l.phase === 'waiting' || l.phase === 'paying' || l.phase === 'paid')) {
@@ -6200,9 +6231,21 @@
       }
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html">No wallet? Get one</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
-      box.innerHTML = h;
+      box.innerHTML = top + h;
       paintClock();
       box.querySelector('.drop-rules-l').addEventListener('click', function (e) { e.preventDefault(); dropRules(); });
+      var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
+      var bo = box.querySelector('.drop-curl-open'); if (bo) bo.addEventListener('click', function () { curlingApp(myCurl); });
+      var bk = box.querySelector('.drop-king'); if (bk) bk.addEventListener('click', function () { pondKingApp(); });
+      var bt = box.querySelector('.drop-tell'); if (bt) bt.addEventListener('click', function () {
+        var id = myCurl; if (!id) return; bt.disabled = true;
+        var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+        chatRpc('gry_lobby_say', { p_text: '🥌 My Pond Curling challenge is waiting. Who takes it? [curl:' + id + ']', p_nick: nick }).then(function (r) {
+          if (r && r.error) { bt.disabled = false; say(r.error, true); return; }
+          try { var t = curlTold(); t.push(id); localStorage.setItem(CURL_TOLD, JSON.stringify(t.slice(-20))); } catch (e) {}
+          say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
+        }, function (err) { bt.disabled = false; say(err.message, true); });
+      });
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
       if (hostOpen) host(box.querySelector('.drop-host'));
       var f = box.querySelector('.drop-form');
@@ -6345,7 +6388,7 @@
       var canMod = false, who = null, whoT = 0;
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
-      var drop = pepDrop(A.body.querySelector('.lan-drop'), { review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
+      var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
       import(BASE + 'games/js/haze-tips.mjs?v=20261202spot').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
@@ -6514,6 +6557,7 @@
       // the ✕ opens a small host menu on that message: Delete it, or mute whoever wrote it for 24 h
       var closeMod = function () { log.querySelectorAll('.lan-modbox').forEach(function (x) { x.remove(); }); };
       log.addEventListener('click', function (e) {
+        var cu = e.target.closest('.lan-curl'); if (cu) { curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
         var d = e.target.closest('.lan-del');
         if (d && m) { var had = r.querySelector('.lan-modbox'); closeMod(); if (had) return;
