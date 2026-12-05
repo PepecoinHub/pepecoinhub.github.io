@@ -2301,7 +2301,7 @@
     else if (m.open === 'curl-made' && /^[0-9a-f-]{36}$/i.test(m.id || '') && curlDuel && Date.now() - curlDuel.at < 1200000) {
       var cd = curlDuel; curlDuel = null;
       var cn = ''; try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
-      chatRpc('gry_lobby_say', { p_text: '@' + cd.nick + ' 🥌 I challenge you to Pond Curling! [curl:' + m.id + ']', p_nick: cn }).catch(function () {});
+      chatRpc('gry_lobby_say', { p_text: cd.nick ? '@' + cd.nick + ' 🥌 I challenge you to Pond Curling! [curl:' + m.id + ']' : '🥌 Pond Curling challenge: who takes it? [curl:' + m.id + ']', p_nick: cn }).catch(function () {});
     }
     else if (m.open === 'king') pondKingApp();
     else if (m.open === 'bulletin') bulletinApp();
@@ -6378,7 +6378,7 @@
         '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
         '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
         '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -6390,6 +6390,21 @@
         lanCount.style.color = left <= 10 ? '#e66' : '';
       }
       inp.addEventListener('input', paintCount); inp.addEventListener('focus', paintCount);
+      // ⚔ in the chat bar (owner, 2026-12-05): throw an open challenge to everyone here. Curling: the challenge is
+      // posted to the chat with a Take button once your shot is in; Pond King: rock, paper, scissors for the throne.
+      var duelBtn = form.querySelector('.lan-duel-btn'), duelBar = null;
+      duelBtn.addEventListener('click', function () {
+        if (duelBar) { duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false'); return; }
+        duelBar = el('div', { class: 'app-row lan-duel-bar' }, '<span class="grow">Challenge the chat:</span><button type="button" class="app-btn go" data-d="curl">🥌 Pond Curling</button><button type="button" class="app-btn" data-d="king">👑 Pond King</button>');
+        form.before(duelBar); duelBtn.setAttribute('aria-expanded', 'true');
+        duelBar.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-d]'); if (!b) return;
+          var k = b.getAttribute('data-d'); duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false');
+          if (k === 'king') { pondKingApp(); return; }
+          if (!anySession()) { logOn(); return; }
+          curlDuel = { nick: null, at: Date.now() }; curlingApp('new');
+        });
+      });
       var main = A.body.querySelector('.lan-main'), listBtn = A.body.querySelector('.lan-list-btn'), bl = A.body.querySelector('.lan-bl');
       A.body.querySelector('.lan-help').addEventListener('click', hazeHowto);
       var stEl = A.body.querySelector('.lan-st'), hostTag = A.body.querySelector('.lan-host-tag'), alertsBtn = A.body.querySelector('.lan-alerts');

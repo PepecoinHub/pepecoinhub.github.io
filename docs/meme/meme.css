@@ -2849,6 +2849,7 @@ footer.foot a { color: #edf3e3; }
 .drop-duel-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .drop-duel-row .app-btn { flex: 1 1 180px; text-align: left; }
 .lan-curl.watch { background: #2c4a25; border-color: #6f9a58; }
+.lan-duel-bar { gap: 6px; padding: 4px 0; font-size: 12px; }
 .lan-duel-q { flex-basis: 100%; margin: 0; font: 700 12px/1.3 var(--f-chrome); }
 .lan-duel-n { flex-basis: 100%; margin: 0; font-size: 12px; }
 .lan-duel-n:empty { display: none; }
