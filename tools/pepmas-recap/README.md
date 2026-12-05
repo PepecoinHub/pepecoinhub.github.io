@@ -29,8 +29,17 @@ The static ad image is fixed and needs no daily work: `docs/assets/og-pepmas-202
    - Do not set `published_at`: the push to every subscriber goes out only when the owner presses Publish.
 5. Send the owner both PNGs (the ad of the new day and the stats slide) and the post text, and say the leaflet draft is waiting in Frog Mail → Newsroom.
 
+## Day links
+
+`/pepmas/1/` ... `/pepmas/30/` (1 = 2 December) are share pages with their own link preview: the card of that day
+(`docs/assets/og-pepmas-day-N.jpg`, the same picture as `ad.py N`), then straight to `/pepmas/`.
+X and Reddit cache a preview for days, so in the posts use the link of the day that just opened,
+e.g. `pepecoinhub.com/pepmas/4` on the night of 4 to 5 December.
+Made once by `python3 tools/pepmas-recap/days.py` (or `days.py 4 5` for single days after a change to `ad.py`).
+
 ## Files
 
 - `stats.sql`: the numbers of yesterday (Warsaw time).
 - `render.py`, `base.css`: the slide.
+- `ad.py`: the ad of the day; `days.py`: the 30 day links and their pictures.
 - `assets/`: fonts (OFL, see the licence files), `santa-frog.png` (the owner's Santa frog, used with permission), `lights.json`.
