@@ -1738,6 +1738,9 @@ footer.foot a { color: #edf3e3; }
 .mention-opt { text-align: left; background: none; border: 0; padding: 5px 8px; font: 700 12px var(--f-chrome); color: inherit; cursor: pointer; }
 .mention-opt.on, .mention-opt:hover { background: #1f5a3c; color: #fff; }
 .lan-ment { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lan-ment span:empty, .lan-note:empty { display: none; }
+.lan-ment .app-btn { padding: 3px 8px; font-size: 11px; }
+.lan-win .haze-drop-panel:not([open]) { padding: 3px 6px; }
 .app-win .sweep-frame { height: 560px; }
 .app-win.is-max .sweep-frame { height: calc(100dvh - 120px) !important; }
 

@@ -6378,7 +6378,7 @@
         '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
         '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
         '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔️</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -6424,6 +6424,17 @@
           Object.keys(seen).forEach(function (id) { hazeTips.bindMessage(seen[id], seen[id]._m); });
           hazeTips.sync();
           lanHaze = hazeTips;
+          // Community drops start as a thin closed bar under the chat (owner, 2026-12-05): the summary still says
+          // how many and how many are live; the frog opens it when they want, and the choice is remembered
+          var DROPS_OPEN = 'pondos-lan-drops-open';
+          var shut = function (pn) {
+            if (pn._pondos) return; pn._pondos = true;
+            var want = false; try { want = localStorage.getItem(DROPS_OPEN) === '1'; } catch (e) {}
+            pn.open = want;
+            pn.addEventListener('toggle', function () { try { localStorage.setItem(DROPS_OPEN, pn.open ? '1' : '0'); } catch (e) {} });
+          };
+          var pnNow = A.body.querySelector('.haze-drop-panel'); if (pnNow) shut(pnNow);
+          else if (window.MutationObserver) { var mo = new MutationObserver(function () { var pn = A.body.querySelector('.haze-drop-panel'); if (pn) { mo.disconnect(); shut(pn); } }); mo.observe(A.body, { childList: true, subtree: true }); }
           if (lanPendingReview) { var pend = lanPendingReview; lanPendingReview = null; hazeTips.reviewGroup(pend); }
         }
       }).catch(function () { /* Tipping must never interrupt the ordinary chat. */ });
@@ -6700,7 +6711,8 @@
       var paintMent = function () {
         mrow.hidden = !me.verified;
         mbtn.textContent = me.optout ? '🔕 Mentions off' : '🔔 Mentions on';
-        mrow.querySelector('span').textContent = me.optout ? 'Nobody can @mention you.' : 'Type @ to mention a verified fren. You get a ping when someone mentions you.';
+        mbtn.title = me.optout ? 'Nobody can @mention you. Click to turn mentions on.' : 'Type @ to mention a verified fren. You get a ping when someone mentions you. Click to turn off.';
+        mrow.querySelector('span').textContent = '';
         Object.keys(seen).forEach(function (id) { if (seen[id]._m) seen[id].classList.toggle('lan-me', forMe(seen[id]._m)); });
       };
       mbtn.addEventListener('click', function () {
@@ -6861,7 +6873,9 @@
         if (s && dn.length >= 2 && (saved.length < 2 || (saved === cut(raw) && saved !== dn))) { saved = dn; nickIn.value = dn; try { localStorage.setItem('pepgry-nick', dn); } catch (e) {} }
         nickIn.hidden = !!s && saved.length >= 2;
         pollBtn.hidden = !verifiedHere();
-        note.innerHTML = s ? 'Signed in on PEP Games. Text and our emotes only, no links. Be nice, frens.' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
+        // signed in: no standing line (more room for the chat, owner 2026-12-05); the rules sit on the message box
+        inp.title = 'Text and our emotes only, no links. Be nice, frens.';
+        note.innerHTML = s ? '' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
       };
       var poll = function () {
