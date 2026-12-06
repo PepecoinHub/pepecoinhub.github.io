@@ -6635,7 +6635,10 @@
       };
       A.body.addEventListener('click', function (e) {
         var b = e.target.closest('button.lan-who'); if (b) { e.preventDefault(); openCard(b); return; }
-        if (card && !e.target.closest('.lan-card')) closeCard();
+        // the click's path, not e.target.closest(): "⚔ Challenge" swaps its own button for the game list, so by the
+        // time the click gets here its target is no longer inside the card and the card used to close at once (2026-12-06)
+        var path = e.composedPath ? e.composedPath() : [];
+        if (card && path.indexOf(card) < 0 && !e.target.closest('.lan-card')) closeCard();
       });
       A.body.addEventListener('keydown', function (e) { if (e.key === 'Escape' && card) { closeCard(); e.stopPropagation(); } });
 
