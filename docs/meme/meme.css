@@ -3013,6 +3013,14 @@ footer.foot a { color: #edf3e3; }
 .pmx-foot span { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 560px) { .pmx-foot span { width: 100%; display: grid; grid-template-columns: 1fr 1fr; } .pmx-foot .pms-btn { padding: 9px 6px; font-size: 12px; } }
 
+/* PEPMAS.EXE: the Log on with Discord strip, only for guests, under the gift (owner, 2026-12-06) */
+.pmx-logon { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #143523; color: #f6f0dc; border-top: 1px solid rgba(255,213,74,.35); border-bottom: 1px solid rgba(255,213,74,.35); }
+.pmx-logon img { flex: none; }
+.pmx-logon p { margin: 0; flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; }
+.pmx-logon p b { display: block; font-size: 14px; color: #ffd54a; }
+.pmx-logon .pms-btn { flex: none; }
+@media (max-width: 560px) { .pmx-logon { flex-wrap: wrap; } .pmx-logon .pms-btn { width: 100%; } }
+
 /* LAN Party polls (games/supabase/update_chat_polls.sql): the ballot under a "📊 Poll:" line, and the 📊 form */
 .lan-msg.lan-pollrow { margin-top: 4px; margin-bottom: 4px; padding-top: 4px; padding-bottom: 4px; border-left: 3px solid #2e8a3a; padding-left: 6px; background: color-mix(in srgb, #2e8a3a 8%, transparent); }
 .lan-poll { margin: 4px 0 2px; }

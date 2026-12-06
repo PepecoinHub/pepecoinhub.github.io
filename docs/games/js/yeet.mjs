@@ -1,7 +1,7 @@
 import { createCompanionReporter } from './companion-events.mjs?v=20261116sass1';
 const companion = createCompanionReporter('yeet');
 import { launch, step, flap, score, obstacles, newSeed, STEP } from './yeet-engine.mjs?v=20261105landing';
-import { getBackend } from './backend.js?v=20261206link';
+import { getBackend } from './backend.js?v=20261206nick';
 
 const $ = s => document.querySelector(s), canvas = $('#game'), ctx = canvas.getContext('2d', { alpha: false });
 const W = 960, H = 540, GROUND = 438, SCALE = 6;
