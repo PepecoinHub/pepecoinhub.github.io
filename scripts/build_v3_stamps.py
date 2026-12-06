@@ -37,6 +37,8 @@ V3 = [
     'lord_of_the_lilies', 'master_tactician', 'gold_digger', 'gold_rush', 'pond_sweeper', 'general_fren', 'super_parent',
     # PepeGochi A12 (ChatGPT, brief games/pepegochi/a12-stamps-brief, 2026-11-22): trips, the golden lemon, the diary
     'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop',
+    # Haze (ChatGPT, owner, 2026-12-06): the two Haze stamps go live
+    'haze_linked', 'haze_first_tip',
 ]
 SMALL = set()   # every stamp has its full-size file now
 TILE = (138, 150)
