@@ -4,7 +4,7 @@
 // who are not signed in. Reading and writing are open to everyone: without a sign-in a nickname goes
 // with each message (the server limits it per network); a guest or Discord sign-in keeps the same name.
 // Text and our own emotes only: the server rejects links, and the page never shows pictures from players.
-import { $, h, toast, nickStore } from './common.js?v=20261115haze';
+import { $, h, toast, nickStore } from './common.js?v=20261206link';
 import { renderBody, attachPicker } from './emotes.js?v=20261122cc2';
 import {createHazeTips} from './haze-tips.mjs?v=20261202spot';
 
