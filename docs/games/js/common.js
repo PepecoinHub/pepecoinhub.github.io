@@ -1,4 +1,4 @@
-import { getBackend, MODE, TEST_BUILD, DISCORD_ENABLED, REDDIT_ENABLED } from './backend.js?v=20261206link';
+import { getBackend, MODE, TEST_BUILD, DISCORD_ENABLED, REDDIT_ENABLED } from './backend.js?v=20261206nick';
 export { MODE, TEST_BUILD, DISCORD_ENABLED };
 
 try { const th = localStorage.getItem('phw-theme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch {}
@@ -113,6 +113,8 @@ export async function identityCard(container, { onReady, cta = 'Play' } = {}) {
     if (container.classList.contains('card')) { container.classList.add('identity'); container.classList.toggle('is-in', !!me?.user_id); }
     const nickIn = h('input', { type: 'text', id: 'nick', maxlength: 20, placeholder: 'e.g. GreenFrog', autocomplete: 'nickname',
       value: (me?.verified && me?.nick) || nickStore.get() || (me?.discord_name ?? '') });
+    // a Discord player's name is reserved: it only changes on purpose, with the Change button below
+    if (me?.verified && me?.nick) nickIn.readOnly = true;
     const go = async (fn) => {
       const nick = nickIn.value.trim();
       if (!nick && !(me?.verified)) { nickIn.focus(); return toast('Enter a nickname', 'bad'); }
@@ -150,6 +152,18 @@ export async function identityCard(container, { onReady, cta = 'Play' } = {}) {
         h('div', { class: 'row', style: 'margin:10px 0' }, badge(me.verified)),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', id: 'btn-play', onclick: () => go(async () => {}) }, cta),
+          me.verified && me.nick && be.kind === 'supabase'
+            ? h('button', { class: 'btn sm', id: 'btn-rename', onclick: async (e) => {
+              const b = e.currentTarget;
+              if (nickIn.readOnly) { nickIn.readOnly = false; nickIn.focus(); nickIn.select(); b.textContent = 'Save name'; return; }
+              const want = nickIn.value.trim();
+              if (want === me.nick) { nickIn.readOnly = true; b.textContent = 'Change name'; return; }
+              try {
+                const r = await be.rpc('gry_set_my_nick', { p_nick: want });
+                nickStore.set(r?.nick || want); toast('Name saved'); await paintMe(be); await render();
+              } catch (err) { toast(err.message, 'bad'); }
+            } }, 'Change name')
+            : null,
           // A guest already has a user id. Connect Discord links it; logging out first would drop Pepe Guesser points.
           DISCORD_ENABLED && be.kind === 'supabase' && !me.verified
             ? h('button', { class: 'btn discord', id: 'btn-discord', onclick: async () => {
