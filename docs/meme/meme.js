@@ -1278,12 +1278,64 @@
   // ---------- "Today in the pond": the daily Pepe Guesser right on the first screen (home page only) ----------
   if (mainEl && PAGE === 'index') (function () {
     var ctas = document.querySelector('.ctas'); if (!ctas) return;
-    var card = el('div', { class: 'today-pond', role: 'region', 'aria-label': 'Today in the pond' },
-      '<img src="img/wp-pepe.webp" alt="" width="64" height="60"><div><b>Today in the pond: Pepe Guesser</b>' +
-      '<span class="tp-line">A new photo every day. Find Pepe on the map in 2 minutes and get some free PEP.</span><span class="tp-stats"></span></div>' +
-      '<button type="button" class="btn go tp-play">Play today\u2019s photo \u2192</button>');
-    ctas.parentNode.insertBefore(card, ctas.nextSibling);
-    card.querySelector('.tp-play').addEventListener('click', function () { wheresPepe(); });
+    // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
+    // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
+    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var card;
+    if (PM_HOME) {
+      document.documentElement.classList.add('pm-home');
+      var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
+        '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
+        '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
+      ctas.querySelector('.pm-cta').addEventListener('click', function () { welcomeApp(); });
+      ctas.querySelector('.pm-explore').addEventListener('click', function () {
+        var ex = null; wins.forEach(function (w) { if (/^Exploring/.test(w.title)) ex = w; });
+        if (ex) { setState(ex, 'open'); focusW(ex); reveal(ex); } else location.href = '#ex-h';
+      });
+      var lights = ''; for (var li = 0; li < 18; li++) lights += '<i></i>';
+      card = el('div', { class: 'pm-card', role: 'region', 'aria-label': 'Pepmas today' },
+        '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>' +
+        '<img class="pm-card-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="104" height="101">' +
+        '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
+        '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
+        '<span class="pm-card-line">1,000,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
+        '<span class="pm-card-live" hidden></span></div>' +
+        '<div class="pm-card-go"><button type="button" class="btn go pm-grab">\ud83e\ude82 Grab today\u2019s PEP \u2192</button>' +
+        '<a class="pm-card-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout \u2197</a></div>' +
+        '<p class="pm-also"><button type="button" class="pm-wp">\ud83d\udd0e Also today: Pepe Guesser</button> <span class="tp-stats"></span></p>');
+      ctas.parentNode.insertBefore(card, ctas.nextSibling);
+      card.querySelector('.pm-grab').addEventListener('click', function () { lanParty(); });
+      card.querySelector('.pm-wp').addEventListener('click', function () { wheresPepe(); });
+      setTimeout(function () {
+        var live = card.querySelector('.pm-card-live'), dayEl = card.querySelector('.pm-day'), drop = null, pmS = null;
+        var paintLive = function () {
+          var bits = [];
+          if (drop) {
+            var left = Date.parse(drop.closes_at) - Date.now();
+            bits.push('Today\u2019s gift: <b>' + dropPep(drop.pool) + ' PEP</b> shared by everyone who joins');
+            bits.push('<b>' + drop.entries + '</b> ' + (drop.entries === 1 ? 'fren' : 'frens') + ' in');
+            if (left > 0) bits.push('closes in <b>' + dropLeft(left) + '</b>');
+          }
+          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,000,000 PEP sent');
+          live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
+        };
+        wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
+        chatRpc('gry_pepmas_stats').then(function (d) {
+          pmS = d && d.days ? d : null;
+          if (pmS) pmS.days.forEach(function (x, i) { if (String(x.day) === String(pmS.today)) dayEl.textContent = ' \u00b7 day ' + (i + 1) + ' of ' + pmS.days.length; });
+          paintLive();
+        }, function () {});
+        setInterval(function () { if (!document.hidden && drop) paintLive(); }, 30000);
+      }, 0);
+    } else {
+      card = el('div', { class: 'today-pond', role: 'region', 'aria-label': 'Today in the pond' },
+        '<img src="img/wp-pepe.webp" alt="" width="64" height="60"><div><b>Today in the pond: Pepe Guesser</b>' +
+        '<span class="tp-line">A new photo every day. Find Pepe on the map in 2 minutes and get some free PEP.</span><span class="tp-stats"></span></div>' +
+        '<button type="button" class="btn go tp-play">Play today\u2019s photo \u2192</button>');
+      ctas.parentNode.insertBefore(card, ctas.nextSibling);
+      card.querySelector('.tp-play').addEventListener('click', function () { wheresPepe(); });
+    }
     // "Click around": the pond is more than one page. Five big doors right under today's game.
     var doors = el('div', { class: 'pond-do', role: 'group', 'aria-label': 'Things to do in the pond' }, '<p>Click, check, search. It is a whole pond in here:</p>');
     // rows (owner, 1 Dec 2026): Pond King | Pond Curling, Gazette | Bulletin, LAN Party | PEP Spotted, LEADERS | Find
