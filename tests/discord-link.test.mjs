@@ -146,3 +146,32 @@ test('inside a PondOS window the sign-in is not loaded in the frame: the URL goe
   assert.equal(calls.find(c => c[0] === 'signin')[1].options.skipBrowserRedirect, true);
   assert.equal(went.length, 1);
 });
+
+// Ravener, 2026-12-06: Supabase refuses the guest link only after Discord, in the return URL.
+test('a guest whose Discord already has an account is switched to a normal Discord login once', async () => {
+  const href = 'https://pepecoinhub.com/games/?login=1&back=%2Fmeme%2F&error=server_error&error_code=identity_already_exists&error_description=Identity+is+already+linked+to+another+user';
+  assert.equal(backend.linkConflictIn(href), true);
+  assert.equal(backend.linkConflictIn('https://pepecoinhub.com/games/?login=1'), false);
+  assert.equal(backend.linkConflictIn('https://pepecoinhub.com/games/#error=x&error_description=Identity%20is%20already%20linked%20to%20another%20user'), true);
+  const store = memory();
+  store.setItem(backend.LINK_UID_KEY, 'guest-1');
+  const { sb, calls } = auth();
+  let replaced = null;
+  const away = await backend.recoverLinkConflict(sb, { user: guest }, store, href, 1000000, (u) => { replaced = u; });
+  assert.equal(away, true);
+  assert.equal(replaced, 'https://pepecoinhub.com/games/?login=1&back=%2Fmeme%2F');
+  assert.deepEqual(calls.map((c) => c[0]), ['out', 'signin']);
+  assert.equal(calls[1][1].provider, 'discord');
+  assert.equal(calls[1][1].options.redirectTo, 'https://pepecoinhub.com/games/?login=1&back=%2Fmeme%2F');
+  assert.equal(store.getItem(backend.LINK_UID_KEY), null);
+  // a second refusal right after does not loop
+  const again = auth();
+  assert.equal(await backend.recoverLinkConflict(again.sb, null, store, href, 1000000 + 60000), false);
+  assert.equal(again.calls.length, 0);
+});
+
+test('no link error in the URL changes nothing', async () => {
+  const { sb, calls } = auth();
+  assert.equal(await backend.recoverLinkConflict(sb, { user: guest }, memory(), 'https://pepecoinhub.com/games/?signedin=1'), false);
+  assert.equal(calls.length, 0);
+});

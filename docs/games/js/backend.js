@@ -102,6 +102,39 @@ async function freshOAuth(sb, sess, provider, redirectTo, storage, linkErr, go) 
   return { linked: false, note };
 }
 
+// A guest's link can also be refused only AFTER Discord, when Supabase sends the browser back with
+// ?error_code=identity_already_exists (that Discord account already belongs to another PondOS user).
+// Nothing caught that, so the guest stayed a guest and every new click hit the same wall (Ravener, 2026-12-06).
+// Owner decision (byl, 2026-12-06): drop the guest and sign in with that Discord account as usual. Tried once per
+// 2 minutes per tab, so a second refusal can never loop. Returns true when the browser is on its way to Discord.
+export const LINK_RETRY_KEY = 'pepgry-link-retry';
+export function linkConflictIn(href) {
+  let u;
+  try { u = new URL(href); } catch { return false; }
+  const hash = new URLSearchParams(u.hash.replace(/^#/, ''));
+  const get = (k) => u.searchParams.get(k) || hash.get(k) || '';
+  return get('error_code') === 'identity_already_exists' || /already linked to another user/i.test(get('error_description'));
+}
+export function stripAuthError(href) {
+  const u = new URL(href);
+  for (const k of ['error', 'error_code', 'error_description']) u.searchParams.delete(k);
+  if (/(^#|&)error(_code|_description)?=/.test(u.hash)) u.hash = '';
+  return u.toString();
+}
+export async function recoverLinkConflict(sb, sess, storage, href, now = Date.now(), replace = null, go) {
+  if (!linkConflictIn(href)) return false;
+  const clean = stripAuthError(href);
+  if (replace) replace(clean);
+  storageDel(storage, LINK_UID_KEY);
+  const last = Number(storageGet(storage, LINK_RETRY_KEY) || 0);
+  if (now - last < 120000) return false;
+  storageSet(storage, LINK_RETRY_KEY, String(now));
+  if (sess && sess.user && !sess.user.is_anonymous) return false;
+  await freshOAuth(sb, sess, 'discord', clean.split('#')[0], storage,
+    new Error('this Discord account already has a PondOS account'), go);
+  return true;
+}
+
 // After the browser comes back from Discord: refresh the user (identities, is_anonymous) and,
 // only when this same guest id now has Discord, ask the server to mark that user's old rows verified.
 export async function finishDiscordLink(sb, sess, storage, rpc) {
@@ -262,6 +295,11 @@ class SupaBackend {
     const { data } = await this.sb.auth.getSession();
     this.sess = data.session;
     this.sb.auth.onAuthStateChange((_e, s) => { this.sess = s; if (s) this.sb.realtime.setAuth(s.access_token); });
+    try {
+      const away = await recoverLinkConflict(this.sb, this.sess, sessionStorage, location.href, Date.now(),
+        (u) => { try { history.replaceState(null, '', u); } catch { /* ignore */ } });
+      if (away) return;   // the page is leaving for Discord
+    } catch (e) { console.warn('[pep] Could not switch the guest to its Discord account', e); }
     // A linked guest is no longer anonymous and has a discord identity. gry_me() then reports verified
     // from games.discord_identity (auth.identities), the same check as a fresh Discord login.
     const done = await finishDiscordLink(this.sb, this.sess, sessionStorage, (fn, args) => this.rpc(fn, args));
