@@ -251,6 +251,13 @@
     var passportItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('passport') + '" alt="" width="28" height="28"><span><b>Fren Passport</b> <small>My Fren, achievements and secrets</small></span>');
     passportItem.addEventListener('click', function () { setOpen(false); frenPassport(); });
     if (FREN) smMain.appendChild(passportItem);
+    // December: the Welcome window is PEPMAS.EXE, so its Start entry is festive and sits near the top (owner, 2026-12-06)
+    var PEPMAS_MENU = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var welItem = el('button', { type: 'button', class: 'sm-item' + (PEPMAS_MENU ? ' sm-pepmas' : '') },
+      PEPMAS_MENU ? '<img src="img/pepmas-santa.webp" alt="" width="28" height="28" loading="lazy"><span><b>Happy Pepmas</b> <small>free PEP every day</small></span>'
+        : '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
+    welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
+    if (PEPMAS_MENU) smMain.appendChild(welItem);
     var findItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
     findItem.addEventListener('click', function () { setOpen(false); finder(); });
     smMain.appendChild(el('hr'));
@@ -287,6 +294,9 @@
       ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }],
       ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }],
       ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }]])));
+    var mailItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('frog-mail') + '" alt="" width="28" height="28"><span>Frog Mail <b class="mail-new sm-new" hidden>1 new</b></span>');
+    mailItem.addEventListener('click', function () { setOpen(false); frogMail(); });
+    smMain.appendChild(mailItem);
     smMain.appendChild(el('hr'));
     NAV.forEach(function (g, gi) {
       var list = el('div', { class: 'sm-list' });
@@ -295,25 +305,25 @@
         if (p[0] === PAGE) a.setAttribute('aria-current', 'page');
         list.appendChild(a);
       });
+      // AddressCheck.exe sits with the wallets: check a PEP address before you send to it
+      if (g[0] === 'Buy, store, mine') {
+        var ac = el('a', { href: '#', role: 'button' }, '<img src="' + ico('pepe-search') + '" alt="" width="24" height="24" loading="lazy"><span><b>AddressCheck.exe</b><small>Is this a real PEP address?</small></span>');
+        ac.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); addressCheck(); });
+        list.appendChild(ac);
+      }
       smMain.appendChild(subGroup(g[0], GICON[gi], list));
     });
-    var winsUl = el('ul', { class: 'sm-wins' });
-    var winsGroup = subGroup('Windows on this page', 'gif-045-still', winsUl, 'sm-windows');
-    var arrange = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">▦</span><span>Arrange windows</span>');
-    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
-    arrange.addEventListener('click', function () { setOpen(false); arrangeAll(); });
-    sd.addEventListener('click', function () { setOpen(false); shutDown(); });
-    [['Frog Mail', 'frog-mail', function () { frogMail(); }], ['AddressCheck.exe', 'pepe-search', function () { addressCheck(); }],
-      ['Notifications', 'alarm-still', function () { notifyApp(); }]].forEach(function (x) {
-      var it = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[1]) + '" alt="" width="28" height="28"><span>' + x[0] + (x[0] === 'Frog Mail' ? ' <b class="mail-new sm-new" hidden>1 new</b>' : '') + '</span>');
-      it.addEventListener('click', function () { setOpen(false); x[2](); });
-      smMain.appendChild(it);
-    });
-    smMain.appendChild(el('hr'));
-    smMain.appendChild(winsGroup);
+    // Settings (owner, 2026-12-06): notifications, light or dark windows and the wallpaper in one place.
+    // "Windows on this page" and "Arrange windows" left the Start menu (the taskbar and right-click still have them).
+    var setList = el('div', { class: 'sm-setlist' });
+    var notifItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
+    notifItem.addEventListener('click', function () { setOpen(false); notifyApp(); });
+    setList.appendChild(notifItem);
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
-    smMain.appendChild(themeItem);
+    setList.appendChild(themeItem);
+    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
+    sd.addEventListener('click', function () { setOpen(false); shutDown(); });
     // Wallpaper: the same four choices as the desktop's right-click menu, here so a phone can reach them too
     var wpList = el('div', { role: 'group', 'aria-label': 'Wallpaper' });
     WALL_MODES.forEach(function (m) {
@@ -329,19 +339,19 @@
       });
     };
     markWall();
-    smMain.appendChild(subGroup('Wallpaper', 'pep-logo', wpList));
-    smMain.appendChild(arrange);
+    setList.appendChild(el('p', { class: 'mega-h' }, 'Wallpaper'));
+    setList.appendChild(wpList);
     smMain.appendChild(el('hr'));
-    var aboutItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
-    aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
-    smMain.appendChild(aboutItem);
+    // help and the rest: find anything, tips, who made this, settings, shut down
     smMain.appendChild(findItem);
-    var welItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
-    welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
-    smMain.appendChild(welItem);
+    if (!PEPMAS_MENU) smMain.appendChild(welItem);
     var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
     tipItem.addEventListener('click', function () { setOpen(false); tipsApp(); });
     smMain.appendChild(tipItem);
+    var aboutItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
+    aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
+    smMain.appendChild(aboutItem);
+    smMain.appendChild(subGroup('Settings', 'laptop', setList, 'sm-settings'));
     smMain.appendChild(sd);
     nav.appendChild(el('div', { class: 'sm-band', 'aria-hidden': 'true' }, '<span>Pond<b>OS</b> 1.0</span>'));
     nav.appendChild(smMain);
@@ -6152,7 +6162,7 @@
         '<li>Leave only a PEP address (it starts with P). Never give anyone your seed phrase or a password. PondOS never asks for them.</li>' +
         '<li>The host can remove entries that break the rules and can pause drops at any time.</li>' +
         '<li>A small gift to try PEP, not an investment and no promise about the price. DYOR.</li></ul>' +
-        '<p>No wallet yet? <a href="wallets.html">Pick one on the Wallets page</a>: install it, copy your receive address (P…), paste it here.</p></div>';
+        '<p>No wallet yet? <a href="wallets.html#wl-h">Pick one on the Wallets page</a>: install it, copy your receive address (P…), paste it here.</p></div>';
     }, 360);
   }
   function pepDrop(box, ctx) {
@@ -6255,7 +6265,7 @@
         h += '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
           '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div></div>';
       }
-      h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html">No wallet? Get one</a>' + (PEPMAS_ON ? ' · <a href="#" class="drop-share-l">📤 Share</a>' : '') + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
+      h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html#wl-h">No wallet? Get one</a>' + (PEPMAS_ON ? ' · <a href="#" class="drop-share-l">📤 Send Pepmas to your frens</a>' : '') + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
       box.innerHTML = (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
       paintClock();
@@ -7493,6 +7503,22 @@
     var again = false; try { again = localStorage.getItem(WEL_KEY) === 'always'; } catch (e) {}
     return openApp('welcome', 'PEPMAS.EXE', 'pep-logo', function (A) {
       A.host.classList.add('pmx-win');
+      // on a computer the whole window sits above the taskbar, with no scroll bar for a few pixels: it moves up,
+      // and if the screen is still too short its content is drawn a little smaller (owner, 2026-12-06)
+      var fitPm = function () {
+        var host = A.host;
+        if (!host.isConnected || innerWidth <= 760 || host.classList.contains('is-max') || host.classList.contains('is-sized')) return;
+        var barEl = document.querySelector('header.top .bar'), floor = barEl ? barEl.getBoundingClientRect().top : innerHeight - 40;
+        var room = floor - 8;
+        A.body.style.zoom = '';
+        host.style.overflow = 'hidden'; host.style.maxHeight = 'none';
+        var h = host.offsetHeight;
+        if (h > room) { A.body.style.zoom = String(Math.max(0.6, Math.floor((room - 34) / (h - 34) * 1000) / 1000)); h = host.offsetHeight; }
+        if (h > room) { host.style.overflow = ''; host.style.maxHeight = room + 'px'; h = room; }
+        var t = Math.max(4, Math.min(parseFloat(host.style.top) || 50, floor - 4 - h));
+        host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px');
+      };
+      addEventListener('resize', fitPm);
       var meL = whoAmI(), guestL = !(meL && meL.discord);
       A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">❄ Warming up the cocoa…</p></div>' +
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
@@ -7504,6 +7530,8 @@
         A.stop = m.stop;
         var lgS = A.body.querySelector('.pmx-logon'), calS = A.body.querySelector('.pms-cal');
         if (lgS && calS) calS.parentNode.insertBefore(lgS, calS);
+        fitPm();
+        if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
         chatRpc('gry_pepmas_stats').then(function (d) { m.stats(d); }, function () {});
       }, function () { A.body.querySelector('.pmx-load').textContent = 'The snow is late. Close this and open LAN Party for today\'s drop.'; });
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
