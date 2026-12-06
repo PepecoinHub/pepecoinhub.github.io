@@ -163,7 +163,11 @@ export async function finishDiscordLink(sb, sess, storage, rpc) {
     return { adopted: false, session };
   }
   try {
-    const result = await rpc('gry_adopt_guest_rows');
+    // the name this browser used as a guest becomes the reserved Discord name (unless it is taken); FrogNNNN is automatic, not a choice
+    let guestNick = '';
+    try { guestNick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+    if (/^Frog\d{4}$/.test(guestNick)) guestNick = '';
+    const result = await rpc('gry_adopt_guest_rows', guestNick ? { p_nick: guestNick } : {});
     storageDel(storage, LINK_UID_KEY);
     console.info('[pep] Guest Pepe Guesser rows now count as Discord', result);
     return { adopted: true, session, result };
