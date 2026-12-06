@@ -1278,12 +1278,64 @@
   // ---------- "Today in the pond": the daily Pepe Guesser right on the first screen (home page only) ----------
   if (mainEl && PAGE === 'index') (function () {
     var ctas = document.querySelector('.ctas'); if (!ctas) return;
-    var card = el('div', { class: 'today-pond', role: 'region', 'aria-label': 'Today in the pond' },
-      '<img src="img/wp-pepe.webp" alt="" width="64" height="60"><div><b>Today in the pond: Pepe Guesser</b>' +
-      '<span class="tp-line">A new photo every day. Find Pepe on the map in 2 minutes and get some free PEP.</span><span class="tp-stats"></span></div>' +
-      '<button type="button" class="btn go tp-play">Play today\u2019s photo \u2192</button>');
-    ctas.parentNode.insertBefore(card, ctas.nextSibling);
-    card.querySelector('.tp-play').addEventListener('click', function () { wheresPepe(); });
+    // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
+    // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
+    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var card;
+    if (PM_HOME) {
+      document.documentElement.classList.add('pm-home');
+      var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
+        '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
+        '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
+      ctas.querySelector('.pm-cta').addEventListener('click', function () { welcomeApp(); });
+      ctas.querySelector('.pm-explore').addEventListener('click', function () {
+        var ex = null; wins.forEach(function (w) { if (/^Exploring/.test(w.title)) ex = w; });
+        if (ex) { setState(ex, 'open'); focusW(ex); reveal(ex); } else location.href = '#ex-h';
+      });
+      var lights = ''; for (var li = 0; li < 18; li++) lights += '<i></i>';
+      card = el('div', { class: 'pm-card', role: 'region', 'aria-label': 'Pepmas today' },
+        '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>' +
+        '<img class="pm-card-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="104" height="101">' +
+        '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
+        '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
+        '<span class="pm-card-line">1,000,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
+        '<span class="pm-card-live" hidden></span></div>' +
+        '<div class="pm-card-go"><button type="button" class="btn go pm-grab">\ud83e\ude82 Grab today\u2019s PEP \u2192</button>' +
+        '<a class="pm-card-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout \u2197</a></div>' +
+        '<p class="pm-also"><button type="button" class="pm-wp">\ud83d\udd0e Also today: Pepe Guesser</button> <span class="tp-stats"></span></p>');
+      ctas.parentNode.insertBefore(card, ctas.nextSibling);
+      card.querySelector('.pm-grab').addEventListener('click', function () { lanParty(); });
+      card.querySelector('.pm-wp').addEventListener('click', function () { wheresPepe(); });
+      setTimeout(function () {
+        var live = card.querySelector('.pm-card-live'), dayEl = card.querySelector('.pm-day'), drop = null, pmS = null;
+        var paintLive = function () {
+          var bits = [];
+          if (drop) {
+            var left = Date.parse(drop.closes_at) - Date.now();
+            bits.push('Today\u2019s gift: <b>' + dropPep(drop.pool) + ' PEP</b> shared by everyone who joins');
+            bits.push('<b>' + drop.entries + '</b> ' + (drop.entries === 1 ? 'fren' : 'frens') + ' in');
+            if (left > 0) bits.push('closes in <b>' + dropLeft(left) + '</b>');
+          }
+          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,000,000 PEP sent');
+          live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
+        };
+        wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
+        chatRpc('gry_pepmas_stats').then(function (d) {
+          pmS = d && d.days ? d : null;
+          if (pmS) pmS.days.forEach(function (x, i) { if (String(x.day) === String(pmS.today)) dayEl.textContent = ' \u00b7 day ' + (i + 1) + ' of ' + pmS.days.length; });
+          paintLive();
+        }, function () {});
+        setInterval(function () { if (!document.hidden && drop) paintLive(); }, 30000);
+      }, 0);
+    } else {
+      card = el('div', { class: 'today-pond', role: 'region', 'aria-label': 'Today in the pond' },
+        '<img src="img/wp-pepe.webp" alt="" width="64" height="60"><div><b>Today in the pond: Pepe Guesser</b>' +
+        '<span class="tp-line">A new photo every day. Find Pepe on the map in 2 minutes and get some free PEP.</span><span class="tp-stats"></span></div>' +
+        '<button type="button" class="btn go tp-play">Play today\u2019s photo \u2192</button>');
+      ctas.parentNode.insertBefore(card, ctas.nextSibling);
+      card.querySelector('.tp-play').addEventListener('click', function () { wheresPepe(); });
+    }
     // "Click around": the pond is more than one page. Five big doors right under today's game.
     var doors = el('div', { class: 'pond-do', role: 'group', 'aria-label': 'Things to do in the pond' }, '<p>Click, check, search. It is a whole pond in here:</p>');
     // rows (owner, 1 Dec 2026): Pond King | Pond Curling, Gazette | Bulletin, LAN Party | PEP Spotted, LEADERS | Find
@@ -1348,8 +1400,107 @@
     var paint = function () { stats.textContent = bits.filter(Boolean).join(' \u00b7 '); };
     setTimeout(function () {   // after the rest of this file has set up the Supabase address
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
-      rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '\ud83c\udfc6 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
+      rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
+    // ---------- December, computer screens (owner, 2026-12-07): "layout B" ----------
+    // The whole top is the Pepmas scene (title on the left, Pepe and today's gift on the right), then three columns:
+    // the games with live lines, the chat and the Pepmas lights, Lily's event and how to join. No GIF memes until
+    // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
+    if (PM_HOME && innerWidth >= 1100) (function () {
+      var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
+      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
+      document.documentElement.classList.add('pm-desk');
+      var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
+      var desk = el('div', { class: 'pmd' },
+        '<div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
+          '<div class="pmd-right"><img class="pmd-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="200" height="195">' +
+          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>PEPMAS</p>' +
+          '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
+          '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
+          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
+        '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
+          '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
+            '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
+            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">🎄 Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
+          '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
+            '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
+            '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
+            '<li><b>Wait for the timer.</b> Everyone who joined gets an equal share, usually the same day.</li></ol>' +
+            '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
+      heroBody.insertBefore(desk, heroBody.firstChild);
+      var left = desk.querySelector('.pmd-left');
+      ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
+      left.appendChild(ctas);
+      if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
+      if (launch) desk.appendChild(launch);
+      desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
+      desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
+      // the games, with a live line each
+      var gb = desk.querySelector('.pmd-games');
+      var game = function (icon, name, sub, go) {
+        var b = el('button', { type: 'button', class: 'pmd-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="pmd-live"></span>');
+        b.addEventListener('click', go); gb.appendChild(b);
+        return b.querySelector('.pmd-live');
+      };
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
+      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
+      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
+      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
+      game('pond-playground', 'Board games', 'Chess, Checkers, Connect Four, Sea Battle', function () { boardsFolder(); });
+      game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
+      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
+      var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
+      var two = function (n) { return String(n).padStart(2, '0'); };
+      var tick = function () {
+        if (!dropD) return;
+        var ms = Date.parse(dropD.closes_at) - Date.now();
+        if (ms <= 0) { clockB.hidden = true; return; }
+        var sec = Math.floor(ms / 1000); clockB.hidden = false;
+        clockT.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
+      };
+      setInterval(function () { if (!document.hidden) tick(); }, 1000);
+      setTimeout(function () {
+        wpRpc('gry_gdrop_state').then(function (st) {
+          dropD = st && st.drop || null; if (!dropD) return;
+          desk.querySelector('.pmd-pool').textContent = dropPep(dropD.pool) + ' PEP';
+          desk.querySelector('.pmd-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
+          tick();
+        }, function () {});
+        chatRpc('gry_pepmas_stats').then(function (d) {
+          if (!d || !d.days) return;
+          var di = 0, cal = d.days.map(function (x, i) {
+            var now = String(x.day) === String(d.today), past = !now && String(x.day) < String(d.today);
+            if (now) di = i + 1;
+            return '<span class="' + (now ? 'now' : past ? 'past' : '') + '" title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"><i></i>' + Number(String(x.day).slice(8, 10)) + '</span>';
+          }).join('');
+          desk.querySelector('.pmd-bulbs').innerHTML = cal;
+          if (di) desk.querySelector('.pmd-day').textContent = ' · day ' + di + ' of ' + d.days.length;
+          if (Number(d.sent) > 0) desk.querySelector('.pmd-sent').textContent = ' · ' + dropPep(d.sent) + ' PEP sent';
+        }, function () {});
+        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
+        var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
+        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 You hold the throne' : '👑 ' + k.nick + ' holds the throne'; }, function () {});
+        rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
+          var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
+          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
+        }, function () {});
+        // the chat: the last few lines, read only; refreshed every minute while the page is in view
+        var msgs = desk.querySelector('.pmd-msgs'), onEl = desk.querySelector('.pmd-on');
+        var loadChat = function () {
+          if (document.hidden) return;
+          chatRpc('gry_lobby_chat', { p_after: 0, p_visitor: visitorId() }).then(function (r) {
+            if (!r) return;
+            if (r.online != null) { onEl.textContent = ' · ' + r.online + ' online'; lvLan.textContent = '🟢 ' + r.online + ' online'; }
+            var last = (r.messages || []).filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
+            msgs.innerHTML = last.length ? last.map(function (m) {
+              return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
+            }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
+          }, function () {});
+        };
+        loadChat(); setInterval(loadChat, 60000);
+      }, 0);
+    })();
   })();
   function invaders() {
     openApp('fud', 'FUD Invaders - receipts vs FUD', 'gif-008-still', function (A) {
@@ -6727,7 +6878,7 @@
           : '<p class="bin-tip">' + (s ? 'No Pepe called “' + esc(s) + '”.' : 'Nothing here yet. Pick a Pepe from the other tabs.') + '</p>';
         grid.scrollTop = 0;
       };
-      pop.querySelector('.emo-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; tab = b.getAttribute('data-t'); q.value = ''; paintEmo(); });
+      pop.querySelector('.emo-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; tab = b.getAttribute('data-t'); q.value = ''; paintEmo(); placePop(); });
       q.addEventListener('input', paintEmo);
       q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = grid.querySelector('[data-e]'); if (f) f.click(); } });
       // the picker floats over the bottom of the chat, right above the message box, at a fixed height. In the window's
@@ -6737,7 +6888,10 @@
         if (pop.hidden) return;
         var body = A.body, br = body.getBoundingClientRect(), fr = form.getBoundingClientRect(), lr = log.getBoundingClientRect();
         var bottom = fr.top - br.top + body.scrollTop - 4, room = Math.max(0, fr.top - Math.max(lr.top, br.top) - 8);
-        var h = Math.round(Math.min(340, Math.max(170, room)));
+        // as tall as its Pepes need, never more than 240px (it used to fill half the chat; owner, 2026-12-06)
+        pop.style.height = 'auto';
+        var need = pop.offsetHeight;
+        var h = Math.round(Math.min(240, Math.max(150, need), Math.max(150, room)));
         pop.style.height = h + 'px'; pop.style.top = Math.max(body.scrollTop + 4, bottom - h) + 'px';
       };
       window.addEventListener('resize', placePop);
@@ -6745,7 +6899,7 @@
       if (window.ResizeObserver) new ResizeObserver(placePop).observe(log);
       eb.addEventListener('click', function () {
         pop.hidden = !pop.hidden; eb.setAttribute('aria-expanded', String(!pop.hidden)); placePop();
-        if (!pop.hidden) loadPepeEmotes().then(function () { if (!tab) tab = recent().length ? 'recent' : 'pepe'; paintEmo(); });
+        if (!pop.hidden) loadPepeEmotes().then(function () { if (!tab) tab = recent().length ? 'recent' : 'pepe'; paintEmo(); placePop(); });
       });
       pop.addEventListener('click', function (e) {
         var b = e.target.closest('[data-e]'); if (!b || inp.disabled) return;
