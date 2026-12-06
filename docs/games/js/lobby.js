@@ -1,4 +1,4 @@
-import { $, h, toast, errorNote, getBackend, identityCard, paintMe, meInfo, badge, nextWeekday20, fmtLocal, fmtPoland, backendBanner, seasonLine, nickStore } from './common.js?v=20261206link';
+import { $, h, toast, errorNote, getBackend, identityCard, paintMe, meInfo, badge, nextWeekday20, fmtLocal, fmtPoland, backendBanner, seasonLine, nickStore } from './common.js?v=20261206nick';
 import { pixelDemo } from './pixeldemo.js';
 import { lobbyChat } from './lobbychat.js?v=20261202poll';
 

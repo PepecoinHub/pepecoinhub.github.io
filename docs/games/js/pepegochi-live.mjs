@@ -1,7 +1,7 @@
 // PEPEGOCHI.EXE, the real game (docs/games/pepegochi-live.html): draws LiveGame (pepegochi-live-view.mjs).
 // The frog lives on the server (games/supabase/update_pepegochi_v2.sql), one per Discord account.
 // PondOS opens this page in a window; it also works on its own.
-import { getBackend } from './backend.js?v=20261206link';
+import { getBackend } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261206trip';
