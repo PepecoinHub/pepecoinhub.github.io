@@ -6,14 +6,14 @@
       "title": "Haze Linked",
       "description": "Proved ownership of a native PEP receiving address with Haze Wallet. Removed when unlinked.",
       "category": "haze",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "haze_first_tip",
       "title": "First Haze Tip",
       "description": "Sent a direct native PEP tip checked by the server with two network confirmations.",
       "category": "haze",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "first_fren",
