@@ -28,6 +28,8 @@ test('every live stamp has a server award path, and only live stamps do', () => 
   const live = catalog.achievements.filter(x => x.status === 'live' || later.includes(x.id)).map(x => x.id);
   // Bug Hunter (owner, 2026-11-16): live, but given by the owner by hand in the Supabase SQL editor, never by an RPC
   const ownerGranted = ['bug_hunter'];
+  // Haze (owner, 2026-12-06): live, awarded straight by the Haze SQL (update_haze_tips.sql), not through passport_award
+  ownerGranted.push('haze_linked', 'haze_first_tip');
   assert.deepEqual(allowed, live.filter(id => !['first_fren', 'first_avatar', ...ownerGranted].includes(id)).sort());
   for (const x of catalog.achievements.filter(x => x.status !== 'live' && !later.includes(x.id))) {
     assert.ok(!allowed.includes(x.id), x.id + ' is planned and must not be awardable');
