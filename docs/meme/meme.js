@@ -1400,8 +1400,107 @@
     var paint = function () { stats.textContent = bits.filter(Boolean).join(' \u00b7 '); };
     setTimeout(function () {   // after the rest of this file has set up the Supabase address
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
-      rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '\ud83c\udfc6 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
+      rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
+    // ---------- December, computer screens (owner, 2026-12-07): "layout B" ----------
+    // The whole top is the Pepmas scene (title on the left, Pepe and today's gift on the right), then three columns:
+    // the games with live lines, the chat and the Pepmas lights, Lily's event and how to join. No GIF memes until
+    // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
+    if (PM_HOME && innerWidth >= 1100) (function () {
+      var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
+      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
+      document.documentElement.classList.add('pm-desk');
+      var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
+      var desk = el('div', { class: 'pmd' },
+        '<div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
+          '<div class="pmd-right"><img class="pmd-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="200" height="195">' +
+          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>PEPMAS</p>' +
+          '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
+          '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
+          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
+        '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
+          '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
+            '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
+            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">🎄 Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
+          '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
+            '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
+            '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
+            '<li><b>Wait for the timer.</b> Everyone who joined gets an equal share, usually the same day.</li></ol>' +
+            '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
+      heroBody.insertBefore(desk, heroBody.firstChild);
+      var left = desk.querySelector('.pmd-left');
+      ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
+      left.appendChild(ctas);
+      if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
+      if (launch) desk.appendChild(launch);
+      desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
+      desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
+      // the games, with a live line each
+      var gb = desk.querySelector('.pmd-games');
+      var game = function (icon, name, sub, go) {
+        var b = el('button', { type: 'button', class: 'pmd-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="pmd-live"></span>');
+        b.addEventListener('click', go); gb.appendChild(b);
+        return b.querySelector('.pmd-live');
+      };
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
+      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
+      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
+      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
+      game('pond-playground', 'Board games', 'Chess, Checkers, Connect Four, Sea Battle', function () { boardsFolder(); });
+      game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
+      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
+      var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
+      var two = function (n) { return String(n).padStart(2, '0'); };
+      var tick = function () {
+        if (!dropD) return;
+        var ms = Date.parse(dropD.closes_at) - Date.now();
+        if (ms <= 0) { clockB.hidden = true; return; }
+        var sec = Math.floor(ms / 1000); clockB.hidden = false;
+        clockT.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
+      };
+      setInterval(function () { if (!document.hidden) tick(); }, 1000);
+      setTimeout(function () {
+        wpRpc('gry_gdrop_state').then(function (st) {
+          dropD = st && st.drop || null; if (!dropD) return;
+          desk.querySelector('.pmd-pool').textContent = dropPep(dropD.pool) + ' PEP';
+          desk.querySelector('.pmd-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
+          tick();
+        }, function () {});
+        chatRpc('gry_pepmas_stats').then(function (d) {
+          if (!d || !d.days) return;
+          var di = 0, cal = d.days.map(function (x, i) {
+            var now = String(x.day) === String(d.today), past = !now && String(x.day) < String(d.today);
+            if (now) di = i + 1;
+            return '<span class="' + (now ? 'now' : past ? 'past' : '') + '" title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"><i></i>' + Number(String(x.day).slice(8, 10)) + '</span>';
+          }).join('');
+          desk.querySelector('.pmd-bulbs').innerHTML = cal;
+          if (di) desk.querySelector('.pmd-day').textContent = ' · day ' + di + ' of ' + d.days.length;
+          if (Number(d.sent) > 0) desk.querySelector('.pmd-sent').textContent = ' · ' + dropPep(d.sent) + ' PEP sent';
+        }, function () {});
+        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
+        var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
+        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 You hold the throne' : '👑 ' + k.nick + ' holds the throne'; }, function () {});
+        rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
+          var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
+          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
+        }, function () {});
+        // the chat: the last few lines, read only; refreshed every minute while the page is in view
+        var msgs = desk.querySelector('.pmd-msgs'), onEl = desk.querySelector('.pmd-on');
+        var loadChat = function () {
+          if (document.hidden) return;
+          chatRpc('gry_lobby_chat', { p_after: 0, p_visitor: visitorId() }).then(function (r) {
+            if (!r) return;
+            if (r.online != null) { onEl.textContent = ' · ' + r.online + ' online'; lvLan.textContent = '🟢 ' + r.online + ' online'; }
+            var last = (r.messages || []).filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
+            msgs.innerHTML = last.length ? last.map(function (m) {
+              return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
+            }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
+          }, function () {});
+        };
+        loadChat(); setInterval(loadChat, 60000);
+      }, 0);
+    })();
   })();
   function invaders() {
     openApp('fud', 'FUD Invaders - receipts vs FUD', 'gif-008-still', function (A) {
