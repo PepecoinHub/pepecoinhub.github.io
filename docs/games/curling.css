@@ -27,7 +27,7 @@
 .cu-hud.off { visibility: hidden; }
 
 .cu-board { position: relative; width: min(100%, calc(62vh * 400 / 640)); margin: 0 auto; aspect-ratio: 400 / 640; box-shadow: var(--sunken); padding: 2px; background: #0a0e0c; }
-.cu-board canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
+.cu-board canvas { display: block; width: 100%; height: 100%; touch-action: none; }   /* scaled smoothly: the pixel look is drawn in */
 .cu-board.aim canvas { cursor: crosshair; }
 .cu-banner { position: absolute; left: 8%; right: 8%; top: 42%; display: grid; gap: 2px; padding: 8px 10px; text-align: center;
   background: var(--chrome); box-shadow: var(--raised), 3px 4px 0 rgba(0, 0, 0, .35); }
