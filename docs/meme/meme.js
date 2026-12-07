@@ -6678,12 +6678,22 @@
       var duelBtn = form.querySelector('.lan-duel-btn'), duelBar = null;
       duelBtn.addEventListener('click', function () {
         if (duelBar) { duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false'); return; }
-        duelBar = el('div', { class: 'app-row lan-duel-bar' }, '<span class="grow">Challenge the chat:</span><button type="button" class="app-btn go" data-d="curl">🥌 Pond Curling</button><button type="button" class="app-btn" data-d="king">👑 Pond King</button>');
+        duelBar = el('div', { class: 'app-row lan-duel-bar' }, '<span class="grow">Challenge the chat:</span><button type="button" class="app-btn go" data-d="curl">🥌 Pond Curling</button><button type="button" class="app-btn" data-d="golf">⛳ Pond Golf</button><button type="button" class="app-btn" data-d="king">👑 Pond King</button>');
         form.before(duelBar); duelBtn.setAttribute('aria-expanded', 'true');
         duelBar.addEventListener('click', function (e) {
           var b = e.target.closest('[data-d]'); if (!b) return;
           var k = b.getAttribute('data-d'); duelBar.remove(); duelBar = null; duelBtn.setAttribute('aria-expanded', 'false');
           if (k === 'king') { pondKingApp(); return; }
+          // ⛳ golf (owner, 2026-12-07): today's ranked round already in → it goes to the chat as "Who beats that?";
+          // no round yet → the course opens, and its "Challenge the chat" button posts the round when it is done
+          if (k === 'golf') {
+            golfDuel = null;
+            rpc('gry_golf_board', {}).then(function (b) {
+              if (!b || !b.mine || !b.mine.id) { golfApp(); return; }
+              return golfPost(b.mine.id, b.mine.strokes).then(function (r) { if (r && r.error) throw new Error(r.error); force = true; poll(); });
+            }).catch(function () { golfApp(); });
+            return;
+          }
           if (!anySession()) { logOn(); return; }
           curlDuel = { nick: null, at: Date.now() }; curlingApp('new');
         });
