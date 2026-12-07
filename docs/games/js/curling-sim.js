@@ -4,10 +4,10 @@
 // the same numbers (tests/curling-parity.test.mjs checks it). Change one, change the other.
 (function (root) {
   'use strict';
-  var W = 400, H = 640, FR = 14, MAXV = 9.5, SPINK = 0.003, FX0 = 30, FX1 = 370, MAXF = 2400;
-  var PAD = { x: 200, y: 215, r: 112 };
+  var W = 520, H = 640, FR = 14, MAXV = 9.5, SPINK = 0.003, FX0 = 30, FX1 = 490, MAXF = 2400;   // 520 wide since 7 Dec 2026 (was 400)
+  var PAD = { x: 260, y: 215, r: 112 };
   var RINGS = [[30, 5], [70, 3], [112, 1]];            // radius, points; closest frog on the lily: +2
-  var LAUNCH = [[130, 588], [270, 588]];                // side 0 (the challenger) left, side 1 right
+  var LAUNCH = [[190, 588], [330, 588]];                // side 0 (the challenger) left, side 1 right
   var SPIN = [-1.6, -1, 0, 1, 1.6];                     // spin buttons -2..2
 
   function dist(x, y) { return Math.sqrt(x * x + y * y); }
