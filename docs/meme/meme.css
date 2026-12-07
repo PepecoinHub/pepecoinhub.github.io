@@ -2400,7 +2400,7 @@ footer.foot a { color: #edf3e3; }
 .pmd-box { background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)); border: 2px solid #ffd54a; box-shadow: 0 0 16px rgba(255,213,74,.15), 3px 4px 0 rgba(0,0,0,.35); }
 .pondos .pmd .pmd-h { margin: 0; padding: 6px 10px; background: linear-gradient(90deg, #8e1414, #c62828 45%, #2e7d32 80%, #1b5e20); color: #fff6d8; font: 700 13px/1.2 var(--f-chrome); letter-spacing: 0; border: 0; }
 .pmd-h span { font-weight: 400; }
-.pmd-games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+.pmd-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px; }   /* 9 tiles, 3 by 3 (Gazette added 7 Dec 2026) */
 .pmd-game { display: grid; grid-template-rows: auto auto auto 1fr; justify-items: start; gap: 4px; min-height: 140px; padding: 10px; border: 0; text-align: left; cursor: pointer; font: inherit; color: #f6f0dc;
   background: #143523; box-shadow: inset 1px 1px 0 #2f6b45, inset -1px -1px 0 #04120a, inset 0 0 0 1px rgba(255,213,74,.18); }
 .pmd-game img { width: 44px; height: 44px; object-fit: contain; }
