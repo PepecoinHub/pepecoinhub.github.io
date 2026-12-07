@@ -1216,18 +1216,27 @@
     // drag by the title bar
     var bar = host.querySelector('.win-bar');
     bar.addEventListener('dblclick', function (e) { if (!e.target.closest('button')) A.full(); });
+    // Phones (bug report #1, BeebleBoxn, 7 Dec 2026: "when I try to close a tab it moves the tab halfway off the
+    // screen"): a finger that lands on the title bar next to ✕ grabbed the window, and the smallest slide carried it
+    // off the screen. On a phone an app window is screen-wide and does not move (like the page windows); with a mouse
+    // it only starts moving after a few pixels, so a click that misses a button never shifts it, and a cancelled
+    // touch (the browser took it for a scroll) lets go of the window.
     bar.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || e.target.closest('button') || host.classList.contains('is-max') || host.classList.contains('app-full')) return;
+      if (window.innerWidth <= 760 || e.pointerType === 'touch') return;
       e.preventDefault();
-      var r = host.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
-      host.style.transform = 'none'; host.style.left = r.left + 'px';
+      var r = host.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, x0 = e.clientX, y0 = e.clientY, moving = false;
       bar.setPointerCapture(e.pointerId);
       var mv = function (ev) {
+        if (!moving) {
+          if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return;
+          moving = true; host.style.transform = 'none'; host.style.left = r.left + 'px';
+        }
         host.style.left = Math.min(Math.max(ev.clientX - sx, 60 - r.width), window.innerWidth - 60) + 'px';
         host.style.top = Math.min(Math.max(ev.clientY - sy, 0), window.innerHeight - 70) + 'px';
       };
-      var up = function () { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
-      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
+      var up = function () { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
     });
     apps[id] = A;
     build(A);
