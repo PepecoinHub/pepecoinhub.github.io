@@ -120,7 +120,7 @@
   var cache = {};
   // icons (desktop, Start menu, title bars, taskbar, folders, balloons) use small still copies in img/ico/,
   // made by scripts/make_meme_icons.py, instead of the full animated pictures
-  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
+  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
   // Hall of Fame icon: the owner's art (gold cup + open Pepe passport) goes to img/ico/hall-of-fame.webp, then this
   // line becomes 'img/ico/hall-of-fame.webp'. Until then the LEADERS trophy stands in (no new art is made here).
   var HOF_ICON = 'img/ico/leaders.webp';
@@ -274,6 +274,7 @@
     };
     smMain.appendChild(subGroup('Play with frens', 'curling', gameList([
       ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }],
+      ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
@@ -891,7 +892,7 @@
     // bottom centre; Write a letter and the Recycle Bin in the bottom-right corner. Phones get one grid in the same order.
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026)
-      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'],
+      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'], ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
@@ -899,7 +900,7 @@
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
       ['corner', [['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
-    var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
+    var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
         [{ label: 'Full side-by-side…', go: true, href: 'which-pepecoin.html#compare' }, { label: 'OK' }], 'wrongpep');
     } };
@@ -1402,6 +1403,8 @@
     if (lh) setTimeout(function () { liliesApp(lh[1]); }, 0);
     var ch = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge or a match: #curling=<id>
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
+    var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
+    if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
@@ -1469,6 +1472,13 @@
       var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
       var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
       var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
+      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
+      setTimeout(function () {
+        rpc('gry_golf_board', {}).then(function (b) {
+          if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ' leads with ' + b.top[0].strokes;
+          else if (b) lvGolf.textContent = '⛳ New course: nobody played yet';
+        }, function () {});
+      }, 0);
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('pond-playground', 'Board games', 'Chess, Checkers, Connect Four, Sea Battle', function () { boardsFolder(); });
@@ -1514,6 +1524,13 @@
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
         var msgs = desk.querySelector('.pmd-msgs'), onEl = desk.querySelector('.pmd-on');
+        // a challenge button in the preview works like the one in LAN Party
+        msgs.addEventListener('click', function (e) {
+          var cb = e.target.closest('.lan-curl'); if (!cb) return;
+          if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
+          else if (cb.getAttribute('data-table')) gameTable('table', cb.getAttribute('data-table'));
+          else if (cb.getAttribute('data-curl')) curlingApp(cb.getAttribute('data-curl'));
+        });
         var loadChat = function () {
           if (document.hidden) return;
           chatRpc('gry_lobby_chat', { p_after: 0, p_visitor: visitorId() }).then(function (r) {
@@ -2203,6 +2220,24 @@
     var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     return A;
   }
+  // POND GOLF (games/golf.html, owner 2026-12-07): 3 new holes every pond day. id: a round to play against (a challenge).
+  function golfApp(id) {
+    var q = id && /^[0-9a-f-]{36}$/i.test(id) ? '&r=' + id : '';
+    var src = BASE + 'games/golf.html?embed=1' + q;
+    var A = openApp('golf', 'POND GOLF.EXE', 'golf', function (A) {
+      A.body.innerHTML = '<iframe class="app-frame fit-frame" src="' + src + '" title="Pond Golf" allow="web-share; clipboard-write"></iframe>';
+    }, 600);
+    var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
+    return A;
+  }
+  // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
+  var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
+  function golfPost(id, strokes) {
+    var gd = golfDuel && Date.now() - golfDuel.at < 3600000 ? golfDuel : null; golfDuel = null;
+    var cn = ''; try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+    var t = (gd ? '@' + gd.nick + ' ' : '') + '⛳ I shot ' + strokes + ' on today\u2019s Pond Golf. ' + (gd ? 'Beat me, fren!' : 'Who beats that?') + ' [golf:' + id + ']';
+    return chatRpc('gry_lobby_say', { p_text: t, p_nick: cn });
+  }
   // BATTLE OF THREE LILIES (games/lilies.html): 10 flies on 3 lily pads, two frens, no need to be online together.
   // id: a challenge to accept or a duel to show; 'new' opens "Create Challenge". An open window is pointed there.
   function liliesApp(id) {
@@ -2486,6 +2521,8 @@
     else if (m.open === 'ping') pingMeOn();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
+    else if (m.open === 'golf') golfApp(m.id);
+    else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});
     else if (m.open === 'curl-made' && /^[0-9a-f-]{36}$/i.test(m.id || '') && curlDuel && Date.now() - curlDuel.at < 1200000) {
       var cd = curlDuel; curlDuel = null;
       var cn = ''; try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
@@ -2632,6 +2669,7 @@
       ['LEADERS', 'Every top 10 in one place', 'leaders', 'scores high score top ranking leaderboard best winners', function () { highScores(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', 'game rock paper scissors king throne duel crown kamien papier nozyce', function () { pondKingApp(); }],
       ['BATTLE OF THREE LILIES', '10 flies, 3 lily pads, 1 fren', 'lilies', 'game blotto lilies lily pads flies strategy duel challenge two players async', function () { liliesApp(); }],
+      ['POND GOLF', '3 new holes every day, beat the chat', 'golf', 'game golf mini minigolf putt holes par course daily challenge leaderboard ghost', function () { golfApp(); }],
       ['POND CURLING', 'Slide a frog, 3 rounds, 1 fren', 'curling', 'game curling slide frog lily pad target spin duel challenge two players async rounds', function () { curlingApp(); }],
       ['POND BULLETIN', 'Open duels and pond news', 'bulletin', 'bulletin board news challenges duels results notice', function () { bulletinApp(); }],
       ['PEP SPOTTED', 'Pepecoin in the wild: links from frens, tips for finders', 'mentioned', 'spotted mention mentions news article post tweet x twitter reddit youtube links share tip community press', function () { pepSpotted(); }],
@@ -5260,7 +5298,7 @@
     yeet: ['YEET THE PEP', function () { yeetApp(); }], frog: ['FROGAGEDDON', function () { pondWarsApp(); }],
     sweep: ['PEPE SWEEPER', function () { pepeSweeperApp(); }], tv: ['PEP-TV Ads folder', function () { adsFolder(); }],
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
-    spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }],
+    spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }], golf: ['Pond Golf', function () { golfApp(); }],
     gochi: ['PepeGochi', function () { pepegochiApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
@@ -6302,6 +6340,8 @@
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
     }).replace(/\[curl:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Curling challenge posted from the PEP Drop card (owner, 2026-12-05)
       return '<button type="button" class="lan-curl" data-curl="' + id.toLowerCase() + '">🥌 Take the challenge</button>';
+    }).replace(/\[golf:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Golf challenge: the same holes, their ball as a ghost (owner, 2026-12-07)
+      return '<button type="button" class="lan-curl lan-golf" data-golf="' + id.toLowerCase() + '">⛳ Play the same holes</button>';
     }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
       return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
@@ -6327,6 +6367,13 @@
     var b = '<b>' + esc(m.nick) + '</b>';
     return FREN && m.verified && FREN_ID.test(m.user_id || '') ? '<button type="button" class="lan-who" data-u="' + esc(m.user_id) + '" data-n="' + esc(m.nick) + '" title="' + esc(m.nick) + ': fren card">' + b + '</button>' : b;
   }
+  // statuses next to names (Midnight in the Pond, owner 2026-12-07): user id -> [{ b: '🥌', l: 'Curling Champ of the day · 8 wins' }]
+  var pondSt = {};
+  function stHtml(u) {
+    var a = pondSt[u]; if (!a || !a.length) return '';
+    return a.map(function (x) { return '<span class="lan-st" role="img" tabindex="0" title="' + esc(x.l) + '" aria-label="' + esc(x.l) + '">' + esc(x.b) + '</span>'; }).join('');
+  }
+  function stSlot(u) { return FREN_ID.test(u || '') ? '<span class="lan-sts" data-u="' + esc(u) + '">' + stHtml(u) + '</span>' : ''; }
   var onlineN = null;
   function paintOnline(n) {
     onlineN = n;
@@ -6730,7 +6777,7 @@
         var tip = kind === 'fren' ? (p.me ? 'You' : 'Online now, verified with Discord') : 'Guest, wrote here in the last 15 minutes';
         var tag = FREN && kind === 'fren' && FREN_ID.test(p.user_id || '') ? 'button' : 'span';
         return '<li><' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="lan-who lan-buddy is-' + kind + '" data-u="' + esc(p.user_id || '') + '" data-n="' + esc(p.nick) + '" title="' + tip + '">' +
-          (kind === 'fren' && p.av ? '<span class="lan-bav" aria-hidden="true" data-i="' + whoAv.push(p.av) + '"><span class="lan-flower"></span></span>' : '<span class="lan-flower" aria-hidden="true"></span>') + '<span class="lan-bn">' + esc(p.nick) + (p.me ? ' <i>(you)</i>' : '') + '</span>' + (kind === 'fren' ? '<span class="hs-ok" aria-label="verified">✓</span>' : '') + '</' + tag + '></li>';
+          (kind === 'fren' && p.av ? '<span class="lan-bav" aria-hidden="true" data-i="' + whoAv.push(p.av) + '"><span class="lan-flower"></span></span>' : '<span class="lan-flower" aria-hidden="true"></span>') + '<span class="lan-bn">' + esc(p.nick) + (p.me ? ' <i>(you)</i>' : '') + '</span>' + (kind === 'fren' ? '<span class="hs-ok" aria-label="verified">✓</span>' + stSlot(p.user_id) : '') + '</' + tag + '></li>';
       };
       // the Fren of each fren (from their Passport) as a small face in the list; the flower stays until it loads
       var whoAv = [];
@@ -6789,7 +6836,8 @@
         card.innerHTML = '<div class="win-bar"><span class="win-t">Fren card</span><span class="win-ctl"><button type="button" class="w-x lan-card-x" title="Close">' + ICO.x + '<span class="sr">Close</span></button></span></div>' +
           '<div class="lan-card-in"><div class="lan-card-pic"><img src="' + BASE + 'games/img/emotes/gmfren.webp" alt="" width="56" height="56"></div><div>' +
           '<b class="lan-card-n">' + esc(nick) + (isMe ? ' <i>(you)</i>' : '') + ' <span class="hs-ok" title="Verified with Discord">✓</span></b>' +
-          '<span class="lan-card-m">Member since <b class="lan-since">…</b></span></div></div>' +
+          '<span class="lan-card-m">Member since <b class="lan-since">…</b></span>' +
+          (pondSt[u] && pondSt[u].length ? '<span class="lan-card-st">' + pondSt[u].map(function (x) { return '<span>' + esc(x.b) + ' ' + esc(x.l) + '</span>'; }).join('') + '</span>' : '') + '</div></div>' +
           '<div class="lan-card-act"><button type="button" class="app-btn lan-c-pass">📘 Fren Passport</button>' +
           (!isMe && verifiedHere() ? '<button type="button" class="app-btn lan-c-at">@ Mention</button>' : '') +
           (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') +
@@ -6817,12 +6865,24 @@
         // fren gets pinged and a "Sit down" button; everyone else can only watch. The challenger sits down right away.
         var db = card.querySelector('.lan-c-duel'); if (db) db.addEventListener('click', function () {
           var act = card.querySelector('.lan-card-act');
-          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['curling', '🥌 Pond Curling'], ['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
+          act.innerHTML = '<p class="lan-duel-q">Challenge ' + esc(nick) + ' to…</p>' + [['curling', '🥌 Pond Curling'], ['golf', '⛳ Pond Golf'], ['connect4', '🔴 Connect Four'], ['checkers', '⚪ Checkers'], ['chess', '♟ Chess'], ['battleship', '🚢 Sea Battle']].map(function (g) {
             return '<button type="button" class="app-btn" data-g="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '<p class="lan-duel-n" aria-live="polite"></p>';
           act.querySelectorAll('[data-g]').forEach(function (gb) { gb.addEventListener('click', function () {
             var key = gb.getAttribute('data-g'), dn = act.querySelector('.lan-duel-n');
             if (!anySession()) { closeCard(); logOn(); return; }
             if (key === 'curling') { curlDuel = { nick: nick, at: Date.now() }; closeCard(); curlingApp('new'); return; }
+            // ⛳ golf: your ranked round of today goes to the chat with an @mention; no round yet: play first, then post
+            if (key === 'golf') {
+              act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = true; }); dn.textContent = 'Looking for your round today…';
+              rpc('gry_golf_board', {}).then(function (b) {
+                if (b && b.mine && b.mine.id) {
+                  golfDuel = { nick: nick, at: Date.now() };
+                  return golfPost(b.mine.id, b.mine.strokes).then(function (r) { if (r && r.error) throw new Error(r.error); closeCard(); force = true; poll(); });
+                }
+                golfDuel = { nick: nick, at: Date.now() }; closeCard(); golfApp();
+              }).catch(function (err) { dn.textContent = err.message || 'Could not reach the course.'; act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = false; }); });
+              return;
+            }
             act.querySelectorAll('[data-g]').forEach(function (x) { x.disabled = true; }); dn.textContent = 'Setting up the table…';
             var gnick = ''; try { gnick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
             var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: true, p_spectators: true }); };
@@ -6864,7 +6924,9 @@
       // the ✕ opens a small host menu on that message: Delete it, or mute whoever wrote it for 24 h
       var closeMod = function () { log.querySelectorAll('.lan-modbox').forEach(function (x) { x.remove(); }); };
       log.addEventListener('click', function (e) {
-        var cu = e.target.closest('.lan-curl'); if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
+        var stb = e.target.closest('.lan-st'); if (stb) { e.preventDefault(); e.stopPropagation(); note.textContent = stb.getAttribute('title'); return; }
+        var cu = e.target.closest('.lan-curl'); if (cu && cu.getAttribute('data-golf')) { golfApp(cu.getAttribute('data-golf')); return; }
+        if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
         var d = e.target.closest('.lan-del');
         if (d && m) { var had = r.querySelector('.lan-modbox'); closeMod(); if (had) return;
@@ -7025,12 +7087,56 @@
       // ----- the pinned poll (hosts and moderators pin one): a slim bar over the chat, under the online list.
       // Folded it is one line (the question, votes, time); open it shows the ballot. Open by itself while you can vote.
       var pinBar = el('div', { class: 'lan-pin', hidden: '' }), pinned = null, pinOpen = null;
-      main.insertBefore(pinBar, log);
+      // Midnight in the Pond (owner, 2026-12-07) sits over the pinned poll; both live in one box over the chat
+      var tops = el('div', { class: 'lan-tops', hidden: '' }), nightBar = el('div', { class: 'lan-pin lan-night', hidden: '' });
+      main.insertBefore(tops, log); tops.appendChild(nightBar); tops.appendChild(pinBar);
+      var syncTops = function () { tops.hidden = nightBar.hidden && pinBar.hidden; };
+      var night = null, nightOpen = false, noNight = false;
+      var nNames = function (a) { a = a || []; return a.slice(0, 3).map(function (x) { return esc(x.nick); }).join(' &amp; ') + (a.length > 3 ? ' +' + (a.length - 3) : ''); };
+      var paintNight = function () {
+        var c = night && night.card;
+        if (!c) { nightBar.hidden = true; nightBar.innerHTML = ''; syncTops(); return; }
+        var line = [], row = function (ic, label, list, unit, played) {
+          if (!list || !list.length) return '';
+          var n = list[0].n;
+          return '<li>' + ic + ' <b>' + label + ':</b> ' + nNames(list) + ', ' + fmt.int(n) + ' ' + unit + (list.length > 1 ? ' each' : '') + (played ? ' <small>(' + played + ')</small>' : '') + '</li>';
+        };
+        if (c.curl && c.curl.length) line.push('🥌 ' + nNames(c.curl));
+        if (c.pk && c.pk.length) line.push('👑 ' + nNames(c.pk));
+        if (c.wp && c.wp.length) line.push('🔎 ' + nNames(c.wp));
+        if (c.golf && c.golf.length) line.push('⛳ ' + nNames(c.golf));
+        line.push('🐸 ' + fmt.int(c.new_frogs || 0) + ' new frogs');
+        var when = new Date(String(c.day) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        var games = (c.curl_games || 0) + (c.pk_games || 0) + (c.wp_games || 0) + (c.golf_games || 0);
+        nightBar.hidden = false;
+        nightBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + nightOpen + '"><span aria-hidden="true">🌙</span><b>Last night: ' + line.join(' · ') + '</b><i aria-hidden="true">' + (nightOpen ? '▴' : '▾') + '</i></button>' +
+          (nightOpen ? '<div class="lan-night-card"><p class="lan-night-t">🌙 MIDNIGHT IN THE POND · ' + esc(when) + '</p><ul>' +
+            row('🥌', 'Curling Champ', c.curl, 'wins', c.curl_games ? fmt.int(c.curl_games) + ' matches played' : '') +
+            row('👑', 'Pond King of the day', c.pk, 'wins', c.pk_games ? fmt.int(c.pk_games) + ' duels' : '') +
+            row('🔎', 'Best Pepe Guesser', c.wp, 'pts', c.wp_games ? fmt.int(c.wp_games) + ' players' : '') +
+            row('⛳', 'Pond Golf', c.golf, 'strokes', c.golf_games ? fmt.int(c.golf_games) + ' rounds' : '') +
+            (c.week && c.week.nick ? '<li>🏆 <b>Guesser Champion of the week:</b> ' + esc(c.week.nick) + '</li>' : '') +
+            (c.drop ? '<li>🎁 <b>' + esc(c.drop.title || 'PEP Drop') + ':</b> ' + fmt.int(Math.round(+c.drop.pep || 0)) + ' PEP to ' + fmt.int(c.drop.frens || 0) + ' frens</li>' : '') +
+            '<li class="lan-night-pond">🐸 <b>The pond today:</b> ' + fmt.int(c.new_frogs || 0) + ' new frogs (' + fmt.int(c.new_discord || 0) + ' with Discord ✓) · ' + fmt.int(c.chatters || 0) + ' frens chatting · ' + fmt.int(c.messages || 0) + ' messages · ' + fmt.int(games) + ' games played</li>' +
+            '</ul><p class="lan-night-f">The statuses next to names are on until 22:00 tomorrow. Tap one to read it.</p></div>' : '');
+        syncTops();
+      };
+      nightBar.addEventListener('click', function (e) { if (!e.target.closest('.lan-pin-h')) return; nightOpen = !nightOpen; paintNight(); });
+      var paintSts = function () { A.body.querySelectorAll('.lan-sts[data-u]').forEach(function (sp) { var h = stHtml(sp.getAttribute('data-u')); if (sp.innerHTML !== h) sp.innerHTML = h; }); };
+      var loadNight = function () {
+        if (noNight || !alive) return;
+        chatRpc('gry_pond_night', {}).then(function (r) {
+          if (!alive || !r) return;
+          pondSt = r.status || {}; night = r.card ? r : null; paintNight(); paintSts();
+        }, function (err) { if (err && /gry_pond_night|function|schema cache/i.test(err.message || '')) noNight = true; });
+      };
+      loadNight();
+      var nightI = setInterval(function () { if (!alive) { clearInterval(nightI); return; } if (!document.hidden) loadNight(); }, 300000);
       var paintPin = function () {
-        if (!pinned || !pinned.options) { pinBar.hidden = true; pinBar.innerHTML = ''; return; }
+        if (!pinned || !pinned.options) { pinBar.hidden = true; pinBar.innerHTML = ''; syncTops(); return; }
         var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
         var meta = fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
-        pinBar.hidden = false;
+        pinBar.hidden = false; syncTops();
         pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">📌</span><b>' + esc(p.question) + '</b><small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
           (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
       };
@@ -7148,8 +7254,10 @@
           var atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60, newPolls = [];
           (r.messages || []).forEach(function (m) {
             if (seen[m.id]) return;
-            var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' : '') + ': ' + chatBody(m.body));
-            var tgtC = row.querySelector('.lan-curl:not(.lan-duel)');
+            var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' + stSlot(m.user_id) : '') + ': ' + chatBody(m.body));
+            var golfB = row.querySelector('.lan-golf'), gses = golfB && anySession();
+            if (golfB && gses && gses.user && gses.user.id === m.user_id) golfB.textContent = '⛳ My round';
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf)');
             if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
               var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
               if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }
@@ -7790,6 +7898,7 @@
     else if ((m = /^#gazette(?:=([0-9]{1,4}))?$/.exec(h))) frogMail(m[1] ? 'gz' + m[1] : 'gz');
     else if ((m = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(h))) liliesApp(m[1]);
     else if ((m = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(h))) curlingApp(m[1]);
+    else if ((m = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(h))) golfApp(m[1]);
     else if (h === '#king') pondKingApp();
     else if (h === '#notify') notifyApp();
   }

@@ -1,0 +1,39 @@
+/* POND GOLF (games/golf.html): the course is a canvas; everything around it is the usual PondOS 98 chrome. */
+.gf-play { padding-bottom: 10px; }
+.gf-vs { margin: 0 0 8px; padding: 6px 10px; background: #0b1d12; color: #e9f6ea; border-left: 4px solid var(--gold); font-weight: 700; }
+.gf-vs b { color: var(--gold); }
+.gf-hud { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.gf-chip { padding: 2px 8px; background: var(--pane); box-shadow: var(--sunken); font-size: 12px; }
+.gf-chip b { font: 400 18px/1 var(--f-px); }
+.gf-mode { margin-left: auto; font-weight: 700; color: var(--win); }
+.gf-mode.practice { color: var(--muted); }
+.gf-name { margin: 0 0 6px; font: 400 22px/1 var(--f-px); color: var(--title); }
+.gf-stage { position: relative; background: #173b2a; box-shadow: var(--sunken); padding: 2px; }
+.gf-stage canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; }
+.gf-pop { position: absolute; left: 50%; top: 40%; z-index: 2; display: grid; justify-items: center; gap: 2px; padding: 8px 14px; min-width: 150px;
+  background: rgba(11, 29, 18, .88); color: #fff; border: 2px solid var(--gold); text-align: center; pointer-events: none;
+  transform: translate(-50%, -50%) scale(.6); opacity: 0; transition: transform .18s ease-out, opacity .18s; }
+.gf-pop.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.gf-pop img { width: 56px; height: 56px; }
+.gf-pop b { font: 400 30px/1 var(--f-px); color: var(--gold); letter-spacing: .03em; }
+.gf-pop small { font-size: 12px; color: #cfe3d3; }
+.gf-caddie { margin: 6px 0 0; font-weight: 700; }
+.gf-tip { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.gf-end { margin-top: 8px; padding: 8px 10px; background: var(--pane); box-shadow: var(--sunken); }
+.gf-score { margin: 0 0 6px; font-size: 14px; }
+.gf-score b { font: 400 24px/1 var(--f-px); color: var(--title); }
+.gf-end .msg:empty { display: none; }
+.gf-foot { margin-top: 8px; justify-content: space-between; }
+.gf-skin { display: flex; align-items: center; gap: 4px; font-weight: 400 !important; }
+.gf-skin input { width: auto !important; min-height: 0; box-shadow: none; }
+.top li.gf-me { background: var(--sel); color: #fff; }
+:root.pond-dark .gf-mode { color: #7be08f; }
+:root.pond-dark .gf-name, :root.pond-dark .gf-score b { color: #ffd54a; }
+:root.pond-dark .gf-chip, :root.pond-dark .gf-end { background: #3b4540; color: #f2f5f0; }
+@media (max-width: 560px) {
+  .desk { padding: 8px 4px; }
+  .gf-pop { min-width: 120px; padding: 6px 10px; }
+  .gf-pop img { width: 40px; height: 40px; }
+  .gf-pop b { font-size: 24px; }
+  .gf-end .row button { flex: 1 1 100%; }
+}
