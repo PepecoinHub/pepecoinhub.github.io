@@ -54,10 +54,11 @@
   $('open-new').addEventListener('click', function () { if (GADGET) N.open('curling', 'new'); else startCreate(); });
   $('logon').addEventListener('click', function () { N.open('logon'); });
 
-  // ---------- the pond, drawn small and blown up without smoothing (a little pixelated) ----------
+  // ---------- the pond, drawn at half size and doubled without smoothing: a light pixel look ----------
+  // (owner, 7 Dec 2026: was 300x480 blown up 2.67x, too blocky and rough)
   var cv = $('cv'), m2 = cv.getContext('2d');
-  var off = document.createElement('canvas'); off.width = 300; off.height = 480;
-  var ctx = off.getContext('2d'); ctx.setTransform(0.75, 0, 0, 0.75, 0, 0);
+  var off = document.createElement('canvas'); off.width = 400; off.height = 640;
+  var ctx = off.getContext('2d');
   var crowd = [];
   for (var ci = 0; ci < 14; ci++) { crowd.push({ x: 15, y: 70 + ci * 38, c: ci % 3 }); crowd.push({ x: 385, y: 89 + ci * 38, c: (ci + 1) % 3 }); }
   var ripples = []; for (var ri = 0; ri < 10; ri++) ripples.push({ x: FX0 + 20 + (ri * 97) % 300, y: (ri * 173 + 60) % H, r: 8 + (ri * 7) % 20 });
