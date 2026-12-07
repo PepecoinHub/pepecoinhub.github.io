@@ -40,6 +40,9 @@
     var S = supply > 0 ? supply : d.supply;
     var dash = '–';
     var day = function (iso) { return new Date(iso).toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+    text.price = ok(d.price) && d.price > 0 ? usd(d.price, loc) : dash;
+    var c24 = (d.change || {})['24h'];
+    text.p24 = ok(c24) ? pct(c24, loc) : ''; cls.p24 = ok(c24) ? (c24 > 0 ? 'up' : c24 < 0 ? 'down' : '') : '';
     text['range-low'] = ok(d.low_24h) ? usd(d.low_24h, loc) : dash;
     text['range-high'] = ok(d.high_24h) ? usd(d.high_24h, loc) : dash;
     if (ok(d.low_24h) && ok(d.high_24h) && ok(d.price) && d.high_24h > d.low_24h) {
@@ -92,6 +95,31 @@
     var list = document.getElementById('pm-ex');
     if (list) list.innerHTML = r.ex;
   }
+  // mini charts in the changes table, from the chart file the price chart uses (data/price-live.json)
+  var SPAN = { '1h': 36e5, '24h': 864e5, '7d': 6048e5, '14d': 12096e5, '30d': 2592e6, '1y': 31536e6 };
+  var FROM = { '1h': '1', '24h': '1', '7d': '30', '14d': '30', '30d': '30', '1y': '365' };
+  function spark(pts) {
+    var w = 84, h = 26, lo = Infinity, hi = -Infinity, t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+    pts.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+    var d = pts.map(function (p, i) {
+      return (i ? 'L' : 'M') + ((p[0] - t0) / (t1 - t0 || 1) * w).toFixed(1) + ' ' + (hi > lo ? (2 + (hi - p[1]) / (hi - lo) * (h - 4)) : h / 2).toFixed(1);
+    }).join('');
+    var up = pts[pts.length - 1][1] >= pts[0][1];
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true" class="' + (up ? 'up' : 'down') + '"><path d="' + d + '"/></svg>';
+  }
+  function sparks() {
+    fetch(base + 'data/price-live.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (f) {
+      var s = f && f.series && f.series['pepecoin-network'];
+      if (!s) return;
+      Array.prototype.forEach.call(document.querySelectorAll('#pm [data-sp]'), function (td) {
+        var k = td.getAttribute('data-sp'), ser = s[FROM[k]] || [];
+        var end = ser.length ? ser[ser.length - 1][0] : 0;
+        var pts = ser.filter(function (p) { return p[0] >= end - SPAN[k]; });
+        if (pts.length >= 3) td.innerHTML = spark(pts);
+      });
+    }).catch(function () { /* no mini charts, the numbers stay */ });
+  }
+  sparks();
   function load() {
     fetch(base + 'data/pep-market.json', { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -108,9 +136,9 @@
   if (!btn || !window.PEP_COIN) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SPARKLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="#fff"/></svg>';
-  btn.innerHTML = '<span class="pep-coin" aria-hidden="true"><span class="coin-fly"><span class="coin-glow"></span>' +
-    '<span class="coin"><span class="face front">' + window.PEP_COIN.frog + '</span><span class="face back">' + window.PEP_COIN.p + '</span></span>' +
-    '<span class="sparkle s1">' + SPARKLE + '</span><span class="sparkle s2">' + SPARKLE + '</span></span></span>';
+  btn.innerHTML = '<span class="pm-c" aria-hidden="true"><span class="pm-fly"><span class="pm-glow"></span>' +
+    '<span class="pm-cn"><span class="pm-face pm-front">' + window.PEP_COIN.frog + '</span><span class="pm-face pm-back">' + window.PEP_COIN.p + '</span></span>' +
+    '<span class="pm-spk pm-s1">' + SPARKLE + '</span><span class="pm-spk pm-s2">' + SPARKLE + '</span></span></span>';
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   function wink(root, sparkles) {
     var eye = root.querySelector('.pep-eye'), cover = root.querySelector('.pep-cover'), lid = root.querySelector('.pep-lid');
@@ -124,20 +152,20 @@
       lid.animate([{ opacity: 1, strokeDashoffset: 1 }, { opacity: 1, strokeDashoffset: 0, offset: 0.2 },
         { opacity: 1, strokeDashoffset: 0, offset: 0.76 }, { opacity: 0, strokeDashoffset: 0 }], o)
     ];
-    if (sparkles) Array.prototype.forEach.call(root.querySelectorAll('.sparkle'), function (s, i) {
+    if (sparkles) Array.prototype.forEach.call(root.querySelectorAll('.pm-spk'), function (s, i) {
       anims.push(s.animate([{ opacity: 0, transform: 'scale(0) rotate(0deg)' }, { opacity: 1, transform: 'scale(1.15) rotate(40deg)', offset: 0.45 },
         { opacity: 0, transform: 'scale(0) rotate(90deg)' }], { duration: 650, delay: 140 + i * 110, fill: 'none' }));
     });
     return Promise.all(anims.map(function (a) { return a.finished.catch(function () {}); }));
   }
   btn.addEventListener('click', function () {
-    var badge = btn.querySelector('.pep-coin');
+    var badge = btn.querySelector('.pm-c');
     if (!badge || busy || typeof badge.animate !== 'function') return;
     busy = true;
     var done = function () { busy = false; btn.classList.remove('flying'); };
     if (reduce) { wink(badge, false).then(done); return; }
     btn.classList.add('flying');
-    var fly = badge.querySelector('.coin-fly'), rb = badge.getBoundingClientRect();
+    var fly = badge.querySelector('.pm-fly'), rb = badge.getBoundingClientRect();
     var size = Math.min(210, innerWidth * 0.55), grow = size / rb.width;
     var cx = rb.left + rb.width / 2, cy = rb.top + rb.height / 2;
     var tx = clamp(cx, size / 2 + 10, innerWidth - size / 2 - 10), ty = clamp(cy, size / 2 + 10, innerHeight - size / 2 - 10);
@@ -147,9 +175,9 @@
       { transform: home, easing: 'cubic-bezier(.2,.9,.3,1.25)' }, { transform: there, offset: 0.13 },
       { transform: there, offset: 0.84, easing: 'cubic-bezier(.5,0,.3,1)' }, { transform: home }
     ], { duration: 3500, fill: 'none' });
-    var spin = badge.querySelector('.coin').animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(1440deg)' }],
+    var spin = badge.querySelector('.pm-cn').animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(1440deg)' }],
       { delay: 420, duration: 1500, easing: 'cubic-bezier(.12,.75,.2,1)', fill: 'none' });
-    badge.querySelector('.coin-glow').animate(
+    badge.querySelector('.pm-glow').animate(
       [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 0.9, transform: 'scale(1.05)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.7)' }],
       { delay: 1900, duration: 700, fill: 'none' });
     spin.finished.then(function () { return new Promise(function (r) { setTimeout(r, 120); }); }).then(function () { return wink(badge, true); }).catch(function () {});
