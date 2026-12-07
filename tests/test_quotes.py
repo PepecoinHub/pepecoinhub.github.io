@@ -31,6 +31,24 @@ class QuoteTests(unittest.TestCase):
                 self.assertEqual(quotes.main(), 0)
             self.assertEqual(file.read_text(), previous)
 
+    def test_market_details_group_exchanges_and_keep_old_list_on_failure(self):
+        pep = {'current_price': .0001, 'high_24h': .00011, 'low_24h': .00009, 'total_volume': 50000, 'market_cap_rank': 1500,
+               'price_change_percentage_7d_in_currency': -3.5, 'price_change_percentage_24h': 2.0}
+        price = {'updated_at': '2026-12-07T00:00:00Z', 'supply': 1e11, 'supply_time': '2026-12-06T00:00:00Z'}
+        tickers = {'tickers': [
+            {'market': {'name': 'MEXC'}, 'converted_volume': {'usd': 30000}},
+            {'market': {'name': 'MEXC'}, 'converted_volume': {'usd': 10000}},
+            {'market': {'name': 'CoinEx'}, 'converted_volume': {'usd': 10000}},
+            {'market': {'name': 'Ghost'}, 'converted_volume': {'usd': 99999}, 'is_anomaly': True}]}
+        out = quotes.pep_market(pep, price, {}, tickers)
+        self.assertEqual([r['name'] for r in out['exchanges']], ['MEXC', 'CoinEx'])
+        self.assertEqual(out['exchanges'][0]['share'], 80.0)
+        self.assertEqual(out['change']['7d'], -3.5)
+        self.assertEqual(out['change']['24h'], 2.0)   # falls back to the plain 24h field
+        kept = quotes.pep_market(pep, price, out, None)
+        self.assertEqual(kept['exchanges'], out['exchanges'])
+        self.assertEqual(kept['exchanges_time'], out['exchanges_time'])
+
 
 if __name__ == '__main__':
     unittest.main()
