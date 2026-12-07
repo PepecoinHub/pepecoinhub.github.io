@@ -1162,6 +1162,17 @@ footer.foot a { color: #edf3e3; }
 .ptv .ad-fren img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; border: 0; box-shadow: none; image-rendering: pixelated; }
 .ad-ba .ad-fren { width: 90px; height: 90px; border: 0; box-shadow: none; }
 .ad-frens { display: flex; flex-wrap: wrap; gap: 14px; }
+.ad-online { flex: none; width: 210px; padding: 6px 8px; background: #151c15; border: 2px solid #3d5a3d; box-shadow: 4px 4px 0 #000; font: 600 13px/1.2 Tahoma, Verdana, sans-serif; color: #e8f2e8; text-align: left; }
+.ad-online p { margin: 0; }
+.ad-online-h { color: #a8d8a8; font-size: 12px; padding: 2px 0 6px; }
+.ad-online-r { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
+.ad-online-r b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ad-online-r i { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #3a9a4a; color: #fff; font: 700 11px/1 Tahoma, sans-serif; font-style: normal; }
+.ad-online-av { flex: none; width: 26px; height: 26px; }
+.ptv .ad-online-av .ad-fren { width: 26px; height: 26px; border: 0; box-shadow: none; }
+.ad-online-dot { flex: none; width: 12px; height: 12px; margin: 0 7px; border-radius: 50%; background: #4fc84f; box-shadow: 0 0 0 2px #1e3a1e; }
+.ad-online-more { color: #a8d8a8; font-size: 11px; padding-top: 4px; }
+@media (max-width: 760px) { .ad-online { width: 160px; font-size: 11px; } .ad-online-av, .ptv .ad-online-av .ad-fren { width: 20px; height: 20px; } }
 .ptv-crawl { display: flex; align-items: center; overflow: hidden; white-space: nowrap; background: #fff; color: #111; border-top: 3px solid #ffd400; font: 400 15px/1 Impact, "Arial Black", sans-serif; }
 .ptv-crawl b { flex: none; background: #d41f1f; color: #fff; padding: 7px 10px; font-weight: 400; z-index: 1; }
 .ptv-run { display: inline-block; padding: 7px 0 7px 12px; animation: pager-scroll 45s linear infinite; text-transform: uppercase; }
