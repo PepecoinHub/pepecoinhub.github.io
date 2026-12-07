@@ -275,6 +275,28 @@ for (const f of pages('press.html')) {
   try { press(f, sum, net, mining, price); console.log('numbers baked into', path.relative(DOCS, f)); }
   catch (e) { failed++; console.error(`${path.relative(DOCS, f)} skipped: ${e.message}`); }
 }
+// price.html (and */price.html): the "Market details" block (data-pm="…"), from data/pep-market.json.
+// pep-market.js does the formatting, so the build and the browser show exactly the same figures.
+try {
+  const mfile = path.join(DOCS, 'data', 'pep-market.json');
+  if (fs.existsSync(mfile)) {
+    const md = JSON.parse(fs.readFileSync(mfile, 'utf8'));
+    const ctx = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(DOCS, 'pep-market.js'), 'utf8'), ctx);
+    for (const f of pages('price.html')) {
+      let html = fs.readFileSync(f, 'utf8');
+      const r = ctx.window.PepMarket.compute(md, langOf(html), price && price.supply);
+      let n = 0;
+      html = html.replace(/<span class="pm-v[^"]*" data-pm="([a-z0-9-]+)">[^<]*<\/span>/g, (m, k) => (k in r.text
+        ? (n++, `<span class="pm-v${r.cls[k] ? ' ' + r.cls[k] : ''}" data-pm="${k}">${esc(r.text[k])}</span>`) : m));
+      html = html.replace(/<i id="pm-mark" style="left:[^"]*"( hidden)?><\/i>/, r.pos == null ? '<i id="pm-mark" style="left:50%" hidden></i>' : `<i id="pm-mark" style="left:${r.pos}%"></i>`);
+      html = html.replace(/(<ol class="pm-ex" id="pm-ex">)[\s\S]*?(<\/ol>)/, (m, a, b) => a + r.ex + b);
+      if (!n) throw new Error('no data-pm spans in ' + path.relative(DOCS, f));
+      fs.writeFileSync(f, html);
+      console.log('market details baked into', path.relative(DOCS, f));
+    }
+  }
+} catch (e) { failed++; console.error('market details not baked:', e.message); }
 // Data strip under the header (chrome.js): price and its 24h change, hashrate against a day ago, the top 10/50/400
 // shares and how many addresses are new in the top 2000 since the previous snapshot. Kept in data/ticker.json,
 // with the hashrate readings of the last two days (the change compares the average of the last 24 hours with the day before).
