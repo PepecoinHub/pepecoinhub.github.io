@@ -3244,11 +3244,28 @@ footer.foot a { color: #edf3e3; }
 .lan-pin .lan-poll { margin: 0; padding: 0 8px 6px; }
 .lan-ppin { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 @container (min-width: 560px) {
-  .lan-main.list-on .lan-pin { grid-column: 1; }
+  .lan-main.list-on .lan-tops { grid-column: 1; }
   .lan-main.list-on .lan-log { grid-column: 1; }
   .lan-main.list-on .lan-buddies { grid-column: 2; grid-row: 1 / span 2; }
 }
-.lan-main.list-on .lan-pin { order: 0; }
+.lan-main.list-on .lan-tops { order: 0; }
+/* Midnight in the Pond (owner, 2026-12-07): the results of the pond day, one line folded, a card open */
+.lan-tops { display: grid; gap: 4px; min-width: 0; }
+.lan-tops[hidden] { display: none; }
+.lan-night { border-left-color: #c9a227; background: color-mix(in srgb, #c9a227 12%, var(--pane)); }
+.lan-night .lan-pin-h b { font-weight: 400; font-size: 12px; }
+.lan-night-card { padding: 0 10px 8px; font: 400 12px/1.45 var(--f-chrome); }
+.lan-night-t { margin: 0 0 4px; font: 700 13px/1.2 var(--f-chrome); letter-spacing: .06em; color: color-mix(in srgb, #c9a227 75%, var(--ink)); }
+.lan-night-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.lan-night-card small { color: var(--muted); }
+.lan-night-pond { margin-top: 3px; padding-top: 5px; border-top: 1px dashed color-mix(in srgb, #c9a227 55%, transparent); }
+.lan-night-f { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+/* statuses next to names */
+.lan-sts { display: inline; }
+.lan-st { display: inline-block; margin-left: 2px; font-size: 12px; line-height: 1; cursor: help; vertical-align: 1px; }
+.lan-st:focus-visible { outline: 1px dotted currentColor; }
+.lan-buddy .lan-sts { flex: none; white-space: nowrap; }
+.lan-card-st { display: grid; gap: 1px; margin-top: 4px; font-size: 11px; }
 .lan-main.list-on .lan-log { order: 1; }
 /* a small Fren in the online list instead of the flower */
 .lan-bav { flex: none; width: 22px; height: 22px; display: inline-grid; place-items: center; overflow: hidden; background: var(--chrome); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
