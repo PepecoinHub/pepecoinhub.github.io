@@ -127,7 +127,7 @@ declare
   spins float8[] := array[-1.6, -1, 0, 1, 1.6]::float8[];
   c_three float8 := 3; c_two float8 := 2; c_d float8 := 28; c_e float8 := 0.93; c_keep float8 := 0.3;
   c_stop float8 := 0.04; c_spin float8 := 0.003; c_one float8 := 1; c_fr float8 := 0.986; c_pad float8 := 0.997;
-  px float8 := 200; py float8 := 215; pr float8 := 112;
+  px float8 := 260; py float8 := 215; pr float8 := 112;   -- 520 wide since 7 Dec 2026 (update_curling_wide.sql)
   e jsonb; n int; i int; j int; k int; frames int := 0; moving boolean;
   dx float8; dy float8; d float8; nx float8; ny float8; ov float8; rel float8; jj float8; v float8; acc float8; ox float8; oy float8;
   s int[] := array[0, 0]; best int := null; bd float8 := 1e9; pts int; outb jsonb := '[]'::jsonb; m int := 0;
@@ -138,7 +138,7 @@ begin
   end loop;
   for i in 0..1 loop
     e := p_shots -> i;
-    side := side || i; x := x || (case i when 0 then 130 else 270 end)::float8; y := y || 588::float8;
+    side := side || i; x := x || (case i when 0 then 190 else 330 end)::float8; y := y || 588::float8;
     vx := vx || (e ->> 0)::float8; vy := vy || (e ->> 1)::float8; sp := sp || spins[(e ->> 2)::int + 3]; al := al || true;
   end loop;
   n := array_length(side, 1);
@@ -168,7 +168,7 @@ begin
         end loop;
       end loop;
       for i in 1..n loop
-        if al[i] and (x[i] < 30 or x[i] > 370 or y[i] < -14 or y[i] > 654) then al[i] := false; end if;
+        if al[i] and (x[i] < 30 or x[i] > 490 or y[i] < -14 or y[i] > 654) then al[i] := false; end if;
       end loop;
     end loop;
     moving := false;

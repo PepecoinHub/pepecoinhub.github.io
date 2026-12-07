@@ -57,11 +57,11 @@
   // ---------- the pond, drawn at half size and doubled without smoothing: a light pixel look ----------
   // (owner, 7 Dec 2026: was 300x480 blown up 2.67x, too blocky and rough)
   var cv = $('cv'), m2 = cv.getContext('2d');
-  var off = document.createElement('canvas'); off.width = 400; off.height = 640;
+  var off = document.createElement('canvas'); off.width = W; off.height = H;
   var ctx = off.getContext('2d');
   var crowd = [];
-  for (var ci = 0; ci < 14; ci++) { crowd.push({ x: 15, y: 70 + ci * 38, c: ci % 3 }); crowd.push({ x: 385, y: 89 + ci * 38, c: (ci + 1) % 3 }); }
-  var ripples = []; for (var ri = 0; ri < 10; ri++) ripples.push({ x: FX0 + 20 + (ri * 97) % 300, y: (ri * 173 + 60) % H, r: 8 + (ri * 7) % 20 });
+  for (var ci = 0; ci < 14; ci++) { crowd.push({ x: 15, y: 70 + ci * 38, c: ci % 3 }); crowd.push({ x: W - 15, y: 89 + ci * 38, c: (ci + 1) % 3 }); }
+  var ripples = []; for (var ri = 0; ri < 10; ri++) ripples.push({ x: FX0 + 20 + (ri * 97) % (FX1 - FX0 - 40), y: (ri * 173 + 60) % H, r: 8 + (ri * 7) % 20 });
   var splash = [], cheer = 0;
 
   function circ(x, y, r, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
@@ -95,7 +95,7 @@
     ctx.fillStyle = 'rgba(255,255,255,.06)';
     ripples.forEach(function (r) { var o = REDUCED ? 0 : Math.sin(now / 900 + r.x) * 3; ctx.fillRect(r.x + o, r.y, r.r, 2); ctx.fillRect(r.x + o + 4, r.y + 4, r.r - 8, 2); });
     ctx.fillStyle = 'rgba(239,230,200,.4)'; ctx.fillRect(FX0, PAD.y - 1, FX1 - FX0, 2); ctx.fillRect(FX0, 440, FX1 - FX0, 4); ctx.fillRect(FX0, 52, FX1 - FX0, 2);
-    for (var yy = 0; yy < H; yy += 20) ctx.fillRect(199, yy, 2, 10);
+    for (var yy = 0; yy < H; yy += 20) ctx.fillRect(W / 2 - 1, yy, 2, 10);
     [[0, FX0], [FX1, W]].forEach(function (d) {
       ctx.fillStyle = '#5c3d24'; ctx.fillRect(d[0], 0, d[1] - d[0], H);
       for (var y2 = 0; y2 < H; y2 += 18) {
@@ -111,7 +111,7 @@
       ctx.fillStyle = '#000'; ctx.fillRect(c.x - 5, y3 - 7, 2, 2); ctx.fillRect(c.x + 3, y3 - 7, 2, 2);
       if (i % 4 === 1) { ctx.fillStyle = '#bbb'; ctx.fillRect(c.x + 6, y3 - 14, 2, 14); ctx.fillStyle = COL[(i >> 2) % 2]; ctx.fillRect(c.x + 8, y3 - 14, 8, 6); }
     });
-    ctx.fillStyle = '#2b1c10'; ctx.fillRect(110, 6, 180, 28); ctx.fillStyle = '#4a301c'; ctx.fillRect(112, 8, 176, 24); ctx.fillStyle = '#ffd36b'; ctx.fillRect(112, 8, 176, 2);
+    ctx.fillStyle = '#2b1c10'; ctx.fillRect(W / 2 - 90, 6, 180, 28); ctx.fillStyle = '#4a301c'; ctx.fillRect(W / 2 - 88, 8, 176, 24); ctx.fillStyle = '#ffd36b'; ctx.fillRect(W / 2 - 88, 8, 176, 2);
     circ(PAD.x + 4, PAD.y + 6, PAD.r + 6, 'rgba(0,0,0,.33)');
     ctx.fillStyle = '#2e7a38'; ctx.beginPath(); ctx.moveTo(PAD.x, PAD.y); ctx.arc(PAD.x, PAD.y, PAD.r + 6, -1.2, -1.0, true); ctx.closePath(); ctx.fill();
     circ(PAD.x, PAD.y, PAD.r, '#3f9a49'); circ(PAD.x, PAD.y, PAD.r - 6, '#47a851');
@@ -139,9 +139,9 @@
       for (var a = 0; a < 6.28; a += 0.5) ctx.fillRect(s.x + Math.cos(a) * r - 2, s.y + Math.sin(a) * r - 2, 4, 4);
       ctx.globalAlpha = 1;
     });
-    m2.setTransform(1, 0, 0, 1, 0, 0); m2.imageSmoothingEnabled = false; m2.drawImage(off, 0, 0, 800, 1280);
+    m2.setTransform(1, 0, 0, 1, 0, 0); m2.imageSmoothingEnabled = false; m2.drawImage(off, 0, 0, W * 2, H * 2);
     m2.setTransform(2, 0, 0, 2, 0, 0);
-    text('POND CURLING CUP', 200, 25, 10, '#ffd36b');
+    text('POND CURLING CUP', W / 2, 25, 10, '#ffd36b');
     m2.font = '700 11px ' + PXF; m2.textAlign = 'center';
     [['5', PAD.y + 4, '#ffffffdd'], ['3', PAD.y - 44, '#efe6c8'], ['1', PAD.y - 86, '#efe6c8']].forEach(function (t) { m2.fillStyle = t[2]; m2.fillText(t[0], PAD.x, t[1]); });
     G.frogs.forEach(function (f) { if (f.alive !== false) drawFrog(f.x, f.y, f.p, f.ang == null ? -Math.PI / 2 : f.ang + (f.rot || 0), 1); });
@@ -180,7 +180,7 @@
     try { if (window.top !== window && window.top.innerHeight) avail = window.top.innerHeight - 140; } catch (e) {}
     var box = document.querySelector('.cu-board'), wrap = box && box.parentNode; if (!wrap || !box.offsetParent) return;
     var top = box.getBoundingClientRect().top + window.scrollY;   // scoreboard, power bar and menus above the pond
-    var w = Math.max(220, Math.min(wrap.clientWidth, (avail - top - 64) * 400 / 640));
+    var w = Math.max(220, Math.min(wrap.clientWidth, (avail - top - 64) * W / H));
     document.documentElement.style.setProperty('--bw', Math.floor(w) + 'px');
   }
   window.addEventListener('resize', sizeBoard);
