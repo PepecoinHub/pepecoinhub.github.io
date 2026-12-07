@@ -6368,9 +6368,10 @@
     return FREN && m.verified && FREN_ID.test(m.user_id || '') ? '<button type="button" class="lan-who" data-u="' + esc(m.user_id) + '" data-n="' + esc(m.nick) + '" title="' + esc(m.nick) + ': fren card">' + b + '</button>' : b;
   }
   // statuses next to names (Midnight in the Pond, owner 2026-12-07): user id -> [{ b: '🥌', l: 'Curling Champ of the day · 8 wins' }]
-  var pondSt = {};
+  var pondSt = {}, ST_ORDER = '🏆🥌👑🔎⛳';
+  function stList(u) { return (pondSt[u] || []).slice().sort(function (a, b) { return ST_ORDER.indexOf(a.b) - ST_ORDER.indexOf(b.b); }); }
   function stHtml(u) {
-    var a = pondSt[u]; if (!a || !a.length) return '';
+    var a = stList(u); if (!a.length) return '';
     return a.map(function (x) { return '<span class="lan-st" role="img" tabindex="0" title="' + esc(x.l) + '" aria-label="' + esc(x.l) + '">' + esc(x.b) + '</span>'; }).join('');
   }
   function stSlot(u) { return FREN_ID.test(u || '') ? '<span class="lan-sts" data-u="' + esc(u) + '">' + stHtml(u) + '</span>' : ''; }
@@ -6837,7 +6838,7 @@
           '<div class="lan-card-in"><div class="lan-card-pic"><img src="' + BASE + 'games/img/emotes/gmfren.webp" alt="" width="56" height="56"></div><div>' +
           '<b class="lan-card-n">' + esc(nick) + (isMe ? ' <i>(you)</i>' : '') + ' <span class="hs-ok" title="Verified with Discord">✓</span></b>' +
           '<span class="lan-card-m">Member since <b class="lan-since">…</b></span>' +
-          (pondSt[u] && pondSt[u].length ? '<span class="lan-card-st">' + pondSt[u].map(function (x) { return '<span>' + esc(x.b) + ' ' + esc(x.l) + '</span>'; }).join('') + '</span>' : '') + '</div></div>' +
+          (stList(u).length ? '<span class="lan-card-st">' + stList(u).map(function (x) { return '<span>' + esc(x.b) + ' ' + esc(x.l) + '</span>'; }).join('') + '</span>' : '') + '</div></div>' +
           '<div class="lan-card-act"><button type="button" class="app-btn lan-c-pass">📘 Fren Passport</button>' +
           (!isMe && verifiedHere() ? '<button type="button" class="app-btn lan-c-at">@ Mention</button>' : '') +
           (!isMe && hazeTips ? '<button type="button" class="app-btn lan-c-tip">💚 Tip</button>' : '') +
@@ -7101,6 +7102,7 @@
           var n = list[0].n;
           return '<li>' + ic + ' <b>' + label + ':</b> ' + nNames(list) + ', ' + fmt.int(n) + ' ' + unit + (list.length > 1 ? ' each' : '') + (played ? ' <small>(' + played + ')</small>' : '') + '</li>';
         };
+        if (c.week && c.week.nick) line.push('🏆 ' + esc(c.week.nick));
         if (c.curl && c.curl.length) line.push('🥌 ' + nNames(c.curl));
         if (c.pk && c.pk.length) line.push('👑 ' + nNames(c.pk));
         if (c.wp && c.wp.length) line.push('🔎 ' + nNames(c.wp));
@@ -7111,11 +7113,11 @@
         nightBar.hidden = false;
         nightBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + nightOpen + '"><span aria-hidden="true">🌙</span><b>Last night: ' + line.join(' · ') + '</b><i aria-hidden="true">' + (nightOpen ? '▴' : '▾') + '</i></button>' +
           (nightOpen ? '<div class="lan-night-card"><p class="lan-night-t">🌙 MIDNIGHT IN THE POND · ' + esc(when) + '</p><ul>' +
+            (c.week && c.week.nick ? '<li>🏆 <b>Pepe Guesser of the week:</b> ' + esc(c.week.nick) + '</li>' : '') +
             row('🥌', 'Curling Champ', c.curl, 'wins', c.curl_games ? fmt.int(c.curl_games) + ' matches played' : '') +
             row('👑', 'Pond King of the day', c.pk, 'wins', c.pk_games ? fmt.int(c.pk_games) + ' duels' : '') +
             row('🔎', 'Best Pepe Guesser', c.wp, 'pts', c.wp_games ? fmt.int(c.wp_games) + ' players' : '') +
             row('⛳', 'Pond Golf', c.golf, 'strokes', c.golf_games ? fmt.int(c.golf_games) + ' rounds' : '') +
-            (c.week && c.week.nick ? '<li>🏆 <b>Guesser Champion of the week:</b> ' + esc(c.week.nick) + '</li>' : '') +
             (c.drop ? '<li>🎁 <b>' + esc(c.drop.title || 'PEP Drop') + ':</b> ' + fmt.int(Math.round(+c.drop.pep || 0)) + ' PEP to ' + fmt.int(c.drop.frens || 0) + ' frens</li>' : '') +
             '<li class="lan-night-pond">🐸 <b>The pond today:</b> ' + fmt.int(c.new_frogs || 0) + ' new frogs (' + fmt.int(c.new_discord || 0) + ' with Discord ✓) · ' + fmt.int(c.chatters || 0) + ' frens chatting · ' + fmt.int(c.messages || 0) + ' messages · ' + fmt.int(games) + ' games played</li>' +
             '</ul><p class="lan-night-f">The statuses next to names are on until 22:00 tomorrow. Tap one to read it.</p></div>' : '');

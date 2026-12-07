@@ -175,7 +175,7 @@ begin
   -- 🏆 the Pepe Guesser champion of the last finished week wears it every day of the week after
   select * into wk from games.wp_weeks where winner_id is not null and week_start >= (w1 at time zone 'utc')::date - 13 order by week_start desc limit 1;
   if wk.winner_id is not null then
-    insert into games.pond_status values (dd, wk.winner_id, coalesce((select nick from games.profiles where user_id = wk.winner_id), wk.winner_nick, 'Fren'), '🏆', 'Pepe Guesser Champion of the week', till) on conflict do nothing;
+    insert into games.pond_status values (dd, wk.winner_id, coalesce((select nick from games.profiles where user_id = wk.winner_id), wk.winner_nick, 'Fren'), '🏆', 'Pepe Guesser of the week', till) on conflict do nothing;
     c := c || jsonb_build_object('week', jsonb_build_object('nick', coalesce((select nick from games.profiles where user_id = wk.winner_id), wk.winner_nick)));
   end if;
 
