@@ -707,8 +707,9 @@ begin
   if today between tg and tg + 3 then
     perform games.passport_award(u, 'thanksgiving_fren');
   end if;
-  -- Frogmas: a visit on 24, 25 or 26 December (UTC)
-  if extract(month from today) = 12 and extract(day from today) between 24 and 26 then perform games.passport_award(u, 'frogmas'); end if;
+  -- Frogmas, shown as "Pepmas 2026" (owner, 7 Dec 2026): every fren who logs on during Pepmas (2-31 December 2026, UTC)
+  -- gets it, and with it the Santa Fren avatar
+  if today between date '2026-12-02' and date '2026-12-31' then perform games.passport_award(u, 'frogmas'); end if;
   -- Arcade Hopper: a score kept by the server in 5 different games
   games_played :=
       (case when exists (select 1 from games.yeet_records y where y.user_id = u and y.best > 0 and y.achieved_at >= st)

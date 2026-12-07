@@ -2814,7 +2814,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261206haze';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261206haze'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261207pepmas'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -3589,7 +3589,7 @@
   // (only stamps that can be earned today are named; the others stay "a future stamp", like '???' in the Passport)
   var FA_UNLOCK = { detective_fren: 'Detective Fren', rookie_miner: 'Happy Mining!', scout_fren: 'Scout Fren', good_game: 'Good Game',
     yeet_adept: 'Adept', arcade_hopper: 'Arcade Hopper', secret_starter: 'Secret Starter', dear_editor: 'Dear Editor',
-    senior_editor: 'Senior Editor', frogmas: 'Frogmas', old_frog: 'Old Frog', welcome_back: 'Welcome Back',
+    senior_editor: 'Senior Editor', frogmas: 'Pepmas 2026', old_frog: 'Old Frog', welcome_back: 'Welcome Back',
     streak_14: '14-day streak', like_it_here: 'I Like It Here', certified_fren: 'Certified Fren', nasa_is_hiring: 'NASA Is Hiring', fud_buster: 'FUD Buster',
     long_live_the_king: 'Long Live the King', crown_breaker: 'Crown Breaker' };
   // event days: open to every fren who visits PondOS on that day (the check-in gives them)
@@ -3599,7 +3599,7 @@
   function avHow(u) {
     if (FA_EVENT[u]) return 'Opens when you ' + FA_EVENT[u] + '.';
     if (FA_SECRET[u]) return 'Hidden behind a secret somewhere in PondOS.';
-    if (u === 'frogmas') return 'Earn the Frogmas stamp: visit PondOS on 24–26 December.';
+    if (u === 'frogmas') return 'Earn the Pepmas 2026 stamp: log on with Discord during Pepmas (2–31 December).';
     return 'Earn the ' + (FA_UNLOCK[u] || 'matching') + ' stamp.';
   }
   function avName(p) { return String(p.label || p.id).replace(/\s*\([^)]*\)\s*$/, ''); }
