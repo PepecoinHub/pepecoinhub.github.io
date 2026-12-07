@@ -26,7 +26,7 @@
 .cu-spinlbl { min-width: 8.5em; padding: 2px 8px; text-align: center; background: var(--pane); box-shadow: var(--sunken); }
 .cu-hud.off { visibility: hidden; }
 
-.cu-board { position: relative; width: min(100%, calc(62vh * 400 / 640)); margin: 0 auto; aspect-ratio: 400 / 640; box-shadow: var(--sunken); padding: 2px; background: #0a0e0c; }
+.cu-board { position: relative; width: min(100%, calc(62vh * 520 / 640)); margin: 0 auto; aspect-ratio: 520 / 640; box-shadow: var(--sunken); padding: 2px; background: #0a0e0c; }
 .cu-board canvas { display: block; width: 100%; height: 100%; touch-action: none; }   /* scaled smoothly: the pixel look is drawn in */
 .cu-board.aim canvas { cursor: crosshair; }
 .cu-banner { position: absolute; left: 8%; right: 8%; top: 42%; display: grid; gap: 2px; padding: 8px 10px; text-align: center;
@@ -35,15 +35,15 @@
 .cu-banner small { font: 12px var(--f); }
 .cu-banner.w b { color: var(--win); } .cu-banner.l b { color: var(--lose); }
 
-.cu-ctl { display: flex; gap: 8px; align-items: stretch; margin: 8px auto 0; width: min(100%, calc(62vh * 400 / 640)); flex-wrap: wrap; }
+.cu-ctl { display: flex; gap: 8px; align-items: stretch; margin: 8px auto 0; width: min(100%, calc(62vh * 520 / 640)); flex-wrap: wrap; }
 .cu-ctl.off { display: none; }
 .cu-spin { display: flex; flex: 1 1 200px; gap: 2px; }
 .cu-spin button { flex: 1; min-width: 0; padding: 4px 0; font-size: 16px; min-height: 40px; }
 .cu-spin button[aria-pressed="true"] { box-shadow: var(--sunken); background: var(--pane); }
 .cu-ctl #shoot { flex: 0 0 auto; min-width: 110px; }
-.cu-nick { width: min(100%, calc(62vh * 400 / 640)); margin: 8px auto 0; }
-.cu-say { width: min(100%, calc(62vh * 400 / 640)); margin: 8px auto 0; font-weight: 700; }
-#tab-game .msg, #g-actions { width: min(100%, calc(62vh * 400 / 640)); margin-left: auto; margin-right: auto; }
+.cu-nick { width: min(100%, calc(62vh * 520 / 640)); margin: 8px auto 0; }
+.cu-say { width: min(100%, calc(62vh * 520 / 640)); margin: 8px auto 0; font-weight: 700; }
+#tab-game .msg, #g-actions { width: min(100%, calc(62vh * 520 / 640)); margin-left: auto; margin-right: auto; }
 #g-actions { margin-top: 6px; }
 #g-actions:empty { display: none; }
 #g-actions .share-row { display: flex; gap: 4px; width: 100%; }
@@ -88,7 +88,7 @@
 #tab-game > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cu-led { margin: 0 0 4px; padding: 5px 8px; }
 .cu-hud { margin-bottom: 4px; }
-.cu-board, .cu-ctl, .cu-nick, .cu-say, #tab-game .msg, #g-actions { width: var(--bw, min(100%, calc(62vh * 400 / 640))); }
+.cu-board, .cu-ctl, .cu-nick, .cu-say, #tab-game .msg, #g-actions { width: var(--bw, min(100%, calc(62vh * 520 / 640))); }
 .cu-ctl { margin-top: 6px; }
 .cu-say { margin-top: 6px; font-size: 12px; font-weight: 400; }
 .cu-say:empty, #tab-game .msg:empty { display: none; }

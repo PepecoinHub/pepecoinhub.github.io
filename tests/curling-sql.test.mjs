@@ -26,8 +26,8 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     for (let k = 0; k < 60; k++) {
       const board = [];
       for (let i = 0; i < Math.floor(r() * 5); i++) board.push([i % 2, 90 + r() * 220, 110 + r() * 260]);
-      const shots = [aim(0, 120 + r() * 160, 120 + r() * 200, 0.35 + r() * 0.65, Math.floor(r() * 5) - 2),
-                     aim(1, 120 + r() * 160, 120 + r() * 200, 0.35 + r() * 0.65, Math.floor(r() * 5) - 2)];
+      const shots = [aim(0, 180 + r() * 160, 120 + r() * 200, 0.35 + r() * 0.65, Math.floor(r() * 5) - 2),
+                     aim(1, 180 + r() * 160, 120 + r() * 200, 0.35 + r() * 0.65, Math.floor(r() * 5) - 2)];
       const js = S.run(board, shots);
       const sql = (await db.query('select games.curl_sim($1::jsonb, $2::jsonb) as v', [JSON.stringify(board), JSON.stringify(shots)])).rows[0].v;
       assert.deepEqual(sql.board, js.board, 'board, case ' + k);
@@ -71,7 +71,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     assert.equal((await create(A, ['Infinity', -5, 0], 'FrogKing')).error, 'shot', 'Infinity');
 
     // ---------- 4. a challenge: only metadata leaves the server ----------
-    const a1 = aim(0, 200, 215, 0.57, 1);
+    const a1 = aim(0, 260, 215, 0.57, 1);
     const c1 = await create(A, a1, 'FrogKing');
     assert.equal(c1.ok, true); const id = c1.match.id;
     assert.equal(c1.match.status, 'open'); assert.deepEqual(c1.match.my_shot, a1, 'the author sees their own shot');
@@ -84,7 +84,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     assert.equal((await accept(A, id, a1, 'FrogKing')).error, 'self');
 
     // ---------- 5. B accepts: round 1 is played at once ----------
-    const b1 = aim(1, 200, 215, 0.58, -1);
+    const b1 = aim(1, 260, 215, 0.58, -1);
     await idle();
     const acc = await accept(B, id, b1, 'Tadpole');
     assert.equal(acc.ok, true);
@@ -116,7 +116,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     assert.equal(pubC.rounds, undefined, 'outsiders see the scoreboard only');
     p = await pushes(); assert.equal(p.length, 2); assert.equal(p[1].to_user, B.user); assert.match(p[1].title, /your turn/);
 
-    const b2 = aim(1, 220, 200, 0.62, 2);
+    const b2 = aim(1, 280, 200, 0.62, 2);
     await idle();
     mb = (await shoot(B, id, 2, b2)).match;
     assert.equal(mb.round, 3); assert.equal(mb.rounds.length, 2);
@@ -128,7 +128,7 @@ test('Pond Curling: server physics = page physics, secret shots, rounds, walkove
     await match(A, id); await match(B, id);
     const before = (await pushes()).length;
     const db2 = await connect(); const call2 = caller(db2);
-    const a3 = aim(0, 200, 215, 0.55, 0), b3 = aim(1, 200, 215, 0.55, 0);
+    const a3 = aim(0, 260, 215, 0.55, 0), b3 = aim(1, 260, 215, 0.55, 0);
     const [x3, y3] = await Promise.all([
       call(A, 'select public.gry_curl_shoot($1, 3, $2, $3, $4) as v', [id, ...a3]),
       call2(B, 'select public.gry_curl_shoot($1, 3, $2, $3, $4) as v', [id, ...b3])]);
