@@ -1230,7 +1230,7 @@
       var mv = function (ev) {
         if (!moving) {
           if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 6) return;
-          moving = true; host.style.transform = 'none'; host.style.left = r.left + 'px';
+          moving = true; A.moved = true; host.style.transform = 'none'; host.style.left = r.left + 'px';
         }
         host.style.left = Math.min(Math.max(ev.clientX - sx, 60 - r.width), window.innerWidth - 60) + 'px';
         host.style.top = Math.min(Math.max(ev.clientY - sy, 0), window.innerHeight - 70) + 'px';
@@ -1241,10 +1241,25 @@
     apps[id] = A;
     build(A);
     focusApp(A);
+    fitApp(A); setTimeout(function () { fitApp(A); }, 600);   // again once the content (chat log, pictures) has loaded
     if (GOCHI) window.dispatchEvent(new CustomEvent('pondos:app-opened', { detail: { id: id, host: host } }));
     return A;
   }
-  function focusApp(A) { appZ += 1; A.host.style.zIndex = appZ; activeApp = A; }
+  // windows stay below the taskbar (z-index 9500 in meme.css): after very many clicks the stack is renumbered from 200
+  function focusApp(A) {
+    if (appZ > 8800) { appZ = 200; Object.keys(apps).map(function (k) { return apps[k]; }).sort(function (a, b) { return (+a.host.style.zIndex || 0) - (+b.host.style.zIndex || 0); }).forEach(function (w) { appZ += 1; w.host.style.zIndex = appZ; }); }
+    appZ += 1; A.host.style.zIndex = appZ; activeApp = A;
+  }
+  // laptop (owner, 7 Dec 2026): a tall window (LAN Party) ran down under the taskbar and hid its own bottom (the chat
+  // box). On opening it moves up so it ends above the taskbar; if it is still too tall it scrolls inside (meme.css).
+  function fitApp(A) {
+    var host = A.host;
+    if (window.innerWidth <= 760 || A.moved || !document.body.contains(host) || host.classList.contains('is-max') || host.classList.contains('app-full') || host.classList.contains('is-min')) return;
+    var tb = document.querySelector('.pondos header.top'), lim = window.innerHeight - (tb ? tb.offsetHeight : 40) - 6, r = host.getBoundingClientRect();
+    if (r.bottom <= lim) return;
+    var t = Math.max(4, Math.round(lim - r.height));
+    if (t < r.top) { host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px'); }
+  }
   // Arcade keys: letter keys are matched case-insensitively (Caps Lock used to break A/D and WASD),
   // and e.code is preferred so layout-shifted letters still map to the physical WASD cluster.
   function gameKeys(A, map) {

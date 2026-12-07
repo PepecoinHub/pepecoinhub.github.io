@@ -583,7 +583,9 @@ footer.foot a { color: #edf3e3; }
 .icons span { padding: 1px 3px; overflow-wrap: break-word; max-width: 100%; }
 
 /* ---------- taskbar ---------- */
-.pondos header.top { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 80; height: 46px; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--chrome); border: 0; border-top: 1px solid var(--chrome-hi); box-shadow: 0 -1px 0 var(--chrome-lo), 0 -6px 18px rgba(0, 0, 0, 0.18); }
+/* the taskbar stays above every window, as in Windows 98 (owner, 7 Dec 2026: the LAN Party window covered it on a laptop).
+   App windows stack from z-index 200 up (meme.js keeps them below 9000); full-screen layers (boot, shut down) stay above. */
+.pondos header.top { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 9500; height: 46px; padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--chrome); border: 0; border-top: 1px solid var(--chrome-hi); box-shadow: 0 -1px 0 var(--chrome-lo), 0 -6px 18px rgba(0, 0, 0, 0.18); }
 .pondos .bar { height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 6px; max-width: none; }
 .pondos .start { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 6px; background: var(--chrome); color: var(--ink); font: 800 0.95rem/1 var(--f-body); cursor: pointer; }
 .pondos .start img { width: 22px; height: 22px; border-radius: 50%; }
@@ -665,7 +667,7 @@ footer.foot a { color: #edf3e3; }
 @keyframes toastin { from { opacity: 0; transform: translateY(10px); } }
 
 /* ---------- boot ---------- */
-.boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: #000; color: #d9ecd9; transition: opacity 0.35s; }
+.boot { position: fixed; inset: 0; z-index: 99500; display: grid; place-items: center; padding: 16px; background: #000; color: #d9ecd9; transition: opacity 0.35s; }
 .boot.out { opacity: 0; pointer-events: none; }
 .boot-in { width: min(520px, 100%); display: grid; justify-items: center; gap: 12px; }
 .boot-coin { width: 180px; height: 180px; border-radius: 12px; }
@@ -775,7 +777,7 @@ footer.foot a { color: #edf3e3; }
 }
 
 /* ---------- desktop right-click menu ---------- */
-.ctx { position: fixed; z-index: 95; min-width: 210px; display: grid; padding: 3px; background: var(--chrome); color: var(--ink); border: 1px solid var(--chrome-dk); box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-lo), 3px 3px 0 rgba(0, 0, 0, 0.3); font-size: 0.86rem; }
+.ctx { position: fixed; z-index: 9600; min-width: 210px; display: grid; padding: 3px; background: var(--chrome); color: var(--ink); border: 1px solid var(--chrome-dk); box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-lo), 3px 3px 0 rgba(0, 0, 0, 0.3); font-size: 0.86rem; }
 .ctx button { padding: 5px 24px 5px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ctx button:hover, .ctx button:focus-visible { background: var(--sel); color: #fff; outline: none; }
 .ctx hr { margin: 3px 2px; border: 0; border-top: 1px solid var(--chrome-lo); border-bottom: 1px solid var(--chrome-hi); }
@@ -872,9 +874,9 @@ footer.foot a { color: #edf3e3; }
 .bin-tip { font: 400 12px/1.4 var(--f-chrome); color: var(--ink); min-height: 2.8em; }
 
 /* ---------- full-screen moments ---------- */
-.safe-off { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; background: #000; color: #f0a030; font: 700 clamp(1.2rem, 3.6vw, 2.2rem)/1.3 var(--f-pixel); text-align: center; padding: 20px; cursor: pointer; }
+.safe-off { position: fixed; inset: 0; z-index: 99600; display: grid; place-items: center; background: #000; color: #f0a030; font: 700 clamp(1.2rem, 3.6vw, 2.2rem)/1.3 var(--f-pixel); text-align: center; padding: 20px; cursor: pointer; }
 .safe-off small { display: block; margin-top: 18px; font: 400 1.05rem var(--f-term); color: #777; }
-.coin-rain { position: fixed; top: -80px; z-index: 125; width: 56px; height: 56px; pointer-events: none; animation: rain 2.6s linear forwards; }
+.coin-rain { position: fixed; top: -80px; z-index: 9700; width: 56px; height: 56px; pointer-events: none; animation: rain 2.6s linear forwards; }
 @keyframes rain { to { transform: translateY(110vh) rotate(540deg); } }
 /* desktop icons flow in columns, like a real desktop */
 @media (min-width: 1101px) {
@@ -1839,7 +1841,7 @@ footer.foot a { color: #edf3e3; }
 /* Resizable windows (mouse only): drag the bottom-right corner. A maximized or resized window lets its content
    fill it, instead of keeping the fixed-height boxes (newspaper, letters, chat log) from the small window. */
 @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  .app-win:not(.app-full):not(.is-max) { resize: both; overflow: auto; min-width: 300px; min-height: 160px; max-width: calc(100vw - 8px); max-height: calc(100vh - 48px); }
+  .app-win:not(.app-full):not(.is-max) { resize: both; overflow: auto; min-width: 300px; min-height: 160px; max-width: calc(100vw - 8px); max-height: calc(100vh - 56px); }
 }
 .app-win.is-sized > .win { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
 .app-win.is-sized .app-body { flex: 1; min-height: 0; overflow: auto; }
