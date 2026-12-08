@@ -7,6 +7,27 @@
   var BASE = root.getAttribute('data-base') || '../';          // the serious site
   var DATA = root.getAttribute('data-data') || BASE + 'data/'; // its data files
   var PAGE = document.body.getAttribute('data-page') || 'index';
+  // Hype guard (7 Dec 2026): docs/status.json lets the owner slow every server poll and show a banner
+  // with one commit, no code change. poll_factor 1 = normal, 3 = three times slower (max 10).
+  var POND = { factor: 1, banner: '' };
+  function slow(ms) { return Math.round(ms * POND.factor); }
+  function every(ms, fn) { (function loop() { setTimeout(function () { try { fn(); } catch (e) {} loop(); }, slow(ms)); })(); }
+  try {
+    fetch(BASE + 'status.json?m=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) {
+        if (!s) return;
+        var f = Number(s.poll_factor); POND.factor = f >= 1 ? Math.min(10, f) : 1;
+        POND.banner = String(s.banner || '').slice(0, 200);
+        if (!POND.banner) return;
+        var b = document.createElement('div');
+        b.className = 'pond-status'; b.setAttribute('role', 'status'); b.textContent = POND.banner;
+        b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99999;max-width:92vw;padding:6px 12px;' +
+          'background:#1f3322;color:#e8f3e4;border:2px solid #7fb069;font:13px/1.35 system-ui,sans-serif;box-shadow:2px 2px 0 #0008;cursor:pointer';
+        b.addEventListener('click', function () { b.remove(); });
+        document.body.appendChild(b);
+      }, function () {});
+  } catch (e) {}
   // Games in testing: hidden for everyone except a browser that opened /meme/?beta=pondwars once
   // (?beta=off hides them again). The game page itself is not linked anywhere and not indexed.
   var BETA = (function () {
@@ -1351,7 +1372,7 @@
           if (pmS) pmS.days.forEach(function (x, i) { if (String(x.day) === String(pmS.today)) dayEl.textContent = ' \u00b7 day ' + (i + 1) + ' of ' + pmS.days.length; });
           paintLive();
         }, function () {});
-        setInterval(function () { if (!document.hidden && drop) paintLive(); }, 30000);
+        every(30000, function () { if (!document.hidden && drop) paintLive(); });
       }, 0);
     } else {
       card = el('div', { class: 'today-pond', role: 'region', 'aria-label': 'Today in the pond' },
@@ -1542,7 +1563,7 @@
             }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
           }, function () {});
         };
-        loadChat(); setInterval(loadChat, 60000);
+        loadChat(); every(60000, function () { if (!document.hidden) loadChat(); });
       }, 0);
     })();
   })();
@@ -2288,7 +2309,7 @@
         (r.live > 1 ? ' <small>(' + r.live + ' raids open)</small>' : ''), 'mentioned', function () { pepSpotted(); }, 1);
     }, function () {});
   }
-  if (mainEl) { setTimeout(spottedPulse, 5000); setInterval(spottedPulse, 300000); document.addEventListener('visibilitychange', function () { if (!document.hidden) spottedPulse(); }); }
+  if (mainEl) { setTimeout(spottedPulse, 5000); every(300000, function () { if (!document.hidden) spottedPulse(); }); document.addEventListener('visibilitychange', function () { if (!document.hidden) spottedPulse(); }); }
   // a Pepecoin address: Base58Check (the last 4 bytes are the double SHA-256 of the rest), starts with P. Empty is fine.
   function pepAddrOk(a) {
     if (!a) return Promise.resolve(true);
@@ -7180,7 +7201,7 @@
           if (open.length) loadPolls(open);
           loadPinned();
         }
-        pollT = setTimeout(pollTick, 20000);
+        pollT = setTimeout(pollTick, slow(20000));
       };
       // voting and pinning work the same in the chat and in the pinned bar
       A.body.addEventListener('click', function (e) {
@@ -7310,8 +7331,20 @@
             if (rerun) { rerun = false; poll(); return; }
             // Keep the Realtime doorbell while minimized; only slow down fallback polling.
             // fallback polling only (no Realtime doorbell): 8 s while you watch, slower when quiet (Supabase logs, 2 Dec 2026)
-            timer = setTimeout(poll, live ? 60000 : document.hidden ? 60000 : isMinimized() ? 30000 : Date.now() - lastNew > 120000 ? 15000 : 8000);
+            // In the background (hidden tab or minimized window) ring the cheap doorbell instead: it asks only
+            // for the newest message id, and the full chat loads when that changes (8 Dec 2026).
+            if (!live && (document.hidden || isMinimized())) { timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000)); return; }
+            timer = setTimeout(poll, slow(live ? 60000 : Date.now() - lastNew > 120000 ? 15000 : 8000));
           });
+      };
+      var peek = function () {
+        clearTimeout(timer);
+        if (!alive) return;
+        if (busy || !(document.hidden || isMinimized())) { poll(); return; }
+        chatRpc('gry_lobby_last', {}).then(function (n) {
+          if (!alive) return;
+          if (Number(n) > last) poll(); else timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000));
+        }, function () { if (alive) poll(); });
       };
       // a burst of rings makes one call, spread over a second so not every open chat asks at the same moment
       var ring = function (id) {
@@ -7341,7 +7374,10 @@
       paintNote(); loadPepeEmotes().then(poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
-      A.stop = function () { alive = false; drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
+      // coming back to the tab: load the chat now instead of waiting for the next doorbell
+      var wake = function () { if (alive && !document.hidden) poll(); };
+      document.addEventListener('visibilitychange', wake);
+      A.stop = function () { alive = false; document.removeEventListener('visibilitychange', wake); drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
     }, 480);
     return A;
   }
@@ -7363,7 +7399,7 @@
         });
       }, function () {});
     }, 6000);
-    setInterval(function () { if (!document.hidden && !apps.lan) pingOnline(); }, 45000);
+    every(45000, function () { if (!document.hidden && !apps.lan) pingOnline(); });
     var trayEl2 = document.querySelector('.tray');
     if (trayEl2) {
       var tl = el('button', { type: 'button', class: 'tray-lan lan-badge', hidden: '', title: 'LAN Party chat' }, '<span class="lan-dot" aria-hidden="true"></span><span class="lan-n"></span><span class="sr"> online, open the chat</span>');
