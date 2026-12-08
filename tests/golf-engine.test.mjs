@@ -49,11 +49,11 @@ test('a real round replays to the same strokes; a made-up one is refused', () =>
   if (G.playHole(c.holes[0], short[0]) === null) assert.equal(G.playRound(day, short), null);
 });
 
-test('the pond day turns at 22:00 Warsaw time, like games.pond_day()', () => {
-  assert.equal(G.pondDay(Date.UTC(2026, 11, 7, 20, 59)), '2026-12-07');   // 21:59 in Warsaw (winter)
-  assert.equal(G.pondDay(Date.UTC(2026, 11, 7, 21, 0)), '2026-12-08');
-  assert.equal(G.pondDay(Date.UTC(2026, 6, 7, 19, 59)), '2026-07-07');    // 21:59 in Warsaw (summer)
-  assert.equal(G.pondDay(Date.UTC(2026, 6, 7, 20, 0)), '2026-07-08');
+test('the pond day turns at midnight Warsaw time, like games.pond_day()', () => {
+  assert.equal(G.pondDay(Date.UTC(2026, 11, 7, 22, 59)), '2026-12-07');   // 23:59 in Warsaw (winter)
+  assert.equal(G.pondDay(Date.UTC(2026, 11, 7, 23, 0)), '2026-12-08');
+  assert.equal(G.pondDay(Date.UTC(2026, 6, 7, 21, 59)), '2026-07-07');    // 23:59 in Warsaw (summer)
+  assert.equal(G.pondDay(Date.UTC(2026, 6, 7, 22, 0)), '2026-07-08');
 });
 
 test('the golf page keeps to its CSP: no inline style or script', () => {
