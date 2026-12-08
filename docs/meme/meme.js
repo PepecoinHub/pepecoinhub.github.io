@@ -7331,8 +7331,20 @@
             if (rerun) { rerun = false; poll(); return; }
             // Keep the Realtime doorbell while minimized; only slow down fallback polling.
             // fallback polling only (no Realtime doorbell): 8 s while you watch, slower when quiet (Supabase logs, 2 Dec 2026)
-            timer = setTimeout(poll, slow(live ? 60000 : document.hidden ? 60000 : isMinimized() ? 30000 : Date.now() - lastNew > 120000 ? 15000 : 8000));
+            // In the background (hidden tab or minimized window) ring the cheap doorbell instead: it asks only
+            // for the newest message id, and the full chat loads when that changes (8 Dec 2026).
+            if (!live && (document.hidden || isMinimized())) { timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000)); return; }
+            timer = setTimeout(poll, slow(live ? 60000 : Date.now() - lastNew > 120000 ? 15000 : 8000));
           });
+      };
+      var peek = function () {
+        clearTimeout(timer);
+        if (!alive) return;
+        if (busy || !(document.hidden || isMinimized())) { poll(); return; }
+        chatRpc('gry_lobby_last', {}).then(function (n) {
+          if (!alive) return;
+          if (Number(n) > last) poll(); else timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000));
+        }, function () { if (alive) poll(); });
       };
       // a burst of rings makes one call, spread over a second so not every open chat asks at the same moment
       var ring = function (id) {
@@ -7362,7 +7374,10 @@
       paintNote(); loadPepeEmotes().then(poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
-      A.stop = function () { alive = false; drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
+      // coming back to the tab: load the chat now instead of waiting for the next doorbell
+      var wake = function () { if (alive && !document.hidden) poll(); };
+      document.addEventListener('visibilitychange', wake);
+      A.stop = function () { alive = false; document.removeEventListener('visibilitychange', wake); drop.stop(); clearTimeout(timer); clearTimeout(pollT); clearTimeout(ringT); clearTimeout(whoT); stopBell(); if (hazeTips) { if (lanHaze === hazeTips) lanHaze = null; hazeTips.destroy(); } };
     }, 480);
     return A;
   }
