@@ -303,6 +303,13 @@ multi-recipient payments described above use Haze's native signer.
 
 ## Tests
 
+Run `node tests/haze-link-lifecycle-browser.cjs` with the Playwright installation
+used in CI. The test opens PondOS LAN Party with local fixture services. It checks
+server rejection before the wallet opens, challenge reuse after a decline,
+cancellation on close and teardown, and a successful link from a cold frame.
+The production client discards an unused challenge on expiry and clears it before
+submitting an ownership proof. Payment submission is separate from linking.
+
 ```sh
 npm ci --prefix games/supabase/functions/haze-wallet --ignore-scripts
 node --test tests/haze-core.test.mjs tests/discord-link.test.mjs tests/passport-awards.test.mjs tests/csp.test.mjs
