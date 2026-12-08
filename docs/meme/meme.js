@@ -7139,19 +7139,19 @@
         if (c.wp && c.wp.length) line.push('🔎 ' + nNames(c.wp));
         if (c.golf && c.golf.length) line.push('⛳ ' + nNames(c.golf));
         line.push('🐸 ' + fmt.int(c.new_frogs || 0) + ' new frogs');
-        var when = new Date(String(c.day) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        var when = new Date(String(c.day) + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
         var games = (c.curl_games || 0) + (c.pk_games || 0) + (c.wp_games || 0) + (c.golf_games || 0);
         nightBar.hidden = false;
-        nightBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + nightOpen + '"><span aria-hidden="true">🌙</span><b>Last night: ' + line.join(' · ') + '</b><i aria-hidden="true">' + (nightOpen ? '▴' : '▾') + '</i></button>' +
-          (nightOpen ? '<div class="lan-night-card"><p class="lan-night-t">🌙 MIDNIGHT IN THE POND · ' + esc(when) + '</p><ul>' +
+        nightBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + nightOpen + '"><span aria-hidden="true">🌙</span><b>Yesterday: ' + line.join(' · ') + '</b><i aria-hidden="true">' + (nightOpen ? '▴' : '▾') + '</i></button>' +
+          (nightOpen ? '<div class="lan-night-card"><p class="lan-night-t">🌙 MIDNIGHT IN THE POND</p><p class="lan-night-f">Yesterday’s recap · ' + esc(when) + '</p><ul>' +
             (c.week && c.week.nick ? '<li>🏆 <b>Pepe Guesser of the week:</b> ' + esc(c.week.nick) + '</li>' : '') +
             row('🥌', 'Curling Champ', c.curl, 'wins', c.curl_games ? fmt.int(c.curl_games) + ' matches played' : '') +
-            row('👑', 'Pond King of the day', c.pk, 'wins', c.pk_games ? fmt.int(c.pk_games) + ' duels' : '') +
+            row('👑', 'Pond King', c.pk, 'wins', c.pk_games ? fmt.int(c.pk_games) + ' duels' : '') +
             row('🔎', 'Best Pepe Guesser', c.wp, 'pts', c.wp_games ? fmt.int(c.wp_games) + ' players' : '') +
-            row('⛳', 'Pond Golf', c.golf, 'strokes', c.golf_games ? fmt.int(c.golf_games) + ' rounds' : '') +
+            row('⛳', 'Pond Golf, best round', c.golf, 'strokes', c.golf_games ? fmt.int(c.golf_games) + ' rounds' : '') +
             (c.drop ? '<li>🎁 <b>' + esc(c.drop.title || 'PEP Drop') + ':</b> ' + fmt.int(Math.round(+c.drop.pep || 0)) + ' PEP to ' + fmt.int(c.drop.frens || 0) + ' frens</li>' : '') +
-            '<li class="lan-night-pond">🐸 <b>The pond today:</b> ' + fmt.int(c.new_frogs || 0) + ' new frogs (' + fmt.int(c.new_discord || 0) + ' with Discord ✓) · ' + fmt.int(c.chatters || 0) + ' frens chatting · ' + fmt.int(c.messages || 0) + ' messages · ' + fmt.int(games) + ' games played</li>' +
-            '</ul><p class="lan-night-f">The statuses next to names are on until midnight tonight. Tap one to read it.</p></div>' : '');
+            '<li class="lan-night-pond">🐸 <b>The whole day:</b> ' + fmt.int(c.new_frogs || 0) + ' new frogs (' + fmt.int(c.new_discord || 0) + ' with Discord ✓) · ' + fmt.int(c.chatters || 0) + ' frens chatting · ' + fmt.int(c.messages || 0) + ' messages · ' + fmt.int(games) + ' games played</li>' +
+            '</ul><p class="lan-night-f">Yesterday’s winners wear a status next to their name until midnight tonight. Tap one to read it.</p></div>' : '');
         syncTops();
       };
       nightBar.addEventListener('click', function (e) { if (!e.target.closest('.lan-pin-h')) return; nightOpen = !nightOpen; paintNight(); });
