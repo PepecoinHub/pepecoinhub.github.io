@@ -200,9 +200,9 @@
     for (var i = 0; i < 3; i++) { var r = playHole(c.holes[i], round[i]); if (!r) return null; out.push(r.strokes); }
     return out;
   }
-  // the pond day: it starts at 22:00 Warsaw time (Midnight in the Pond), like games.pond_day() in the database
+  // the pond day: it starts at midnight Warsaw time (Midnight in the Pond), like games.pond_day() in the database
   function pondDay(at) {
-    var d = new Date((at || Date.now()) + 2 * 3600000), p = {};
+    var d = new Date(at || Date.now()), p = {};
     new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
     return p.year + '-' + p.month + '-' + p.day;
   }

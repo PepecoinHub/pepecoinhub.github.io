@@ -7151,7 +7151,7 @@
             row('⛳', 'Pond Golf', c.golf, 'strokes', c.golf_games ? fmt.int(c.golf_games) + ' rounds' : '') +
             (c.drop ? '<li>🎁 <b>' + esc(c.drop.title || 'PEP Drop') + ':</b> ' + fmt.int(Math.round(+c.drop.pep || 0)) + ' PEP to ' + fmt.int(c.drop.frens || 0) + ' frens</li>' : '') +
             '<li class="lan-night-pond">🐸 <b>The pond today:</b> ' + fmt.int(c.new_frogs || 0) + ' new frogs (' + fmt.int(c.new_discord || 0) + ' with Discord ✓) · ' + fmt.int(c.chatters || 0) + ' frens chatting · ' + fmt.int(c.messages || 0) + ' messages · ' + fmt.int(games) + ' games played</li>' +
-            '</ul><p class="lan-night-f">The statuses next to names are on until 22:00 tomorrow. Tap one to read it.</p></div>' : '');
+            '</ul><p class="lan-night-f">The statuses next to names are on until midnight tonight. Tap one to read it.</p></div>' : '');
         syncTops();
       };
       nightBar.addEventListener('click', function (e) { if (!e.target.closest('.lan-pin-h')) return; nightOpen = !nightOpen; paintNight(); });

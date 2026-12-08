@@ -1,9 +1,9 @@
 -- Midnight in the Pond, statuses next to names, and Pond Golf (owner, 2026-12-07).
 --
--- A "pond day" runs from 22:00 to 22:00, Warsaw time. At 22:00 the pond day that just ended gets one results card:
+-- A "pond day" runs from midnight to midnight, Warsaw time (until 2026-12-08 it ran 22:00 to 22:00). At midnight the pond day that just ended gets one results card:
 -- who won the most Curling, the Pond King of the day, the best Pepe Guesser, the best Pond Golf round, the Pepe
 -- Guesser champion of the week, the Pepmas Drop, and how many new frogs came. Winners wear a status next to their
--- name for 24 hours (the weekly champion all week). Nothing runs on a timer: the first request after 22:00 makes
+-- name for 24 hours (the weekly champion all week). Nothing runs on a timer: the first request after midnight makes
 -- the card, exactly once.
 --
 -- Pond Golf: 3 new holes every pond day, made from the date by docs/games/js/golf-engine.js. The Edge Function
@@ -15,10 +15,10 @@
 -- ---------------------------------------------------------------------------------------------------------------
 -- the pond day
 create or replace function games.pond_day(ts timestamptz default now()) returns date
-language sql stable set search_path = '' as $$ select ((ts at time zone 'Europe/Warsaw') + interval '2 hours')::date $$;
--- when a pond day starts (22:00 Warsaw the evening before)
+language sql stable set search_path = '' as $$ select (ts at time zone 'Europe/Warsaw')::date $$;
+-- when a pond day starts (midnight Warsaw)
 create or replace function games.pond_day_start(d date) returns timestamptz
-language sql stable set search_path = '' as $$ select ((d - 1) + time '22:00') at time zone 'Europe/Warsaw' $$;
+language sql stable set search_path = '' as $$ select (d + time '00:00') at time zone 'Europe/Warsaw' $$;
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Pond Golf
@@ -101,7 +101,7 @@ grant execute on function public.gry_golf_round(uuid) to anon, authenticated;
 -- ---------------------------------------------------------------------------------------------------------------
 -- Midnight in the Pond
 create table if not exists games.pond_nights (
-  day date primary key,          -- the pond day that ended at 22:00
+  day date primary key,          -- the pond day that ended at midnight
   made_at timestamptz not null default now(),
   card jsonb not null
 );
@@ -117,7 +117,7 @@ create table if not exists games.pond_status (
 alter table games.pond_nights enable row level security;
 alter table games.pond_status enable row level security;
 
--- makes the card of the pond day that just ended, once (the first request after 22:00 does it)
+-- makes the card of the pond day that just ended, once (the first request after midnight does it)
 create or replace function games.pond_night_make() returns void
 language plpgsql security definer set search_path = '' as $$
 declare dd date := games.pond_day() - 1; w0 timestamptz; w1 timestamptz; till timestamptz; c jsonb := '{}'::jsonb; x record; wk record;
@@ -179,9 +179,9 @@ begin
     c := c || jsonb_build_object('week', jsonb_build_object('nick', coalesce((select nick from games.profiles where user_id = wk.winner_id), wk.winner_nick)));
   end if;
 
-  -- 🎁 the last PEP Drop that closed in this pond day
+  -- 🎁 the last PEP Drop that closed in this pond day (Pepmas drops close exactly at midnight, so the end counts)
   select g.pool_pep, (select count(*) from games.gdrop_entries e where e.drop_id = g.id) n, g.title into x
-    from games.gdrops g where g.closes_at >= w0 and g.closes_at < w1 order by g.closes_at desc limit 1;
+    from games.gdrops g where g.closes_at > w0 and g.closes_at <= w1 order by g.closes_at desc limit 1;
   if found then c := c || jsonb_build_object('drop', jsonb_build_object('pep', x.pool_pep, 'frens', x.n, 'title', x.title)); end if;
 
   -- 🐸 the pond today (counts only; writing in the chat wins no status)

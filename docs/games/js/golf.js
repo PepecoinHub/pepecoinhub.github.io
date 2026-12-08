@@ -1,4 +1,4 @@
-// POND GOLF (owner, 2026-12-07): 3 new holes every pond day (from 22:00 Warsaw time), the same for everyone.
+// POND GOLF (owner, 2026-12-07): 3 new holes every pond day (from midnight Warsaw time), the same for everyone.
 // The first round of the day is ranked, practice is unlimited. A round is checked on the server (Edge Function
 // golf-round replays every shot with golf-engine.js) and then it can be posted to LAN Party as a challenge.
 // ?r=<round id> plays the same holes against that round: its ball shows as a ghost after each hole.
