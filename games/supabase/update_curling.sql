@@ -351,6 +351,8 @@ begin
 end $$;
 
 -- open challenges nobody took close; a round whose clock ran out ends the match (walkover, or called off)
+-- NOTE: games.curl_expire and public.gry_curl_my are replaced by update_curling_cleanup.sql (9 Dec 2026):
+-- if you ever run this file again, run that one right after it.
 create or replace function games.curl_expire() returns void language plpgsql security definer set search_path = '' as $$
 declare m games.curl_matches; a boolean; b boolean;
 begin
@@ -505,7 +507,7 @@ begin
   return true;
 end $$;
 
--- your matches: your turn first, then waiting, then finished (newest first, max 30); plus your record
+-- your matches (newer version in update_curling_cleanup.sql: running + last 30 played)
 create or replace function public.gry_curl_my()
 returns jsonb language plpgsql security definer set search_path = '' set extra_float_digits = 3 as $$
 declare u uuid := auth.uid();

@@ -408,8 +408,10 @@
       say(m.outcome === 'win' ? 'The crowd on the docks goes wild.' : m.outcome === 'lose' ? other + ' read the ice better this time.' : 'Nobody blinked. The pond stays divided.');
       if (m.outcome === 'win') cheer = 1;
       status('Match over.');
-      var acts = [{ label: 'Rematch', cls: 'go', go: function () { startCreate({ id: m.id, nick: other }); } },
-        { label: 'Replay the match', go: function () { replayAll(m); } }];
+      // replays are kept 7 days after the match (games.curl_cleanup); an older match shows the final board only
+      var acts = [{ label: 'Rematch', cls: 'go', go: function () { startCreate({ id: m.id, nick: other }); } }];
+      if ((m.rounds || []).length) acts.push({ label: 'Replay the match', go: function () { replayAll(m); } });
+      else status('Match over. Replays are kept for 7 days.');
       var pass = G.side === 0 ? m.opponent_passport : m.creator_passport;
       if (pass) acts.push({ label: other + '’s Passport', go: function () { N.open('passport', pass); } });
       var brag = m.outcome === 'win' ? 'I just beat ' + other + ' ' + mine + ':' + theirs + ' at POND CURLING, down in the Pepecoin arcade. Who is next? 🐸🥌'
