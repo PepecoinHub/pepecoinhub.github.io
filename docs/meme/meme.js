@@ -2380,7 +2380,9 @@
     var raid = false;
     document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { if (!b.hidden && b.classList.contains('sp-raid-badge')) raid = true; });
     if (raid) return;
-    var n = helpVotesLeft();
+    // only for frens who have opened Help the Pond at least once: a new guest gets no number on the icon (owner, 9 Dec 2026)
+    var known = false; try { known = !!localStorage.getItem('hp-v1'); } catch (e) {}
+    var n = known ? helpVotesLeft() : 0;
     pondBadge('spotted', n || 0);
     document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { b.title = n + (n === 1 ? ' daily vote' : ' daily votes') + ' left today'; });
   }
