@@ -2292,15 +2292,17 @@
   function spottedSeen(id) {
     var seen = 0; try { seen = +localStorage.getItem('sp-seen') || 0; } catch (e) {}
     if (id > seen) try { localStorage.setItem('sp-seen', String(id)); } catch (e) {}
-    pondBadge('spotted', 0);
+    document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { b.classList.remove('sp-raid-badge'); });
+    helpBadge();
   }
   var spNoted = 0;
   function spottedPulse() {
     if (document.hidden || apps.spotted) return;
     rpc('gry_spotted_latest', {}).then(function (r) {
-      var id = r && +r.id; if (!id || apps.spotted) return;
+      spLive = (r && +r.live) || 0;
+      var id = r && +r.id; if (!id || apps.spotted) { if (!apps.spotted) helpBadge(); return; }
       var seen = 0; try { seen = +localStorage.getItem('sp-seen') || 0; } catch (e) {}
-      if (id <= seen) return;
+      if (id <= seen) { helpBadge(); return; }
       pondBadge('spotted', 'RAID');
       document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { b.classList.add('sp-raid-badge'); b.title = 'New raid in PEP Spotted'; });
       if (spNoted === id) return; spNoted = id;
@@ -2328,22 +2330,93 @@
       var v = new Uint8Array(h2); return v[0] === sum[0] && v[1] === sum[1] && v[2] === sum[2] && v[3] === sum[3];
     }, function () { return true; });
   }
+  // HELP THE POND (owner, 9 Dec 2026): PEP Spotted is the "what can I do for PEP today" window. Raids as before,
+  // DAILY VOTES on four coin sites and a one-time STARTER PACK. A vote on another site cannot be checked from here,
+  // so "I voted" is a tick and earns nothing (no PEP, no points). Ticks live in this browser (hp-v1, per UTC day);
+  // signed-in frens also tell the server (update_help_the_pond.sql) for the streak and the pond's numbers of the day.
+  var HELP_VOTES = [
+    { id: 'blockspot', name: 'Blockspot', url: 'https://blockspot.io/coin/pepecoin/#vote', login: 'no login', how: 'Click <b>Bullish</b> under the price. The 5 most bullish coins of the week get a spot on their homepage.' },
+    { id: 'cmc', name: 'CoinMarketCap', url: 'https://coinmarketcap.com/currencies/pepecoin-org/', login: 'no login needed?', how: 'Top right, card <b>Social Insights</b> → green <b>Bullish</b> next to “24h Sentiment”. On a phone, scroll down a bit.' },
+    { id: 'coingecko', name: 'CoinGecko', url: 'https://www.coingecko.com/en/coins/pepecoin-network', login: 'login: Google / email', how: 'Under the price chart: “How do you feel about PEP today?” → 🚀' },
+    { id: 'capitoday', name: 'Capitoday', url: 'https://capitoday.com/meme/pepecoin-network?tab=votes', login: 'login: Google', how: 'Opens on the Votes tab: press <b>VOTE</b> at the top.' }
+  ];
+  var HELP_STARTER = [
+    { id: 'cg-star', label: 'Add PEP to your CoinGecko watchlist (the ☆ star)', url: 'https://www.coingecko.com/en/coins/pepecoin-network' },
+    { id: 'cmc-star', label: 'Add PEP to your CoinMarketCap watchlist', url: 'https://coinmarketcap.com/currencies/pepecoin-org/' },
+    // the official @PepecoinNetwork is suspended for now: PepecoinHub until it is back (owner, 9 Dec 2026)
+    { id: 'x', label: 'Follow PepecoinHub on X', url: 'https://x.com/PepecoinHub' },
+    { id: 'reddit', label: 'Join r/pepecoin', url: 'https://www.reddit.com/r/pepecoin/' },
+    { id: 'discord', label: 'Join the Pepecoin Discord', url: 'https://discord.gg/pepecoin' }
+  ];
+  function utcDay(t) { return new Date(t == null ? Date.now() : t).toISOString().slice(0, 10); }
+  function helpGet() {
+    var s = null; try { s = JSON.parse(localStorage.getItem('hp-v1') || 'null'); } catch (e) {}
+    if (!s || typeof s !== 'object') s = {};
+    if (s.day !== utcDay()) { s.day = utcDay(); s.opened = {}; s.done = {}; }
+    s.opened = s.opened || {}; s.done = s.done || {}; s.starter = s.starter || {}; s.streak = s.streak || { last: '', n: 0 };
+    return s;
+  }
+  function helpPut(s) { try { localStorage.setItem('hp-v1', JSON.stringify(s)); } catch (e) {} }
+  // a UTC day with a vote or a raid keeps the streak going (this browser; the server counts its own for signed-in frens)
+  function helpStreakTick(s) {
+    var today = utcDay();
+    if (s.streak.last === today) return;
+    s.streak = { last: today, n: s.streak.last === utcDay(Date.now() - 864e5) ? s.streak.n + 1 : 1 };
+  }
+  function helpLocalStreak(s) { return s.streak.last === utcDay() || s.streak.last === utcDay(Date.now() - 864e5) ? s.streak.n : 0; }
+  function helpVotesLeft() {
+    var s = helpGet(), mine = helpServer && helpServer.day === s.day ? helpServer.mine || [] : [];
+    return HELP_VOTES.filter(function (v) { return !s.done[v.id] && mine.indexOf(v.id) < 0; }).length;
+  }
+  function helpUntilReset() {
+    var d = new Date(), m = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - d.getTime();
+    var h = Math.floor(m / 36e5), mi = Math.max(1, Math.round((m % 36e5) / 6e4)); if (mi === 60) { h++; mi = 0; }
+    return (h ? h + ' h ' : '') + mi + ' min';
+  }
+  var helpServer = null;   // the last gry_help_state answer
+  var spLive = 0;          // raids open right now (gry_spotted_latest)
+  // the PEP Spotted icon: RAID while a new raid waits unseen, otherwise how many daily votes are left today
+  function helpBadge() {
+    var raid = false;
+    document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { if (!b.hidden && b.classList.contains('sp-raid-badge')) raid = true; });
+    if (raid) return;
+    // only for frens who have opened Help the Pond at least once: a new guest gets no number on the icon (owner, 9 Dec 2026)
+    var known = false; try { known = !!localStorage.getItem('hp-v1'); } catch (e) {}
+    var n = known ? helpVotesLeft() : 0;
+    pondBadge('spotted', n || 0);
+    document.querySelectorAll('.icons a[href="#spotted"] .pond-new').forEach(function (b) { b.title = n + (n === 1 ? ' daily vote' : ' daily votes') + ' left today'; });
+  }
+  function helpLoad(then) {
+    chatRpc('gry_help_state', {}).then(function (d) { if (d && d.day) { helpServer = d; if (then) then(); } }, function () { /* before update_help_the_pond.sql: browser only */ });
+  }
   function pepSpotted() {
     return openApp('spotted', 'PEP SPOTTED.EXE', 'mentioned', function (A) {
-      A.body.classList.add('sp-body');
-      A.body.innerHTML = '<div class="sp-head"><img src="' + ico('mentioned') + '" alt="" width="64" height="64"><div><b>Spotted PEP in the wild?</b>' +
-        '<p>Pin the link: a post on X, a Reddit thread, a video, an article. Frens tip the best finds 💚</p>' +
-        '<p class="sp-how"><b>Raid it:</b> open the link, like it, reply with something <i>of your own</i> (copy-paste replies look like bots), then press <b>I raided ✅</b>.</p></div></div>' +
-        '<form class="sp-form" hidden><input class="ac-in sp-url" type="text" inputmode="url" maxlength="400" placeholder="https://x.com/…/status/…" aria-label="Link to the post or article" autocomplete="off" autocapitalize="off" spellcheck="false">' +
-        '<input class="ac-in sp-note" type="text" maxlength="140" placeholder="What is in it? (optional)" aria-label="A short note (optional)" autocomplete="off">' +
-        '<button type="submit" class="app-btn go sp-pin">📌 Pin it</button>' +
-        '<input class="ac-in sp-addr" type="text" maxlength="40" placeholder="Your PEP address for tips (optional)" aria-label="Your PEP address for tips (optional)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
-        '<p class="sp-review" hidden>Guest finds go live after a quick check by the Editor. Then the 24-hour raid starts. Log on with Discord to skip the queue and get Haze tips.</p></form>' +
-        '<div class="sp-gate app-row" hidden><span class="grow">Log on (Discord or guest) to pin a find. Everyone can read the links.</span><button type="button" class="app-btn go sp-logon">Log on</button></div>' +
-        '<div class="sp-queue" hidden></div>' +
+      A.body.classList.add('sp-body', 'hp-body');
+      var openG = {}; try { openG = JSON.parse(localStorage.getItem('hp-groups') || '{}') || {}; } catch (e) {}
+      var grp = function (id, title, inner, def) {
+        var on = openG[id] == null ? def : !!openG[id];
+        return '<section class="hp-grp" data-g="' + id + '"><button type="button" class="hp-gh" aria-expanded="' + on + '"><span class="hp-chev" aria-hidden="true"></span>' +
+          '<span class="hp-gt">' + title + '</span><span class="hp-gs"></span></button><div class="hp-gb"' + (on ? '' : ' hidden') + '>' + inner + '</div></section>';
+      };
+      A.body.innerHTML = '<div class="sp-head hp-head"><img src="' + ico('mentioned') + '" alt="" width="64" height="64"><div><b>Help the Pond today</b>' +
+        '<p>Raids, daily votes and a few one-time clicks. About 3 minutes.</p></div>' +
+        '<div class="hp-prog"><p><b class="hp-done"></b><span class="hp-streak"></span></p><div class="hp-bar" role="progressbar" aria-label="Done today" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div>' +
         '<p class="sp-msg" role="status" aria-live="polite"></p>' +
-        '<ol class="sp-list" aria-label="PEP sightings, newest first"><li class="sp-empty">Looking for PEP sightings…</li></ol>' +
-        '<div class="sp-foot"><span class="sp-count"></span><span class="sp-haze"></span></div>' +
+        grp('raids', 'RAIDS',
+          '<p class="sp-how"><b>Raid it:</b> open the link, like it, reply with something <i>of your own</i> (copy-paste replies look like bots), then press <b>I raided ✅</b>.</p>' +
+          '<ol class="sp-list" aria-label="PEP sightings, newest first"><li class="sp-empty">Looking for PEP sightings…</li></ol>' +
+          '<div class="sp-queue" hidden></div>' +
+          '<p class="hp-sub"><b>Spotted PEP in the wild?</b> Pin the link: a post on X, a Reddit thread, a video, an article. Frens tip the best finds 💚</p>' +
+          '<form class="sp-form" hidden><input class="ac-in sp-url" type="text" inputmode="url" maxlength="400" placeholder="https://x.com/…/status/…" aria-label="Link to the post or article" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<input class="ac-in sp-note" type="text" maxlength="140" placeholder="What is in it? (optional)" aria-label="A short note (optional)" autocomplete="off">' +
+          '<button type="submit" class="app-btn go sp-pin">📌 Pin it</button>' +
+          '<input class="ac-in sp-addr" type="text" maxlength="40" placeholder="Your PEP address for tips (optional)" aria-label="Your PEP address for tips (optional)" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>' +
+          '<p class="sp-review" hidden>Guest finds go live after a quick check by the Editor. Then the 24-hour raid starts. Log on with Discord to skip the queue and get Haze tips.</p></form>' +
+          '<div class="sp-gate app-row" hidden><span class="grow">Log on (Discord or guest) to pin a find. Everyone can read the links.</span><button type="button" class="app-btn go sp-logon">Log on</button></div>' +
+          '<div class="sp-foot"><span class="sp-count"></span><span class="sp-haze"></span></div>', true) +
+        grp('votes', 'DAILY VOTES', '<ol class="hp-list hp-votes" aria-label="Daily votes"></ol>', true) +
+        grp('starter', 'STARTER PACK <small>once, then it goes away</small>', '<ol class="hp-list hp-starter" aria-label="One-time clicks"></ol>', window.innerWidth <= 760) +
+        '<div class="hp-foot"><span class="hp-pond"></span><button type="button" class="app-btn hp-pin">📌 Pin a find</button></div>' +
         '<p class="sp-fine">Links come from frens, not from the editor. Never connect your wallet or type a seed phrase because a link asks you to.</p>';
       var $ = function (q) { return A.body.querySelector(q); };
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
@@ -2456,6 +2529,63 @@
           wait.forEach(function (x) { ql.appendChild(item(x, d.mod)); });
           q.appendChild(h); q.appendChild(ql);
         }
+        helpPaint();
+      }
+      // the votes, the starter pack, today's progress and the streak (repainted after every tick and every load)
+      function helpPaint() {
+        if (!alive) return;
+        var s = helpGet(), srv = helpServer && helpServer.day === s.day ? helpServer : null;
+        if (srv) (srv.mine || []).forEach(function (id) { s.done[id] = 1; });
+        helpPut(s);
+        var vl = $('.hp-votes'), vDone = 0; vl.textContent = '';
+        HELP_VOTES.forEach(function (v) {
+          var done = !!s.done[v.id]; if (done) vDone++;
+          var li = el('li', { class: 'hp-row' + (done ? ' is-done' : '') });
+          li.innerHTML = '<div class="hp-name"><b>' + esc(v.name) + '</b> <span class="hp-tag">' + esc(v.login) + '</span></div>' + (done ? '' : '<p class="hp-how">' + v.how + '</p>');
+          var acts = el('div', { class: 'hp-acts' });
+          if (done) { var ok = act('✓ Voted', 'sp-raid is-done', function () {}, 'Thanks, fren! Again tomorrow.'); ok.disabled = true; acts.appendChild(ok); }
+          else {
+            var a = el('a', { class: 'app-btn hp-open', href: v.url, target: '_blank', rel: 'noopener noreferrer' }); a.textContent = 'Open ↗';
+            var vb = act('I voted', 'hp-voted', function () { vote(v); }, s.opened[v.id] ? 'Press after you voted' : 'Open the page first');
+            vb.disabled = !s.opened[v.id];
+            a.addEventListener('click', function () { var t = helpGet(); t.opened[v.id] = Date.now(); helpPut(t); vb.disabled = false; vb.title = 'Press after you voted'; });
+            acts.appendChild(a); acts.appendChild(vb);
+          }
+          li.appendChild(acts); vl.appendChild(li);
+        });
+        $('[data-g="votes"] .hp-gs').textContent = vDone + ' / ' + HELP_VOTES.length + ' · new votes in ' + helpUntilReset() + ' (UTC)';
+        var sl = $('.hp-starter'), sDone = 0; sl.textContent = '';
+        HELP_STARTER.forEach(function (x) {
+          var done = !!s.starter[x.id]; if (done) sDone++;
+          var li = el('li', { class: 'hp-srow' + (done ? ' is-done' : '') });
+          var t = el(done ? 's' : 'span', { class: 'hp-st' }); t.textContent = x.label; li.appendChild(t);
+          if (!done) {
+            var a = el('a', { class: 'app-btn hp-open', href: x.url, target: '_blank', rel: 'noopener noreferrer' }); a.textContent = 'Open ↗';
+            var d = act('Done ✓', 'hp-sdone', function () { var u = helpGet(); u.starter[x.id] = 1; helpPut(u); msg.textContent = 'Nice one, fren. 🐸'; helpPaint(); });
+            d.hidden = true; a.addEventListener('click', function () { d.hidden = false; });
+            li.appendChild(a); li.appendChild(d);
+          }
+          sl.appendChild(li);
+        });
+        var sg = $('[data-g="starter"]'); sg.hidden = sDone === HELP_STARTER.length;
+        sg.querySelector('.hp-gs').textContent = sDone + ' / ' + HELP_STARTER.length;
+        // today: the open raids that are not mine, and the four votes
+        var raids = ((last && last.items) || []).filter(function (x) { return x.raid_until && Date.parse(x.raid_until) > Date.now() && !x.mine && x.status !== 'pending'; });
+        var rDone = raids.filter(function (x) { return x.raided; }).length;
+        $('[data-g="raids"] .hp-gs').innerHTML = raids.length ? '<span class="hp-live">' + raids.length + ' LIVE</span> ' + rDone + ' / ' + raids.length : '';
+        var total = raids.length + HELP_VOTES.length, done = rDone + vDone, pct = Math.round(done / total * 100);
+        $('.hp-done').textContent = 'Today ' + done + ' / ' + total;
+        var bar = $('.hp-bar'); bar.setAttribute('aria-valuenow', pct); bar.firstChild.style.width = pct + '%';
+        var st = srv ? +srv.streak : helpLocalStreak(s);
+        $('.hp-streak').textContent = st ? '🔥 Streak: ' + st + (st === 1 ? ' day' : ' days') : '';
+        $('.hp-pond').innerHTML = srv && srv.pond ? '<b>The Pond today:</b> ' + fmt.int(+srv.pond.votes || 0) + (+srv.pond.votes === 1 ? ' vote' : ' votes') + ' · ' + fmt.int(+srv.pond.raids || 0) + (+srv.pond.raids === 1 ? ' raid' : ' raids') : '';
+        helpBadge();
+      }
+      function vote(v) {
+        var s = helpGet(); s.done[v.id] = 1; helpStreakTick(s); helpPut(s);
+        msg.textContent = 'Thanks, fren! ' + v.name + ' is ticked for today. 🐸';
+        helpPaint();
+        if (anySession()) chatRpc('gry_help_vote', { p_target: v.id }).then(function (d) { if (d && d.day) { helpServer = d; helpPaint(); } }, function () {});
       }
       function review(x, ok) {
         if (busy) return; busy = true;
@@ -2463,6 +2593,7 @@
           function (e) { msg.textContent = e.message || 'That did not work.'; }).then(function () { busy = false; });
       }
       function load() {
+        helpLoad(helpPaint);
         return chatRpc('gry_spotted_list', { p_limit: 30 }).then(function (d) { if (alive && d) paint(d); }, function (e) {
           if (!alive) return;
           list.innerHTML = '<li class="sp-empty">' + esc(/function|not find|404/i.test(e.message || '') ? 'PEP Spotted opens soon. Check back in a bit.' : 'The pond did not answer. Try again in a minute.') + '</li>';
@@ -2473,7 +2604,8 @@
         if (!anySession()) { msg.textContent = 'Log on first (Discord or guest), then press I raided ✅ again.'; logOn(); return; }
         b.disabled = true;
         chatRpc('gry_spotted_raid', { p_id: x.id }).then(function (r) {
-          x.raided = true; x.raids = (r && r.raids) || (x.raids || 0) + 1; msg.textContent = 'Raid logged. Thanks, fren! ⚔️'; if (last) paint(last);
+          x.raided = true; x.raids = (r && r.raids) || (x.raids || 0) + 1; msg.textContent = 'Raid logged. Thanks, fren! ⚔️';
+          var hs = helpGet(); helpStreakTick(hs); helpPut(hs); if (last) paint(last); helpLoad(helpPaint);
         }, function (e) { b.disabled = false; msg.textContent = e.message || 'That did not work. Try again.'; });
       }
       function hide(x) {
@@ -2505,12 +2637,26 @@
           .then(function () { busy = false; $('.sp-pin').disabled = false; });
       });
       $('.sp-logon').addEventListener('click', function () { logOn(); });
+      A.body.querySelectorAll('.hp-gh').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var on = b.getAttribute('aria-expanded') !== 'true', g = b.parentNode.getAttribute('data-g');
+          b.setAttribute('aria-expanded', String(on)); b.nextElementSibling.hidden = !on;
+          openG[g] = on; try { localStorage.setItem('hp-groups', JSON.stringify(openG)); } catch (e) {}
+        });
+      });
+      $('.hp-pin').addEventListener('click', function () {
+        var g = $('[data-g="raids"] .hp-gh'); if (g.getAttribute('aria-expanded') !== 'true') g.click();
+        var target = !form.hidden ? $('.sp-url') : gate;
+        if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+        if (target === gate) $('.sp-logon').focus(); else target.focus();
+      });
+      helpPaint();
       var vis = function () { if (!document.hidden && alive) load(); };
       document.addEventListener('visibilitychange', vis);
       var timer = setInterval(vis, 90000);
       A.stop = function () { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (tips) tips.destroy(); };
       load();
-    }, 560);
+    }, 640);
   }
   // POND BULLETIN (games/bulletin.html): open challenges and pond news, public metadata only
   function bulletinApp() {
@@ -6503,12 +6649,18 @@
           '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
         if (d.mine) {
           h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
+          var hl = helpVotesLeft();
+          h += '<button type="button" class="drop-help"><img src="' + ico('mentioned') + '" alt="" width="34" height="21"><span><b>Got 30 sec? Help the Pond</b><small>' +
+            (spLive || hl ? (spLive ? spLive + (spLive === 1 ? ' raid live · ' : ' raids live · ') : '') + hl + (hl === 1 ? ' vote' : ' votes') + ' left today' : 'All done today ✓ Thanks, fren!') +
+            '</small></span><span class="app-btn">Open</span></button>';
           var told = myCurl && curlTold().indexOf(myCurl) >= 0;
           h += '<div class="drop-duel"><p class="drop-line"><b>While you wait, challenge a fren</b></p><div class="drop-duel-row">' +
             (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
               : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
-            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button></div>' +
-            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne.') + '</p></div>';
+            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button>' +
+            '<button type="button" class="app-btn drop-golf">⛳ Play today\u2019s Pond Golf</button></div>' +
+            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne. Golf: post your score and dare the pond to beat it.') + '</p></div>';
         }
         else if (st.is_host) h += '<p class="drop-line">You are the host: you pay this one.</p>';
         else h += '<form class="app-row drop-form"><input class="ac-in drop-addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your PEP address" placeholder="Your PEP address (P…)"><button type="submit" class="app-btn">' + (st.signed_in ? 'Join' : 'Join as guest') + '</button></form>';
@@ -6547,8 +6699,10 @@
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, no); else no(); } catch (err) { no(); }
       });
       var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
+      var bhp = box.querySelector('.drop-help'); if (bhp) bhp.addEventListener('click', function () { pepSpotted(); });
       var bo = box.querySelector('.drop-curl-open'); if (bo) bo.addEventListener('click', function () { curlingApp(myCurl); });
       var bk = box.querySelector('.drop-king'); if (bk) bk.addEventListener('click', function () { pondKingApp(); });
+      var bg = box.querySelector('.drop-golf'); if (bg) bg.addEventListener('click', function () { golfApp(); });
       var bt = box.querySelector('.drop-tell'); if (bt) bt.addEventListener('click', function () {
         var id = myCurl; if (!id) return; bt.disabled = true;
         var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}

@@ -3141,6 +3141,82 @@ footer.foot a { color: #edf3e3; }
 .sp-item > .sp-tip { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 0; }
 .sp-item > .sp-tip .haze-chat-receipt, .sp-item > .sp-tip .haze-pending-tip { align-self: stretch; margin: 0; box-sizing: border-box; max-width: 100%; }
 
+/* HELP THE POND (owner, 9 Dec 2026): PEP Spotted = raids + daily votes + starter pack, each a folding group */
+.hp-head { grid-template-columns: 64px minmax(0, 1fr) 210px; }
+.hp-prog p { margin: 0 0 4px; display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--ink); }
+.hp-streak { color: #a86b00; font-weight: 700; }
+.hp-bar { height: 16px; padding: 3px; box-sizing: border-box; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk), inset -1px -1px 0 var(--chrome-hi); }
+.hp-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #2e8a3a 0 8px, transparent 8px 10px); transition: width .3s; }
+.hp-grp { display: grid; gap: 6px; }
+.hp-grp[hidden] { display: none; }
+.hp-gh { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; background: var(--chrome); color: var(--ink); font: 700 12px/1.2 var(--f-chrome); letter-spacing: .04em; text-align: left; cursor: pointer; border: 0;
+  box-shadow: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-face, var(--chrome-hi)), inset -2px -2px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-hi); }
+:root.pondos:not([data-theme="dark"]) .hp-gh { color: #000; }
+.hp-gh small { font-weight: 400; letter-spacing: 0; }
+.hp-chev { width: 0; height: 0; border: 5px solid transparent; border-left-color: currentColor; border-right: 0; transition: transform .15s; flex: none; }
+.hp-gh[aria-expanded="true"] .hp-chev { transform: rotate(90deg); }
+.hp-gt { flex: 1; }
+.hp-gs { font-weight: 400; letter-spacing: 0; white-space: nowrap; }
+.hp-live { padding: 2px 6px; background: #b8231f; color: #fff; font-weight: 700; font-size: 11px; }
+.hp-gb { display: grid; gap: 6px; }
+.hp-gb[hidden] { display: none; }
+.hp-sub { margin: 0; font-size: 12px; color: var(--ink); }
+.hp-list { list-style: none; margin: 0; padding: 6px; display: grid; gap: 4px; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.hp-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 7px 8px; background: #fffdf2; color: #142016; border: 1px solid #c9c2a4; }
+.hp-row .hp-name b { display: block; font-size: 13px; }
+.hp-tag { display: inline-block; margin-top: 2px; padding: 1px 6px; font-size: 11px; background: #eef7e6; border: 1px solid #b9d6ad; color: #1d4a2a; }
+.hp-how { margin: 0; font-size: 12px; }
+.hp-acts { display: flex; gap: 6px; justify-content: flex-end; }
+.hp-acts .app-btn, .hp-srow .app-btn { padding: 6px 10px; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.hp-acts .hp-voted:not(:disabled) { background: #b8231f; color: #fff; box-shadow: inset -1px -1px 0 #5c100e, inset 1px 1px 0 #e66 !important; }
+.hp-acts .hp-voted:disabled { opacity: .55; cursor: default; }
+/* a done tick stays readable (the generic disabled look halves it), here and on the raid cards */
+.app-btn.sp-raid.is-done:disabled { opacity: 1; }
+.hp-row.is-done { opacity: 1; }
+.hp-row.is-done .hp-name { opacity: .8; }
+.hp-acts .sp-raid.is-done { padding: 6px 10px; font-size: 12px; font-weight: 700; color: #1d4a2a; background: #d5edc6; box-shadow: inset 1px 1px 0 #8fb58a !important; cursor: default; }
+.hp-row.is-done { grid-template-columns: minmax(0, 1fr) auto; }
+.hp-row.is-done .hp-name b { display: inline; }
+.hp-srow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 12px; color: var(--ink); }
+.hp-st { flex: 1; min-width: 0; }
+.hp-srow.is-done { color: var(--muted); }
+.hp-srow.is-done::before { content: "✓"; color: #2e8a3a; font-weight: 700; }
+.hp-srow .hp-sdone { background: #2a7a3b; color: #fff; }
+.hp-srow .hp-sdone[hidden] { display: none; }
+.hp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--ink); }
+.hp-foot b { color: #2e8a3a; }
+@media (max-width: 560px) {
+  .hp-head { grid-template-columns: 52px minmax(0, 1fr); }
+  .hp-head img { width: 52px; height: 52px; }
+  .hp-prog { grid-column: 1 / -1; }
+  .hp-row { grid-template-columns: minmax(0, 1fr); }
+  .hp-acts { display: grid; grid-template-columns: 1fr 1fr; }
+  .hp-acts .app-btn { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+  .hp-row.is-done { grid-template-columns: minmax(0, 1fr) auto; }
+  .hp-row.is-done .hp-acts { display: flex; }
+  .hp-row.is-done .hp-acts .app-btn { min-height: 0; }
+  .hp-gs { font-size: 11px; }
+}
+/* dark: rows a shade lighter than the window, text light (same as the raid cards) */
+@media (prefers-color-scheme: dark) {
+  :root.pondos:not([data-theme="light"]) .hp-row { background: #24332a; color: #eef6e8; border-color: #3e5244; }
+  :root.pondos:not([data-theme="light"]) .hp-tag { background: #17211a; border-color: #3e5244; color: #cfe0d0; }
+  :root.pondos:not([data-theme="light"]) .hp-streak { color: #f6c565; }
+  :root.pondos:not([data-theme="light"]) .hp-bar i { background: repeating-linear-gradient(90deg, #4fb36d 0 8px, transparent 8px 10px); }
+  :root.pondos:not([data-theme="light"]) .hp-foot b { color: #6cc35c; } }
+:root.pondos[data-theme="dark"] .hp-row { background: #24332a; color: #eef6e8; border-color: #3e5244; }
+:root.pondos[data-theme="dark"] .hp-tag { background: #17211a; border-color: #3e5244; color: #cfe0d0; }
+:root.pondos[data-theme="dark"] .hp-streak { color: #f6c565; }
+:root.pondos[data-theme="dark"] .hp-bar i { background: repeating-linear-gradient(90deg, #4fb36d 0 8px, transparent 8px 10px); }
+:root.pondos[data-theme="dark"] .hp-foot b { color: #6cc35c; }
+/* the line under the Pepmas drop card: Got 30 sec? Help the Pond */
+.drop-help { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 8px 10px; background: rgba(0, 0, 0, .22); color: inherit; border: 1px solid #d9a441; font: inherit; text-align: left; cursor: pointer; }
+.drop-help:hover, .drop-help:focus-visible { background: rgba(0, 0, 0, .35); }
+.drop-help img { width: 34px; height: 21px; object-fit: contain; flex: none; }
+.drop-help > span:first-of-type { flex: 1; min-width: 0; font-size: 13px; }
+.drop-help small { display: block; font-size: 12px; opacity: .85; }
+.drop-help .app-btn { flex: none; padding: 6px 12px; pointer-events: none; }
+
 
 /* Welcome (first visit): the Windows 95 "Welcome" dialog, in PondOS colours, light and dark */
 .wel { padding: 10px 12px 8px; color: var(--ink); }
