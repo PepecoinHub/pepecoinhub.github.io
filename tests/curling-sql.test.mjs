@@ -18,7 +18,7 @@ const aim = (side, tx, ty, pow, spin = 0) => {
 const rnd = seed => () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
 test('Pond Curling: server physics = page physics, secret shots, rounds, walkovers, limits', { skip: SKIP, timeout: 240000 }, async () => {
-  const { db, connect, drop } = await pondDb('curling_test', ['update_pond_bulletin.sql', 'update_curling.sql']);
+  const { db, connect, drop } = await pondDb('curling_test', ['update_pond_bulletin.sql', 'update_curling.sql', 'update_curling_cleanup.sql']);
   const call = caller(db);
   try {
     // ---------- 1. the server slides frogs exactly like the page (bit for bit) ----------
