@@ -192,14 +192,14 @@ export async function verifyTipTransaction(intent,tx,readTx) {
 // Group manifests come from private SQL snapshots, never from the checking client.
 export async function verifyGroupTransaction(intent,tx,readTx){
   tx=blockbookTx(tx);readTx=reader(readTx);
-  if(!isHash(intent.txid)||tx?.txid!==intent.txid||!Array.isArray(intent.recipients)||intent.recipients.length<1||intent.recipients.length>200)fail('Invalid group transaction.');
+  if(!isHash(intent.txid)||tx?.txid!==intent.txid||!Array.isArray(intent.recipients)||intent.recipients.length<1||intent.recipients.length>1420)fail('Invalid group transaction.');
   const sender=pepScript(intent.sender),expected=new Map();let total=0n;
   for(const recipient of intent.recipients){
     const script=pepScript(recipient.address),value=atomic(recipient.amount);
     if(script===sender||expected.has(script)||value<100000000n)fail('Invalid group recipient.');expected.set(script,value);total+=value;
   }
   if(total!==atomic(intent.total_atomic)||total>10000000000000n)fail('The group total does not match.');
-  const out=outputs(tx,201),found=new Set();let change=0;
+  const out=outputs(tx,1421),found=new Set();let change=0;
   for(const output of out){
     if(output.hex===sender){if(++change>1||atomic(output.value)===0n)fail('Unsupported group change.');continue;}
     if(!expected.has(output.hex)||found.has(output.hex)||atomic(output.value)!==expected.get(output.hex))fail('A group recipient or amount changed.');found.add(output.hex);

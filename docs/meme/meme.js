@@ -6424,7 +6424,7 @@
         '<li>Free. Nothing to buy, no entry fee. 18+ only.</li>' +
         '<li>Join while the timer runs. When it ends, the pool is split equally among everyone who joined (at least 1 PEP each, so a drop has room for as many frens as it has whole PEP, up to 10 000).</li>' +
         '<li>One entry per person and per address. Guests: one entry per network (on a shared network, log on with Discord). Extra accounts are removed, and so is their share.</li>' +
-        '<li>The host pays from their own wallet with Haze, usually the same day (big drops go out in batches of 200 addresses). You see the transaction here when it is done.</li>' +
+        '<li>The host pays from their own wallet with Haze, usually the same day (big drops go out in batches of up to 1420 addresses). You see the transaction here when it is done.</li>' +
         '<li>Leave only a PEP address (it starts with P). Never give anyone your seed phrase or a password. PondOS never asks for them.</li>' +
         '<li>The host can remove entries that break the rules and can pause drops at any time.</li>' +
         '<li>A small gift to try PEP, not an investment and no promise about the price. DYOR.</li></ul>' +
@@ -6609,7 +6609,7 @@
           '<div class="app-row"><button type="button" class="app-btn drop-now">🪂 Start a drop now</button><span class="wp-small">uses the pool and minutes above</span></div>' +
           (d.haze_linked ? '' : '<p class="drop-line bad">Link your Haze wallet (◇ Haze above) to pay drops.</p>') +
           '<ol class="drop-list">' + d.drops.map(function (g) {
-            var bt = g.batches > 1 ? ' (' + g.batches_done + '/' + g.batches + ' batches paid)' : g.entries > 200 && !g.locked ? ' (' + Math.ceil(g.entries / 200) + ' batches of 200)' : '';
+            var bt = g.batches > 1 ? ' (' + g.batches_done + '/' + g.batches + ' batches paid)' : g.entries > 1420 && !g.locked ? ' (' + Math.ceil(g.entries / 1420) + ' batches of 1420)' : '';
             var pay = g.phase === 'waiting' ? '<button type="button" class="app-btn" data-pay="' + g.id + '">💚 Pay with Haze' + (g.locked && g.batches > 1 ? ': next batch' : '') + '</button>' : g.phase === 'paying' ? '<button type="button" class="app-btn" data-review="' + g.id + '">Review payout</button>' : '';
             if (g.phase === 'waiting' || g.phase === 'paying') pay += ' <button type="button" class="app-btn" data-mark="' + g.id + '">Mark paid…</button>';
             var can = (g.phase === 'open' || g.phase === 'waiting');
