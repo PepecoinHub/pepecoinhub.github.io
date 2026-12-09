@@ -6658,8 +6658,9 @@
           h += '<div class="drop-duel"><p class="drop-line"><b>While you wait, challenge a fren</b></p><div class="drop-duel-row">' +
             (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
               : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
-            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button></div>' +
-            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne.') + '</p></div>';
+            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button>' +
+            '<button type="button" class="app-btn drop-golf">⛳ Play today\u2019s Pond Golf</button></div>' +
+            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne. Golf: post your score and dare the pond to beat it.') + '</p></div>';
         }
         else if (st.is_host) h += '<p class="drop-line">You are the host: you pay this one.</p>';
         else h += '<form class="app-row drop-form"><input class="ac-in drop-addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your PEP address" placeholder="Your PEP address (P…)"><button type="submit" class="app-btn">' + (st.signed_in ? 'Join' : 'Join as guest') + '</button></form>';
@@ -6701,6 +6702,7 @@
       var bhp = box.querySelector('.drop-help'); if (bhp) bhp.addEventListener('click', function () { pepSpotted(); });
       var bo = box.querySelector('.drop-curl-open'); if (bo) bo.addEventListener('click', function () { curlingApp(myCurl); });
       var bk = box.querySelector('.drop-king'); if (bk) bk.addEventListener('click', function () { pondKingApp(); });
+      var bg = box.querySelector('.drop-golf'); if (bg) bg.addEventListener('click', function () { golfApp(); });
       var bt = box.querySelector('.drop-tell'); if (bt) bt.addEventListener('click', function () {
         var id = myCurl; if (!id) return; bt.disabled = true;
         var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
