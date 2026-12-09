@@ -2343,8 +2343,8 @@
   var HELP_STARTER = [
     { id: 'cg-star', label: 'Add PEP to your CoinGecko watchlist (the ☆ star)', url: 'https://www.coingecko.com/en/coins/pepecoin-network' },
     { id: 'cmc-star', label: 'Add PEP to your CoinMarketCap watchlist', url: 'https://coinmarketcap.com/currencies/pepecoin-org/' },
-    // the official @PepecoinNetwork is suspended for now: PepecoinHub until it is back (owner, 9 Dec 2026)
-    { id: 'x', label: 'Follow PepecoinHub on X', url: 'https://x.com/PepecoinHub' },
+    // the official Pepecoin account is back (owner, 9 Dec 2026)
+    { id: 'x', label: 'Follow Pepecoin on X', url: 'https://x.com/PepecoinNetwork' },
     { id: 'reddit', label: 'Join r/pepecoin', url: 'https://www.reddit.com/r/pepecoin/' },
     { id: 'discord', label: 'Join the Pepecoin Discord', url: 'https://discord.gg/pepecoin' }
   ];
