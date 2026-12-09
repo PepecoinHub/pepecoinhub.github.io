@@ -172,7 +172,9 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     });
   }
   function getLinkChallenge(user){
-    if(linkChallenge?.user===user && Date.parse(linkChallenge.value.expiresAt)>Date.now()+1000)return Promise.resolve(linkChallenge.value);
+    // Reuse a cached request only while at least 2 minutes remain: an older one could expire in Haze before the
+    // person unlocks the wallet and approves ("This sign-in challenge is invalid or expired", HRRB 2026-12-09).
+    if(linkChallenge?.user===user && Date.parse(linkChallenge.value.expiresAt)>Date.now()+120000)return Promise.resolve(linkChallenge.value);
     if(linkChallengeFlight?.user===user)return linkChallengeFlight.promise;
     const flight={user};
     flight.promise=rpc('gry_haze_link_begin',{}).then(value=>{
