@@ -86,3 +86,15 @@ test('group Edge checks use the private manifest and never credit pending, wrong
   assert.equal((await handleHaze(request(body),{...deps,readGenesis:async()=>'00'.repeat(32)})).status,400);assert.equal(calls.includes('haze_group_confirm'),false);
   assert.equal((await handleHaze(request(body),{...deps,authenticate:async()=>({is_anonymous:true})})).status,403);
 });
+
+test('group verifier accepts 1420 recipients (Haze limit since 2026-12-09) and rejects 1421',async()=>{
+  const req=p=>import(pathToFileURL(path.resolve(fileURLToPath(new URL('../games/supabase/functions/haze-wallet/node_modules/',import.meta.url)),p)).href);
+  const {createBase58check}=await req('@scure/base/index.js'),{sha256}=await req('@noble/hashes/sha2.js');
+  const b58=createBase58check(sha256),version=b58.decode(fixture.recipient)[0];
+  const addr=i=>{const raw=new Uint8Array(21);raw[0]=version;new DataView(raw.buffer).setUint32(17,i+1);return b58.encode(raw);};
+  const make=n=>{const recipients=Array.from({length:n},(_,i)=>({address:addr(i),amount:'100000000'})),total=(BigInt(n)*100000000n).toString();
+    return [{...intent,total_atomic:total,recipients},{...tx,vout:[...recipients.map((r,n)=>({n,hex:pepScript(r.address),value:r.amount})),{n,hex:pepScript(fixture.proof.address),value:'100000000'}]},
+      async id=>({txid:id,vout:[{n:0,hex:pepScript(fixture.proof.address),value:(BigInt(n+2)*100000000n).toString()}]})];};
+  assert.equal((await verifyGroupTransaction(...make(1420))).state,'confirmed');
+  await assert.rejects(verifyGroupTransaction(...make(1421)));
+});
