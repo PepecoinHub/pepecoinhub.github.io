@@ -78,8 +78,8 @@
 
 /* Community drops under the message box: one card in view, the rest scroll (the height is set by the script). */
 .haze-drop-panel{margin-top:2px;padding:4px 6px}
-.haze-drop-panel .haze-group-feed{margin-top:6px;max-height:min(30vh,200px);scroll-snap-type:y proximity}
-.haze-drop-panel .haze-drop-card{scroll-snap-align:start}
+/* No scroll-snap here: it pulled the list back to the first card after a click on the scrollbar arrows (Byl, 2026-12-10). */
+.haze-drop-panel .haze-group-feed{margin-top:6px;max-height:min(30vh,200px);overscroll-behavior:contain}
 .haze-group-feed .haze-drop-card.is-won{border-left-color:#f2c94c;box-shadow:inset 1px 1px 0 #526356,inset -1px -1px 0 #101b15,0 0 0 1px #f2c94c66}
 
 /* Live drops: a chip beside the chat title, glowing cards you can join, orange in the last 5 minutes (2026-11-22). */

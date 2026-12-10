@@ -62,7 +62,7 @@ export function groupVisible(drop, now=Date.now()){
 export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
   if(!enabled)return null;
   const {node:n,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,origin}=ctx;
-  const cacheKey='ph-haze-group-submitted-v1',flights=new Map(),completed=new Set(),clocks=[],seenOpen=new Set();let stopped=false,chip=null,firstRender=true,data=null,feed=null,panel=null,help=null,button=null,timer=null,expiryTimer=null,ticker=null,clockOffset=0,busy=null;
+  const cacheKey='ph-haze-group-submitted-v1',flights=new Map(),completed=new Set(),clocks=[],seenOpen=new Set();let stopped=false,chip=null,firstRender=true,data=null,feed=null,panel=null,help=null,button=null,timer=null,expiryTimer=null,ticker=null,clockOffset=0,busy=null,keepTop=0,keepOpen=new Set();
   const signed=()=>{if(!currentUser()){ctx.login?.();throw Error('Sign in with Discord first.');}};
   const save=()=>{try{win.localStorage.setItem(cacheKey,JSON.stringify([...flights.values()].map(({id,txid,user})=>({id,txid,user})).slice(-20)));}catch{}};
   function resume(){
@@ -112,7 +112,9 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     const log=ctx.chatLog?.()||doc.getElementById('lchat');
     if(log){if(!feed)feed=n('section',{class:'haze-group-feed','aria-label':'Community tips and rounds'});if(!panel){panel=n('details',{class:'haze-drop-panel',open:true},n('summary',{},'Community drops'),feed);panel.addEventListener?.('toggle',fit);}
       // Under the message box, so the conversation keeps the top of the window (Byl, 2026-11-20).
-      if(!panel.isConnected){const form=ctx.chatInput?.()?.form;(form||log.closest('.lan-main')||log).after(panel);}feed.replaceChildren();}
+      if(!panel.isConnected){const form=ctx.chatInput?.()?.form;(form||log.closest('.lan-main')||log).after(panel);}
+      // A refresh keeps where the frog scrolled and which Recipients lists were open (Byl, 2026-12-10).
+      keepTop=feed.scrollTop||0;keepOpen=new Set([...(feed.querySelectorAll?.('.haze-drop-card')||[])].filter(c=>c.querySelector('.haze-group-details')?.open).map(c=>c.dataset?.groupId));feed.replaceChildren();}
     const now=Date.now()+clockOffset,me=currentUser();
     const drops=(data.drops||[]).filter(d=>groupVisible(d,now)).slice(0,30).map((d,i)=>[d,i]).sort((a,b)=>rank(a[0],me)-rank(b[0],me)||a[1]-b[1]).map(x=>x[0]);
     clocks.length=0;
@@ -156,13 +158,13 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
       }else status.textContent=drop.state==='cancelled'?'Cancelled · no payment':'No eligible winners · no payment made';
       if(drop.recipients?.length){
         const names=drop.recipients.map(r=>r.nick+' '+formatAtomic(r.amount)+' PEP').join(' · ')+(drop.count>12?' · +'+(drop.count-12)+' more':'');
-        if(drop.recipients.length>3)card.append(n('details',{class:'haze-group-details'},n('summary',{},'Recipients ('+drop.count+')'),n('p',{class:'haze-group-names'},names)));
+        if(drop.recipients.length>3)card.append(n('details',{class:'haze-group-details',...(keepOpen.has(drop.id)?{open:true}:{})},n('summary',{},'Recipients ('+drop.count+')'),n('p',{class:'haze-group-names'},names)));
         else card.append(n('p',{class:'haze-group-names'},names));
       }
       if(drop.owner===currentUser()&&['open','ready','empty'].includes(drop.state)&&!drop.submitted_txid&&!flights.has(drop.id)){const cancel=n('button',{type:'button',class:'haze-group-cancel'},'Cancel event');cancel.onclick=async()=>{try{await rpc('gry_haze_group_cancel',{p_id:drop.id});await sync(true);}catch(e){status.textContent=e.message;}};card.append(cancel);}
       if(!(drop.state==='open'&&drop.joined))card.append(n('small',{class:'haze-drop-foot'},'Haze Wallet · no entry fee'));feed.append(card);
     }
-    fit();
+    fit();if(feed&&keepTop)feed.scrollTop=keepTop;
     if(clocks.length&&!ticker)ticker=setInterval(tick,1000);else if(!clocks.length){clearInterval(ticker);ticker=null;}
   }
   // "🎁 1 live · Join" beside the chat title: drops are visible without scrolling. A new drop makes it pulse
