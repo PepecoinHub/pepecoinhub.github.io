@@ -1,0 +1,9 @@
+# Keeps the GitHub Actions in .github/workflows up to date (security fixes in checkout, setup-*, deploy-pages).
+# Once a month, at most 3 open PRs; each one still has to pass "Site checks" and be merged by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
