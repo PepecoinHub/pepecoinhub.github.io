@@ -36,7 +36,7 @@ jobs:
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright HAZE_PH_QA_OUTPUT="$RUNNER_TEMP/haze-link" node tests/haze-link-lifecycle-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pep-spotted-browser.cjs
       # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: haze-drop-layout
@@ -58,7 +58,7 @@ jobs:
           done
           exit "$status"
       # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: pepegochi-beta-screenshots
