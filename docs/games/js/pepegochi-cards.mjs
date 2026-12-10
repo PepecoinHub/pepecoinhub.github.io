@@ -64,13 +64,38 @@ export function postcardLines(place, souvenir, measure, name = '') {
   return { title: pc.title, lines: body };
 }
 
+// The postcard text in the biggest letters that still fit the 4 lines (owner 2026-12-10: the thin letters
+// were hard to read on a phone). measureAt(size) -> (text -> px). Whole text first; only if no size fits, the p.s. goes.
+export const POSTCARD_SIZES = [32, 30, 28, 26, 24, 22];
+export function postcardFit(place, souvenir, measureAt, name = '') {
+  const pc = postcardText(place, souvenir);
+  if (!pc) return null;
+  const n = POSTCARD.lineY.length;
+  for (const texts of [[pc.lines.join(' ')], [pc.lines[0]]]) {
+    for (const size of POSTCARD_SIZES) {
+      const m = measureAt(size), body = wrap(texts[0], POSTCARD.textW, m);
+      if (body.length > n) continue;
+      if (name && body.length < n && m('- ' + name) <= POSTCARD.textW) body.push('- ' + name);
+      return { size, title: pc.title, lines: body };
+    }
+  }
+  const size = POSTCARD_SIZES[POSTCARD_SIZES.length - 1];
+  return { size, ...postcardLines(place, souvenir, measureAt(size), name) };
+}
+
 const loadImage = (doc, src) => new Promise((resolve, reject) => {
   const im = new (doc.defaultView || globalThis).Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('Image ' + src)); im.src = src;
 });
-const pen = (ctx, size, color = '#2b2118') => { ctx.font = `${size}px "Courier New", monospace`; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; };
+// Space Mono (bundled in /meme/fonts, @font-face "PGB Mono" in pepegochi.css): bold, clear letters on every phone.
+// "Courier New" was drawn by Android as a thin typewriter face that was hard to read.
+export const CARD_FONT = '"PGB Mono", "Space Mono", Consolas, monospace';
+const pen = (ctx, size, color = '#2b2118') => { ctx.font = `700 ${size}px ${CARD_FONT}`; ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; };
+// a canvas only draws a web font that is already loaded
+const fontsReady = async doc => { try { await Promise.all([doc.fonts?.load(`700 24px ${CARD_FONT}`), doc.fonts?.load(`400 24px ${CARD_FONT}`)]); } catch {} };
 
 // The postcard as a canvas (resolves when the art is loaded).
 export async function drawPostcard(doc, { place, souvenir = null, name = '' }) {
+  await fontsReady(doc);
   const canvas = doc.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -83,17 +108,16 @@ export async function drawPostcard(doc, { place, souvenir = null, name = '' }) {
     } catch {}
   }
   if (PLACE[place]?.secret) {
-    ctx.font = `bold ${SIGNAL.h - 18}px "Courier New", monospace`; ctx.fillStyle = '#7ee07e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 ${SIGNAL.h - 18}px ${CARD_FONT}`; ctx.fillStyle = '#7ee07e'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(SIGNAL.text, SIGNAL.x + SIGNAL.w / 2, SIGNAL.y + SIGNAL.h / 2 + 2);
     ctx.textAlign = 'start';
   }
-  pen(ctx, 24);
-  const card = postcardLines(place, souvenir, t => ctx.measureText(t).width, name);
+  const card = postcardFit(place, souvenir, size => { pen(ctx, size); return t => ctx.measureText(t).width; }, name);
   if (card) {
-    pen(ctx, 28, '#0c5a2c');
+    pen(ctx, 30, '#0c5a2c');
     const title = wrap(card.title, POSTCARD.textW, t => ctx.measureText(t).width, 3);
-    title.forEach((line, i) => ctx.fillText(line, POSTCARD.textX, POSTCARD.titleY - (title.length - 1 - i) * 34));
-    pen(ctx, 24);
+    title.forEach((line, i) => ctx.fillText(line, POSTCARD.textX, POSTCARD.titleY - 16 - (title.length - 1 - i) * 36));
+    pen(ctx, card.size);
     card.lines.forEach((line, i) => ctx.fillText(line, POSTCARD.textX, POSTCARD.lineY[i] - 10));
   }
   return canvas;
@@ -101,6 +125,7 @@ export async function drawPostcard(doc, { place, souvenir = null, name = '' }) {
 
 // One diary page as a canvas.
 export async function drawDiaryPage(doc, { text, day }) {
+  await fontsReady(doc);
   const canvas = doc.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
@@ -110,7 +135,7 @@ export async function drawDiaryPage(doc, { text, day }) {
     inkFrog(px.data); ctx.putImageData(px, f.x, f.y);
   } catch {}
   pen(ctx, 30, '#0c5a2c'); ctx.fillText('Day ' + day, DIARY.x, DIARY.y - 40);
-  pen(ctx, 34);
+  pen(ctx, 32);
   wrap(text, DIARY.w, t => ctx.measureText(t).width, DIARY.maxLines).forEach((line, i) => ctx.fillText(line, DIARY.x, DIARY.y + 20 + i * DIARY.lineH));
   return canvas;
 }
