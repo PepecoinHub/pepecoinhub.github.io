@@ -310,6 +310,20 @@ test('postcards: the frog\'s text fits the four lines; every card and souvenir p
   assert.match(postcardText('unknown').lines.join(' '), /0098/, 'the ??? postcard and the TV say the same numbers');
 });
 
+import { postcardFit, POSTCARD_SIZES } from '../docs/games/js/pepegochi-cards.mjs';
+test('postcards: the text gets the biggest letters that fit the four lines, and keeps the p.s. whenever any size fits', () => {
+  const measureAt = size => t => t.length * size * 0.6125;   // Space Mono advance
+  for (const p of PLACES) for (const s of [null, ...SOUVENIRS.filter(x => !x.from || x.from.includes(p.id)).map(x => x.id)]) {
+    const c = postcardFit(p.id, s, measureAt, 'Fren'), m = measureAt(c.size);
+    assert.ok(POSTCARD_SIZES.includes(c.size), p.id);
+    assert.ok(c.lines.length <= POSTCARD.lineY.length, p.id);
+    for (const l of c.lines) assert.ok(m(l) <= POSTCARD.textW, l);
+    const bigger = POSTCARD_SIZES.filter(z => z > c.size);
+    const full = postcardText(p.id, s).lines.join(' ');
+    if (c.lines.join(' ').includes('p.s.')) for (const z of bigger) assert.ok(wrap(full, POSTCARD.textW, measureAt(z)).length > POSTCARD.lineY.length, p.id + ' ' + z);
+  }
+});
+
 test('the red count on DIARY clears once the diary is opened, and comes back only for newer pages', () => {
   const mem = new Map();
   const ls = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
