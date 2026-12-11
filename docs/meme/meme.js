@@ -1419,6 +1419,8 @@
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
+    var fg = /^#frog=([A-HJ-NP-Z2-9]{6,8})$/i.exec(location.hash);   // a FROGAGEDDON online invite: #frog=<room code>
+    if (fg) setTimeout(function () { pondWarsApp(fg[1].toUpperCase()); }, 0);
     var lh = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge: #lilies=<id>
     if (lh) setTimeout(function () { liliesApp(lh[1]); }, 0);
     var ch = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge or a match: #curling=<id>
@@ -2749,13 +2751,17 @@
         } });
     }).catch(function () { /* optional decoration; the game still works */ });
   }
-  function pondWarsApp() {
+  // room: an online room code from an invite link (#frog=CODE), opened straight in the game
+  function pondWarsApp(room) {
+    var q = typeof room === 'string' && /^[A-HJ-NP-Z2-9]{6,8}$/.test(room) ? '&online=' + room : '';
+    var src = BASE + 'games/pondwars-beta.html?embed=1' + q;
     var A = openApp('pondwars', 'FROGAGEDDON · BETA', 'pondwars', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pondwars-beta.html?embed=1" title="FROGAGEDDON"></iframe>';
+      A.body.innerHTML = '<iframe class="app-frame" src="' + src + '" title="FROGAGEDDON" allow="clipboard-write; web-share"></iframe>';
       A.host.querySelector('.w-min').addEventListener('click', function () {
         A.body.querySelector('iframe').contentWindow.postMessage('pondwars-pause', location.origin);
       });
     }, 1200);
+    var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     A.host.classList.add('app-full', 'pondwars-window');
   }
   function pepeSweeperApp() {

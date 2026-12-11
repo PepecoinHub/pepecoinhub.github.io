@@ -127,47 +127,59 @@ export function restoreInto(g, snap) {
 
 // ---------- the match between two clients ----------
 // Host = team 0 and picks the setup. Guest = team 1.
-// Messages: join, hello {setup, snap}, frames {from, f, v}, turn {tick, turn, snap}.
+// Messages: join {have}, hello {setup, snap, tick}, frames {from, f, v}, turn {tick, turn, snap}, sync, ping {hidden}.
+//
+// Coming back (a reload, a lost connection, a tab that slept): the client sends join again on every (re)connect.
+// The side that still has the match answers with hello: the setup, a full snapshot and the step count, and the
+// other side continues from exactly there. A gap in the other side's steps (messages lost while offline) asks for
+// the same hello with sync. The side whose turn it is decides; when both ask at once, the host answers.
 export class NetMatch {
-  constructor(transport, { host }) {
+  constructor(transport, { host, resume = false, flushEvery = FLUSH_EVERY, flushOnAct = true, nick = '', now = () => Date.now() } = {}) {
     this.t = transport; this.host = !!host; this.team = host ? 0 : 1;
+    this.resume = !!resume;   // a host coming back to a match in progress waits for the guest's copy of it
+    this.flushEvery = Math.max(1, Math.min(30, flushEvery | 0)); this.flushOnAct = !!flushOnAct; this.now = now;
     this.g = null; this.setup = null; this.peer = false; this.waiting = null;
     this.tick = 0; this.recv = 0; this.outbox = []; this.inbox = []; this.awaitSnap = false;
-    this.view = null; this.desyncs = 0;
-    this.onstart = null; this.onrestore = null; this.onview = null; this.onpeer = null; this.onproblem = null;
+    this.view = null; this.desyncs = 0; this.syncing = false; this.syncAt = 0;
+    this.heardAt = 0; this.frameAt = 0; this.peerHidden = false; this.nick = String(nick || '').slice(0, 20); this.peerNick = '';
+    this.prep = null;   // host: a last look at the setup before it goes out (the guest's name for team 2)
+    this.onstart = null; this.onrestore = null; this.onview = null; this.onpeer = null; this.onproblem = null; this.onfresh = null;
     transport.onmessage = m => { try { this.receive(m); } catch (e) { this.onproblem?.(e.message); } };
   }
-  join() { if (!this.host && !this.g) this.t.send({ type: 'join', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD }); }
+  send(m) { try { this.t.send(m); } catch (e) { this.onproblem?.(e.message); } }
+  // Say hello to the other side. Called on every (re)connect, and by a guest every second until the match starts.
+  join() { this.send({ type: 'join', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, have: !!this.g, host: this.host, nick: this.nick }); }
+  ping(hidden = false) { this.send({ type: 'ping', hidden: !!hidden }); }
   // Host: start as soon as a guest is there.
   begin(setup) {
-    if (!this.host) return;
+    if (!this.host || this.resume) return;
     if (!this.peer) { this.waiting = setup; return; }
-    if(Object.keys(setup.packs||{}).length && this.peerArsenalBuild!==ARSENAL_BUILD){this.onproblem?.('Arsenal builds differ; reload both playtest tabs.');return;}
-    this.waiting = null; this.start(setup);
-    this.t.send({ type: 'hello', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, setup, snap: snapshot(this.g) });
+    if(Object.keys(setup.packs||{}).length && this.peerArsenalBuild!==ARSENAL_BUILD){this.onproblem?.('Arsenal builds differ; both players should reload the page.');return;}
+    this.waiting = null; this.prep?.(setup); this.start(setup);
+    this.send({ type: 'hello', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, setup, snap: snapshot(this.g), tick: 0 });
   }
   start(setup, snap) {
     this.setup = setup;
     this.g = newGame({ seed: setup.seed, map: setup.map, perTeam: setup.perTeam, cpu: [false, false], packs: setup.packs });
     startTurn(this.g);
     if (snap && snapshotHash(snap) !== stateHash(this.g)) { restoreInto(this.g, snap); this.desyncs++; }
-    this.tick = this.recv = 0; this.outbox = []; this.inbox = []; this.awaitSnap = false;
+    this.tick = this.recv = 0; this.outbox = []; this.inbox = []; this.awaitSnap = false; this.syncing = false;
     this.onstart?.(this.g, setup);
   }
   // True while this client steps the game: its own turn, nothing left to replay, and the turn handover is done.
-  drives() { const g = this.g; return !!g && g.team === this.team && g.phase !== 'over' && !this.inbox.length && !this.awaitSnap; }
+  drives() { const g = this.g; return !!g && g.team === this.team && g.phase !== 'over' && !this.inbox.length && !this.awaitSnap && !this.syncing; }
   advance(input) {
     const g = this.g, turn = g.turn, a = input.a || [];
     applyInput(g, { m: input.m | 0, a }); this.recv = ++this.tick;   // the other side continues from this step
     this.outbox.push(input.m || a.length ? [input.m | 0, a] : 0);
     if (g.turn !== turn || g.phase === 'over') {
       this.flush();
-      this.t.send({ type: 'turn', tick: this.tick, turn: g.turn, snap: snapshot(g) });
-    } else if (a.length || this.outbox.length >= FLUSH_EVERY) this.flush();
+      this.send({ type: 'turn', tick: this.tick, turn: g.turn, snap: snapshot(g) });
+    } else if ((a.length && this.flushOnAct) || this.outbox.length >= this.flushEvery) this.flush();
   }
   flush() {
     if (!this.outbox.length) return;
-    this.t.send({ type: 'frames', from: this.tick - this.outbox.length, f: this.outbox, v: this.view });
+    this.send({ type: 'frames', from: this.tick - this.outbox.length, f: this.outbox, v: this.view });
     this.outbox = [];
   }
   // Replay up to n of the other client's steps. Returns how many were applied.
@@ -192,31 +204,84 @@ export class NetMatch {
     }
     this.tick = m.tick; this.awaitSnap = false;
   }
+  // The whole match as this side has it. Everything received is played first, so the other side gets the newest state.
+  hello() {
+    if (!this.g) return;
+    this.pump(Infinity); this.flush();
+    this.awaitSnap = false; this.syncing = false; this.recv = this.tick;
+    this.send({ type: 'hello', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, setup: this.setup, snap: snapshot(this.g), tick: this.tick });
+  }
+  // Ask the other side for its copy (at most every 3 seconds).
+  requestSync() {
+    const t = this.now();
+    if (this.syncing && t - this.syncAt < 3000) return false;
+    this.syncing = true; this.syncAt = t; this.send({ type: 'sync' }); return true;
+  }
+  // The other side's turn shows no steps although the other side is there and its tab is open: ask for its copy.
+  // Returns {gone: ms since anything came, stalled: ms since the last step of its turn}.
+  watch() {
+    const t = this.now(), g = this.g;
+    const gone = this.heardAt ? t - this.heardAt : 0;
+    const theirs = !!g && g.phase !== 'over' && g.team !== this.team && !this.inbox.length;
+    const stalled = theirs && this.frameAt ? t - this.frameAt : 0;
+    if (theirs && !this.peerHidden && gone < 4000 && stalled > 5000) this.requestSync();
+    // the turn came over to this side but the other side's snapshot of it never arrived
+    else if (g && this.awaitSnap && gone < 4000 && t - this.frameAt > 3000) this.requestSync();
+    return { gone, stalled };
+  }
   receive(m) {
     if (!m || typeof m !== 'object' || typeof m.type !== 'string') return;
-    if (m.type === 'join' && this.host) {
-      if (m.protocol !== PROTOCOL) return this.onproblem?.('The other tab runs a different game version.');
-      this.peerArsenalBuild=m.arsenalBuild;
-      if(Object.keys(this.setup?.packs||{}).length && m.arsenalBuild!==ARSENAL_BUILD)return this.onproblem?.('Arsenal builds differ; reload both playtest tabs.');
-      this.peer = true; this.onpeer?.();
-      if (this.waiting) this.begin(this.waiting);
-      else if (this.g) this.flush(), this.t.send({ type: 'hello', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, setup: this.setup, snap: snapshot(this.g), tick: this.tick });
+    this.heardAt = this.now();
+    if (m.type === 'ping') { this.peerHidden = !!m.hidden; if (!this.peer && this.g) this.peer = true; return; }
+    if (m.type === 'join') {
+      if (m.protocol !== PROTOCOL) return this.onproblem?.('The other player runs a different game version. Both should reload the page.');
+      this.peerArsenalBuild = m.arsenalBuild;
+      if (typeof m.nick === 'string') this.peerNick = m.nick.slice(0, 20);
+      if (this.host && Object.keys(this.setup?.packs || this.waiting?.packs || {}).length && m.arsenalBuild !== ARSENAL_BUILD)
+        return this.onproblem?.('Arsenal builds differ; both players should reload the page.');
+      const fresh = !this.peer; this.peer = true;
+      if (this.g) {
+        if (!m.have) this.hello();
+        else if (this.drives()) this.hello();
+        else this.requestSync();
+      } else if (this.host) {
+        if (this.resume && !m.have) { this.resume = false; this.onfresh?.(); }   // nobody kept the match: start a new one
+        else if (this.resume) this.send({ type: 'join', protocol: PROTOCOL, arsenalBuild: ARSENAL_BUILD, have: false, host: true });
+        else if (this.waiting) this.begin(this.waiting);
+      } else if (fresh) this.join();
+      if (fresh) this.onpeer?.();
       return;
     }
-    if (m.type === 'hello' && !this.host) {
-      if (m.protocol !== PROTOCOL) return this.onproblem?.('The host runs a different game version.');
-      if(Object.keys(m.setup?.packs||{}).length && m.arsenalBuild!==ARSENAL_BUILD)return this.onproblem?.('Arsenal builds differ; reload both playtest tabs.');
-      this.peer = true; this.start(m.setup, m.snap); this.tick = this.recv = m.tick | 0;
+    if (m.type === 'sync') {
+      if (this.g && !(this.syncing && !this.host)) this.hello();
       return;
     }
-    if (!this.g) return;
+    if (m.type === 'hello') {
+      if (m.protocol !== PROTOCOL) return this.onproblem?.('The other player runs a different game version. Both should reload the page.');
+      if (Object.keys(m.setup?.packs || {}).length && m.arsenalBuild !== ARSENAL_BUILD) return this.onproblem?.('Arsenal builds differ; both players should reload the page.');
+      if (!m.setup || typeof m.setup !== 'object') return;
+      const tick = Number.isInteger(m.tick) && m.tick >= 0 ? m.tick : 0;
+      if (this.g && !this.syncing && this.drives()) return;   // this side is playing its turn: its copy counts
+      this.peer = true; this.resume = false; this.waiting = null;
+      if (!this.g || this.g.phase === 'over' || tick === 0) this.start(m.setup, m.snap);   // a new match (a rematch too)
+      else {
+        this.setup = m.setup;
+        if (snapshotHash(m.snap) !== stateHash(this.g)) { restoreInto(this.g, m.snap); this.desyncs++; this.onrestore?.(this.g); }
+      }
+      this.tick = this.recv = tick; this.inbox = []; this.outbox = []; this.awaitSnap = false; this.syncing = false;
+      this.frameAt = this.now();
+      return;
+    }
+    if (!this.g || this.syncing) return;   // while waiting for a copy, single steps cannot be placed
     if (m.type === 'frames') {
-      if (!Array.isArray(m.f) || m.f.length > MAX_BATCH || m.from !== this.recv) return this.onproblem?.('Missed part of the other player\'s turn.');
-      this.recv += m.f.length;
+      if (!Array.isArray(m.f) || m.f.length > MAX_BATCH) return;
+      if (m.from !== this.recv) { this.requestSync(); return; }
+      this.recv += m.f.length; this.frameAt = this.now();
       for (const f of m.f) this.inbox.push({ type: 'frame', f });
       if (Array.isArray(m.v)) this.onview?.(m.v);
     } else if (m.type === 'turn') {
-      if (!Number.isInteger(m.tick) || m.tick !== this.recv) return this.onproblem?.('Turn change out of order.');
+      if (!Number.isInteger(m.tick) || m.tick !== this.recv) { this.requestSync(); return; }
+      this.frameAt = this.now();
       this.inbox.push(m);
     }
   }
