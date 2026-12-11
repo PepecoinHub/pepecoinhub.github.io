@@ -299,8 +299,7 @@
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }],
-      ['BATTLE OF THREE LILIES', 'The classic: 10 flies, 3 lily pads', 'lilies', function () { liliesApp(); }]])));
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]])));
     smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
       ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
       ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
@@ -2104,25 +2103,24 @@
   // real PondOS window in the bottom-right corner (drag, minimize, close; closed, it stays away until tomorrow);
   // on a phone a card in the page under the "Things to do" doors, so it never covers anything.
   function gadgetClosedToday() { try { return localStorage.getItem('pk-gadget-closed') === new Date().toISOString().slice(0, 10); } catch (e) { return false; } }
-  // two tabs: POND KING (the duel itself) and LILIES (the newest open challenges); a fren on a POND KING
-  // cooldown starts on LILIES, so the window always offers something to play now
+  // tabs: POND KING (the duel itself), CURLING (your matches, open challenges) and GOLF (opens its window);
+  // a fren on a POND KING cooldown starts on CURLING, so the window always offers something to play now
   var pondOpenN = 0, curlTodo = 0;
   function gadgetCount() {
     document.querySelectorAll('.gd-c').forEach(function (b) { b.textContent = curlTodo ? String(curlTodo) : ''; b.hidden = !curlTodo; });
     document.querySelectorAll('.gd-n').forEach(function (b) { b.textContent = pondOpenN ? String(pondOpenN) : ''; b.hidden = !pondOpenN; });
   }
   function gadgetBody(lilies) {
-    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', lsrc = BASE + 'games/lilies.html?embed=1&gadget=1', csrc = BASE + 'games/curling.html?embed=1&gadget=1';
+    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', csrc = BASE + 'games/curling.html?embed=1&gadget=1';
     var box = el('div', { class: 'gd' },
       '<div class="gd-tabs" role="tablist" aria-label="Pond games">' +
         '<button type="button" role="tab" data-g="king"><img src="' + ico('pond-king') + '" alt="" width="16" height="16">Pond King</button>' +
         '<button type="button" role="tab" data-g="curling"><img src="' + ico('curling') + '" alt="" width="16" height="16">Curling <b class="gd-c" hidden></b></button>' +
-        '<button type="button" role="tab" data-g="lilies"><img src="' + ico('lilies') + '" alt="" width="16" height="16">Lilies <b class="gd-n" hidden></b></button>' +
+        '<button type="button" role="tab" data-g="golf"><img src="' + ico('golf') + '" alt="" width="16" height="16">Golf</button>' +
       '</div>' +
       '<iframe class="app-frame gadget-frame" data-g="king" title="Pond King" allow="web-share; clipboard-write"></iframe>' +
-      '<iframe class="app-frame gadget-frame" data-g="curling" title="Pond Curling" allow="web-share; clipboard-write"></iframe>' +
-      '<iframe class="app-frame gadget-frame" data-g="lilies" title="Battle of Three Lilies" allow="web-share; clipboard-write"></iframe>');
-    var urls = { king: src, curling: csrc, lilies: lsrc };
+      '<iframe class="app-frame gadget-frame" data-g="curling" title="Pond Curling" allow="web-share; clipboard-write"></iframe>');
+    var urls = { king: src, curling: csrc };
     box.show = function (g) {
       box.querySelectorAll('[role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-g') === g)); });
       box.querySelectorAll('iframe').forEach(function (f) {
@@ -2131,7 +2129,8 @@
       });
       if (box.onshow) box.onshow();
     };
-    box.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { box.show(t.getAttribute('data-g')); }); });
+    // GOLF has no compact view: its tab opens the full POND GOLF window (owner, 2026-12-11: Golf replaces Lilies)
+    box.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { if (t.getAttribute('data-g') === 'golf') golfApp(); else box.show(t.getAttribute('data-g')); }); });
     box.show(lilies ? 'curling' : 'king');
     setTimeout(gadgetCount, 0);
     return box;
@@ -2835,7 +2834,6 @@
       ["Pepe Guesser", 'Daily photo hunt on the map', 'wheres-pepe', 'game geo guess guesser where map photo travel daily faucet free pep reward points', function () { wheresPepe(); }],
       ['LEADERS', 'Every top 10 in one place', 'leaders', 'scores high score top ranking leaderboard best winners', function () { highScores(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', 'game rock paper scissors king throne duel crown kamien papier nozyce', function () { pondKingApp(); }],
-      ['BATTLE OF THREE LILIES', '10 flies, 3 lily pads, 1 fren', 'lilies', 'game blotto lilies lily pads flies strategy duel challenge two players async', function () { liliesApp(); }],
       ['POND GOLF', '3 new holes every day, beat the chat', 'golf', 'game golf mini minigolf putt holes par course daily challenge leaderboard ghost', function () { golfApp(); }],
       ['POND CURLING', 'Slide a frog, 3 rounds, 1 fren', 'curling', 'game curling slide frog lily pad target spin duel challenge two players async rounds', function () { curlingApp(); }],
       ['POND BULLETIN', 'Open duels and pond news', 'bulletin', 'bulletin board news challenges duels results notice', function () { bulletinApp(); }],
@@ -2940,9 +2938,8 @@
   // BOARD GAMES: with a fren (a link) or against the bot; and the classic Three Lilies
   function boardsFolder() {
     gameFolder('boards', 'C:\\Pond\\Board Games', [['Chess', '♟️', function () { boardGame('chess', 'Chess'); }], ['Checkers', '⚫', function () { boardGame('checkers', 'Checkers'); }],
-      ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }],
-      ['Three Lilies', 'lilies', function () { liliesApp(); }]],
-      'Play the bot, or get a link for a fren. Three Lilies: the classic duel, 10 flies on 3 lily pads.');
+      ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }]],
+      'Play the bot, or get a link for a fren.');
   }
 
   // ---------- Pond TV: a small video player window (YouTube, no-cookie embed, loads only when opened) ----------

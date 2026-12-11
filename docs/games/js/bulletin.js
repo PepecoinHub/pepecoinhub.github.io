@@ -127,8 +127,7 @@
     { id: 'chess', ic: '♟', name: 'Chess', line: 'The pieces are set. The opponent is missing.', go: function () { N.open('newtable', 'chess'); } },
     { id: 'connect4', ic: '🔴', name: 'Connect Four', line: 'Four in a row. Zero frens at the table.', go: function () { N.open('newtable', 'connect4'); } },
     { id: 'battleship', ic: '🚢', name: 'Sea Battle', line: 'Hide five ships. Dare a fren to find them.', go: function () { N.open('newtable', 'battleship'); } },
-    { id: 'pepaint', ic: '🎨', name: 'PEPaint', line: 'Draw badly, guess wildly. Better with frens.', go: function () { N.open('pepaint'); } },
-    { id: 'lilies', ic: '🪷', name: 'Three Lilies', line: '10 flies, 3 lily pads, one fren to outsmart.', go: function () { N.open('lilies', 'new'); } }
+    { id: 'pepaint', ic: '🎨', name: 'PEPaint', line: 'Draw badly, guess wildly. Better with frens.', go: function () { N.open('pepaint'); } }
   ];
   function invite() {
     var day = Math.floor(Date.now() / 864e5), lead = INVITE[day % INVITE.length];
@@ -138,7 +137,7 @@
     p.appendChild(mk('b', null, lead.name)); p.appendChild(document.createTextNode(' · ' + lead.line));
     t.appendChild(p); t.appendChild(mk('small', null, 'No open tables yet. Open one, send the link to a fren, and it shows up here.'));
     li.appendChild(t);
-    li.appendChild(btn(lead.id === 'lilies' || lead.id === 'curling' ? 'Post a challenge' : 'Open a table', 'go', lead.go));
+    li.appendChild(btn(lead.id === 'curling' ? 'Post a challenge' : 'Open a table', 'go', lead.go));
     var row = mk('div', 'invite-more'); row.appendChild(mk('span', null, 'Or:'));
     INVITE.forEach(function (g) {
       if (g === lead) return;

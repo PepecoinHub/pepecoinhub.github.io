@@ -89,6 +89,7 @@
     logon: function () { return './?login=1&back=' + encodeURIComponent(location.pathname + location.search.replace(/[?&]embed=1/, '')); },
     lilies: function (m) { return 'lilies.html' + (m.id === 'new' ? '?tab=create' : m.id ? '?c=' + encodeURIComponent(m.id) : ''); },
     curling: function (m) { return 'curling.html' + (m.id === 'new' ? '?tab=create' : m.id ? '?m=' + encodeURIComponent(m.id) : ''); },
+    golf: function () { return 'golf.html'; },
     king: function () { return 'pond-king.html'; },
     bulletin: function () { return 'bulletin.html'; }
   };
