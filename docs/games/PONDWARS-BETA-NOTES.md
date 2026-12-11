@@ -50,7 +50,15 @@ Weapons used to be `drawImage`’d at `(10, -6)` inside the character transform,
 - Inputs and snapshots from the peer are validated before they touch the game.
 - Two-tab test, nothing leaves the device: open `pondwars-beta.html?net=host` and `pondwars-beta.html?net=join` in two tabs of the same browser (optional `&room=name`).
 
-Not done yet: a real network transport (a Supabase Realtime channel only needs `send` and `onmessage`; the page CSP must then allow the Supabase `wss:` origin), rooms/invites, reconnecting after a dropped connection, and a turn timeout for a peer who disappears. The peer is trusted for its own turns, so ranked play would need server-side checks.
+### Online over the PondOS server (2026-12-11)
+
+- Menu: Match tab, Play against **Online**. Needs the PondOS log-on (Discord or guest). Create a room (public or private, invite link `/meme/#frog=CODE`), join by code or from the open rooms list.
+- Rooms: `games/supabase/update_frogageddon_online.sql` (table `games.fg_matches`, RPCs `gry_fg_create/join/state/open/finish/beat`). The match goes over the private Realtime channel `fg:CODE`, readable and writable only by the two players (`gry_can_access`).
+- 5 messages a second per match (`flushEvery: 12`, actions wait for the next batch) plus a ping every 3 s. At most 8 matches at once: the free Realtime plan (100 messages/s) is shared with LAN Party and the tables.
+- Coming back: a reload or a lost connection sends `join` again; the side that still has the match answers with `hello` (setup, snapshot, step). A gap in the steps or a stuck handover asks for the same copy with `sync`. A healed match may jump back a moment.
+- Gone fren: a strip on the battlefield after 12 s without a sign; after 60 s (or 90 s with their tab hidden on their turn) **Claim the win**. **Leave** gives the win to the other player.
+- The peer is trusted for its own turns: no prizes, stamps or ranks from online matches.
+- Tests: `tests/pondwars-online.test.mjs` (reloads, lost messages, a lossy link).
 
 ## Expansion arsenal (playtest, off by default)
 
