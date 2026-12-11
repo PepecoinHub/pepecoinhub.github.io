@@ -10,7 +10,11 @@
   // Hype guard (7 Dec 2026): docs/status.json lets the owner slow every server poll and show a banner
   // with one commit, no code change. poll_factor 1 = normal, 3 = three times slower (max 10).
   var POND = { factor: 1, banner: '' };
-  function slow(ms) { return Math.round(ms * POND.factor); }
+  // Crowd mode (11 Dec 2026): the more frens online (the LAN Party counter), the less often every page asks the
+  // server, on its own: under 150 nothing changes, 150+ ×1.5, 300+ ×2, 600+ ×3. It multiplies with poll_factor (max 10).
+  var CROWD = 1;
+  function crowdFrom(n) { n = Number(n) || 0; CROWD = n >= 600 ? 3 : n >= 300 ? 2 : n >= 150 ? 1.5 : 1; }
+  function slow(ms) { return Math.round(ms * Math.min(10, POND.factor * CROWD)); }
   function every(ms, fn) { (function loop() { setTimeout(function () { try { fn(); } catch (e) {} loop(); }, slow(ms)); })(); }
   try {
     fetch(BASE + 'status.json?m=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
@@ -1555,7 +1559,7 @@
           if (document.hidden) return;
           chatRpc('gry_lobby_chat', { p_after: 0, p_visitor: visitorId() }).then(function (r) {
             if (!r) return;
-            if (r.online != null) { onEl.textContent = ' · ' + r.online + ' online'; lvLan.textContent = '🟢 ' + r.online + ' online'; }
+            if (r.online != null) { crowdFrom(r.online); onEl.textContent = ' · ' + r.online + ' online'; lvLan.textContent = '🟢 ' + r.online + ' online'; }
             var last = (r.messages || []).filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
             msgs.innerHTML = last.length ? last.map(function (m) {
               return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
@@ -6523,7 +6527,7 @@
   function stSlot(u) { return FREN_ID.test(u || '') ? '<span class="lan-sts" data-u="' + esc(u) + '">' + stHtml(u) + '</span>' : ''; }
   var onlineN = null;
   function paintOnline(n) {
-    onlineN = n;
+    onlineN = n; crowdFrom(n);
     document.querySelectorAll('.lan-n').forEach(function (e) { e.textContent = n; });
     document.querySelectorAll('.lan-badge').forEach(function (e) { e.hidden = n == null; });
   }
@@ -7467,7 +7471,8 @@
             // In the background (hidden tab or minimized window) ring the cheap doorbell instead: it asks only
             // for the newest message id, and the full chat loads when that changes (8 Dec 2026).
             if (!live && (document.hidden || isMinimized())) { timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000)); return; }
-            timer = setTimeout(poll, slow(live ? 60000 : Date.now() - lastNew > 120000 ? 15000 : 8000));
+            // from 100 online the server rings at most every online/100 s (update_crowd_cache.sql): check on our own more often
+            timer = setTimeout(poll, slow(live ? ((Number(onlineN) || 0) >= 100 ? 20000 : 60000) : Date.now() - lastNew > 120000 ? 15000 : 8000));
           });
       };
       var peek = function () {
@@ -7479,10 +7484,13 @@
           if (Number(n) > last) poll(); else timer = setTimeout(peek, slow(document.hidden ? 45000 : 20000));
         }, function () { if (alive) poll(); });
       };
-      // a burst of rings makes one call, spread over a second so not every open chat asks at the same moment
+      // a burst of rings makes one call, spread out so not every open chat asks at the same moment: over a second
+      // normally, longer in a crowd (20 ms per fren online, up to 12 s), so the server gets about 50 calls a second
+      // per new message however many frens are watching (crowd mode, 11 Dec 2026)
       var ring = function (id) {
         if (id) want = Math.max(want, id); else force = true;
-        if (!ringT) ringT = setTimeout(function () { ringT = 0; if (alive && (force || want > last)) { force = false; poll(); } }, 300 + Math.random() * 700);
+        var spread = Math.min(12000, Math.max(700, (Number(onlineN) || 0) * 20));
+        if (!ringT) ringT = setTimeout(function () { ringT = 0; if (alive && (force || want > last)) { force = false; poll(); } }, 300 + Math.random() * spread);
       };
       var stopBell = lobbyBell(function (ev, p) { if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
         function (ok) { var was = live; live = ok; if (ok && !was) ring(); else if (!ok && was && alive) poll(); });
