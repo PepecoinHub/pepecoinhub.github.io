@@ -6,13 +6,11 @@
   function passBtn(nick, id) { return btn(nick + '’s Passport', '', function () { N.open('passport', id); }); }
 
   // what each kind of event says; names are always set as text, never as HTML
-  var HEAD = { curl_win: 'Pond Curling · result', curl_draw: 'Pond Curling · draw', lily_win: 'Three Lilies · result', lily_draw: 'Three Lilies · draw', king_crowned: 'Pond King · new king', king_defended: 'Pond King · long reign' };
+  var HEAD = { curl_win: 'Pond Curling · result', curl_draw: 'Pond Curling · draw', king_crowned: 'Pond King · new king', king_defended: 'Pond King · long reign' };
   function story(e) {
     switch (e.kind) {
       case 'curl_win': return [e.actor, ' beat ', e.other, ' ' + (e.data && e.data.score ? e.data.score.join(':') + ' ' : '') + 'at Pond Curling' + (e.data && e.data.walkover ? ' (walkover).' : '. The crowd on the docks goes wild.')];
       case 'curl_draw': return [e.actor, ' and ', e.other, ' slid to a ' + (e.data && e.data.score ? e.data.score.join(':') + ' ' : '') + 'draw at Pond Curling. Nobody blinked.'];
-      case 'lily_win': return [e.actor, ' defeated ', e.other, ' ' + (e.data && e.data.pads ? e.data.pads.join(':') + ' ' : '') + 'in Battle of Three Lilies. The flies have spoken.'];
-      case 'lily_draw': return [e.actor, ' and ', e.other, ' couldn’t settle their fly dispute. The pond remains divided.'];
       case 'king_crowned': return [e.actor, ' took the throne from ', e.other, '. Long live the Pond King.'];
       case 'king_defended': return [e.actor, ' has defended the throne ' + (e.data && e.data.defenses) + ' times. Latest to fall: ', e.other, '.'];
       default: return [e.actor, ' did something in the pond.'];
@@ -37,7 +35,7 @@
     } else $('king').hidden = true;
 
     var ul = $('open'); ul.textContent = '';
-    // POND CURLING challenges first (the newest duel), then Three Lilies
+    // POND CURLING challenges
     (b.curl || []).slice(0, 6).forEach(function (c) {
       var li = mk('li', 'note' + (c.mine ? ' mine' : ''));
       var bar = mk('div', 'note-bar'), ic = mk('img'); ic.src = 'img/curling.svg'; ic.alt = ''; bar.appendChild(ic);
@@ -52,34 +50,19 @@
       if (c.creator_passport) acts.appendChild(btn('Passport', '', function () { N.open('passport', c.creator_passport); }));
       li.appendChild(acts); ul.appendChild(li);
     });
-    (b.open || []).slice(0, Math.max(3, 9 - ul.children.length)).forEach(function (c) {
-      var li = mk('li', 'note' + (c.mine ? ' mine' : ''));
-      var bar = mk('div', 'note-bar'), ic = mk('img'); ic.src = 'img/pond/lilies.png'; ic.alt = ''; bar.appendChild(ic);
-      bar.appendChild(document.createTextNode(c.invitee ? 'REMATCH.TXT' : 'CHALLENGE.TXT')); li.appendChild(bar);
-      li.appendChild(mk('p', 'who', c.creator));
-      li.appendChild(mk('p', null, c.invitee ? 'wants a rematch with ' + c.invitee + '. 10 flies each, no excuses.'
-        : 'deployed 10 highly trained flies. Three lily pads. One questionable strategy. Dare to challenge?'));
-      li.appendChild(mk('small', null, N.left(c.expires_at) + ' · posted ' + N.ago(c.created_at)));
-      var acts = mk('div', 'acts');
-      if (c.mine) acts.appendChild(btn('Your challenge', '', function () { N.open('lilies'); }));
-      else if (!c.invitee || c.for_me) acts.appendChild(btn('Accept Challenge', 'go', function () { N.open('lilies', c.id); }));
-      if (c.creator_passport) acts.appendChild(btn('Passport', '', function () { N.open('passport', c.creator_passport); }));
-      li.appendChild(acts); ul.appendChild(li);
-    });
-    if (!ul.children.length) ul.appendChild(mk('li', 'note empty', 'No open challenges right now. The flies are bored. Post the first one!'));
+    if (!ul.children.length) ul.appendChild(mk('li', 'note empty', 'No open challenges right now. The pond is quiet. Post the first one!'));
 
     var news = $('news'); news.textContent = '';
     // the 10 newest notes only; the list scrolls inside its box (lilies.css .news)
-    var events = (b.events || []).slice(0, 10);
+    var events = (b.events || []).filter(function (e) { return e.game !== 'lilies'; }).slice(0, 10);   // Three Lilies retired 2026-12-11
     events.forEach(function (e) {
       var li = mk('li', 'clip'), parts = story(e);
-      var ic = mk('img'); ic.src = e.game === 'pond_king' ? 'img/pond/king-stamp.png' : e.game === 'curling' ? 'img/curling.svg' : 'img/pond/lilies.png'; ic.alt = ''; li.appendChild(ic);
+      var ic = mk('img'); ic.src = e.game === 'pond_king' ? 'img/pond/king-stamp.png' : 'img/curling.svg'; ic.alt = ''; li.appendChild(ic);
       li.appendChild(mk('span', 'head', HEAD[e.kind] || 'Pond news'));
       var p = mk('span');
       parts.forEach(function (x, i) { p.appendChild(i % 2 ? document.createTextNode(x) : mk('b', null, x)); });
       var tx = mk('div'); tx.appendChild(p); tx.appendChild(document.createTextNode(' ')); tx.appendChild(mk('time', null, N.ago(e.at))); li.appendChild(tx);
       var acts = mk('div', 'acts');
-      if (e.game === 'lilies' && e.ref) acts.appendChild(btn('View Match', '', function () { N.open('lilies', e.ref); }));
       if (e.game === 'curling' && e.ref) acts.appendChild(btn('View Match', '', function () { N.open('curling', e.ref); }));
       if (e.game === 'pond_king') acts.appendChild(btn('Throne', '', function () { N.open('king'); }));
       if (e.actor_passport) acts.appendChild(passBtn(e.actor, e.actor_passport));
@@ -87,7 +70,7 @@
       li.appendChild(acts); news.appendChild(li);
     });
     if (!news.children.length) news.appendChild(mk('li', 'clip empty', 'No news yet. The pond is waiting for its first legend.'));
-    $('status').textContent = ((b.open || []).length + (b.curl || []).length) + ' open · ' + events.length + ' notes on the board';
+    $('status').textContent = (b.curl || []).length + ' open · ' + events.length + ' notes on the board';
   }
   // ---------- open tables of every game: PEPaint and Pepe Pictures rooms (gry_lobby), board games (gry_tables_lobby) ----------
   var GAME = { chess: ['Chess', '♟'], checkers: ['Checkers', '⛀'], connect4: ['Connect Four', '🔴'], battleship: ['Sea Battle', '🚢'] };

@@ -21,7 +21,7 @@ import { createDiary, sameBook, adoptedMs } from './pepegochi-diary.mjs?v=202611
 import { tripState, formatLeft } from './pepegochi-trips.mjs?v=20261122life';
 import { rareOfDay, localDay } from './pepegochi-rare.mjs?v=20261121a12';
 // Frog Post + the morning note (update_pepegochi_post.sql): parcels for tips received, a once-a-day short note.
-import { createPost, parcelLine, parcelSummary, briefItems, briefOpener, pep } from './pepegochi-post.mjs?v=20261128post';
+import { createPost, parcelLine, parcelSummary, briefItems, briefOpener, pep } from './pepegochi-post.mjs?v=20261211nolily';
 
 const VALID_STAGE = new Set(['egg', 'tadpole', 'froglet', 'adult']);
 const NEEDS = new Set(['hunger', 'hygiene', 'mood', 'energy']);

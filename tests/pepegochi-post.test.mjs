@@ -27,7 +27,7 @@ test('the morning note: most urgent first, at most two', () => {
   const all = { move: { code: 'ABCD', game: 'connect4' }, lilies: { from: 'Naux' }, guesser: { num: 42 }, gazette: { num: 15, title: 'PepeGochi soon' }, spotted: { count: 3 } };
   const items = briefItems(all);
   assert.equal(BRIEF_MAX, 2);
-  assert.deepEqual(items.map(i => i.id), ['move', 'lilies']);
+  assert.deepEqual(items.map(i => i.id), ['move', 'guesser'], 'Three Lilies retired: no rematch line');
   assert.match(items[0].text, /Connect Four at table ABCD/);
   assert.deepEqual(items[0].args, ['table', 'ABCD']);
   assert.deepEqual(briefItems({ gazette: all.gazette, spotted: all.spotted }).map(i => i.command), ['gazette', 'spotted']);

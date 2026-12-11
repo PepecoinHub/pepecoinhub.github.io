@@ -324,6 +324,7 @@
     }, function () { $('def-msg').textContent = 'The pond did not answer. Try again.'; $('save-def').disabled = false; });
   });
   $('recheck').addEventListener('click', function () { status('Checking the throne…'); load(); });
+  $('to-bulletin').addEventListener('click', function () { N.open('bulletin'); });
   $('to-curling').addEventListener('click', function () { N.open('curling'); });
   $('g-full').addEventListener('click', function () { N.open('king'); });
   $('g-board').addEventListener('click', function () { N.open('bulletin'); });
