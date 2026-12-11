@@ -176,12 +176,25 @@
   // the pond as big as the screen allows, with the scoreboard above and spin + Slide! below still in view.
   // Inside a PondOS window the frame grows with the page, so the height comes from the PondOS screen itself.
   function sizeBoard() {
-    var avail = window.innerHeight;
+    var avail = window.innerHeight, below = 64;
     try { if (window.top !== window && window.top.innerHeight) avail = window.top.innerHeight - 140; } catch (e) {}
+    // owner 2026-12-11: in a PondOS window the whole pond, spin and Slide! must fit above the taskbar, never scroll.
+    // The room is the screen minus the taskbar (40px + air) and the window's own title bar and borders.
+    try {
+      var fe = window.frameElement, host = fe && fe.closest && fe.closest('.app-win');
+      if (host && window.top.innerWidth > 760) avail = window.top.innerHeight - 48 - 8 - (host.offsetHeight - fe.offsetHeight);
+    } catch (e) {}
     var box = document.querySelector('.cu-board'), wrap = box && box.parentNode; if (!wrap || !box.offsetParent) return;
-    var top = box.getBoundingClientRect().top + window.scrollY;   // scoreboard, power bar and menus above the pond
-    var w = Math.max(220, Math.min(wrap.clientWidth, (avail - top - 64) * W / H));
-    document.documentElement.style.setProperty('--bw', Math.floor(w) + 'px');
+    // the pond is measured, set, and measured again: a narrower pond can wrap the spin row, which takes height
+    var win = document.querySelector('.window') || box, last = -1;
+    for (var i = 0; i < 4; i++) {
+      var top = box.getBoundingClientRect().top + window.scrollY;   // scoreboard, power bar and menus above the pond
+      // spin, Slide!, the notes and the status bar below the pond (PondOS makes the frame as tall as .window + 4)
+      below = Math.max(64, win.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 10);
+      var w = Math.floor(Math.max(220, Math.min(wrap.clientWidth, (avail - top - below) * W / H)));
+      if (Math.abs(w - last) < 2) break;
+      last = w; document.documentElement.style.setProperty('--bw', w + 'px');
+    }
   }
   window.addEventListener('resize', sizeBoard);
 
