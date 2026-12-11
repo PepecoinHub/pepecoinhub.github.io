@@ -2661,6 +2661,29 @@
       A.body.innerHTML = '<iframe class="app-frame fit-frame" src="' + BASE + 'games/bulletin.html?embed=1" title="Pond Bulletin"></iframe>';
     }, 680);
   }
+  // owner 2026-12-11: a pond game window (Curling, Golf, Pond King, Bulletin) must end above the taskbar, never
+  // under it (the "Post challenge" row was hidden). Desktop only: a window that does not fit moves up; if it is
+  // still too tall, the game is asked to fit (Curling shrinks its pond, it never scrolls). A window someone dragged or resized is left alone.
+  function fitAboveTaskbar(f) {
+    if (window.innerWidth <= 760) return;   // phones: the CSS already ends app windows above the taskbar
+    var host = f.closest('.app-win');
+    if (!host || host.classList.contains('is-max') || host.classList.contains('app-full') || host.classList.contains('is-sized')) return;
+    var A = null; Object.keys(apps).forEach(function (k) { if (apps[k].host === host) A = apps[k]; });
+    var floor = window.innerHeight - 44 - 4;   // the taskbar is 40px, plus a little air
+    var chrome = host.offsetHeight - f.offsetHeight;
+    var room = floor - 8 - chrome;            // the tallest a game can be with its window at the very top
+    if (f.offsetHeight > room) {
+      // too tall: first the game itself gets a chance to fit (Curling makes its pond smaller and tells the new
+      // height); the frame is only cut as a last resort, for pages that cannot shrink (long lists scroll inside)
+      try { f.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {}
+      f.style.height = Math.max(200, room) + 'px';
+    }
+    var r = host.getBoundingClientRect();
+    if (r.bottom > floor && !(A && A.moved)) {
+      var top = Math.max(8, floor - host.offsetHeight);
+      host.style.top = top + 'px'; host.style.setProperty('--app-top', top + 'px');
+    }
+  }
   // the pond duel pages ask PondOS for other windows (a Fren Passport, Log On, another duel). Only our own
   // frames on this origin are listened to, and only these few requests are understood.
   window.addEventListener('message', function (e) {
@@ -2670,7 +2693,9 @@
       // the pond games' own windows fit their page too, up to what the screen has room for (then the page scrolls)
       document.querySelectorAll('iframe.gadget-frame, iframe.fit-frame').forEach(function (f) {
         if (f.contentWindow !== e.source) return;
-        f.style.height = Math.min(m.h, f.classList.contains('fit-frame') ? Math.max(260, window.innerHeight - 130) : 640) + 'px';
+        var fitDesk = f.classList.contains('fit-frame') && window.innerWidth > 760;   // desktop: fitAboveTaskbar caps it
+        f.style.height = (fitDesk ? m.h : Math.min(m.h, f.classList.contains('fit-frame') ? Math.max(260, window.innerHeight - 130) : 640)) + 'px';
+        if (fitDesk) fitAboveTaskbar(f);
         if (!f.hidden && apps.pkgadget && apps.pkgadget.place && apps.pkgadget.body.contains(f) && !apps.pkgadget.moved) apps.pkgadget.place();
       });
       return;
