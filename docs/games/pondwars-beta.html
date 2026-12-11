@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><title>FROGAGEDDON BETA: frog artillery | Pepecoin Hub</title>
-<meta name="description" content="Turn-based frog artillery: custom teams, four destructible maps, nine weapons and exploding golden toes. Play against the CPU or a friend on one device.">
+<meta name="description" content="Turn-based frog artillery: custom teams, four destructible maps, nine weapons and exploding golden toes. Play against the CPU, a friend on one device, or a fren online.">
 <meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://pepecoinhub.com/games/pondwars.html"><link rel="icon" href="img/pondwars/frogageddon-icon.png">
-<link rel="stylesheet" href="pondwars.css?v=20261103c"><script type="module" src="js/pondwars-beta.mjs?v=20261112menu"></script>
-<link rel="stylesheet" href="pondwars-polish.css?v=20261104moves"><link rel="stylesheet" href="pondwars-beta.css?v=20261112menu"></head><body>
+<link rel="stylesheet" href="pondwars.css?v=20261103c"><script src="js/config.js"></script><script type="module" src="js/pondwars-beta.mjs?v=20261211online"></script>
+<link rel="stylesheet" href="pondwars-polish.css?v=20261104moves"><link rel="stylesheet" href="pondwars-beta.css?v=20261211online"></head><body>
 <header class="pw-site"><a href="../meme/">← Pepecoin Hub</a><b>FROGAGEDDON</b><a href="index.html">More games</a></header>
 <main class="pw">
   <div class="pw-chrome"><span>FROGAGEDDON BETA <small> / FREN SOFTWARE · 2000</small></span><div><button id="sound">Sound: off</button><button id="pause">Pause</button><button id="restart">New match</button></div></div><div class="pw-bar">
@@ -37,6 +37,7 @@
     <button type="button" class="pw-fire" id="fire">HOLD TO THROW</button>
     <button type="button" id="skip" title="End the turn without throwing">Skip</button>
   </div>
+    <div class="online-bar" id="online-bar" hidden role="status"><span id="online-bar-text"></span><button type="button" id="online-claim" hidden>Claim the win</button><button type="button" id="online-bar-leave">Leave</button></div>
     <div class="pw-menu" id="menu">
       <span class="menu-kicker">FREN SOFTWARE PRESENTS</span><h1>FROG<em>AGEDDON</em></h1><span class="menu-tag">BETA FIELD TEST · 2000</span>
       <p>Small frogs. Big grudges. Questionable footwear.</p>
@@ -45,7 +46,8 @@
         <button type="button" role="tab" data-tab="match" aria-selected="true">Match</button><button type="button" role="tab" data-tab="teams" aria-selected="false">Teams</button><button type="button" role="tab" data-tab="map" aria-selected="false">Map</button><button type="button" role="tab" data-tab="arsenal" aria-selected="false">Arsenal</button><button type="button" role="tab" data-tab="help" aria-selected="false">How to play</button>
       </div>
       <section class="menu-panel" data-panel="match" role="tabpanel">
-        <div class="pw-pick"><span>Play against</span><button type="button" data-mode="cpu" aria-pressed="true">CPU</button><button type="button" data-mode="duo" aria-pressed="false">A friend (one device)</button></div>
+        <div class="pw-pick"><span>Play against</span><button type="button" data-mode="cpu" aria-pressed="true">CPU</button><button type="button" data-mode="duo" aria-pressed="false">A friend (one device)</button><button type="button" data-mode="online" aria-pressed="false">Online</button></div>
+        <div class="online-panel" id="online-panel" hidden aria-live="polite"></div>
         <div class="pw-pick" id="levels"><span>CPU level</span><button type="button" data-level="0" aria-pressed="false">Easy</button><button type="button" data-level="1" aria-pressed="true">Normal</button><button type="button" data-level="2" aria-pressed="false">Hard</button></div>
         <div class="pw-pick"><span>Frogs per team</span><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div>
         <p class="match-rules">100 HP / frog · 30s turns · limited movement · 3s retreat after firing</p>
