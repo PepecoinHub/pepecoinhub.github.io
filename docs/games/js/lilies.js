@@ -128,7 +128,9 @@
   function nickOk() { return N.nickOk(nick.value); }
   nick.addEventListener('input', paint);
 
+  // RETIRED (owner, 2026-12-11): no new challenges or rematches; open ones can still be taken until they expire
   function startCreate(rematch) {
+    if (mode.kind !== 'accept') { show('open'); status('Three Lilies is retiring: no new challenges. Open ones can still be taken. Try Pond Curling!'); return; }
     mode = rematch ? { kind: 'create', rematch: rematch } : { kind: 'create' };
     flies = [0, 0, 0]; $('alloc-msg').textContent = '';
     $('alloc-title').textContent = rematch ? 'Rematch with ' + rematch.nick : 'Create a challenge';

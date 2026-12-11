@@ -325,9 +325,10 @@
   });
   $('recheck').addEventListener('click', function () { status('Checking the throne…'); load(); });
   $('to-bulletin').addEventListener('click', function () { N.open('bulletin'); });
+  $('to-curling').addEventListener('click', function () { N.open('curling'); });
   $('g-full').addEventListener('click', function () { N.open('king'); });
   $('g-board').addEventListener('click', function () { N.open('bulletin'); });
-  $('to-lilies').addEventListener('click', function () { N.open('lilies'); });
+  $('to-golf').addEventListener('click', function () { N.open('golf'); });
 
   // a fresh look whenever the window comes back, and every minute while it is open
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !busy && $('result').hidden) load({ keepDef: true }); });

@@ -299,8 +299,7 @@
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }],
-      ['BATTLE OF THREE LILIES', 'The classic: 10 flies, 3 lily pads', 'lilies', function () { liliesApp(); }]])));
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]])));
     smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
       ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
       ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
@@ -2104,25 +2103,24 @@
   // real PondOS window in the bottom-right corner (drag, minimize, close; closed, it stays away until tomorrow);
   // on a phone a card in the page under the "Things to do" doors, so it never covers anything.
   function gadgetClosedToday() { try { return localStorage.getItem('pk-gadget-closed') === new Date().toISOString().slice(0, 10); } catch (e) { return false; } }
-  // two tabs: POND KING (the duel itself) and LILIES (the newest open challenges); a fren on a POND KING
-  // cooldown starts on LILIES, so the window always offers something to play now
+  // tabs: POND KING (the duel itself), CURLING (your matches, open challenges) and GOLF (opens its window);
+  // a fren on a POND KING cooldown starts on CURLING, so the window always offers something to play now
   var pondOpenN = 0, curlTodo = 0;
   function gadgetCount() {
     document.querySelectorAll('.gd-c').forEach(function (b) { b.textContent = curlTodo ? String(curlTodo) : ''; b.hidden = !curlTodo; });
     document.querySelectorAll('.gd-n').forEach(function (b) { b.textContent = pondOpenN ? String(pondOpenN) : ''; b.hidden = !pondOpenN; });
   }
   function gadgetBody(lilies) {
-    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', lsrc = BASE + 'games/lilies.html?embed=1&gadget=1', csrc = BASE + 'games/curling.html?embed=1&gadget=1';
+    var src = BASE + 'games/pond-king.html?embed=1&gadget=1', csrc = BASE + 'games/curling.html?embed=1&gadget=1';
     var box = el('div', { class: 'gd' },
       '<div class="gd-tabs" role="tablist" aria-label="Pond games">' +
         '<button type="button" role="tab" data-g="king"><img src="' + ico('pond-king') + '" alt="" width="16" height="16">Pond King</button>' +
         '<button type="button" role="tab" data-g="curling"><img src="' + ico('curling') + '" alt="" width="16" height="16">Curling <b class="gd-c" hidden></b></button>' +
-        '<button type="button" role="tab" data-g="lilies"><img src="' + ico('lilies') + '" alt="" width="16" height="16">Lilies <b class="gd-n" hidden></b></button>' +
+        '<button type="button" role="tab" data-g="golf"><img src="' + ico('golf') + '" alt="" width="16" height="16">Golf</button>' +
       '</div>' +
       '<iframe class="app-frame gadget-frame" data-g="king" title="Pond King" allow="web-share; clipboard-write"></iframe>' +
-      '<iframe class="app-frame gadget-frame" data-g="curling" title="Pond Curling" allow="web-share; clipboard-write"></iframe>' +
-      '<iframe class="app-frame gadget-frame" data-g="lilies" title="Battle of Three Lilies" allow="web-share; clipboard-write"></iframe>');
-    var urls = { king: src, curling: csrc, lilies: lsrc };
+      '<iframe class="app-frame gadget-frame" data-g="curling" title="Pond Curling" allow="web-share; clipboard-write"></iframe>');
+    var urls = { king: src, curling: csrc };
     box.show = function (g) {
       box.querySelectorAll('[role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', String(t.getAttribute('data-g') === g)); });
       box.querySelectorAll('iframe').forEach(function (f) {
@@ -2131,7 +2129,8 @@
       });
       if (box.onshow) box.onshow();
     };
-    box.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { box.show(t.getAttribute('data-g')); }); });
+    // GOLF has no compact view: its tab opens the full POND GOLF window (owner, 2026-12-11: Golf replaces Lilies)
+    box.querySelectorAll('[role="tab"]').forEach(function (t) { t.addEventListener('click', function () { if (t.getAttribute('data-g') === 'golf') golfApp(); else box.show(t.getAttribute('data-g')); }); });
     box.show(lilies ? 'curling' : 'king');
     setTimeout(gadgetCount, 0);
     return box;
@@ -2168,8 +2167,6 @@
   }
   // ---------- pond news: what happened while the fren was away (no mail, no push: a balloon and a red dot) ----------
   // POND KING: the browser remembers the reign it saw you on; when another frog sits there now, the throne fell.
-  // THREE LILIES: your challenges settled since the last visit (gry_lily_my, guests too). The first visit only
-  // remembers "now", so nobody gets a pile of old news.
   function pondBadge(which, n) {
     document.querySelectorAll('.icons a[href="#' + which + '"]').forEach(function (a) {
       var b = a.querySelector('.pond-new');
@@ -2199,18 +2196,6 @@
     var tok = null;
     try { var ss = JSON.parse(localStorage.getItem(SB_STORE) || 'null'); if (ss && ss.access_token && ss.expires_at * 1000 > Date.now() + 30000) tok = ss.access_token; } catch (e) {}
     if (!tok) return;
-    fetch(SB_URL + '/rest/v1/rpc/gry_lily_my', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: '{}' })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
-        var ms = (r && r.matches || []).filter(function (m) { return m.status === 'completed' && m.mine && m.completed_at; });
-        var seen = store.get('ly-seen'), last = ms.reduce(function (a, m) { return m.completed_at > a ? m.completed_at : a; }, seen || '');
-        if (last) store.set('ly-seen', last);
-        if (!seen) return;
-        var fresh = ms.filter(function (m) { return m.completed_at > seen; });
-        if (!fresh.length) return;
-        pondBadge('lilies', fresh.length);
-        var m = fresh[0], how = m.outcome === 'win' ? 'you won!' : m.outcome === 'lose' ? 'they won this time.' : 'a draw.';
-        pondNote('BATTLE OF THREE LILIES', '<b>' + esc(m.opponent || 'A fren') + '</b> accepted your challenge: ' + how + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ' more)' : ''), 'lilies', function () { liliesApp(m.id); });
-      }).catch(function () {});
     // POND CURLING: matches waiting for you (your shot, or a round you have not watched yet). The red dot counts
     // them all; a balloon only for what changed since the last visit (the browser remembers what it announced).
     fetch(SB_URL + '/rest/v1/rpc/gry_curl_my', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: '{}' })
@@ -2752,7 +2737,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261202curl').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261211nolily').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -2835,7 +2820,6 @@
       ["Pepe Guesser", 'Daily photo hunt on the map', 'wheres-pepe', 'game geo guess guesser where map photo travel daily faucet free pep reward points', function () { wheresPepe(); }],
       ['LEADERS', 'Every top 10 in one place', 'leaders', 'scores high score top ranking leaderboard best winners', function () { highScores(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', 'game rock paper scissors king throne duel crown kamien papier nozyce', function () { pondKingApp(); }],
-      ['BATTLE OF THREE LILIES', '10 flies, 3 lily pads, 1 fren', 'lilies', 'game blotto lilies lily pads flies strategy duel challenge two players async', function () { liliesApp(); }],
       ['POND GOLF', '3 new holes every day, beat the chat', 'golf', 'game golf mini minigolf putt holes par course daily challenge leaderboard ghost', function () { golfApp(); }],
       ['POND CURLING', 'Slide a frog, 3 rounds, 1 fren', 'curling', 'game curling slide frog lily pad target spin duel challenge two players async rounds', function () { curlingApp(); }],
       ['POND BULLETIN', 'Open duels and pond news', 'bulletin', 'bulletin board news challenges duels results notice', function () { bulletinApp(); }],
@@ -2937,12 +2921,11 @@
       ['Pepe Pictures', 'unclesam', pepePictures]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []),
       'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop.');
   }
-  // BOARD GAMES: with a fren (a link) or against the bot; and the classic Three Lilies
+  // BOARD GAMES: with a fren (a link) or against the bot
   function boardsFolder() {
     gameFolder('boards', 'C:\\Pond\\Board Games', [['Chess', '♟️', function () { boardGame('chess', 'Chess'); }], ['Checkers', '⚫', function () { boardGame('checkers', 'Checkers'); }],
-      ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }],
-      ['Three Lilies', 'lilies', function () { liliesApp(); }]],
-      'Play the bot, or get a link for a fren. Three Lilies: the classic duel, 10 flies on 3 lily pads.');
+      ['Connect Four', '🔴', function () { boardGame('connect4', 'Connect Four'); }], ['Sea Battle', '🚢', function () { boardGame('battleship', 'Sea Battle'); }]],
+      'Play the bot, or get a link for a fren.');
   }
 
   // ---------- Pond TV: a small video player window (YouTube, no-cookie embed, loads only when opened) ----------
@@ -5208,10 +5191,9 @@
       '<p>Pond Dominator goes to whoever leads the week alone on all 7 days. It is only day 2, and already <b>nobody can win it this week.</b> The pond is simply too crowded at the top.</p>' +
       '<p>Next week, maybe? Weekly Champion, Days at #1 and the double prize are still very much up for grabs.</p></div></div>' +
       '<div class="app-row"><button type="button" class="app-btn go gz-wpgo2">Play today\'s photo →</button><button type="button" class="app-btn gz-hof">Hall of Fame</button></div></section>' +
-      '<section class="gz-cover"><p class="gz-kick">Games desk</p><h4>The new duels: one king, three lilies</h4>' +
+      '<section class="gz-cover"><p class="gz-kick">Games desk</p><h4>Pond King: the throne barely stays warm</h4>' +
       '<p>We are happy to see you like the new games. <b>Pond King</b> caught on better than anyone expected: the throne barely stays warm.</p>' +
-      '<p><b>Battle of Three Lilies</b>, on the other hand, seems underrated. Give it a fair go. Maybe you will get to know each other better.</p>' +
-      '<div class="app-row"><button type="button" class="app-btn go gz-king">Challenge the Pond King →</button><button type="button" class="app-btn gz-lilies">Battle of Three Lilies →</button></div></section>' +
+      '<div class="app-row"><button type="button" class="app-btn go gz-king">Challenge the Pond King →</button></div></section>' +
       '<p class="gz-foot">See you in the pond. 🐸 The Editor</p></article>';
   }
   // Issue #4 (5 Nov 2026): the third issue this week, hence "Almost weekly"
@@ -5345,7 +5327,7 @@
       '<li>🔍 <b>19 secrets</b> hidden around the pond. No list, no hints. Poke at things. Read the fine print. Stay up late.</li>' +
       '<li>🖼️ <b>Pepe Guesser week 1</b>: one photo a day, 2 minutes, one pin, and the double prize above.</li>' +
       '<li>👑 <b>Days at #1, Pond Dominator and the Hall of Fame</b> open their books.</li>' +
-      '<li>⚔️ <b>Pond King and Three Lilies</b>: the longest reigns and the best streaks go on the record.</li></ul>' +
+      '<li>⚔️ <b>Pond King</b>: the longest reigns and the best streaks go on the record.</li></ul>' +
       '<p>Last call for 🏅 <b>Pond Pioneer</b>: log in with Discord before <b>tonight, 23:59 CET</b>. After that, it is gone for good.</p>' +
       '<div class="app-row"><button type="button" class="app-btn go gz-pass">Open your Fren Passport →</button><a class="app-btn" target="_blank" rel="noopener" href="https://discord.gg/pepecoin">Join the Discord</a></div></section>' +
       '<p class="gz-foot">Sleep well tonight. Tomorrow we play. 🐸 The Editor</p></article>';
@@ -5461,7 +5443,7 @@
     wpgo: ['Pepe Guesser', function () { wheresPepe(); }], hof: ['Hall of Fame', function () { wpHallOfFame(); }],
     pass: ['Fren Passport', function () { frenPassport(); }], fren: ['Avatar Maker', function () { avatarMaker(); }],
     paint: ['PEPaint', function () { drawGuess(); }], king: ['Pond King', function () { pondKingApp(); }],
-    lilies: ['Battle of Three Lilies', function () { liliesApp(); }], miner: ['Pepe Miner', function () { minerApp(); }],
+    miner: ['Pepe Miner', function () { minerApp(); }],
     yeet: ['YEET THE PEP', function () { yeetApp(); }], frog: ['FROGAGEDDON', function () { pondWarsApp(); }],
     sweep: ['PEPE SWEEPER', function () { pepeSweeperApp(); }], tv: ['PEP-TV Ads folder', function () { adsFolder(); }],
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
@@ -5769,7 +5751,6 @@
         on('.gz-paint', function () { drawGuess(); });
         on('.gz-wpgo', wheresPepe);
         on('.gz-king', function () { pondKingApp(); });
-        on('.gz-lilies', function () { liliesApp(); });
         on('.gz-wpgo2', wheresPepe);
         on('.gz-hof', function () { wpHallOfFame(); });
         on('.gz-king2', function () { pondKingApp(); });
@@ -5971,7 +5952,7 @@
       '',
       'with frens (on the desktop): Pond Curling, Pond King,',
       '  PEPaint, board games (chess, checkers, connect four,',
-      '  sea battle, three lilies). no need to be online together',
+      '  sea battle). no need to be online together',
       '  for curling: shoot, go to bed, watch the replay later.',
       'arcade folder (solo): FROGAGEDDON, YEET THE PEP,',
       '  PEPE SWEEPER, FUD Invaders, PEP Snake, Pepe Miner.',
@@ -6032,7 +6013,7 @@
   // the pond duels' own pixel art (docs/games/img/pond/), scaled up in whole steps, never smoothed
   function adGochi(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pepegochi/' + name + '.png" alt="">'; }
   function adPx(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pond/' + name + '.png" alt="">'; }
-  function adLilies() { return '<span class="ad-lilies" aria-hidden="true">' + ['a', 'b', 'c'].map(function (k) { return '<span>' + adPx('lily-pad-' + k) + '<i>?</i></span>'; }).join('') + '</span>'; }
+  function adLiliesUnused() { return '<span class="ad-lilies" aria-hidden="true">' + ['a', 'b', 'c'].map(function (k) { return '<span>' + adPx('lily-pad-' + k) + '<i>?</i></span>'; }).join('') + '</span>'; }
   // a special avatar (one picture over a background), as the online list shows it
   function adSpecial(bg, id) { return '<span class="ad-fren" aria-hidden="true"><img src="avatar-assets/layers/' + bg + '.webp" alt=""><img src="avatar-assets/layers/' + id + '.webp" alt=""></span>'; }
   // LAN Party's "Frens online" list in miniature: a face (an avatar) or a plain green dot, a name, the ✓
@@ -6089,15 +6070,14 @@
       adTesti(adFren('clothing_blue', 'mouth_shout', 'eyes_bloodshot', 'hat_hardhat', 'accessory_none'), 'I thought gold mining would be relaxing. Then a rock took forever to come up. I aged. My frens beat my score.', 'A humbled miner, illustrated') + '<p class="ad-fine">*A drawing. The rock was real (in the game).</p>',
       adGlitter() + '<div class="ad-row"><img class="ad-gh-miner" src="../games/img/gold-hook/ad/miner-cheer.png" alt=""><div><p class="ad-kick ad-blink">Think you can do better?</p><h3 class="ad-big">Check your<br><em>frens\' scores!</em></h3><p class="ad-sub">The server replays every run, so the Leaders board does not lie. Find out who in the pond can actually dig.</p></div></div>' + adPhone('☎ NO PHONE · IT\'S IN THE GAMES MENU') + '<p class="ad-fine">Free. Game PEP are points, never real coins.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-ghbtn">Grab the hook →</button><button type="button" class="ad-cta ad-ghlead">Frens\' scores</button></div>'
     ] },
-    // 14 November: POND DUELS (Pond King and Battle of Three Lilies) open on the PondOS desktop
+    // 14 November: POND DUELS (Pond King; Three Lilies retired 2026-12-11) open on the PondOS desktop
     { file: 'pond_duels.mpg', added: '2026-11-14', look: 'gameshow', kitsch: true, ms: 4800, title: 'POND DUELS: the game show', ch: 'CH 3 · POND DUELS, THE GAME SHOW', icon: 'pond-king', scenes: [
-      adBurst('NEW<br>SHOW!', 'b-tr', 'b-pink') + '<p class="ad-kick">The only game show where nobody has to be online at the same time!</p><div class="ad-vs">' + adPx('king-stamp') + '<b>VS</b>' + adPx('lilies') + '</div><h3 class="ad-big">It\'s time for<br><em>POND DUELS!</em></h3><p class="ad-sub">Two brand-new duels, sitting right on your PondOS desktop. Play now. Your rival plays whenever.</p>',
+      adBurst('NEW<br>SHOW!', 'b-tr', 'b-pink') + '<p class="ad-kick">The only game show where nobody has to be online at the same time!</p><div class="ad-vs">' + adPx('king-stamp') + '<b>VS</b>' + adPx('king-stamp') + '</div><h3 class="ad-big">It\'s time for<br><em>POND DUELS!</em></h3><p class="ad-sub">Duels sitting right on your PondOS desktop. Play now. Your rival plays whenever.</p>',
       '<div class="ad-row">' + adPx('king-stamp', 'ad-px-xl ad-shine') + '<div><p class="ad-kick">Round one: POND KING</p><h3 class="ad-big">Rock. Paper. Scissors.<br><em>For the THRONE!</em></h3><p class="ad-sub">The king hides a pattern of three moves. Guess it round by round. Win more rounds and the crown is yours. A tie keeps the king.</p></div></div>',
       adBurst('OUCH!', 'b-br', 'b-red') + '<div class="ad-row"><span class="ad-anim" aria-hidden="true"></span><div><p class="ad-kick">The rules are brutal, folks</p><h3 class="ad-big">One duel<br>every <em>4 hours!</em></h3><p class="ad-sub">Lose and your frog is bruised: rest, come back in 4 hours. Then try again, or send a fren with the moves you saw.</p></div></div>',
-      '<p class="ad-kick">Round two: BATTLE OF THREE LILIES</p>' + adLilies() + '<h3 class="ad-big">10 flies. 3 lily pads.<br><em>Zero excuses!</em></h3><p class="ad-sub">Hide your 10 flies, throw down a challenge and walk away. A fren has 48 hours to accept. Win two pads, win the duel.</p>',
       adTesti(adFren('clothing_shirt_tie', 'mouth_shout', 'eyes_bloodshot', 'hat_crown', 'accessory_none'), 'I held the throne for THREE DAYS. Then Kevin threw scissors. I don\'t talk to Kevin anymore.', 'Former Pond King, still bruised') + '<p class="ad-fine">*A drawing. The bruises are a figure of speech.</p>',
       adGlitter() + '<div class="ad-row">' + adPx('king-stamp', 'ad-px-xl ad-shine') + '<div><p class="ad-kick">And our grand prize…</p><h3 class="ad-big">Long Live<br>the <em>King!</em></h3><p class="ad-sub">Defend the throne 10 times in a row and this stamp lands in your Fren Passport (Discord players). The pond keeps score: Longest on the throne, the Hall of flies, your win streaks.</p></div></div>',
-      adBurst('PLAY<br>NOW!', 'b-tr') + '<p class="ad-kick ad-blink">Contestants, take your places!</p><h3 class="ad-big">Come on<br><em>down!</em></h3>' + adPhone('☎ NO PHONE · IT\'S ON YOUR DESKTOP') + '<p class="ad-fine">Not a real game show. No PEP, no prizes, no stakes: only glory and a cosmetic stamp. Nobody sees your moves or flies before the duel.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-kingbtn">Challenge the King →</button><button type="button" class="ad-cta ad-lilybtn">Battle of Three Lilies →</button></div>'
+      adBurst('PLAY<br>NOW!', 'b-tr') + '<p class="ad-kick ad-blink">Contestants, take your places!</p><h3 class="ad-big">Come on<br><em>down!</em></h3>' + adPhone('☎ NO PHONE · IT\'S ON YOUR DESKTOP') + '<p class="ad-fine">Not a real game show. No PEP, no prizes, no stakes: only glory and a cosmetic stamp. Nobody sees your moves or flies before the duel.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-kingbtn">Challenge the King →</button><button type="button" class="ad-cta ad-curlbtn">Pond Curling →</button></div>'
     ] },
     // Monday 16 November: the first Pepe Guesser week for the Frog of the Week stamp. Hidden until then
     // (open /meme/?adpreview to see them early). Each ad has its own "look": a different late-90s TV format.
@@ -6304,7 +6284,6 @@
       var ghb = A.body.querySelector('.ad-ghbtn'); if (ghb) ghb.addEventListener('click', function () { goldHookApp(); });
       var ghl = A.body.querySelector('.ad-ghlead'); if (ghl) ghl.addEventListener('click', function () { highScores('goldhook'); });
       var kgb = A.body.querySelector('.ad-kingbtn'); if (kgb) kgb.addEventListener('click', function () { pondKingApp(); });
-      var lyb = A.body.querySelector('.ad-lilybtn'); if (lyb) lyb.addEventListener('click', function () { liliesApp(); });
       var cub = A.body.querySelector('.ad-curlbtn'); if (cub) cub.addEventListener('click', function () { curlingApp(); });
       gzWire(A.body);
       var wl = A.body.querySelector('.ad-launch'); if (wl) { wl.innerHTML = launchText(); var wlt = setInterval(function () { if (!document.body.contains(wl)) clearInterval(wlt); else wl.innerHTML = launchText(); }, 1000); }
@@ -7927,7 +7906,7 @@
   }
   function withNotify(fn) {
     if (!notifyLoad) notifyLoad = new Promise(function (res, rej) {
-      var sc = document.createElement('script'); sc.src = 'notify.js?v=20261203ping'; sc.onload = res; sc.onerror = function () { notifyLoad = null; rej(); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'notify.js?v=20261211nolily'; sc.onload = res; sc.onerror = function () { notifyLoad = null; rej(); }; document.head.appendChild(sc);
     });
     return notifyLoad.then(function () { return fn(window.PondNotify, notifyEnv()); });
   }

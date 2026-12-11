@@ -37,7 +37,6 @@ export function briefItems(brief) {
   const items = [];
   const m = brief.move;
   if (m && typeof m.code === 'string') items.push({ id: 'move', text: `It is your move in ${GAME[m.game] || 'your game'} at table ${clip(m.code, 12)}. Your opponent is drumming their fingers.`, button: 'Play', command: 'table', args: ['table', m.code] });
-  if (brief.lilies) items.push({ id: 'lilies', text: `${clip(brief.lilies.from || 'A fren', 24)} wants a Three Lilies rematch with you.`, button: 'Three Lilies', command: 'lilies' });
   if (brief.guesser && Number.isInteger(brief.guesser.num)) items.push({ id: 'guesser', text: `Pepe Guesser #${brief.guesser.num} is waiting. Keep that streak alive!`, button: 'Guess', command: 'guesser' });
   if (brief.gazette && Number.isInteger(brief.gazette.num)) items.push({ id: 'gazette', text: `Fresh Pond Gazette #${brief.gazette.num}: "${clip(brief.gazette.title, 70)}".`, button: 'Read', command: 'gazette' });
   const s = brief.spotted?.count | 0;
