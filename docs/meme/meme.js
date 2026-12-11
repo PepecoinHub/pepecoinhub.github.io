@@ -1555,12 +1555,18 @@
           else if (cb.getAttribute('data-table')) gameTable('table', cb.getAttribute('data-table'));
           else if (cb.getAttribute('data-curl')) curlingApp(cb.getAttribute('data-curl'));
         });
+        // only what is new since the last look (12 Dec 2026): the first call loads the last messages, later calls ask
+        // for messages after the newest one kept here, so a quiet minute costs a few bytes instead of 50 messages
+        var chatKept = [], chatMax = 0;
         var loadChat = function () {
           if (document.hidden) return;
-          chatRpc('gry_lobby_chat', { p_after: 0, p_visitor: visitorId() }).then(function (r) {
+          chatRpc('gry_lobby_chat', { p_after: chatMax, p_visitor: visitorId() }).then(function (r) {
             if (!r) return;
             if (r.online != null) { crowdFrom(r.online); onEl.textContent = ' · ' + r.online + ' online'; lvLan.textContent = '🟢 ' + r.online + ' online'; }
-            var last = (r.messages || []).filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
+            var gone = {}; (r.hidden || []).forEach(function (id) { gone[id] = 1; });
+            chatKept = chatKept.filter(function (m) { return !gone[m.id] && Date.now() - Date.parse(m.at) < 86400000; }).concat(r.messages || []).slice(-50);
+            chatKept.forEach(function (m) { if (m.id > chatMax) chatMax = m.id; });
+            var last = chatKept.filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
             msgs.innerHTML = last.length ? last.map(function (m) {
               return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
             }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
