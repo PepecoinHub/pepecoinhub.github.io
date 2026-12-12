@@ -3400,3 +3400,17 @@ footer.foot a { color: #edf3e3; }
 .season-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
 .season-canvas.behind { z-index: -1; }
 .season-canvas.over { z-index: 9400; }
+
+/* FROGAGEDDON ONLINE (13 Dec 2026): a recruitment spot. Camo, a hazard-stripe top, stencil orders, a blast-orange glow */
+.look-army { background: radial-gradient(ellipse 30% 22% at 22% 30%, #55602a 0 60%, transparent 62%) 0 0 / 170px 120px, radial-gradient(ellipse 26% 20% at 72% 62%, #2c3615 0 60%, transparent 62%) 0 0 / 150px 110px, radial-gradient(ellipse 24% 18% at 46% 86%, #6b5b38 0 60%, transparent 62%) 0 0 / 190px 140px, radial-gradient(90% 80% at 50% 40%, #46521f, #1b2109 85%); }
+.look-army .ptv-stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; z-index: 2; background: repeating-linear-gradient(135deg, #ffc400 0 12px, #111 12px 24px); }
+.look-army .ad-kick { color: #ffd84d; font-family: "Courier New", Courier, monospace; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.look-army .ad-big { color: #f3e8bd; letter-spacing: .03em; text-shadow: 3px 3px 0 #141a06, 0 0 14px rgba(255, 110, 0, .45); font-size: clamp(32px, 6vw, 56px); }
+.look-army .ad-big em { color: #ff9a1f; font-style: normal; }
+.look-army .ad-sub { justify-self: center; width: fit-content; max-width: 100%; padding: 4px 9px; color: #f1eed9; background: rgba(16, 20, 6, .62); text-shadow: none; }
+.look-army .ad-fine { color: #dcd7ac; }
+.look-army .ad-hero { max-height: 34%; border: 3px solid #141a06; box-shadow: 0 0 0 2px #8f9a52, 6px 6px 0 rgba(0,0,0,.5); }
+.look-army .ad-tape li { background: linear-gradient(#3a4419, #1d2309); border-color: #8f9a52; }
+.look-army .ad-tape b { color: #ffd84d; }
+.look-army .ptv-scene.on .ad-big { animation: ad-shake .35s 2 steps(2); }
+.ad-classified { display: inline-block; padding: 2px 10px; border: 3px solid #e23b2e; color: #ff4b3a; font: 400 clamp(16px, 2.6vw, 22px)/1.1 Impact, "Arial Black", sans-serif; letter-spacing: .14em; transform: rotate(-6deg); background: rgba(0,0,0,.35); }

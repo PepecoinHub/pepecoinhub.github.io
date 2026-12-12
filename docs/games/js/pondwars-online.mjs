@@ -56,3 +56,8 @@ export function logOn() {
   if (framed) { try { parent.postMessage({ type: 'pondos-open', open: 'logon', id: null }, location.origin); return; } catch { /* below */ } }
   location.href = './?login=1&back=' + encodeURIComponent(location.pathname + location.search.replace(/[?&]embed=1/, ''));
 }
+
+// Records (update_frogageddon_stats.sql): a finished game, my record, the best online frogs
+export const result = (code, mid, winner, reason, stats) => be.rpc('gry_fg_result', { p_code: code, p_mid: mid, p_winner: winner, p_reason: reason, p_stats: stats });
+export const me = () => be.rpc('gry_fg_me');
+export const top = (n = 10) => be.rpc('gry_fg_top', { p_limit: n });

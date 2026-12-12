@@ -75,3 +75,19 @@ Eight new weapons are registered in `js/pondwars-arsenal.mjs` with their damage,
 34 engine tests passed, including the existing Pond Wars suite against the beta engine, thin-wall grenade collision and matching free-flight gravity. Browser checks covered starting a match, movement, jump, Enter firing, retreat and arsenal selection. Physical Android/iOS devices and high-refresh monitors were not tested. Smooth interpolation is implemented but no device-wide FPS guarantee is made.
 
 YEET verification on 2026-11-05: PR 177 is merged and the public engine contains the airborne finish fix. Live Supabase functions still contain the old 90500ms duration bound; the SQL part has not been deployed. Apply the duration change from PR 177 to both guest and Discord submit functions to complete that release.
+
+## Main menu, records and match stats (2026-12-13, owner)
+
+- **Main menu** after the title screen: SINGLE PLAYER, MULTIPLAYER (→ ONLINE or ONE DEVICE), EXIT. Each mode opens its own setup screen
+  with ← Back (Esc). The Match tab has only dropdowns (CPU level, frogs per team, battlefield); names, colours, map preview and
+  weapon packs stay in the other tabs. EXIT closes the PondOS window (`pondwars-close` message) or goes back to `/meme/`.
+  An invite link (`#frog=CODE` / `?online=CODE`) skips the menu and goes straight to the room.
+- **Records**: `games/supabase/update_frogageddon_stats.sql` (run after `update_frogageddon_online.sql`). Every online game gets a
+  match id (`setup.mid`, picked by the host at START). Both devices report the end with `gry_fg_result`; the first report counts.
+  Leaving mid-game is a loss (`left`), a claimed win after the fren vanished is `forfeit`. Records live in `games.fg_players`
+  (wins, losses, draws, damage, KOs, best hit, streaks), games in `games.fg_results` (90 days). `gry_fg_me` gives the menu line
+  "ONLINE RECORD · 5 W · 2 L", `gry_fg_top` the best frogs (not shown in the game yet). Bragging only: no PEP, stamps or ranks.
+- **End screen**: an ONLINE RECORD strip (both players, the score in the room) and a MATCH STATS page (every frog: damage,
+  KOs, own goals, standing or knocked out; map, turns, time, best shot). The page works for CPU and one-device games too.
+- **PondOS**: FROGAGEDDON is on the desktop where PEPaint was (PEPaint stays in Start and Find), and in Start → Play with frens.
+- Tests: `tests/frogageddon-stats-sql.test.mjs` (local PostgreSQL, like the other SQL tests).
