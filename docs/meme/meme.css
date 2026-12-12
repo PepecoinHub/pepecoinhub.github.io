@@ -3364,57 +3364,27 @@ footer.foot a { color: #edf3e3; }
 
 
 /* ================================================================ seasons (owner 2026-12-12)
-   boot.js puts .season-pepmas (1-26 Dec) or .season-nye (27 Dec - 1 Jan) on <html>; ?season=pepmas|nye|none previews.
-   Small things only: lights on the taskbar, a hat on Start, the Pepmas wallpapers and snow behind the windows.
-   Frog Year's Eve swaps the colours to gold and silver, the Santa hat for a party hat, snow for a countdown. */
-:root.pondos.wall-pepmas { --wall: url("img/season/pepmas-hill.webp"); --wall-pos: 30% 100%; }
-:root.pondos.wall-cozy { --wall: url("img/season/pepmas-cozy.webp"); --wall-pos: 22% 100%; }
-@media (max-aspect-ratio: 1/1) { :root.pondos.wall-pepmas, :root.pondos.wall-cozy { --wall-pos: 12% 100%; } }
-.wall-pepmas .sky, .wall-cozy .sky { display: none; }
+   boot.js puts .season-winter plus .season-pepmas (1-26 Dec) or .season-nye (27 Dec - 1 Jan) on <html>;
+   ?season=pepmas|nye|none previews. The living sky stays, only wintry: snow on the hill, frost on the forest,
+   and until 26 December both Pepes wear Santa hats (their pictures are taller: the hat sits above the old top). */
+:root.pondos.season-winter.sky-day { --wall: url("img/wall-day-snow.webp"); }
+:root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
+:root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-winter.webp"); }
+:root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
+/* the sunset tint is meant for green grass: on snow it reads as a desert, so it is softer in winter */
+.season-winter .sky-tint { opacity: calc(var(--tint, 0) * 0.55); }
+.season-pepmas .scene-day .sky-pepe { top: 3.651%; height: 60%; transform: translateY(calc(var(--day-down, 0) * 116.2%)); }
+.season-pepmas .scene-night .sky-pepe { top: -5.982%; height: 50.449%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
+/* fireflies belong to summer */
+.season-winter .sky-fly { display: none; }
 
-/* a string of lights along the top edge of the taskbar; half of them blink */
-.season-pepmas.pondos header.top, .season-nye.pondos header.top { --bulb-a: #ff4d4d; --bulb-b: #3ddc6a; --bulb-c: #ffd54a; --bulb-d: #4fb4ff; }
-.season-nye.pondos header.top { --bulb-a: #ffd54a; --bulb-b: #f4f1e6; --bulb-c: #ffb52e; --bulb-d: #cfd8e3; }
-.season-pepmas.pondos header.top::before, .season-pepmas.pondos header.top::after,
-.season-nye.pondos header.top::before, .season-nye.pondos header.top::after {
-  content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 10px; pointer-events: none; z-index: 1;
-  background-repeat: repeat-x; background-size: 96px 10px;
-}
-.season-pepmas.pondos header.top::before, .season-nye.pondos header.top::before {
-  background-image:
-    radial-gradient(circle at 12px 6px, var(--bulb-a) 0 3px, transparent 3.5px),
-    radial-gradient(circle at 36px 6px, var(--bulb-b) 0 3px, transparent 3.5px),
-    radial-gradient(circle at 60px 6px, var(--bulb-c) 0 3px, transparent 3.5px),
-    radial-gradient(circle at 84px 6px, var(--bulb-d) 0 3px, transparent 3.5px),
-    linear-gradient(transparent 1px, #233127 1px 2px, transparent 2px);
-}
-.season-pepmas.pondos header.top::after, .season-nye.pondos header.top::after {
-  background-image:
-    radial-gradient(circle at 12px 6px, var(--bulb-a) 0 2px, color-mix(in srgb, var(--bulb-a) 45%, transparent) 3px, transparent 7px),
-    radial-gradient(circle at 60px 6px, var(--bulb-c) 0 2px, color-mix(in srgb, var(--bulb-c) 45%, transparent) 3px, transparent 7px);
-  animation: season-blink 1.6s steps(1, end) infinite;
-}
-.season-pepmas.pondos header.top::after { background-position: 0 0; }
-@keyframes season-blink { 50% { opacity: 0.15; } }
-@media (prefers-reduced-motion: reduce) { .season-pepmas.pondos header.top::after, .season-nye.pondos header.top::after { animation: none; } }
-
-/* a hat on the Start frog */
+/* a hat on the Start frog: Santa for Pepmas, a party hat for Frog Year's Eve */
 .season-pepmas.pondos .start, .season-nye.pondos .start { position: relative; }
 .season-pepmas.pondos .start::before, .season-nye.pondos .start::before {
-  content: ""; position: absolute; left: 7px; top: -9px; width: 22px; height: 18px; pointer-events: none;
-  background: center / contain no-repeat;
+  content: ""; position: absolute; left: 7px; top: -9px; width: 22px; height: 18px; pointer-events: none; background: center / contain no-repeat;
 }
 .season-pepmas.pondos .start::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M6 28 C10 12 22 2 34 6 C38 8 40 14 38 18 C33 14 28 16 26 28 Z' fill='%23d62828' stroke='%237a0c0c' stroke-width='1.5'/%3E%3Crect x='3' y='25' width='28' height='9' rx='4.5' fill='%23fff' stroke='%23b9c0c4' stroke-width='1.2'/%3E%3Ccircle cx='38' cy='20' r='5' fill='%23fff' stroke='%23b9c0c4' stroke-width='1.2'/%3E%3C/svg%3E"); }
 .season-nye.pondos .start::before { left: 9px; top: -13px; width: 18px; height: 22px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 4 L26 34 L4 34 Z' fill='%232b2350' stroke='%23120d2a' stroke-width='1.4'/%3E%3Cpath d='M11.4 14 L18.6 14 M8.6 22 L21.4 22 M5.8 30 L24.2 30' stroke='%23ffd54a' stroke-width='3'/%3E%3Ccircle cx='15' cy='5' r='4' fill='%23ffd54a' stroke='%23a37b00' stroke-width='1'/%3E%3C/svg%3E"); }
-
-/* snow behind the windows (Pepmas only): three layers of flakes, nothing to click, off with Settings > Snow */
-.snowfall { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.snowfall i { position: absolute; inset: -340px 0 0; background-repeat: repeat; animation: snow-fall linear infinite; }
-.snowfall i:nth-child(1) { background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 1.6px, transparent 2.2px), radial-gradient(circle, rgba(255,255,255,.8) 0 1.2px, transparent 1.8px); background-size: 140px 140px, 140px 140px; background-position: 20px 30px, 95px 100px; animation-duration: 14s; --fall: 140px; }
-.snowfall i:nth-child(2) { background-image: radial-gradient(circle, rgba(255,255,255,.9) 0 2.4px, transparent 3px); background-size: 230px 230px; background-position: 60px 10px; animation-duration: 11s; --fall: 230px; opacity: .85; }
-.snowfall i:nth-child(3) { background-image: radial-gradient(circle, rgba(255,255,255,.75) 0 3.2px, transparent 4px); background-size: 330px 330px; background-position: 170px 80px; animation-duration: 9s; --fall: 330px; opacity: .7; }
-@keyframes snow-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, var(--fall), 0); } }
-@media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
 
 /* Frog Year's Eve: a countdown in the tray, then fireworks on the desktop at midnight */
 .pondos .tray .tray-nye { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; white-space: nowrap; }

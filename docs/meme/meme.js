@@ -231,29 +231,19 @@
   var top = document.querySelector('header.top');
   var setOpen = function () {}, themeBtn = null;
   // wallpaper modes (the living sky further down does the work; boot.js reads the same localStorage key)
-  // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
-  var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   var WALL_MODES = [['auto', 'Clock', 'changes with the time of day'], ['day', 'Day', 'always the green hill'],
     ['night', 'Night', 'always the mountains'], ['still', 'Still', 'nothing moves']];
-  // Pepmas: two snowy wallpapers, the first one is the default until 26 December (then the clock is back by itself)
-  if (SEASON === 'pepmas') WALL_MODES.unshift(['pepmas', 'Pepmas', 'the snowy hill'], ['cozy', 'Pepmas cozy', 'snow at the cabin']);
-  var WALL_NAMES = { pepmas: 'Pepmas', cozy: 'Pepmas cozy', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
   var markWall = function () {}, sky = null;
-  function wallFix(m) { return (m === 'pepmas' || m === 'cozy') && SEASON !== 'pepmas' ? 'auto' : m; }
-  function wallMode() { try { return wallFix(localStorage.getItem('pondos-sky') || (SEASON === 'pepmas' ? 'pepmas' : 'auto')); } catch (e) { return 'auto'; } }
-  function wallSave(m) {
-    // in Pepmas "Clock" is saved too: no saved choice there means the Pepmas wallpaper
-    try { if (m === 'auto' && SEASON !== 'pepmas') localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {}
-  }
+  // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
+  var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
+  function wallMode() { try { return localStorage.getItem('pondos-sky') || 'auto'; } catch (e) { return 'auto'; } }
   function setWallMode(m) {
     if (sky) sky.setMode(m);
-    else { wallSave(m); wallClass(m); }
-    markWall(); snowSync();
+    else { try { if (m === 'auto') localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
+    markWall();
     balloon('Wallpaper', ({ auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
-      night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.',
-      pepmas: 'Happy Pepmas! Snow on the hill until 26 December.', cozy: 'Cocoa time. Snow at the cabin until 26 December.' })[m], 'pep-logo');
+      night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.' })[m], 'pep-logo');
   }
-  function wallClass(m) { var r = document.documentElement; r.classList.toggle('wall-pepmas', m === 'pepmas'); r.classList.toggle('wall-cozy', m === 'cozy'); }
   if (top) {
     var bar = el('div', { class: 'bar' });
     bar.innerHTML = '<button type="button" class="start" aria-expanded="false" aria-controls="nav"><img src="img/pep-logo.webp" alt="" width="22" height="22"><span>Start</span></button><div class="tasks" role="group" aria-label="Windows on this page"></div>';
@@ -359,16 +349,6 @@
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);
-    // Pepmas: snow behind the windows, on by default, off here (kept in this browser)
-    if (SEASON === 'pepmas' && !REDUCE) {
-      var snowItem = el('button', { type: 'button', class: 'sm-item', role: 'menuitemcheckbox' }, '<span class="sm-ico" aria-hidden="true">\u2744\ufe0f</span><span>Snow</span>');
-      var markSnow = function () { var on = snowOn(); snowItem.setAttribute('aria-checked', String(on)); snowItem.lastChild.textContent = 'Snow: ' + (on ? 'on' : 'off'); };
-      snowItem.addEventListener('click', function () {
-        try { localStorage.setItem('pondos-snow', snowOn() ? 'off' : 'on'); } catch (e) {}
-        snowSync(); markSnow();
-      });
-      markSnow(); setList.appendChild(snowItem);
-    }
     var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
     // Wallpaper: the same four choices as the desktop's right-click menu, here so a phone can reach them too
@@ -1114,9 +1094,8 @@
     e.preventDefault(); closeCtx(); closeMenus();
     ctx = el('div', { class: 'ctx', role: 'menu' });
     [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
-      ['Wallpaper: ' + WALL_NAMES[wallMode()] + ' (change)', function () {
-        var ids = WALL_MODES.map(function (w) { return w[0]; }), i = ids.indexOf(wallMode());
-        setWallMode(ids[(i + 1) % ids.length]);
+      ['Wallpaper: ' + ({ auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' })[wallMode()] + ' (change)', function () {
+        setWallMode(({ auto: 'day', day: 'night', night: 'still', still: 'auto' })[wallMode()]);
       }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
       ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
@@ -7832,7 +7811,7 @@
   sky = (function () {
     if (!document.body || !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'))) return null;
     var mode = 'auto', demo = null, timer = 0, lastM = null;
-    mode = wallMode();
+    try { mode = localStorage.getItem('pondos-sky') || 'auto'; } catch (e) {}
     var box = el('div', { class: 'sky sky-jump', 'aria-hidden': 'true' });
     function scene(name) {
       var s = el('div', { class: 'sky-scene scene-' + name });
@@ -7847,7 +7826,10 @@
         var left = imgs.length;
         imgs.forEach(function (im, i) {
           im.onload = function () { if (--left === 0) { s.classList.add('ready'); if (s.onready) s.onready(); } };
-          im.src = 'img/sky/' + name + '-' + files[i] + '.webp';
+          // winter (owner 2026-12-12): Pepmas and Frog Year's Eve use the snowy hill, the frosted forest and,
+          // until 26 December, the Pepes in Santa hats (taller pictures: meme.css moves them to match)
+          var f = files[i], dir = SEASON ? 'img/sky/winter/' : 'img/sky/';
+          im.src = dir + name + '-' + f + (SEASON === 'pepmas' && f === 'pepe' ? '-hat' : '') + '.webp';
         });
       };
       return s;
@@ -7886,10 +7868,7 @@
       var statusColor = v[2] >= 0.5 ? '#263451' : '#526e99';
       if (statusBar && statusBar.content !== statusColor) statusBar.content = statusColor;
       // Still: only the plain picture under the sky, day or night by the clock; no layers load, nothing moves
-      // a Pepmas wallpaper: a plain picture (CSS --wall), the sky layers stay hidden and nothing loads
-      var festive = (mode === 'pepmas' || mode === 'cozy') && demo === null;
-      wallClass(festive ? mode : '');
-      box.hidden = (mode === 'still' || festive) && demo === null;
+      box.hidden = mode === 'still' && demo === null;
       if (box.hidden) {
         root.classList.toggle('sky-night', v[2] >= 0.5); root.classList.toggle('sky-day', v[2] < 0.5);
         lastM = null;
@@ -7933,7 +7912,7 @@
       mode: function () { return mode; },
       setMode: function (m) {
         mode = m; lastM = null;
-        wallSave(m);
+        try { if (m === 'auto') localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {}
         tick();
       },
       // a whole evening and night in about 40 seconds, then back to the real clock
@@ -8173,24 +8152,9 @@
   }
 
 
-  /* ---------------------------------------------------------------- seasons (owner 2026-12-12)
-     boot.js picks the season by the visitor's calendar: Pepmas 1-26 Dec (snow behind the windows, the Pepmas
-     wallpapers, lights and a Santa hat on the taskbar: CSS) and Frog Year's Eve 27 Dec - 1 Jan (gold lights, a party
-     hat, a countdown in the tray, a little confetti on the first visit and fireworks on the desktop at midnight).
-     ?season=pepmas|nye|none previews one; ?fireworks=1 shows the midnight fireworks now. */
-  function snowOn() {
-    var off = false; try { off = localStorage.getItem('pondos-snow') === 'off'; } catch (e) {}
-    return SEASON === 'pepmas' && !off && !REDUCE && wallMode() !== 'still';
-  }
-  var snowEl = null;
-  function snowSync() {
-    var on = snowOn();
-    if (on && !snowEl && document.body) {
-      snowEl = el('div', { class: 'snowfall', 'aria-hidden': 'true' }, '<i></i><i></i><i></i>');
-      var skyBox = document.querySelector('body > .sky');
-      document.body.insertBefore(snowEl, skyBox ? skyBox.nextSibling : document.body.firstChild);
-    } else if (!on && snowEl) { snowEl.remove(); snowEl = null; }
-  }
+  /* ---------------------------------------------------------------- Frog Year's Eve (owner 2026-12-12)
+     27 Dec - 1 Jan: a countdown in the tray, a little confetti on the first visit and fireworks on the desktop at
+     midnight (behind the windows). ?season=nye previews it; ?fireworks=1 shows the fireworks now. */
   function seasonCanvas(cls) {
     var c = el('canvas', { class: 'season-canvas ' + cls, 'aria-hidden': 'true' });
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -8199,7 +8163,6 @@
     var x = c.getContext('2d'); x.scale(dpr, dpr);
     return { c: c, x: x, w: window.innerWidth, h: window.innerHeight };
   }
-  // a short shower of gold, silver and green paper over everything, once per visit (Frog Year's Eve)
   function confetti() {
     if (REDUCE || !document.body) return;
     var C = seasonCanvas('over'), cols = ['#ffd54a', '#f4f1e6', '#ffb52e', '#6fdc7f', '#cfd8e3'], P = [];
@@ -8217,7 +8180,6 @@
       requestAnimationFrame(step);
     })(t0);
   }
-  // fireworks behind the windows: rockets go up from the bottom of the desktop and burst, for ms milliseconds
   var fwOn = false;
   function fireworks(ms) {
     if (fwOn || !document.body) return; fwOn = true;
@@ -8242,10 +8204,8 @@
       if (t < end || R.length || S.length) requestAnimationFrame(step); else { C.c.remove(); fwOn = false; }
     })(performance.now());
   }
-  (function seasons() {
-    if (!SEASON) return;
-    snowSync();
-    if (SEASON !== 'nye') return;
+  (function frogYearsEve() {
+    if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
     var midnight = new Date(year, 0, 1, 0, 0, 0).getTime();
     var once = false; try { once = sessionStorage.getItem('pondos-confetti') === '1'; sessionStorage.setItem('pondos-confetti', '1'); } catch (e) {}
