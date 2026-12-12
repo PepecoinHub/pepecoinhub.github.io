@@ -50,7 +50,7 @@
       ['pm-day', 'pm-pool', 'pm-today', 'pm-frens'].forEach(function (id) { $(id).textContent = '-'; });
       var d = P.dayNow(); if (d >= 1 && d <= 30) { $('pm-day').textContent = d + '/30'; $('pm-pool').textContent = fmt(d * 2150); }
       $('pm-log').innerHTML = '<tr><td colspan="4">The payout log is resting. The drop itself is open: press Join.</td></tr>';
-    }).then(function () { setTimeout(load, document.hidden ? 300000 : 60000); });
+    }).then(function () { setTimeout(load, document.hidden ? 300000 : 120000); });
   }
   load(); tick(); setInterval(tick, 1000);
 })();

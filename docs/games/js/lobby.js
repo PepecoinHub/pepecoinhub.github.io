@@ -1,6 +1,6 @@
 import { $, h, toast, errorNote, getBackend, identityCard, paintMe, meInfo, badge, nextWeekday20, fmtLocal, fmtPoland, backendBanner, seasonLine, nickStore } from './common.js?v=20261206nick';
 import { pixelDemo } from './pixeldemo.js';
-import { lobbyChat } from './lobbychat.js?v=20261210dropscroll';
+import { lobbyChat } from './lobbychat.js?v=20261212poll';
 
 const be = await getBackend();
 backendBanner($('#main'));
@@ -159,9 +159,11 @@ renderSchedHost();
 if (!$('#sched-host').children.length) $('#sched-host').dataset.ready = '';
 pixelDemo($('#pixdemo'), $('#pixlabel'));
 setInterval(tick, 1000);
-setInterval(load, 15000);
-setInterval(loadTopboard, 60000);
-setInterval(loadTables, 15000);
+// a tab nobody looks at does not ask the server (Supabase logs, 12 Dec 2026); coming back refreshes everything at once
+setInterval(() => { if (!document.hidden) load(); }, 15000);
+setInterval(() => { if (!document.hidden) loadTopboard(); }, 60000);
+setInterval(() => { if (!document.hidden) loadTables(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); loadTables(); loadTopboard(); } });
 
 // ---------- leaderboard (top 5) ----------
 async function loadTopboard() {
