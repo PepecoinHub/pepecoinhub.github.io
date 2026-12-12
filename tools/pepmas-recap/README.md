@@ -40,6 +40,6 @@ Made once by `python3 tools/pepmas-recap/days.py` (or `days.py 4 5` for single d
 ## Files
 
 - `stats.sql`: the numbers of yesterday (Warsaw time).
-- `render.py`, `base.css`: the slide.
+- `render.py`, `base.css`: the slide (with a chart of every day: frens as bars, PEP per fren as a line; `history[].pool` from `stats.sql`).
 - `ad.py`: the ad of the day; `days.py`: the 30 day links and their pictures.
 - `assets/`: fonts (OFL, see the licence files), `santa-frog.png` (the owner's Santa frog, used with permission), `lights.json`.

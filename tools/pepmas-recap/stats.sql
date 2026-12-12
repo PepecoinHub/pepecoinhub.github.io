@@ -13,7 +13,7 @@ select jsonb_build_object(
   'pool', (select pool_pep from y),
   'state', (select state from y),
   'txids', (select coalesce(jsonb_agg(t), '[]') from (select txid t from y where txid is not null union select b.txid from games.gdrop_batches b join y on b.drop_id = y.id where b.txid is not null) x),
-  'history', (select jsonb_agg(jsonb_build_object('day', slot, 'frens', frens) order by slot) from days, p where slot <= p.d),
+  'history', (select jsonb_agg(jsonb_build_object('day', slot, 'frens', frens, 'pool', pool_pep) order by slot) from days, p where slot <= p.d),
   'new_frens', (select count(*) from games.gdrop_entries e join y on e.drop_id = y.id
                  where not exists (select 1 from games.gdrop_entries e2 join games.gdrops g2 on g2.id = e2.drop_id where e2.user_id = e.user_id and g2.slot < y.slot)),
   'back_again', (select count(*) from games.gdrop_entries e join y on e.drop_id = y.id
