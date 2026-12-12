@@ -2221,6 +2221,9 @@ footer.foot a { color: #edf3e3; }
   visibility: hidden; pointer-events: none; }
 .pondos .pg-companion-button:hover .pg-companion-hint,
 .pondos .pg-companion-button:focus-visible .pg-companion-hint { visibility: visible; }
+/* a window under the frog: it fades and taps go to the window (pepegochi-taskbar.mjs adds .pg-under) */
+.pondos .pg-companion.pg-under .pg-companion-button img,
+.pondos .pg-companion.pg-under .pg-companion-alert { opacity: .28; pointer-events: none; transition: opacity .2s; }
 @media (max-width: 480px) {
   .pondos .pg-companion { height: 36px; }
   .pondos .pg-companion-button { width: 48px; height: 36px; }

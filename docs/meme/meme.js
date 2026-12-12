@@ -1372,7 +1372,7 @@
           live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
         };
         wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
-        chatRpc('gry_pepmas_stats').then(function (d) {
+        pepmasStats().then(function (d) {
           pmS = d && d.days ? d : null;
           if (pmS) pmS.days.forEach(function (x, i) { if (String(x.day) === String(pmS.today)) dayEl.textContent = ' \u00b7 day ' + (i + 1) + ' of ' + pmS.days.length; });
           paintLive();
@@ -1530,7 +1530,7 @@
           desk.querySelector('.pmd-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
           tick();
         }, function () {});
-        chatRpc('gry_pepmas_stats').then(function (d) {
+        pepmasStats().then(function (d) {
           if (!d || !d.days) return;
           var di = 0, cal = d.days.map(function (x, i) {
             var now = String(x.day) === String(d.today), past = !now && String(x.day) < String(d.today);
@@ -2774,7 +2774,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261211nolily').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261212under').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -6479,6 +6479,16 @@
         } });
     }, function () { postTips = null; return null; }))).then(function (t) { if (t) t.tipUser(userId, nick); });
   }
+  // gry_pepmas_stats is the same answer for everybody (cached on the server for 15 s): one call per minute per page,
+  // shared by every window that shows it, instead of one per window (Supabase logs, 12 Dec 2026). A failed call is not kept.
+  var pmStatsP = null, pmStatsAt = 0;
+  function pepmasStats() {
+    if (!pmStatsP || Date.now() - pmStatsAt > 60000) {
+      pmStatsAt = Date.now();
+      pmStatsP = chatRpc('gry_pepmas_stats').catch(function (e) { pmStatsP = null; throw e; });
+    }
+    return pmStatsP;
+  }
   function chatRpc(name, args) {
     var s = anySession(), h = { apikey: SB_KEY, 'Content-Type': 'application/json' };
     if (s) h.Authorization = 'Bearer ' + s.access_token;
@@ -6608,14 +6618,14 @@
     var pm = null, PM_END = Date.UTC(2027, 0, 2);
     var loadPm = function () {
       if (Date.now() > PM_END) return;
-      chatRpc('gry_pepmas_stats').then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
+      pepmasStats().then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
     };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {
       clearTimeout(timer);
       loadPm();
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
-        .then(function () { if (alive) timer = setTimeout(load, document.hidden ? 180000 : st && st.drop ? 45000 : 120000); });
+        .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
     var paintClock = function () {
@@ -8065,7 +8075,7 @@
         if (lgS && calS) calS.parentNode.insertBefore(lgS, calS);
         fitPm();
         if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
-        chatRpc('gry_pepmas_stats').then(function (d) { m.stats(d); }, function () {});
+        pepmasStats().then(function (d) { m.stats(d); }, function () {});
       }, function () { A.body.querySelector('.pmx-load').textContent = 'The snow is late. Close this and open LAN Party for today\'s drop.'; });
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
         var b = e.target.closest('[data-w]'); if (!b) return;
