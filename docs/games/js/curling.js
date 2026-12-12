@@ -185,16 +185,30 @@
       if (host && window.top.innerWidth > 760) avail = window.top.innerHeight - 48 - 8 - (host.offsetHeight - fe.offsetHeight);
     } catch (e) {}
     var box = document.querySelector('.cu-board'), wrap = box && box.parentNode; if (!wrap || !box.offsetParent) return;
+    // owner 2026-12-12: in a PondOS window on a computer the controls and notes stand beside the pond (a column on the
+    // right), so the pond gets the whole height of the window instead of sharing it with the rows below
+    var side = false;
+    try { var fe2 = window.frameElement; side = !!(fe2 && fe2.closest && fe2.closest('.app-win') && window.top.innerWidth > 760); } catch (e) {}
+    wrap.classList.toggle('cu-side', side);
     // the pond is measured, set, and measured again: a narrower pond can wrap the spin row, which takes height
     var win = document.querySelector('.window') || box, last = -1;
     for (var i = 0; i < 4; i++) {
       var top = box.getBoundingClientRect().top + window.scrollY;   // scoreboard, power bar and menus above the pond
       // spin, Slide!, the notes and the status bar below the pond (PondOS makes the frame as tall as .window + 4)
       below = Math.max(64, win.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 10);
-      var w = Math.floor(Math.max(220, Math.min(wrap.clientWidth, (avail - top - below) * W / H)));
+      if (side) below = Math.max(16, win.getBoundingClientRect().bottom - Math.max(box.getBoundingClientRect().bottom, colBottom()) + 10);
+      var w = Math.floor(Math.max(220, Math.min(wrap.clientWidth - (side ? 236 : 0), (avail - top - below) * W / H)));
       if (Math.abs(w - last) < 2) break;
       last = w; document.documentElement.style.setProperty('--bw', w + 'px');
     }
+  }
+  // the bottom of the right-hand column (controls and notes) in the side layout
+  function colBottom() {
+    var b = 0;
+    ['ctl', 'nick-row', 'nick-hint', 'say', 'g-msg', 'g-actions'].forEach(function (id) {
+      var e = document.getElementById(id); if (e && e.offsetParent) b = Math.max(b, e.getBoundingClientRect().bottom);
+    });
+    return b;
   }
   window.addEventListener('resize', sizeBoard);
 

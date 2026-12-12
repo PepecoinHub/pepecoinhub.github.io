@@ -2234,7 +2234,7 @@
     var src = BASE + 'games/curling.html?embed=1' + q;
     var A = openApp('curling', 'POND CURLING.EXE', 'curling', function (A) {
       A.body.innerHTML = '<iframe class="app-frame fit-frame" src="' + src + '" title="Pond Curling" allow="web-share; clipboard-write"></iframe>';
-    }, 560);
+    }, window.innerWidth > 760 ? 800 : 560);   // computer: wider, the controls stand beside the pond (owner 2026-12-12)
     var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     return A;
   }

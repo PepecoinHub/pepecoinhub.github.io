@@ -104,3 +104,19 @@
 .cu-ping { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; margin-top: 4px; font-size: 13px; }
 .cu-ping .cu-ping-go { flex: 1 1 auto; min-height: 36px; font-weight: 700; }
 .cu-ping .cu-ping-no { min-height: 36px; }
+
+/* owner 2026-12-12: in a PondOS window on a computer the spin, Slide! and the notes stand in a column to the right
+   of the pond, so the pond takes the window's whole height (curling.js puts .cu-side on the arena) */
+#tab-game.cu-side { display: grid; grid-template-columns: var(--bw, 360px) minmax(190px, 1fr); column-gap: 12px; align-items: start; align-content: start; }
+#tab-game.cu-side > h2, #tab-game.cu-side > .cu-led, #tab-game.cu-side > .cu-hud { grid-column: 1 / -1; }
+#tab-game.cu-side > .cu-board { grid-column: 1; grid-row: 3 / span 12; }   /* h2 is out of flow: scoreboard row 1, power row 2 */
+#tab-game.cu-side > .cu-ctl, #tab-game.cu-side > .cu-nick, #tab-game.cu-side > .nick-hint, #tab-game.cu-side > .cu-say,
+#tab-game.cu-side > .msg, #tab-game.cu-side > #g-actions { grid-column: 2; width: auto; margin: 0 0 10px; }
+#tab-game.cu-side .cu-ctl { flex-direction: column; gap: 8px; }
+#tab-game.cu-side .cu-ctl.off { display: none; }
+#tab-game.cu-side .cu-spin { flex: 0 0 auto; }
+#tab-game.cu-side .cu-spin button { min-height: 44px; }
+#tab-game.cu-side .cu-ctl #shoot { flex: 0 0 auto; width: 100%; min-height: 52px; }
+#tab-game.cu-side .cu-say { font-size: 13px; }
+#tab-game.cu-side #g-actions { display: flex; flex-direction: column; gap: 6px; }
+#tab-game.cu-side #g-actions > * { width: 100%; }
