@@ -87,9 +87,9 @@ begin
   if not found then raise exception 'No room with that code'; end if;
   if u = m.host_id or u = m.guest_id then return games.fg_view(m, u); end if;
   if m.status <> 'waiting' or m.guest_id is not null then raise exception 'This room is already playing or closed'; end if;
-  -- online matches share the free Realtime message limit with LAN Party and the tables: at most 8 at once
-  if (select count(*) from games.fg_matches where status = 'playing') >= 8 then
-    raise exception 'The pond is full: 8 matches are on right now. Try again in a few minutes!'; end if;
+  -- online matches share the Realtime message limit (Pro: 500/s) with LAN Party and PEPaint: at most 10 at once
+  if (select count(*) from games.fg_matches where status = 'playing') >= 10 then
+    raise exception 'The pond is full: 10 matches are on right now. Try again in a few minutes!'; end if;
   nk := games.valid_nick(u, p_nick);
   if games.nick_key(nk->>'nick') = games.nick_key(m.host_nick) then raise exception 'Pick a name different from the host''s'; end if;
   update games.fg_matches set guest_id = u, guest_nick = nk->>'nick', status = 'playing', started_at = now(), seen_at = now()

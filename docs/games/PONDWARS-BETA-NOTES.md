@@ -54,7 +54,7 @@ Weapons used to be `drawImage`’d at `(10, -6)` inside the character transform,
 
 - Menu: Match tab, Play against **Online**. Needs the PondOS log-on (Discord or guest). Create a room (public or private, invite link `/meme/#frog=CODE`), join by code or from the open rooms list.
 - Rooms: `games/supabase/update_frogageddon_online.sql` (table `games.fg_matches`, RPCs `gry_fg_create/join/state/open/finish/beat`). The match goes over the private Realtime channel `fg:CODE`, readable and writable only by the two players (`gry_can_access`).
-- 5 messages a second per match (`flushEvery: 12`, actions wait for the next batch) plus a ping every 3 s. At most 8 matches at once: the free Realtime plan (100 messages/s) is shared with LAN Party and the tables.
+- 5 messages a second per match (`flushEvery: 12`, actions wait for the next batch) plus a ping every 3 s. At most 10 matches at once (about 100 Realtime messages/s in total): the Pro plan (500 messages/s) is shared with LAN Party and PEPaint.
 - Coming back: a reload or a lost connection sends `join` again; the side that still has the match answers with `hello` (setup, snapshot, step). A gap in the steps or a stuck handover asks for the same copy with `sync`. A healed match may jump back a moment.
 - Gone fren: a strip on the battlefield after 12 s without a sign; after 60 s (or 90 s with their tab hidden on their turn) **Claim the win**. **Leave** gives the win to the other player.
 - The peer is trusted for its own turns: no prizes, stamps or ranks from online matches.
