@@ -2,7 +2,8 @@ import { validateClip, clipFrame, WEAPON_FALLBACK, MAP_DECORATIONS, MAP_TINT } f
 import { PointerHolds } from './pondwars-pointer-holds.mjs?v=20261112polish';
 // FROGAGEDDON: the page (drawing, controls, CPU turns). The rules live in pondwars-engine.mjs.
 import { ROPE_MAX, CANDLE_SINK, CANDLE_DEPTH, W, H, WATER, STEP, G, WEAPONS, WIND_ACC, TURN_TIME, newGame, startTurn, fire, walk, canMove, MAPS, makeTerrain, cpuPlan, me, aliveOf, solid, projectileOrigin, safeDirection, retreatDirection, weaponAllowed } from './pondwars-beta-engine.mjs?v=20261112polish';
-import { KEY, applyInput, NetMatch, tabTransport } from './pondwars-beta-net.mjs?v=20261112polish';
+import { KEY, applyInput, NetMatch, tabTransport } from './pondwars-beta-net.mjs?v=20261211online';
+import * as online from './pondwars-online.mjs?v=20261213stats';
 import { hudWeapons, normalizePacks } from './pondwars-arsenal.mjs?v=20261112polish';
 import { CharacterAnimator, characterPoint, spriteFrame, frameGeometry, validateManifest } from './pondwars-animation.mjs?v=20261112pixel';
 import { HelmetCosmetics, PROTOTYPE_WEAPON_HAND } from './pondwars-helmet.mjs?v=20261112pixel';
@@ -755,10 +756,39 @@ function over() {
     `<div class="end-card end-bar"><span>DAMAGE</span><div class="bar"><i></i><i></i></div><small>${TEAM[0].name} ${t0} · ${t1} ${TEAM[1].name}</small></div>`;
   // the page's CSP blocks style="" in markup, so the bar widths are set through the CSSOM
   $('#end-stats').querySelectorAll('.bar i').forEach((bar, t) => { bar.style.setProperty('--w', ((t ? t1 : t0) / tot * 100).toFixed(1) + '%'); bar.style.setProperty('--c', COLORS[teamColors[t]]?.hex || TEAM[t].band); });
+  paintReport(w, secs, time);
+  endReport(false); $('#end-online').hidden = true; $('#end-online').replaceChildren();
+  if (room && net) reportResult(w, endReason); endReason = '';
   endConfetti(w >= 0 ? col : '#9fe3ff');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   el.hidden = false; status('Game over.'); endCrew(alive, w);
   $('#again').disabled = !!net && !net.host; $('#again').textContent = net && !net.host ? 'The host starts the rematch' : 'Play again';
+}
+
+// ---------- the match stats page (BATTLE REPORT → MATCH STATS) ----------
+function frogRows() {
+  return (g?.frogs || []).map(f => { const r = stats?.frogs?.[f.id] || {}; return { n: String(f.name).slice(0, 18), t: f.team, d: r.dealt || 0, o: r.own || 0, k: r.kos || 0, a: !!f.alive }; });
+}
+function paintReport(w, secs, time) {
+  const rows = frogRows(), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const mapName = MAPS[g.map]?.name || MAPS[opts.map]?.name || '';
+  const best = stats.best ? `${stats.best.dmg} HP by ${esc(stats.best.name)}${stats.best.weapon && WEAPONS[stats.best.weapon] ? ' (' + esc(WEAPONS[stats.best.weapon].short || WEAPONS[stats.best.weapon].name) + ')' : ''}` : 'nobody landed a hit';
+  const team = t => {
+    const list = rows.filter(r => r.t === t).sort((a, b) => b.d + b.k * 25 - (a.d + a.k * 25));
+    const sum = k => list.reduce((n, r) => n + r[k], 0), col = COLORS[teamColors[t]]?.hex || TEAM[t].band;
+    return `<tbody class="rt"><tr class="rt-head"><th colspan="5"><i class="rt-dot" data-col="${col}"></i>${esc(TEAM[t].name)}${w === t ? ' <em>WINNER</em>' : ''}</th></tr>` +
+      list.map(r => `<tr class="${r.a ? '' : 'rt-ko'}"><td>${esc(r.n)}${r.a ? '' : ' <small>†</small>'}</td><td>${r.d}</td><td>${r.k}</td><td>${r.o}</td><td>${r.a ? 'standing' : 'knocked out'}</td></tr>`).join('') +
+      `<tr class="rt-sum"><td>Team</td><td>${sum('d')}</td><td>${sum('k')}</td><td>${sum('o')}</td><td>${list.filter(r => r.a).length} of ${list.length} left</td></tr></tbody>`;
+  };
+  $('#report-meta').innerHTML = `<span><b>${esc(mapName)}</b> map</span><span><b>${stats.turns}</b> turns</span><span><b>${time}</b> played</span><span>best shot <b>${best}</b></span>`;
+  $('#report-table').innerHTML = '<thead><tr><th>Frog</th><th>Damage</th><th>KOs</th><th>Own goals</th><th>End</th></tr></thead>' + team(0) + team(1);
+  $('#report-table').querySelectorAll('.rt-dot').forEach(d => d.style.setProperty('background', d.dataset.col));   // CSP: no style="" in markup
+  $('#report-online').replaceChildren();
+}
+function endReport(open) {
+  $('#over').classList.toggle('report-open', open);
+  $('#end-report').hidden = !open;
+  (open ? $('#end-report-close') : $('#end-report-open'))?.focus?.({ preventScroll: true });
 }
 
 function endConfetti(col) {
@@ -819,7 +849,9 @@ function applyLooks(s) {
 }
 function start() {
   const setup = menuSetup();
-  if (net) { net.begin(setup); if (!net.g) menuButton(); return; }   // online: starts when the other tab is there
+  if (net && room) setup.mid = newMid();   // the id both devices report the result under (update_frogageddon_stats.sql)
+  if (net) { net.begin(setup); if (!net.g) menuButton(); return; }   // online: starts when the other device is there
+  if (opts.mode === 'online') return;   // online, but no room yet
   seed = setup.seed; applyLooks(setup);
   g = newGame({ seed, map: setup.map, perTeam: setup.perTeam, cpu: [false, opts.mode === 'cpu'], level: opts.level, packs: setup.packs });
   startTurn(g); launch();
@@ -1021,7 +1053,7 @@ function chooseWeapon(w) {
 document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => chooseWeapon(b.dataset.w)));
 document.addEventListener('keydown', e => {
   if(e.code==='Escape'){closeArsenal(true);return;}
-  if (!g || e.target.closest('input,textarea,select') || !$('#menu').hidden || !$('#over').hidden) return;
+  if (!g || e.target.closest('input,textarea,select') || !$('#menu').hidden || !$('#over').hidden || !$('#home').hidden) return;
   const k=e.code;
   if(['Equal','NumpadAdd','Minus','NumpadSubtract'].includes(k)){e.preventDefault();setZoom(zoom*(['Equal','NumpadAdd'].includes(k)?1.25:.8));camFollow=true;return;}
   if(k==='Enter'){e.preventDefault();if(!e.repeat&&guiding()){pending.push({t:'detonate'});return;}if(!e.repeat)beginCharge();return;}
@@ -1092,7 +1124,7 @@ function paintColors(){
 }
 function mapPreview(recommend=false){
   const info=MAPS[opts.map];if(recommend)opts.n=info.recommended;opts.n=Math.min(opts.n,info.max);
-  document.querySelectorAll('[data-n]').forEach(b=>{b.disabled=Number(b.dataset.n)>info.max;b.setAttribute('aria-pressed',String(Number(b.dataset.n)===opts.n));});
+  syncQuick(info);
   $('#map-info').textContent=info.name+' · up to '+info.max+' frogs / team';
   const c=$('#map-preview').getContext('2d'),mask=makeTerrain(opts.mapSeed,opts.map);c.fillStyle='#264c68';c.fillRect(0,0,300,150);
   c.fillStyle='#9fc15d';for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)if(mask[y*W+x])c.fillRect(x/4,y/4,1,1);
@@ -1102,6 +1134,19 @@ function mapPreview(recommend=false){
 $('#map-choice').onchange=e=>{opts.map=e.target.value;opts.mapSeed=crypto.getRandomValues(new Uint32Array(1))[0];mapPreview(true);};
 $('#reroll-map').onclick=()=>{opts.mapSeed=crypto.getRandomValues(new Uint32Array(1))[0];mapPreview();};
 $('#roll-map').onclick=()=>{const maps=[...$('#map-choice').options].filter(o=>!o.disabled).map(o=>o.value);opts.map=maps[Math.floor(Math.random()*maps.length)];$('#map-choice').value=opts.map;opts.mapSeed=crypto.getRandomValues(new Uint32Array(1))[0];mapPreview(true);};
+// The Match tab's three dropdowns (CPU, frogs per team, battlefield) mirror the full setup in the other tabs.
+function syncQuick(info=MAPS[opts.map]){
+  for(const o of $('#frogs').options)o.disabled=Number(o.value)>info.max;
+  $('#frogs').value=String(opts.n); $('#cpu-level').value=String(opts.level);
+  const q=$('#map-quick-choice'),list=[...$('#map-choice').options].filter(o=>!o.disabled);
+  if(q.options.length!==list.length+1||[...q.options].some((o,i)=>i<list.length&&o.value!==list[i].value)){
+    q.replaceChildren(...list.map(o=>new Option(o.textContent,o.value)),new Option('🎲 Surprise me','*random'));
+  }
+  q.value=opts.map;
+}
+$('#frogs').addEventListener('change',e=>{opts.n=Number(e.target.value);mapPreview();menuSummary();});
+$('#cpu-level').addEventListener('change',e=>{opts.level=Number(e.target.value);menuSummary();});
+$('#map-quick-choice').addEventListener('change',e=>{if(e.target.value==='*random'){$('#roll-map').click();}else{$('#map-choice').value=e.target.value;$('#map-choice').onchange({target:$('#map-choice')});}menuSummary();});
 function syncMapPacks(){
   const on=new Set([...document.querySelectorAll('#map-packs [data-mappack]:checked')].map(b=>b.dataset.mappack));
   document.querySelectorAll('#map-choice [data-mappack]').forEach(o=>{o.hidden=o.disabled=!on.has(o.dataset.mappack);});
@@ -1128,43 +1173,241 @@ function menuSummary(){
 for(const el of document.querySelectorAll('#menu button,#menu select'))el.addEventListener('click',()=>setTimeout(menuSummary));
 $('#map-choice').addEventListener('change',menuSummary);menuSummary();
 
-pick('[data-mode]', 'mode', String); pick('[data-level]', 'level', Number); pick('[data-n]', 'n', Number);
+pick('[data-mode]', 'mode', String);
 $('#go').addEventListener('click', start); $('#again').addEventListener('click', start);
-$('#tomenu').addEventListener('click', () => { $('#over').hidden = true; $('#menu').hidden = false; });
+$('#tomenu').addEventListener('click', () => { if (room) { $('#over').hidden = true; $('#menu').hidden = false; } else showHome(); });
+$('#end-report-open').addEventListener('click', () => endReport(true));
+$('#end-report-close').addEventListener('click', () => endReport(false));
 
-// ---------- online test between two tabs (groundwork for real online play) ----------
-// pondwars-beta.html?net=host in one tab, pondwars-beta.html?net=join in another tab of the same browser.
-// Optional &room=name keeps several test pairs apart. Nothing leaves the device: the tabs talk over BroadcastChannel.
-function setupNet(host) {
-  const room = (new URLSearchParams(location.search).get('room') || 'test').replace(/[^\w-]/g, '').slice(0, 32) || 'test';
-  net = new NetMatch(tabTransport(room), { host });
-  opts.mode = 'net';
-  document.querySelector('[data-mode]').closest('.pw-pick').hidden = true; $('#levels').hidden = true;
-  for (const id of ['#pause', '#restart']) $(id).disabled = true;
-  net.onstart = (game, setup) => { g = game; applyLooks(setup); launch(); };
-  net.onrestore = () => { helmets.restore(g);weaponFX=[];resetSteering(); status('Back in sync with the other tab.'); if (g.phase === 'over') over(); };
+// ---------- online ----------
+// Two devices, one match. The rooms are on the PondOS server (pondwars-online.mjs), the match is NetMatch.
+// ?net=host / ?net=join in two tabs of one browser still runs the old local test (nothing leaves the device).
+let room = null, onlineTimers = [], onlineNote = '', onlineBusy = false, claimable = false, skipHome = false;
+const home = $('#home');
+const MODE_TEXT = { cpu: ['SINGLE PLAYER', 'You against the CPU'], duo: ['ONE DEVICE', 'Two players take turns on this screen'], online: ['ONLINE', 'Two devices · invite a fren'] };
+const online$ = () => $('#online-panel');
+const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GUEST_HIDE = ['.team-setup', '.player-setup', '.map-setup', '.match-rules', '#arsenal-packs', '.quick-setup'];
+function menuForRoom(on, guest) {
+  $('#levels').hidden = on || opts.mode !== 'cpu';
+  for (const s of GUEST_HIDE) document.querySelectorAll('#menu ' + s).forEach(el => { el.hidden = on && guest; });
+  $('#menu-back').hidden = on;   // inside a room: Leave room is the way out
+  document.querySelectorAll('.menu-tabs [data-tab]').forEach(t => { if (t.dataset.tab !== 'match' && t.dataset.tab !== 'help') t.hidden = on && guest; });
+  for (const id of ['#pause', '#restart']) $(id).disabled = on && !!net;
+}
+function wireNet(n) {
+  net = n; opts.mode = 'net';
+  net.onstart = (game, setup) => { g = game; applyLooks(setup); launch(); bar(''); };
+  net.onrestore = () => { helmets.restore(g); weaponFX = []; resetSteering(); status('Back in sync with your fren.'); if (g.phase === 'over') over(); };
   net.onview = v => {
     if (net.drives() || !v.every(Number.isFinite)) return;
     aim = v[0]; aimX = Math.max(30, Math.min(W - 30, v[1])); aimY = v[2]; remoteP = Math.max(0, Math.min(1, v[3]));
   };
-  net.onpeer = menuButton;
+  net.onpeer = () => { menuButton(); paintOnline(); };
   net.onproblem = m => { status(m); console.warn('FROGAGEDDON online:', m); };
-  if (!host) {
-    // the guest plays the host's setup, so its own menu only waits
-    for (const s of ['.team-setup', '.player-setup', '.map-setup', '.pw-pick', '.match-rules']) document.querySelectorAll('#menu ' + s).forEach(el => { el.hidden = true; });
-    net.join(); const ping = setInterval(() => { if (net.g) clearInterval(ping); else net.join(); }, 1000);
-  }
 }
-let crewReady = false;
+function setupNet(host) {
+  const room = (new URLSearchParams(location.search).get('room') || 'test').replace(/[^\w-]/g, '').slice(0, 32) || 'test';
+  wireNet(new NetMatch(tabTransport(room), { host }));
+  skipHome = true; $('#menu').hidden = false;
+  menuForRoom(true, !host);
+  if (!host) { net.join(); const ping = setInterval(() => { if (net.g) clearInterval(ping); else net.join(); }, 1000); }
+}
+function setUrlRoom(code) {
+  try { const u = new URL(location.href); if (code) u.searchParams.set('online', code); else u.searchParams.delete('online'); history.replaceState(null, '', u); } catch { /* sandboxed */ }
+}
+// Join or create gave us a room: connect to its channel and wait for the fren (or for the match we left).
+function enterRoom(r) {
+  const host = r.team === 0, resume = host && r.status === 'playing';
+  room = r; setUrlRoom(r.code);
+  let t;
+  try { t = online.transport(r.code, () => net?.join(), s => { if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') onlineNote = 'The connection hiccuped. Reconnecting…'; paintOnline(); }); }
+  catch (e) { onlineNote = 'Could not connect: ' + (e.message || e); room = null; paintOnline(); return; }
+  const n = new NetMatch(t, { host, resume, flushEvery: 12, flushOnAct: false, nick: host ? r.host : r.guest });
+  // the other player pressed Leave: this side wins
+  const inner = t.onmessage; t.onmessage = m => { if (m && m.type === 'bye') return peerLeft(); inner?.(m); };
+  wireNet(n);
+  n.prep = setup => { const nm = cleanName(n.peerNick || room?.guest); if (nm && (!setup.names[1] || setup.names[1] === 'FUD')) { setup.names[1] = nm; $('#team1').value = nm; } };
+  n.onfresh = () => { onlineNote = 'Nobody kept the last match. Set it up and press START.'; room.status = 'waiting'; paintOnline(); menuButton(); };
+  if (host && $('#team0').value.trim() === 'PEP') $('#team0').value = cleanName(r.host) || 'PEP';
+  menuForRoom(true, !host);
+  if (!host) { menuTab('match'); }
+  clearOnlineTimers();
+  onlineTimers.push(setInterval(() => { if (net && !net.g) net.join(); }, 1500));
+  onlineTimers.push(setInterval(() => net?.ping(document.hidden), 3000));
+  onlineTimers.push(setInterval(onlineTick, 1000));
+  onlineTimers.push(setInterval(() => { if (room) online.beat(room.code); }, 60000));
+  onlineTimers.push(setInterval(() => { if (room && !net?.peer) online.state(room.code).then(s => { if (s && room) { Object.assign(room, s); paintOnline(); } }, () => {}); }, 5000));
+  onlineNote = ''; paintOnline(); menuButton();
+}
+const cleanName = v => online.cleanNick(v).slice(0, 18);
+function clearOnlineTimers() { onlineTimers.forEach(clearInterval); onlineTimers = []; }
+function bar(text, claim) {
+  const el = $('#online-bar'); claimable = !!claim;
+  el.hidden = !text; $('#online-bar-text').textContent = text || ''; $('#online-claim').hidden = !claim;
+}
+function otherName() { return (room && (room.team === 0 ? room.guest : room.host)) || net?.peerNick || 'Your fren'; }
+// once a second: is the fren still there?
+function onlineTick() {
+  if (!net || !room) return;
+  const w = net.watch();
+  if (!net.g || g.phase === 'over' || $('#menu').hidden === false) { bar(''); return; }
+  const who = otherName(), theirs = g.team !== net.team;
+  if (net.heardAt && w.gone > 12000) {
+    const s = Math.round(w.gone / 1000);
+    bar(`${who} lost the connection ${s}s ago. Waiting for them to come back…`, s >= 60);
+  } else if (theirs && net.peerHidden && w.stalled > 15000) {
+    const s = Math.round(w.stalled / 1000);
+    bar(`${who} switched away from the game (${s}s). Their turn waits for them.`, s >= 90);
+  } else bar('');
+}
+async function claimWin() {
+  if (!room || !net?.g || !claimable) return;
+  g.phase = 'over'; g.winner = net.team; bar(''); endReason = 'forfeit'; over();
+  try { await online.finish(room.code, null, 'forfeit'); } catch (e) { console.warn(e); }
+  status(`${otherName()} did not come back. The pond is yours.`);
+}
+function peerLeft() {
+  if (!net?.g || g.phase === 'over') { onlineNote = `${otherName()} left the room.`; leaveRoom(true); return; }
+  g.phase = 'over'; g.winner = net.team; bar(''); endReason = 'forfeit'; over();
+  status(`${otherName()} left the match. You win!`);
+}
+async function leaveRoom(quiet) {
+  if (!room) return;
+  const code = room.code;
+  if (!quiet) {
+    // giving up in the middle of a game is a loss on the record (the fren gets the win)
+    if (net?.g && g.phase !== 'over') await reportResult(1 - net.team, 'left', true);
+    try { net?.t?.send({ type: 'bye' }); } catch { /* offline */ } try { await online.finish(code, null, 'left'); } catch (e) { console.warn(e); }
+  }
+  try { net?.t?.close(); } catch { /* gone */ }
+  clearOnlineTimers(); net = null; room = null; bar(''); setUrlRoom(null);
+  menuForRoom(false, false); opts.mode = 'online';
+  g = newGame({ seed: 20261103, perTeam: 3 }); paintGround(); g.phase = 'menu';
+  $('#over').hidden = true; $('#menu').hidden = false; paintOnline(); menuButton(); menuSummary();
+}
+// The online part of the Match tab
+async function paintOnline() {
+  const box = online$(); if (!box) return;
+  const show = opts.mode === 'online' || !!room;
+  box.hidden = !show; if (!show) return;
+  const note = onlineNote ? `<p class="online-note">${escH(onlineNote)}</p>` : '';
+  if (room) {
+    const host = room.team === 0, peer = !!net?.peer, other = otherName();
+    box.innerHTML = `<p class="online-room">ROOM <b>${escH(room.code)}</b>${room.private ? ' · private' : ''}</p>` +
+      (host ? (peer || room.guest ? `<p>${escH(other)} is here. Set up the match and press START.</p>` : `<p>Waiting for a fren… Send them the invite link${room.private ? '' : ' or wait for someone from the open rooms list'}.</p>`)
+            : (net?.g ? '<p>Match on.</p>' : peer ? `<p>${escH(room.host)} is setting up the match. It starts when they press START.</p>` : `<p>Waiting for ${escH(room.host)} to open the room…</p>`)) +
+      note + `<div class="online-row">${host ? '<button type="button" id="online-copy">Copy invite link</button>' : ''}<button type="button" id="online-leave">Leave room</button></div>`;
+    box.querySelector('#online-copy')?.addEventListener('click', e => copyInvite(e.target));
+    box.querySelector('#online-leave').addEventListener('click', () => leaveRoom(false));
+    return;
+  }
+  if (onlineBusy) { box.innerHTML = '<p>Talking to the pond server…</p>'; return; }
+  const be = await online.backend();
+  if (room || opts.mode !== 'online') return paintOnline();
+  if (!be) { box.innerHTML = '<p>The pond server can\'t be reached right now, so online play is off. CPU and one-device matches still work.</p>'; return; }
+  if (!online.signedIn()) {
+    box.innerHTML = '<p>Online play uses your PondOS log-on: Discord or guest. It takes a few seconds.</p>' + note +
+      '<div class="online-row"><button type="button" class="pw-go" id="online-logon">Log On</button><button type="button" id="online-retry">I\'m logged on</button></div>';
+    box.querySelector('#online-logon').addEventListener('click', online.logOn);
+    box.querySelector('#online-retry').addEventListener('click', () => location.reload());
+    return;
+  }
+  const nick = $('#online-nick')?.value || await online.myNick();
+  box.innerHTML = `<div class="online-row"><label>Your name <input id="online-nick" maxlength="20" value="${escH(nick)}" autocomplete="nickname"></label></div>` +
+    '<div class="online-row"><button type="button" class="pw-go" id="online-create">Create a room</button><label class="online-check"><input type="checkbox" id="online-private"> private (link only)</label></div>' +
+    '<div class="online-row"><label>Room code <input id="online-code" maxlength="8" autocapitalize="characters" spellcheck="false"></label><button type="button" id="online-join">Join</button></div>' +
+    note + '<p class="online-sub">OPEN ROOMS</p><ul class="online-list" id="online-list"><li>Looking…</li></ul>';
+  box.querySelector('#online-create').addEventListener('click', () => { const priv = $('#online-private').checked; roomAction(n => online.create(n, priv)); });
+  box.querySelector('#online-join').addEventListener('click', () => { const c = online.cleanCode($('#online-code').value); if (!online.CODE_RE.test(c)) { onlineNote = 'A room code has 6 or 8 letters and digits.'; paintOnline(); return; } roomAction(n => online.join(c, n)); });
+  box.querySelector('#online-code').addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('#online-join').click(); e.stopPropagation(); });
+  box.querySelector('#online-nick').addEventListener('keydown', e => e.stopPropagation());
+  listRooms();
+}
+async function listRooms() {
+  const ul = $('#online-list'); if (!ul) return;
+  let list = [];
+  try { list = await online.openRooms() || []; } catch { ul.innerHTML = '<li>Could not load the list.</li>'; return; }
+  if (!$('#online-list')) return;
+  ul.innerHTML = list.length ? list.map(r => `<li><span>${escH(r.host)}</span><small>${escH(r.code)} · ${ago(r.created_at)}</small><button type="button" data-room="${escH(r.code)}">Join</button></li>`).join('')
+    : '<li>No open rooms. Create one and invite a fren!</li>';
+  ul.querySelectorAll('[data-room]').forEach(b => b.addEventListener('click', () => roomAction(n => online.join(b.dataset.room, n))));
+}
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 60000)); return m < 1 ? 'just now' : m + ' min ago'; };
+async function roomAction(fn, given) {
+  const nick = online.cleanNick(given ?? $('#online-nick')?.value);
+  if (!nick) { onlineNote = 'Name: 2 to 20 letters, digits, spaces or _ . - (no emoji).'; paintOnline(); return; }
+  online.saveNick(nick); onlineBusy = true; onlineNote = ''; paintOnline();
+  try { const r = await fn(nick); onlineBusy = false; enterRoom(r); }
+  catch (e) { onlineBusy = false; onlineNote = e.message || 'The pond server said no.'; paintOnline(); }
+}
+async function copyInvite(btn) {
+  const url = online.inviteUrl(room.code), old = btn.textContent;
+  try { await navigator.clipboard.writeText(url); btn.textContent = 'Copied ✓'; }
+  catch { prompt('Copy the invite link:', url); }
+  setTimeout(() => { btn.textContent = old; }, 2000);
+}
+// An invite link (?online=CODE): straight into that room once the log-on is there.
+async function openInvite(code) {
+  skipHome = true; home.hidden = true; $('#menu').hidden = false; setMode('online');
+  const be = await online.backend();
+  if (!be || !online.signedIn()) { onlineNote = `Log on to join room ${code}.`; paintOnline(); return; }
+  const nick = await online.myNick();
+  if (!online.cleanNick(nick)) { onlineNote = `Pick a name, then join room ${code}.`; await paintOnline(); if ($('#online-code')) $('#online-code').value = code; return; }
+  roomAction(n => online.join(code, n), nick);
+}
+$('#online-claim').addEventListener('click', claimWin);
+$('#online-bar-leave').addEventListener('click', () => leaveRoom(false));
+let crewReady = false, endReason = '';
+const reported = new Set();
+const newMid = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+// What the server keeps of a game: team totals, the best shot and every frog's line (games.fg_clean_stats checks it).
+function resultStats() {
+  const rows = frogRows(), secs = Math.round((performance.now() - (stats?.started || performance.now())) / 1000);
+  const team = t => rows.filter(r => r.t === t);
+  return { teams: [0, 1].map(t => ({ dmg: team(t).reduce((n, r) => n + r.d, 0), kos: team(t).reduce((n, r) => n + r.k, 0), shots: 0 })),
+    turns: stats?.turns || 0, secs, map: String(net?.setup?.map || ''), per: net?.setup?.perTeam || 0,
+    best: stats?.best ? { dmg: stats.best.dmg, name: String(stats.best.name).slice(0, 18), team: stats.best.team, weapon: WEAPONS[stats.best.weapon]?.short || WEAPONS[stats.best.weapon]?.name || '' } : undefined,
+    frogs: rows };
+}
+// Both devices report; the first report counts, the second reads it back. The answer is both records.
+async function reportResult(w, reason, quiet = false) {
+  const mid = String(net?.setup?.mid || '');
+  if (!room || !/^[a-z0-9]{6,16}$/.test(mid) || reported.has(mid)) return;
+  reported.add(mid);
+  const why = reason || (w >= 0 ? 'win' : 'draw');
+  let r = null;
+  try { r = await online.result(room.code, mid, w >= 0 ? w : null, why, resultStats()); }
+  catch (e) {
+    console.warn('FROGAGEDDON online result', e);
+    if (!quiet) { const box = $('#end-online'); box.hidden = false; box.textContent = 'The pond server did not save this result (' + (e.message || 'offline') + ').'; }
+    return;
+  }
+  if (!quiet) paintEndOnline(r);
+}
+// The online strip on the end screen: both players' records and the score in this room.
+function paintEndOnline(r) {
+  const box = $('#end-online'); if (!r || !Array.isArray(r.players)) return;
+  const line = p => `<div class="eo-p${p.team === net?.team ? ' eo-me' : ''}"><span>${escH(p.nick)}${p.team === net?.team ? ' (you)' : ''}</span><b>${p.wins}W · ${p.losses}L${p.draws ? ' · ' + p.draws + 'D' : ''}</b><small>${p.streak > 1 ? '🔥 ' + p.streak + ' wins in a row' : p.played + ' online game' + (p.played === 1 ? '' : 's')}</small></div>`;
+  const rm = r.room || {};
+  box.innerHTML = `<p class="eo-k">ONLINE RECORD${r.reason === 'forfeit' || r.reason === 'left' ? ' · won by walkover' : ''}</p><div class="eo-row">${line(r.players[0])}<div class="eo-room"><span>THIS ROOM</span><b>${rm.host ?? 0} : ${rm.guest ?? 0}</b><small>${rm.games ?? 1} game${rm.games === 1 ? '' : 's'}${rm.draws ? ' · ' + rm.draws + ' draw' + (rm.draws === 1 ? '' : 's') : ''}</small></div>${line(r.players[1])}</div>`;
+  box.hidden = false;
+  $('#report-online').innerHTML = box.innerHTML;
+}
 function menuButton() {
   const go = $('#go');
   if (!crewReady) { go.disabled = true; go.textContent = 'LOADING THE CREW…'; return; }
-  if (net && !net.host) { go.disabled = true; go.textContent = 'WAITING FOR THE HOST TAB…'; return; }
-  if (net && !net.peer) { go.disabled = !!net.waiting; go.textContent = net.waiting ? 'WAITING FOR THE ?net=join TAB…' : 'START ONLINE TEST →'; return; }
-  go.disabled = false; go.textContent = net ? 'START ONLINE TEST →' : 'START THE WAR →';
+  if (opts.mode === 'online' && !room) { go.disabled = true; go.textContent = 'CREATE OR JOIN A ROOM ↑'; return; }
+  if (net && room && net.resume) { go.disabled = true; go.textContent = 'GETTING THE MATCH BACK…'; return; }
+  if (net && !net.host) { go.disabled = true; go.textContent = room ? 'WAITING FOR THE HOST TO START…' : 'WAITING FOR THE HOST TAB…'; return; }
+  if (net && !net.peer) { go.disabled = !!net.waiting; go.textContent = net.waiting ? (room ? 'WAITING FOR A FREN TO JOIN…' : 'WAITING FOR THE ?net=join TAB…') : room ? 'START ONLINE MATCH →' : 'START ONLINE TEST →'; return; }
+  go.disabled = false; go.textContent = net ? (room ? 'START ONLINE MATCH →' : 'START ONLINE TEST →') : 'START THE WAR →';
 }
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { onlineNote = ''; paintOnline(); menuButton(); }));
 const netParam = new URLSearchParams(location.search).get('net');
+const inviteCode = online.cleanCode(new URLSearchParams(location.search).get('online'));
 if ((netParam === 'host' || netParam === 'join') && 'BroadcastChannel' in window) setupNet(netParam === 'host');
+else if (online.CODE_RE.test(inviteCode)) openInvite(inviteCode);
 
 // ---------- title screen: any key, click or tap continues to the menu ----------
 const title = $('#title'), titleArt = $('#title-art');
@@ -1183,11 +1426,68 @@ function leaveTitle(e) {
   if (title.hidden || title.classList.contains('leaving')) return;
   e?.preventDefault(); e?.stopImmediatePropagation();
   title.classList.add('leaving'); beep(70, .5);
-  setTimeout(() => { title.hidden = true; ($('#go').disabled ? $('#menu') : $('#go')).focus?.({ preventScroll: true }); }, reduce ? 0 : 450);
+  setTimeout(() => { title.hidden = true; if (skipHome) ($('#go').disabled ? $('#menu') : $('#go')).focus?.({ preventScroll: true }); else showHome(); }, reduce ? 0 : 450);
 }
 title.addEventListener('click', leaveTitle);   // click, not pointerdown: the tap must not land on the menu below
 window.addEventListener('keydown', e => { if (!title.hidden && !['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) leaveTitle(e); }, true);
 title.focus({ preventScroll: true });
+
+// ---------- main menu: SINGLE PLAYER · MULTIPLAYER (online / one device) · EXIT ----------
+// Three big choices, then the setup screen of that mode: the Match tab has only dropdowns, the rest is optional.
+function setMode(mode) {
+  opts.mode = mode;
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
+  $('#levels').hidden = mode !== 'cpu';
+  const [t, sub] = MODE_TEXT[mode] || MODE_TEXT.cpu; $('#menu-mode').textContent = t; $('#menu-mode-sub').textContent = sub;
+  $('#menu').classList.toggle('menu-online', mode === 'online');
+  $('#menu').classList.toggle('menu-duo', mode === 'duo');
+  onlineNote = ''; paintPlayers(); paintOnline(); menuButton(); menuSummary();
+}
+function showHome(sub = false) {
+  if (room) return;   // inside an online room the way out is Leave room
+  $('#menu').hidden = true; $('#over').hidden = true;
+  $('#home-main').hidden = sub; $('#home-multi').hidden = !sub;
+  home.hidden = false; homeRecord();
+  (sub ? $('#home-multi') : $('#home-main')).querySelector('button').focus({ preventScroll: true });
+}
+function openSetup(mode) {
+  home.hidden = true; setMode(mode); menuTab('match'); $('#menu').hidden = false;
+  ($('#go').disabled ? $('#menu') : $('#go')).focus?.({ preventScroll: true });
+}
+function exitGame() {
+  let framed = false; try { framed = window.self !== window.top; } catch { framed = true; }
+  if (framed) { try { parent.postMessage({ type: 'pondwars-close' }, location.origin); return; } catch { /* below */ } }
+  location.href = '../meme/';
+}
+// "ONLINE RECORD · 5 W · 2 L" under the buttons, only for someone already logged on (no server call otherwise)
+async function homeRecord() {
+  const el = $('#home-record');
+  let has = false; try { has = Object.keys(localStorage).some(k => /^sb-[a-z0-9]+-auth-token$/.test(k)); } catch { /* private mode */ }
+  if (!has) { el.hidden = true; return; }
+  const be = await online.backend();
+  if (!be || !online.signedIn()) { el.hidden = true; return; }
+  try {
+    const r = await online.me();
+    if (!r) { el.hidden = true; return; }
+    el.innerHTML = r.played ? `ONLINE RECORD · <b>${r.wins}</b> W · <b>${r.losses}</b> L${r.draws ? ` · <b>${r.draws}</b> D` : ''}${r.best_streak > 1 ? ` · best streak <b>${r.best_streak}</b>` : ''}`
+      : 'ONLINE RECORD · no online wars yet. Grab a fren and start one!';
+    el.hidden = false;
+  } catch { el.hidden = true; }
+}
+const HOME_GO = { single: () => openSetup('cpu'), multi: () => showHome(true), exit: exitGame, online: () => openSetup('online'), duo: () => openSetup('duo'), back: () => showHome(false) };
+home.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { beep(520, .06); HOME_GO[b.dataset.home](); }));
+home.addEventListener('keydown', e => {
+  const list = [...home.querySelectorAll('.home-nav:not([hidden]) button')], i = list.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus(); }
+  else if (e.key === 'Escape' && !$('#home-multi').hidden) { e.preventDefault(); showHome(false); }
+});
+$('#menu-back').addEventListener('click', () => showHome(opts.mode !== 'cpu'));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('#menu').hidden || room || !home.hidden || !title.hidden || e.target.closest('input,select,textarea')) return;
+  if (g && g.phase !== 'menu' && $('#over').hidden) return;   // a paused match: Esc does not throw it away
+  showHome(opts.mode !== 'cpu');
+});
+if (!skipHome) $('#menu').hidden = true;
 
 // a quiet island behind the menu
 g = newGame({ seed: 20261103, perTeam: 3 }); paintGround(); g.phase = 'menu';

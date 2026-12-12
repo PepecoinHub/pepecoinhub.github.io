@@ -304,10 +304,10 @@
       ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
+      ['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }],
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
       ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]])));
     smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
-      ['FROGAGEDDON (beta)', 'New physics, compact controls · field test', 'pondwars', function () { pondWarsApp(); }],
       ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
       ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
@@ -919,7 +919,7 @@
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026)
       ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
-        ['#king', 'Pond King', 'pond-king'], ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
+        ['#king', 'Pond King', 'pond-king'], ['#frog', 'FROGAGEDDON', 'pondwars'], ['#boards', 'Board Games', 'pond-playground'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
@@ -1099,7 +1099,7 @@
       }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
       ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
-      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON (beta)', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Properties…', aboutOS]].forEach(function (it) {
+      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Properties…', aboutOS]].forEach(function (it) {
       if (it === false) return;
       if (!it) { ctx.appendChild(el('hr')); return; }
       var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
@@ -1425,6 +1425,8 @@
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
+    var fg = /^#frog=([A-HJ-NP-Z2-9]{6,8})$/i.exec(location.hash);   // a FROGAGEDDON online invite: #frog=<room code>
+    if (fg) setTimeout(function () { pondWarsApp(fg[1].toUpperCase()); }, 0);
     var lh = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge: #lilies=<id>
     if (lh) setTimeout(function () { liliesApp(lh[1]); }, 0);
     var ch = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge or a match: #curling=<id>
@@ -2786,13 +2788,22 @@
         } });
     }).catch(function () { /* optional decoration; the game still works */ });
   }
-  function pondWarsApp() {
-    var A = openApp('pondwars', 'FROGAGEDDON · BETA', 'pondwars', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pondwars-beta.html?embed=1" title="FROGAGEDDON"></iframe>';
+  // room: an online room code from an invite link (#frog=CODE), opened straight in the game
+  function pondWarsApp(room) {
+    var q = typeof room === 'string' && /^[A-HJ-NP-Z2-9]{6,8}$/.test(room) ? '&online=' + room : '';
+    var src = BASE + 'games/pondwars-beta.html?embed=1' + q;
+    var A = openApp('pondwars', 'FROGAGEDDON', 'pondwars', function (A) {
+      A.body.innerHTML = '<iframe class="app-frame" src="' + src + '" title="FROGAGEDDON" allow="clipboard-write; web-share"></iframe>';
       A.host.querySelector('.w-min').addEventListener('click', function () {
         A.body.querySelector('iframe').contentWindow.postMessage('pondwars-pause', location.origin);
       });
+      // EXIT in the game's main menu closes the window
+      window.addEventListener('message', function (e) {
+        var fr = A.body.querySelector('iframe');
+        if (e.origin === location.origin && fr && e.source === fr.contentWindow && e.data && e.data.type === 'pondwars-close') A.close();
+      });
     }, 1200);
+    var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     A.host.classList.add('app-full', 'pondwars-window');
   }
   function pepeSweeperApp() {
@@ -6060,6 +6071,16 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // 13 December (owner): FROGAGEDDON goes online. A recruitment spot in the spirit of 80s action films and artillery
+    // classics: camo, stencil letters, orders in steps. Real facts only: rooms, invite link, record, match stats, bug reports.
+    { file: 'frogageddon_online.mpg', added: '2026-12-13', look: 'army', kitsch: true, ms: 5000, title: 'FROGAGEDDON ONLINE: the pond needs YOU', ch: 'CH 1988 · FREN SOFTWARE WAR ROOM', icon: 'pondwars', scenes: [
+      adBurst('NOW<br>ONLINE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, frog!</p><img class="ad-hero" src="../games/img/pondwars/title.jpg" alt=""><h3 class="ad-big">FROGAGEDDON<br><em>goes online!</em></h3><p class="ad-sub">Your phone. Your fren\'s laptop. One pond. Two armies.</p>',
+      '<p class="ad-kick">Order no. 1: recruit</p><h3 class="ad-big">Find a fren.<br><em>Any fren!</em></h3><p class="ad-sub">Your cousin. Your coworker. That frog in LAN Party who says he is "pretty good at artillery games". Open FROGAGEDDON → MULTIPLAYER → ONLINE, create a room, send the link.</p>',
+      '<p class="ad-kick">Order no. 2: deploy</p><h3 class="ad-big">Two devices.<br><em>One war.</em></h3><p class="ad-sub">Bazookas. Grenades. Land mines. A grapple rope. A jetpack. The Golden Foot. Turns go back and forth live, and you both watch every blast.</p>',
+      '<p class="ad-kick">Order no. 3: glory</p><h3 class="ad-big">Every win goes<br><em>on your record.</em></h3><ul class="ad-tape"><li><b>W</b>wins</li><li><b>L</b>losses</li><li><b>🔥</b>win streak</li><li><b>📋</b>match stats</li></ul><p class="ad-sub">After every war: a full battle report. Damage, knockouts, the best shot and the score in your room.</p>',
+      adBurst('BUG?<br>TELL US!', 'b-br', 'b-red') + '<p class="ad-kick"><span class="ad-classified">FIELD TEST</span></p><h3 class="ad-big">Found a bug?<br><em>Report it, soldier!</em></h3><p class="ad-sub">Frog stuck in a wall? Fren vanished mid-turn? Write it in LAN Party or on the Pepecoin Discord. Every report makes the pond stronger.</p>',
+      '<p class="ad-kick ad-blink">The pond needs YOU</p><h3 class="ad-big">Grab a fren.<br><em>Go to war!</em></h3><p class="ad-fine">Free. No PEP, no stakes, no prizes: only glory and your win/loss record. Log on as a guest or with Discord. Single player vs the CPU and two players on one device still work too.</p><button type="button" class="ad-cta ad-frogbtn">Play FROGAGEDDON →</button>'
+    ] },
     // 7 December (owner): faces in LAN Party's online list. Set your avatar in the Fren Passport and it stands next to
     // your name; during Pepmas every fren who logs on gets Santa Fren, and the daily Pepmas PEP drop runs in LAN Party.
     // A Christmas look (owner: not pink), Santa Fren by the second scene. Names in the list are made up.
@@ -6175,7 +6196,7 @@
       '<img class="ad-hero" src="../games/img/pondwars/title.jpg" alt=""><p class="ad-kick">Small frogs. Big grudges. Questionable footwear.</p><h3 class="ad-big">FROG<em>AGEDDON</em><br>is here!</h3>',
       '<p class="ad-kick">Turn-based frog artillery on a destructible pond.</p><h3 class="ad-big">Nine weapons.<br><em>Exploding toes.</em></h3><p class="ad-sub">Bazooka, grenades, land mines, a grapple rope and a jetpack. Pick your team, pick your map, then flatten the other frogs.</p>',
       '<p class="ad-kick">Now even better on your phone.</p><h3 class="ad-big">Tap to aim.<br><em>Hold to fire.</em></h3><p class="ad-sub">Fresh touch controls, a bigger power meter and frogs that pop when they lose. Play the CPU or a fren on one device.</p>',
-      '<p class="ad-kick">But wait, there\'s more!</p><h3 class="ad-big">We need<br><em>testers!</em></h3><p class="ad-sub">Online play is coming. Help us field-test the beta so we can switch it on: play a few matches, then tell us what broke in the LAN Party chat or on the Pepecoin Discord.</p><p class="ad-fine">Beta field test. Local and vs-CPU play work now; online multiplayer is being built. No PEP prizes, just pond glory and our thanks.</p><button type="button" class="ad-cta ad-frogbtn">Play FROGAGEDDON →</button>'
+      '<p class="ad-kick">But wait, there\'s more!</p><h3 class="ad-big">We need<br><em>testers!</em></h3><p class="ad-sub">Online play is here: MULTIPLAYER → ONLINE, send a fren the link. Help us field-test it: play a few matches, then tell us what broke in the LAN Party chat or on the Pepecoin Discord.</p><p class="ad-fine">Beta field test. Online, vs-CPU and one-device play. No PEP prizes, just pond glory and our thanks.</p><button type="button" class="ad-cta ad-frogbtn">Play FROGAGEDDON →</button>'
     ] },
     { file: 'internet_in_your_internet.mpg', added: '2026-11-04', from: '2026-11-04T20:00:00+01:00', title: 'An internet in your internet', ch: 'CH 1 · POND PRIME TIME', icon: 'laptop', scenes: [
       '<p class="ad-kick">47 tabs open. 46 of them are bad news.</p><h3 class="ad-big">What if the pond<br>was <em>the internet?</em></h3>',
