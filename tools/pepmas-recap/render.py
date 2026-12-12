@@ -4,7 +4,8 @@
     python3 tools/pepmas-recap/render.py stats.json out.png
 
 stats.json: the "recap" object from stats.sql. Draws a 1200x630 slide in the PondOS Pepmas look:
-the day's frens (with the change against the day before and a record badge), six tiles, a small trend,
+the day's frens (with the change against the day before and a record badge), six tiles, a chart of every day
+(frens and PEP per fren),
 today's pool and the Santa frog (assets/santa-frog.png, used with the owner's permission).
 Needs Python Playwright with Chromium.
 """
@@ -21,6 +22,54 @@ HERE = pathlib.Path(__file__).resolve().parent
 def fmt(x):
     x = float(x or 0)
     return f'{x:,.0f}' if abs(x - round(x)) < 1e-9 or x >= 100 else f'{x:,.1f}'
+
+
+def chart(hist, day):
+    """Bars: frens per day. Line: PEP each fren got that day (the pool split equally). 300x200 SVG."""
+    W, H, L, R, T, B = 306, 196, 6, 6, 30, 26
+    pts = []
+    for i, h in enumerate(hist):
+        n = int(h.get('frens') or 0)
+        pool = float(h.get('pool') or 2150 * (i + 1))
+        pts.append((n, pool / n if n else 0))
+    if not pts:
+        return ''
+    k = len(pts)
+    top_n = max(p[0] for p in pts) or 1
+    top_e = max(p[1] for p in pts) or 1
+    slot = (W - L - R) / k
+    bw = max(4, min(22, slot * .68))
+    ih = H - T - B
+    out = [f'<svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">']
+    for f in (.5, 1):
+        y = T + ih * (1 - f)
+        out.append(f'<line x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}" stroke="#2a5a3a" stroke-dasharray="3 4"/>')
+    line = []
+    for i, (n, each) in enumerate(pts):
+        cx = L + slot * (i + .5)
+        bh = max(3, ih * n / top_n)
+        last = i == k - 1
+        out.append(f'<rect x="{cx - bw / 2:.1f}" y="{T + ih - bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="2" fill="{"#62d46e" if last else "#2f8f48"}"/>')
+        line.append((cx, T + ih - ih * .92 * each / top_e))
+    out.append('<polyline fill="none" stroke="#ffcf3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="'
+               + ' '.join(f'{x:.1f},{y:.1f}' for x, y in line) + '"/>')
+    for i, (x, y) in enumerate(line):
+        last = i == k - 1
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{5.5 if last else 3}" fill="#ffcf3a" stroke="#142a1f" stroke-width="{2 if last else 1}"/>')
+    # labels: first and last day under the axis, the last values next to the last bar and dot
+    fx = L + slot * .5
+    lx = L + slot * (k - .5)
+    out.append(f'<text x="{fx - bw / 2:.1f}" y="{H - 8}" fill="#bcd2c4" font-size="13" font-weight="800">D1</text>')
+    if k > 1:
+        out.append(f'<text x="{min(lx + bw / 2, W - 1):.1f}" y="{H - 8}" fill="#fff" font-size="13" font-weight="900" text-anchor="end">D{day}</text>')
+    n_last, e_last = pts[-1]
+    # legend with the newest values (no labels inside the plot: bars and line meet at the top)
+    out.append(f'<rect x="{L}" y="3" width="12" height="12" rx="2" fill="#62d46e"/>'
+               f'<text x="{L + 17}" y="14" fill="#bcd2c4" font-size="13" font-weight="800">frens <tspan fill="#fff" font-weight="900">{n_last}</tspan></text>')
+    out.append(f'<circle cx="{L + 120}" cy="9" r="5.5" fill="#ffcf3a"/>'
+               f'<text x="{L + 131}" y="14" fill="#bcd2c4" font-size="13" font-weight="800">PEP per fren <tspan fill="#ffcf3a" font-weight="900">~{e_last:,.1f}</tspan></text>')
+    out.append('</svg>')
+    return ''.join(out)
 
 
 def build(r):
@@ -46,13 +95,8 @@ def build(r):
         ('', str(r.get('guessers', 0)), 'played Pepe Guesser'),
         ('', str(r.get('curl_matches', 0)), 'Pond Curling duels thrown'),
     ]
-    # the trend: up to the last 4 days, then today's gift
-    last = hist[-4:]
-    top = max([h['frens'] for h in last] + [1])
-    bars = ''.join(
-        f'<div><i class="{"hi" if i == len(last) - 1 else ""}" style="height:{max(14, round(100 * h["frens"] / top))}px"></i>'
-        f'<b>{h["frens"]}</b><span>Day {int(h["day"][8:]) - 1}</span></div>' for i, h in enumerate(last))
-    bars += f'<div><i class="q" style="height:100px">?</i><b>…</b><span>Day {day + 1}</span></div>'
+    # the chart: every day so far, frens as bars and PEP per fren as a line (owner, 2026-12-13)
+    bars = chart(hist, day)
     lights = json.loads((HERE / 'assets/lights.json').read_text())['L780']
     random.seed(day)
     sky = ''.join(
@@ -70,8 +114,8 @@ def build(r):
 .main{{left:18px;top:14px;width:784px;height:566px}}
 .kick{{margin:4px 24px 0;font:700 16px Silk;letter-spacing:.5px;color:#ffd54a}}
 .head{{display:flex;align-items:flex-end;gap:16px;margin:8px 24px 0}}
-.head .n{{font:900 112px/0.9 Nun;letter-spacing:-2px;text-shadow:0 5px 0 #0a1f14}}
-.head .w{{font:900 34px/1.05 Nun;color:#62d46e;padding-bottom:6px}}
+.head .n{{font:900 104px/0.9 Nun;letter-spacing:-2px;text-shadow:0 5px 0 #0a1f14}}
+.head .w{{font:900 28px/1.05 Nun;color:#62d46e;padding-bottom:6px}}
 .pill{{display:inline-block;margin:12px 0 0 24px;padding:6px 14px;font:900 22px Nun;color:#3a2a00;background:#ffcf3a;box-shadow:0 4px 0 #8a6200}}
 .pill.r{{margin-left:10px;background:#e53935;color:#fff;box-shadow:0 4px 0 #7a1010}}
 .grid{{position:absolute;left:24px;right:24px;bottom:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}
@@ -79,12 +123,7 @@ def build(r):
 .t b{{display:block;font:900 42px/1 Nun;color:#fff}} .t b small{{font-size:22px;color:#ffcf3a}}
 .t span{{display:block;margin-top:4px;font:800 16px/1.2 Nun;color:#bcd2c4}}
 .t.g b{{color:#ffcf3a}}
-.trend{{position:absolute;right:30px;top:92px;display:flex;gap:10px;align-items:flex-end}}
-.trend div{{display:flex;flex-direction:column;align-items:center;width:52px}}
-.trend i{{display:block;width:40px;background:#3aa653;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2)}}
-.trend i.hi{{background:#ffcf3a}}
-.trend i.q{{background:repeating-linear-gradient(135deg,#d62b2b 0 8px,#f2f2f2 8px 16px);opacity:.85;font:900 34px/100px Nun;font-style:normal;color:#fff;text-align:center;text-shadow:0 2px 0 #7a1010}}
-.trend b{{font:900 20px Nun;margin-top:4px}} .trend span{{font:800 13px Nun;color:#bcd2c4}}
+.trend{{position:absolute;right:22px;top:84px;font-family:Nun}} .trend svg text{{font-family:Nun}}
 .today{{left:820px;top:14px;width:364px;height:262px}}
 .today .in{{position:absolute;inset:30px 0 0 0;padding:14px 16px;background:radial-gradient(70% 80% at 50% 30%,#1f4a30,#142a1f)}}
 .today p{{font:900 19px Nun;color:#bcd2c4}}
