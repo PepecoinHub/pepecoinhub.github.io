@@ -153,7 +153,9 @@ export function lobbyChat(be, { openLogin }) {
       if (first) { box.textContent = ''; box.append(h('p', { class: 'muted small cempty' }, 'The chat can\'t be reached right now. Trying again…')); }
     } finally {
       busy = false;
-      if (again) { again = false; poll(); } else timer = setTimeout(poll, live ? 60000 : watching() ? 8000 : 30000);   // fallback without Realtime (Supabase logs, 2 Dec 2026)
+      // fallback without Realtime (Supabase logs, 2 Dec 2026). A hidden tab asks every 60 s, not 30 s (12 Dec 2026):
+      // still inside the 90 s the "online" counter needs, and the doorbell still wakes it for new messages and mentions
+      if (again) { again = false; poll(); } else timer = setTimeout(poll, live || document.hidden ? 60000 : watching() ? 8000 : 30000);
     }
   }
 
