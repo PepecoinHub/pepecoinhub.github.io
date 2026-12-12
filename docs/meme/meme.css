@@ -3373,8 +3373,12 @@ footer.foot a { color: #edf3e3; }
 :root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
 /* the sunset tint is meant for green grass: on snow it reads as a desert, so it is softer in winter */
 .season-winter .sky-tint { opacity: calc(var(--tint, 0) * 0.55); }
-.season-pepmas .scene-day .sky-pepe { top: 3.651%; height: 60%; transform: translateY(calc(var(--day-down, 0) * 116.2%)); }
-.season-pepmas .scene-night .sky-pepe { top: -5.982%; height: 50.449%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
+.season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
+.season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
+/* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
+.season-pepmas .scene-night { --py: 0; }
+.season-pepmas .scene-day { --py: 0.12; }
+@media (max-width: 760px) { .season-pepmas .scene-night { --py: 0; --px: 1; } }
 /* fireflies belong to summer */
 .season-winter .sky-fly { display: none; }
 
