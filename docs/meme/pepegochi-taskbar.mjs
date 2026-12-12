@@ -235,6 +235,28 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   place();
   requestAnimationFrame(place);
   window.addEventListener('resize', place);
+  // owner 2026-12-12: the frog stands above the taskbar, so it can cover the bottom of an open window (the chat's
+  // buttons on a phone). While a window lies under it, it fades and lets taps through to the window.
+  let underTimer = 0;
+  function checkUnder() {
+    clearTimeout(underTimer);
+    if (disposed) return;
+    const img = button.querySelector('img');
+    let under = false;
+    if (img && !document.hidden) {
+      const f = img.getBoundingClientRect();
+      if (f.width) {
+        for (const w of document.querySelectorAll('.app-win, main .win')) {
+          const r = w.getBoundingClientRect();
+          if (!r.width || !r.height || w.closest('[hidden]') || getComputedStyle(w).visibility === 'hidden') continue;
+          if (r.left < f.right - 6 && r.right > f.left + 6 && r.top < f.bottom - 4 && r.bottom > f.top + 6) { under = true; break; }
+        }
+      }
+    }
+    slot.classList.toggle('pg-under', under);
+    underTimer = setTimeout(checkUnder, 600);
+  }
+  checkUnder();
   let lastCurious = -Infinity;
   button.addEventListener('pointerenter', () => {
     if (desktop?.active) return;
@@ -904,7 +926,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   refresh(true);
   queueMotion();
   return () => {
-    disposed = true; generation++; quizIntent++; if (briefTimer) clearTimeout(briefTimer); rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
+    disposed = true; clearTimeout(underTimer); generation++; quizIntent++; if (briefTimer) clearTimeout(briefTimer); rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
     desktop?.dispose();
     window.removeEventListener('offline', onOffline);
     window.removeEventListener('online', onOnline);

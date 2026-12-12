@@ -2221,6 +2221,9 @@ footer.foot a { color: #edf3e3; }
   visibility: hidden; pointer-events: none; }
 .pondos .pg-companion-button:hover .pg-companion-hint,
 .pondos .pg-companion-button:focus-visible .pg-companion-hint { visibility: visible; }
+/* a window under the frog: it fades and taps go to the window (pepegochi-taskbar.mjs adds .pg-under) */
+.pondos .pg-companion.pg-under .pg-companion-button img,
+.pondos .pg-companion.pg-under .pg-companion-alert { opacity: .28; pointer-events: none; transition: opacity .2s; }
 @media (max-width: 480px) {
   .pondos .pg-companion { height: 36px; }
   .pondos .pg-companion-button { width: 48px; height: 36px; }
@@ -3362,3 +3365,38 @@ footer.foot a { color: #edf3e3; }
 .gz-dial.leaf .gz-odo-n { flex: none; }   /* the red Day tag keeps its width; the title shrinks instead (Psilocybe, 2026-12-06) */
 .gz-leaf-tag { display: inline-block; white-space: nowrap; padding: 1px 8px; background: #c62828; color: #fff; font-weight: 700; letter-spacing: .03em; box-shadow: 0 0 0 2px #ffd54a; }
 
+
+/* ================================================================ seasons (owner 2026-12-12)
+   boot.js puts .season-winter plus .season-pepmas (1-26 Dec) or .season-nye (27 Dec - 1 Jan) on <html>;
+   ?season=pepmas|nye|none previews. The living sky stays, only wintry: snow on the hill, frost on the forest,
+   and until 26 December both Pepes wear Santa hats (their pictures are taller: the hat sits above the old top). */
+:root.pondos.season-winter.sky-day { --wall: url("img/wall-day-snow.webp"); }
+:root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
+:root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-winter.webp"); }
+:root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
+/* the sunset tint is meant for green grass: on snow it reads as a desert, so it is softer in winter */
+.season-winter .sky-tint { opacity: calc(var(--tint, 0) * 0.55); }
+.season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
+.season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
+/* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
+.season-pepmas .scene-night { --py: 0; }
+.season-pepmas .scene-day { --py: 0.12; }
+@media (max-width: 760px) { .season-pepmas .scene-night { --py: 0; --px: 1; } }
+/* fireflies belong to summer */
+.season-winter .sky-fly { display: none; }
+
+/* a hat on the Start frog: Santa for Pepmas, a party hat for Frog Year's Eve */
+.season-pepmas.pondos .start, .season-nye.pondos .start { position: relative; }
+.season-pepmas.pondos .start::before, .season-nye.pondos .start::before {
+  content: ""; position: absolute; left: 7px; top: -9px; width: 22px; height: 18px; pointer-events: none; background: center / contain no-repeat;
+}
+.season-pepmas.pondos .start::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 36'%3E%3Cpath d='M6 28 C10 12 22 2 34 6 C38 8 40 14 38 18 C33 14 28 16 26 28 Z' fill='%23d62828' stroke='%237a0c0c' stroke-width='1.5'/%3E%3Crect x='3' y='25' width='28' height='9' rx='4.5' fill='%23fff' stroke='%23b9c0c4' stroke-width='1.2'/%3E%3Ccircle cx='38' cy='20' r='5' fill='%23fff' stroke='%23b9c0c4' stroke-width='1.2'/%3E%3C/svg%3E"); }
+.season-nye.pondos .start::before { left: 9px; top: -13px; width: 18px; height: 22px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M15 4 L26 34 L4 34 Z' fill='%232b2350' stroke='%23120d2a' stroke-width='1.4'/%3E%3Cpath d='M11.4 14 L18.6 14 M8.6 22 L21.4 22 M5.8 30 L24.2 30' stroke='%23ffd54a' stroke-width='3'/%3E%3Ccircle cx='15' cy='5' r='4' fill='%23ffd54a' stroke='%23a37b00' stroke-width='1'/%3E%3C/svg%3E"); }
+
+/* Frog Year's Eve: a countdown in the tray, then fireworks on the desktop at midnight */
+.pondos .tray .tray-nye { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+.pondos .tray .tray-nye b { font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .pondos .tray .tray-nye .lbl { display: none; } }
+.season-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.season-canvas.behind { z-index: -1; }
+.season-canvas.over { z-index: 9400; }

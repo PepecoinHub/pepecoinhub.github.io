@@ -6,6 +6,16 @@
 (function () {
   var r = document.documentElement;
   r.classList.add('pondos', 'pond-boot');
+  // Season (owner 2026-12-12): Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, by the visitor's own calendar.
+  // ?season=pepmas|nye|none previews another one (kept for this tab). meme.js and meme.css read the class.
+  var now0 = new Date(), mo = now0.getMonth(), dd = now0.getDate(), season = '';
+  if (mo === 11 && dd <= 26) season = 'pepmas'; else if ((mo === 11 && dd >= 27) || (mo === 0 && dd === 1)) season = 'nye';
+  try {
+    var qs = /[?&]season=(pepmas|nye|none)\b/.exec(location.search);
+    if (qs) sessionStorage.setItem('pondos-season', qs[1]);
+    var ss = sessionStorage.getItem('pondos-season'); if (ss) season = ss === 'none' ? '' : ss;
+  } catch (e) {}
+  if (season) r.classList.add('season-' + season, 'season-winter');
   var mode = 'auto';
   try { mode = localStorage.getItem('pondos-sky') || 'auto'; } catch (e) {}
   var d = new Date(), m = d.getHours() * 60 + d.getMinutes();

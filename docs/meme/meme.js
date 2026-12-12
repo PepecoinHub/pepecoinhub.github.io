@@ -234,6 +234,8 @@
   var WALL_MODES = [['auto', 'Clock', 'changes with the time of day'], ['day', 'Day', 'always the green hill'],
     ['night', 'Night', 'always the mountains'], ['still', 'Still', 'nothing moves']];
   var markWall = function () {}, sky = null;
+  // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
+  var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   function wallMode() { try { return localStorage.getItem('pondos-sky') || 'auto'; } catch (e) { return 'auto'; } }
   function setWallMode(m) {
     if (sky) sky.setMode(m);
@@ -2772,7 +2774,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261211nolily').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261212under').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -7834,7 +7836,10 @@
         var left = imgs.length;
         imgs.forEach(function (im, i) {
           im.onload = function () { if (--left === 0) { s.classList.add('ready'); if (s.onready) s.onready(); } };
-          im.src = 'img/sky/' + name + '-' + files[i] + '.webp';
+          // winter (owner 2026-12-12): Pepmas and Frog Year's Eve use the snowy hill, the frosted forest and,
+          // until 26 December, the Pepes in Santa hats (taller pictures: meme.css moves them to match)
+          var f = files[i], dir = SEASON ? 'img/sky/winter/' : 'img/sky/';
+          im.src = dir + name + '-' + f + (SEASON === 'pepmas' && f === 'pepe' ? '-hat' : '') + '.webp';
         });
       };
       return s;
@@ -8155,6 +8160,89 @@
       }); }, 4000);
     }
   }
+
+
+  /* ---------------------------------------------------------------- Frog Year's Eve (owner 2026-12-12)
+     27 Dec - 1 Jan: a countdown in the tray, a little confetti on the first visit and fireworks on the desktop at
+     midnight (behind the windows). ?season=nye previews it; ?fireworks=1 shows the fireworks now. */
+  function seasonCanvas(cls) {
+    var c = el('canvas', { class: 'season-canvas ' + cls, 'aria-hidden': 'true' });
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(window.innerWidth * dpr); c.height = Math.round(window.innerHeight * dpr);
+    document.body.appendChild(c);
+    var x = c.getContext('2d'); x.scale(dpr, dpr);
+    return { c: c, x: x, w: window.innerWidth, h: window.innerHeight };
+  }
+  function confetti() {
+    if (REDUCE || !document.body) return;
+    var C = seasonCanvas('over'), cols = ['#ffd54a', '#f4f1e6', '#ffb52e', '#6fdc7f', '#cfd8e3'], P = [];
+    for (var i = 0; i < 140; i++) P.push({ x: Math.random() * C.w, y: -20 - Math.random() * C.h * 0.6, vy: 2 + Math.random() * 3, vx: -1 + Math.random() * 2,
+      r: Math.random() * 6.28, vr: -0.2 + Math.random() * 0.4, s: 5 + Math.random() * 6, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function step(t) {
+      var k = (t - t0) / 3800; C.x.clearRect(0, 0, C.w, C.h);
+      if (k >= 1) { C.c.remove(); return; }
+      C.x.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1;
+      P.forEach(function (p) {
+        p.x += p.vx + Math.sin(p.y / 40); p.y += p.vy; p.r += p.vr;
+        C.x.save(); C.x.translate(p.x, p.y); C.x.rotate(p.r); C.x.fillStyle = p.c; C.x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); C.x.restore();
+      });
+      requestAnimationFrame(step);
+    })(t0);
+  }
+  var fwOn = false;
+  function fireworks(ms) {
+    if (fwOn || !document.body) return; fwOn = true;
+    var C = seasonCanvas('behind'), R = [], S = [], cols = ['#ffd54a', '#ff6b6b', '#6fdc7f', '#7cc4ff', '#f4f1e6', '#ff9ff3'], end = performance.now() + ms, next = 0;
+    (function step(t) {
+      C.x.globalCompositeOperation = 'destination-out'; C.x.fillStyle = 'rgba(0,0,0,0.22)'; C.x.fillRect(0, 0, C.w, C.h);
+      C.x.globalCompositeOperation = 'lighter';
+      if (t < end && t > next) { next = t + (REDUCE ? 1400 : 380 + Math.random() * 520);
+        R.push({ x: C.w * (0.15 + Math.random() * 0.7), y: C.h - 40, vy: -(7 + Math.random() * 3.5), top: C.h * (0.12 + Math.random() * 0.35), c: cols[Math.floor(Math.random() * cols.length)] }); }
+      R = R.filter(function (r) {
+        r.y += r.vy; C.x.fillStyle = r.c; C.x.fillRect(r.x - 1, r.y, 2, 6);
+        if (r.y > r.top) return true;
+        for (var i = 0; i < 110; i++) { var a = Math.random() * 6.283, v = 1.5 + Math.random() * 6.5; S.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: r.c }); }
+        return false;
+      });
+      S = S.filter(function (p) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.l -= 0.012;
+        C.x.globalAlpha = Math.max(p.l, 0); C.x.fillStyle = p.c; C.x.fillRect(p.x, p.y, 2.6, 2.6);
+        return p.l > 0;
+      });
+      C.x.globalAlpha = 1;
+      if (t < end || R.length || S.length) requestAnimationFrame(step); else { C.c.remove(); fwOn = false; }
+    })(performance.now());
+  }
+  (function frogYearsEve() {
+    if (SEASON !== 'nye' || !document.body) return;
+    var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+    var midnight = new Date(year, 0, 1, 0, 0, 0).getTime();
+    var once = false; try { once = sessionStorage.getItem('pondos-confetti') === '1'; sessionStorage.setItem('pondos-confetti', '1'); } catch (e) {}
+    if (!once) setTimeout(confetti, 900);
+    var tray = document.querySelector('.tray'), clockEl = tray && tray.querySelector('.tray-clock');
+    var chip = el('button', { type: 'button', class: 'tray-nye', title: 'Frog Year’s Eve' });
+    if (tray) tray.insertBefore(chip, clockEl || null);
+    chip.addEventListener('click', function () {
+      balloon('Frog Year’s Eve', Date.now() < midnight ? 'Fireworks over the pond at midnight, your time. Leave PondOS open and watch the desktop. 🎆' : 'Happy ' + year + ', frens! 🐸🎆', 'pep-logo');
+      if (Date.now() >= midnight) fireworks(20000);
+    });
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; }, timer = 0;
+    var tick = function () {
+      clearTimeout(timer);
+      var left = midnight - Date.now();
+      if (left <= 0) {
+        chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
+        if (left > -1200000) { fireworks(left > -60000 ? 120000 : 45000); balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); }
+        return;
+      }
+      var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
+      chip.innerHTML = '🎆 <span class="lbl">' + year + ' in</span> <b>' + (d ? d + 'd ' + pad(h) + 'h' : h ? h + 'h ' + pad(m) + 'm' : pad(m) + ':' + pad(sec)) + '</b>';
+      timer = setTimeout(tick, left < 3600000 ? 1000 - (Date.now() % 1000) : 30000);
+    };
+    tick();
+    if (/[?&]fireworks=1\b/.test(location.search)) setTimeout(function () { fireworks(30000); }, 1200);
+  })();
 
   window.Meme = { json: json, fmt: fmt, fill: fill, lineChart: lineChart, base: BASE, data: DATA, page: PAGE };
   root.classList.remove('pond-boot');   // boot.js hid the page until the desktop was built
