@@ -3054,7 +3054,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261206haze';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261207pepmas'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261213post'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -3443,10 +3443,16 @@
         // another fren's passport: no Next Milestone (the server does not send their counters) and no editing
         if (!other) side.appendChild(mile);
         if (other && GOCHI && FREN_ID.test(d.userId || other.id || '')) {
-          var post = el('button', {type:'button',class:'app-btn pp-make pp-post',title:'Your PepeGochi carries native PEP to ' + who + ' (Haze)'});
-          post.textContent = '🐸 Frog Post';
-          post.addEventListener('click', function () { frogPost(d.userId || other.id, state.nickname || who); });
-          side.appendChild(post);
+          // Frog Post (owner, 13 Dec 2026): a small passport page that says plainly it is a tip, not a big grey button
+          var tipName = state.nickname || who;
+          var postBox = el('section', {class:'pp-panel pp-postbox'});
+          postBox.appendChild(piece('h3','pp-panel-h is-blue','💚 Tip this fren'));
+          postBox.appendChild(piece('p','pp-postbox-t','Send ' + tipName + ' a little PEP from your Haze wallet. Your PepeGochi delivers it as a parcel.'));
+          var post = el('button', {type:'button',class:'app-btn pp-post',title:'Your PepeGochi carries native PEP to ' + tipName + ' (Haze)'});
+          post.textContent = '🐸 Send PEP';
+          post.addEventListener('click', function () { frogPost(d.userId || other.id, tipName); });
+          postBox.appendChild(post);
+          side.appendChild(postBox);
         }
         if (d.opts && !other) {
           var make = el('button', {type:'button',class:'app-btn pp-make'});
