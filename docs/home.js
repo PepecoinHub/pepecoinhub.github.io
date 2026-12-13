@@ -11,9 +11,12 @@
 
   // ---------- hero coin ----------
   // The still logo loads first; after the page has loaded it is swapped for the spinning coin
-  // (an animated WebP, about 0.5 MB). With reduced motion the still logo stays.
+  // (an animated WebP, about 0.6 MB). With reduced motion the still logo stays.
   var frog = document.querySelector('.home-hero-frog');
-  if (frog && me && window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // With Save-Data or a 2G connection the still logo stays too (the spin is ~0.6 MB).
+  var conn = navigator.connection || {};
+  var light = conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+  if (frog && me && !light && window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var spinImg = new Image();
     // the spinning coin gets no CSS drop-shadow: browsers redraw the shadow only around the part of each frame
     // that changed, which showed a darker box when the coin turned edge-on. The glow behind it stays (.home-hero-glow).

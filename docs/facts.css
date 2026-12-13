@@ -516,7 +516,7 @@ body { background: radial-gradient(90% 420px at 50% -120px, var(--paper-2), tran
 }
 .page-head:not(.home-hero)::after {
   content: ""; position: absolute; right: -26px; top: -26px; width: 180px; height: 180px; pointer-events: none;
-  background: url(assets/brand/pepe-coin.png) center / contain no-repeat;
+  background: url(assets/brand/pepe-coin.webp) center / contain no-repeat;
   filter: var(--glow) drop-shadow(0 14px 20px rgba(30, 50, 30, 0.22));
 }
 .page-head:not(.home-hero) > * { position: relative; z-index: 1; max-width: min(62ch, calc(100% - 140px)); }
