@@ -1474,10 +1474,14 @@ async function homeRecord() {
     el.hidden = false;
   } catch { el.hidden = true; }
 }
+// ONLINE opens on Sunday 13 December 2026, 19:00 Warsaw (owner). Before that only a tester browser (/meme/?beta=pondwars)
+// and invite links see it.
+const FG_ONLINE = (() => { try { if (localStorage.getItem('pondos-beta') === 'pondwars') return true; } catch { /* private mode */ } return Date.now() >= Date.parse('2026-12-13T19:00:00+01:00'); })();
+if (!FG_ONLINE) { home.querySelector('[data-home=online]').hidden = true; home.querySelector('[data-home=multi] small').textContent = 'Two players on one device'; }
 const HOME_GO = { single: () => openSetup('cpu'), multi: () => showHome(true), exit: exitGame, online: () => openSetup('online'), duo: () => openSetup('duo'), back: () => showHome(false) };
 home.querySelectorAll('[data-home]').forEach(b => b.addEventListener('click', () => { beep(520, .06); HOME_GO[b.dataset.home](); }));
 home.addEventListener('keydown', e => {
-  const list = [...home.querySelectorAll('.home-nav:not([hidden]) button')], i = list.indexOf(document.activeElement);
+  const list = [...home.querySelectorAll('.home-nav:not([hidden]) button:not([hidden])')], i = list.indexOf(document.activeElement);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus(); }
   else if (e.key === 'Escape' && !$('#home-multi').hidden) { e.preventDefault(); showHome(false); }
 });

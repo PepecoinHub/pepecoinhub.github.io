@@ -42,6 +42,10 @@
       return localStorage.getItem('pondos-beta') === 'pondwars';
     } catch (e) { return false; }
   })();
+  // FROGAGEDDON online opens on Sunday 13 December 2026, 19:00 Warsaw (owner): until then PEPaint keeps its desktop spot,
+  // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
+  var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
+  var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;
   // Owner sandbox activates for this visit only. The URL does not grant owner permissions.
@@ -304,15 +308,15 @@
       ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }],
       ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
       ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
-      ['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }],
+    ].concat(FG_ONLINE ? [['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }]] : []).concat([
       ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]])));
-    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList([
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]]))));
+    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList((FG_ONLINE ? [] : [['FROGAGEDDON', 'Frog artillery vs the CPU or a fren on one device', 'pondwars', function () { pondWarsApp(); }]]).concat([
       ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
       ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
       ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
-      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]]
+      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]])
       .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
@@ -919,7 +923,7 @@
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026)
       ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
-        ['#king', 'Pond King', 'pond-king'], ['#frog', 'FROGAGEDDON', 'pondwars'], ['#boards', 'Board Games', 'pond-playground'],
+        ['#king', 'Pond King', 'pond-king'], FG_ONLINE ? ['#frog', 'FROGAGEDDON', 'pondwars'] : ['#paint', 'PEPaint', 'pepaint'], ['#boards', 'Board Games', 'pond-playground'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
@@ -6073,7 +6077,7 @@
   var ADS = [
     // 13 December (owner): FROGAGEDDON goes online. A recruitment spot in the spirit of 80s action films and artillery
     // classics: camo, stencil letters, orders in steps. Real facts only: rooms, invite link, record, match stats, bug reports.
-    { file: 'frogageddon_online.mpg', added: '2026-12-13', look: 'army', kitsch: true, ms: 5000, title: 'FROGAGEDDON ONLINE: the pond needs YOU', ch: 'CH 1988 · FREN SOFTWARE WAR ROOM', icon: 'pondwars', scenes: [
+    { file: 'frogageddon_online.mpg', added: '2026-12-13', from: '2026-12-13T19:00:00+01:00', look: 'army', kitsch: true, ms: 5000, title: 'FROGAGEDDON ONLINE: the pond needs YOU', ch: 'CH 1988 · FREN SOFTWARE WAR ROOM', icon: 'pondwars', scenes: [
       adBurst('NOW<br>ONLINE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, frog!</p><img class="ad-hero" src="../games/img/pondwars/title.jpg" alt=""><h3 class="ad-big">FROGAGEDDON<br><em>goes online!</em></h3><p class="ad-sub">Your phone. Your fren\'s laptop. One pond. Two armies.</p>',
       '<p class="ad-kick">Order no. 1: recruit</p><h3 class="ad-big">Find a fren.<br><em>Any fren!</em></h3><p class="ad-sub">Your cousin. Your coworker. That frog in LAN Party who says he is "pretty good at artillery games". Open FROGAGEDDON → MULTIPLAYER → ONLINE, create a room, send the link.</p>',
       '<p class="ad-kick">Order no. 2: deploy</p><h3 class="ad-big">Two devices.<br><em>One war.</em></h3><p class="ad-sub">Bazookas. Grenades. Land mines. A grapple rope. A jetpack. The Golden Foot. Turns go back and forth live, and you both watch every blast.</p>',
@@ -6196,7 +6200,7 @@
       '<img class="ad-hero" src="../games/img/pondwars/title.jpg" alt=""><p class="ad-kick">Small frogs. Big grudges. Questionable footwear.</p><h3 class="ad-big">FROG<em>AGEDDON</em><br>is here!</h3>',
       '<p class="ad-kick">Turn-based frog artillery on a destructible pond.</p><h3 class="ad-big">Nine weapons.<br><em>Exploding toes.</em></h3><p class="ad-sub">Bazooka, grenades, land mines, a grapple rope and a jetpack. Pick your team, pick your map, then flatten the other frogs.</p>',
       '<p class="ad-kick">Now even better on your phone.</p><h3 class="ad-big">Tap to aim.<br><em>Hold to fire.</em></h3><p class="ad-sub">Fresh touch controls, a bigger power meter and frogs that pop when they lose. Play the CPU or a fren on one device.</p>',
-      '<p class="ad-kick">But wait, there\'s more!</p><h3 class="ad-big">We need<br><em>testers!</em></h3><p class="ad-sub">Online play is here: MULTIPLAYER → ONLINE, send a fren the link. Help us field-test it: play a few matches, then tell us what broke in the LAN Party chat or on the Pepecoin Discord.</p><p class="ad-fine">Beta field test. Online, vs-CPU and one-device play. No PEP prizes, just pond glory and our thanks.</p><button type="button" class="ad-cta ad-frogbtn">Play FROGAGEDDON →</button>'
+      '<p class="ad-kick">But wait, there\'s more!</p><h3 class="ad-big">We need<br><em>testers!</em></h3><p class="ad-sub">Online play is coming. Help us field-test the beta so we can switch it on: play a few matches, then tell us what broke in the LAN Party chat or on the Pepecoin Discord.</p><p class="ad-fine">Beta field test. Local and vs-CPU play work now; online multiplayer is being built. No PEP prizes, just pond glory and our thanks.</p><button type="button" class="ad-cta ad-frogbtn">Play FROGAGEDDON →</button>'
     ] },
     { file: 'internet_in_your_internet.mpg', added: '2026-11-04', from: '2026-11-04T20:00:00+01:00', title: 'An internet in your internet', ch: 'CH 1 · POND PRIME TIME', icon: 'laptop', scenes: [
       '<p class="ad-kick">47 tabs open. 46 of them are bad news.</p><h3 class="ad-big">What if the pond<br>was <em>the internet?</em></h3>',
