@@ -92,8 +92,11 @@ test('PepeGochi A12 server: trips, lemon, signal, diary, stamps',
 
     await t.test('Globetrotter and Moon Frog come from the claimed postcards, with their dates', async () => {
       const normal = PLACES.filter(p => !p.secret).map(p => p.id);
-      let when = T + 10 * DAY;
+      // the earlier trips went to random places: a place seen there is not new in this loop
+      const seen = new Set((await rows(`select place_id from games.pepegochi_trips where user_id = $1 and claimed_at is not null`, [uid(1)])).map(r => r.place_id));
+      let when = T + 10 * DAY, lastNew = null;
       for (const p of normal) {
+        if (!seen.has(p)) lastNew = when;
         await db.query(`insert into games.pepegochi_trips (user_id, life_id, length, place_id, started_at, return_at, claimed_at)
           select $1, life_id, 'long', $2, $3, $3, $3 from games.pepegochi_lives where user_id = $1 order by adopted_at desc limit 1`, [uid(1), p, at(when)]);
         when += DAY;
@@ -101,7 +104,7 @@ test('PepeGochi A12 server: trips, lemon, signal, diary, stamps',
       await db.query('select games.pepegochi_life_stamps($1)', [uid(1)]);
       assert.deepEqual(await stamps(1), ['globetrotter', 'moon_frog', 'tourist']);
       const g = await rows(`select earned_at from games.passport_badges where user_id = $1 and badge_id = 'globetrotter'`, [uid(1)]);
-      assert.equal(+g[0].earned_at, when - DAY, 'dated by the last new place');
+      assert.equal(+g[0].earned_at, lastNew, 'dated by the last new place');
     });
 
     await t.test('the golden lemon: 14 UTC days in a row, once, for good', async () => {
