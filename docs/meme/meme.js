@@ -6629,7 +6629,7 @@
     }, 360);
   }
   function pepDrop(box, ctx) {
-    var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false;
+    var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false, zeroAt = 0;
     // after joining: challenge a fren (owner, 2026-12-05). myCurl = your open Pond Curling challenge, if any
     var myCurl = null, CURL_TOLD = 'pondos-curl-told', curlTold = function () { try { return JSON.parse(localStorage.getItem(CURL_TOLD) || '[]'); } catch (e) { return []; } };
     var loadCurl = function () {
@@ -6657,7 +6657,13 @@
       var c = box.querySelector('.drop-clock'); if (!c || !st) return;
       var d = st.drop, t = d ? Date.parse(d.closes_at) - Date.now() : st.next_at ? Date.parse(st.next_at) - Date.now() : null;
       if (t == null) return;
-      if (t <= 0) { load(); return; }
+      // at zero, reload at most once every 30 s (13 Dec 2026): a browser clock that runs ahead of the server used to
+      // reload, repaint, see zero again and reload in a tight loop, plus one more loop every second (~9 400 calls from one tab)
+      if (t <= 0) {
+        c.textContent = d ? '0m 00s left' : 'any moment now';
+        if (Date.now() - zeroAt >= 30000) { zeroAt = Date.now(); load(); }
+        return;
+      }
       c.textContent = (d ? '' : 'in ') + dropLeft(t) + (d ? ' left' : '');
     };
     var paint = function () {
