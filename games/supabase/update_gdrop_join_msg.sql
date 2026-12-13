@@ -1,4 +1,5 @@
 -- PEP Drop join: clearer message when an address was used before by another login (13 XII 2026)
+-- A Discord login may reuse an address that only guests used before (13 XII 2026).
 -- Discord-linked address -> tell them to log in with Discord; guest address -> explain the guest/browser case.
 create or replace function public.gry_gdrop_join(p_address text, p_nick text default '') returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -25,7 +26,7 @@ begin
     raise exception 'That address is already in this drop.'; end if;
   select bool_or(e.verified) into prev_ver from games.gdrop_entries e left join auth.users x on x.id = e.user_id
       where e.address = a and e.user_id <> u and e.created_at > now() - interval '30 days'
-        and not (coalesce(x.is_anonymous, false) and e.ip_hash = ip);
+        and not (coalesce(x.is_anonymous, false) and (e.ip_hash = ip or ver));
   if prev_ver then
     raise exception 'This address is linked to a Discord account. Log in with Discord (the same account as before) to join.'; end if;
   if prev_ver is not null then
