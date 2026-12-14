@@ -75,6 +75,11 @@ export function hazeQuick(win=globalThis.window) {
     return win.localStorage.getItem('pondos-haze-quick')==='1';
   }catch{return false;}
 }
+// One Haze dialog and wallet frame per page, shared by every chat window (owner, 2026-12-15): closing LAN Party
+// used to remove the frame, and with it Haze's Quick Tips window (a second tip a minute later asked for the
+// password again). The frame now stays loaded for the whole page; each chat window only borrows the dialog.
+const SHARED=new WeakMap();
+function sharedWallet(doc){let s=SHARED.get(doc);if(!s){s={dialog:null,walletHost:null,walletFrame:null,walletLoaded:null,walletCaps:null,owner:null};SHARED.set(doc,s);}return s;}
 export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,frogPost=false,withGroups=true,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
   if(!enabled)return null;
   const node=(tag,attrs={},...children)=>{
@@ -86,6 +91,14 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
   if(!doc.querySelector('[data-haze-tip-style]'))doc.head.append(node('link',{rel:'stylesheet',href:new URL('../haze-tips.css?v=20261210dropscroll',import.meta.url).href,'data-haze-tip-style':'1'}));
   let destroyed=false,dialog=null,wallet=null,owner=null,syncAt=0,syncing=false,initial=true,linkButton=null;
   let activeView=null,walletHost=null,walletFrame=null,walletLoaded=null,walletCaps=null;
+  const shared=sharedWallet(doc);
+  // Adopt the page's dialog and wallet frame if an earlier chat window already opened them.
+  function adopt(){
+    if(shared.dialog&&!shared.dialog.isConnected)Object.assign(shared,{dialog:null,walletHost:null,walletFrame:null,walletLoaded:null,walletCaps:null,owner:null});
+    dialog=shared.dialog;walletHost=shared.walletHost;walletFrame=shared.walletFrame;walletLoaded=shared.walletLoaded;walletCaps=shared.walletCaps;
+  }
+  adopt();
+  const me={endView:()=>endView()};
   let linkChallenge=null,linkChallengeFlight=null,authView=null;
   const walletBase=HAZE_ORIGIN+'/widget.html?haze-chat=1',queueKey='ph-haze-submitted-v1';
   const messages=new Map(),receivers=new Map(),flights=new Map(),rendered=new Map(),seenReceipts=new Set(),timers=new Set();
@@ -168,14 +181,17 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
   }
   function modal(title) {
     if(activeView)endView();
+    if(shared.owner&&shared.owner!==me)shared.owner.endView();
+    shared.owner=me;adopt();
     if(!dialog){
       dialog=node('dialog',{class:'haze-tip-dialog'});
-      const close=node('button',{type:'button',class:'haze-tip-close','aria-label':'Close Haze dialog',onclick:()=>{endView();dialog.close();}},'×');
+      const close=node('button',{type:'button',class:'haze-tip-close','aria-label':'Close Haze dialog',onclick:()=>{shared.owner?.endView();shared.dialog?.close();}},'×');
       walletHost=node('div',{class:'haze-tip-wallet',hidden:''});
       dialog.append(node('header',{},node('strong',{},'◇ Haze Wallet'),close),node('h2'),node('div',{class:'haze-tip-body'}),walletHost,node('p',{role:'status',class:'haze-tip-status'}));
       // Keep the wallet's browsing context alive, respecting its normal lock
       // policy. A later tip can reuse the wallet; no key reaches this page.
-      dialog.addEventListener('close',()=>{if(!dialog.open)endView();});doc.body.append(dialog);
+      const own=dialog;own.addEventListener('close',()=>{if(!own.open)shared.owner?.endView();});doc.body.append(dialog);
+      Object.assign(shared,{dialog,walletHost});
     }
     const controller=new AbortController(),d=dialog,body=d.querySelector('.haze-tip-body'),status=d.querySelector('.haze-tip-status');
     body.replaceChildren();status.textContent='';d.querySelector('h2').textContent=title;d.setAttribute('aria-label',title);walletHost.hidden=true;
@@ -188,13 +204,14 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       walletFrame=node('iframe',{title:'Secure Haze Wallet',class:'haze-tip-frame',referrerpolicy:'no-referrer',allow:`clipboard-write; publickey-credentials-create ${HAZE_ORIGIN}; publickey-credentials-get ${HAZE_ORIGIN}`});
       walletLoaded=new Promise((resolve,reject)=>{walletFrame.onload=resolve;walletFrame.onerror=()=>reject(Error('Haze could not be loaded.'));});
       walletFrame.src=walletBase;walletHost.append(walletFrame);
+      Object.assign(shared,{walletFrame,walletLoaded,walletCaps:null});
     }
     if(!background)walletHost.hidden=false;
     await walletLoaded;
     if(!view.active())throw Error('Wallet review canceled.');
     if(!walletCaps){
       for(let i=0;i<12&&view.active();i++){
-        try{walletCaps=await frameRequest(walletFrame,'capabilities',{},1500,view.signal);break;}catch{}
+        try{walletCaps=await frameRequest(walletFrame,'capabilities',{},1500,view.signal);if(shared.walletFrame===walletFrame)shared.walletCaps=walletCaps;break;}catch{}
       }
     }
     if(walletCaps?.authentication!=='haze-auth-v1'||walletCaps.chatTipProtocol!==1||walletCaps.chatTipInline!==1)throw Error('This Haze build does not support chat tips yet. Open the updated Haze web wallet and try again.');
@@ -551,7 +568,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     const restore=activeView?.restoreTip;
     if(restore){
       activeView.close();
-      walletFrame?.remove();walletFrame=null;walletLoaded=null;walletCaps=null;
+      walletFrame?.remove();walletFrame=null;walletLoaded=null;walletCaps=null;Object.assign(shared,{walletFrame:null,walletLoaded:null,walletCaps:null});
       restore();
     }
     resume();
@@ -587,5 +604,5 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     }catch{/* Missing migration or temporary failure must not break ordinary chat. */}
     finally{syncing=false;}
   }
-  return {mount,bindMessage,command,tipFor,tipUser,tipSpot,refresh,invalidate,sync,connect,reviewGroup:id=>groups?.review(id),destroy(){destroyed=true;win.removeEventListener('storage',checkLink);win.removeEventListener(scopeEvent,checkLink);endView();linkChallenge=null;linkChallengeFlight=null;groups?.destroy();saveQueue();dialog?.close();dialog?.remove();win.removeEventListener('message',receive);win.removeEventListener('pageshow',restoreFromHistory);doc.removeEventListener('visibilitychange',resume);for(const timer of timers)clearTimeout(timer);timers.clear();messages.clear();receivers.clear();flights.clear();linkButton?.remove();}};
+  return {mount,bindMessage,command,tipFor,tipUser,tipSpot,refresh,invalidate,sync,connect,reviewGroup:id=>groups?.review(id),destroy(){destroyed=true;win.removeEventListener('storage',checkLink);win.removeEventListener(scopeEvent,checkLink);endView();linkChallenge=null;linkChallengeFlight=null;groups?.destroy();saveQueue();if(shared.owner===me){shared.owner=null;dialog?.close();}/* the dialog and wallet frame stay for the next chat window */win.removeEventListener('message',receive);win.removeEventListener('pageshow',restoreFromHistory);doc.removeEventListener('visibilitychange',resume);for(const timer of timers)clearTimeout(timer);timers.clear();messages.clear();receivers.clear();flights.clear();linkButton?.remove();}};
 }
