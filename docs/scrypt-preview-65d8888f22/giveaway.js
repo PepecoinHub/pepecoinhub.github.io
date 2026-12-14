@@ -2,15 +2,15 @@
 // ?state=done shows the "You're in" screen for preview.
 (function () {
   'use strict';
-  var DRAW = new Date('2026-12-28T20:00:00Z'); // TBC
+  var DRAW = new Date('2026-12-25T00:00:00Z'); // entries close 24 Dec 23:59 UTC
 
   var cd = document.querySelector('[data-countdown]');
   function tick() {
     if (!cd) return;
     var ms = DRAW - Date.now();
-    if (ms <= 0) { cd.textContent = 'draw day!'; return; }
+    if (ms <= 0) { cd.textContent = 'entries closed'; return; }
     var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
-    cd.textContent = d + ' days ' + h + ' h to go';
+    cd.textContent = d + ' days ' + h + ' h left to enter';
   }
   tick(); setInterval(tick, 60000);
 
