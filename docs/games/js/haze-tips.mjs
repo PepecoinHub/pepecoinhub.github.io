@@ -62,6 +62,19 @@ export function submissionMatches(event,flight) {
 // frogPost:true (PondOS with PepeGochi) also tips a chosen fren with no chat message: gry_haze_tip_to
 // (update_pepegochi_post.sql). The payment is checked and confirmed exactly like a chat tip.
 // withGroups:false (a Frog Post sender outside LAN Party) skips group tips and their drop feed polling.
+// Haze Quick Tips (one-tap review from the composer). Off for everyone until the joint test with Haze passes:
+// a browser that opened any page with ?haze=quick uses it (?haze=noquick turns it off again). Flip
+// HAZE_QUICK_FOR_ALL to true to release it. Without it the composer works exactly as before (no Haze preload).
+export const HAZE_QUICK_FOR_ALL = false;
+export function hazeQuick(win=globalThis.window) {
+  if(HAZE_QUICK_FOR_ALL)return true;
+  try{
+    const q=new URLSearchParams(win.location.search).get('haze');
+    if(q==='quick')win.localStorage.setItem('pondos-haze-quick','1');
+    if(q==='noquick')win.localStorage.removeItem('pondos-haze-quick');
+    return win.localStorage.getItem('pondos-haze-quick')==='1';
+  }catch{return false;}
+}
 export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,frogPost=false,withGroups=true,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
   if(!enabled)return null;
   const node=(tag,attrs={},...children)=>{
@@ -381,9 +394,10 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     view.restoreTip=()=>{
       if(currentUser()===user)void openTip(message,{amount:amount.value,note:note.value,reaction:reactions.value},prepared);
     };
-    let quick=null,arming=true;
-    submit.disabled=true;submit.textContent='Preparing Haze…';
-    const timer=setTimeout(()=>{if(arming&&view.active())fallback('');},3500);
+    const quickOn=hazeQuick(win);
+    let quick=null,arming=quickOn;
+    if(quickOn){submit.disabled=true;submit.textContent='Preparing Haze…';}
+    const timer=quickOn?setTimeout(()=>{if(arming&&view.active())fallback('');},3500):null;
     view.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
     function fallback(detail){
       if(!view.active())return;
@@ -476,7 +490,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       },{once:true});
       frame.contentWindow.postMessage({type:'haze:tip-arm',version:1,id,linkId,sender},HAZE_ORIGIN);
     }
-    void arm().catch(()=>{if(view.active()&&arming)fallback('');});
+    if(quickOn)void arm().catch(()=>{if(view.active()&&arming)fallback('');});
   }
   async function checkFlight(flight) {
     if(destroyed||flight.checking||currentUser()!==flight.user||!flight.txid||doc.hidden)return;

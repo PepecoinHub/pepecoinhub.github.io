@@ -68,7 +68,6 @@ const root=path.join(__dirname,'..','docs');let server,browser;
   await page.locator('.haze-party').waitFor({state:'detached',timeout:6000});
   await page.evaluate(async()=>{document.querySelector('.haze-chat-receipt').remove();window.t.api.invalidate();await window.t.api.sync();});
   assert.equal(await page.locator('.haze-party').count(),0,'one party per tip');
-  // Quick Tips preload the Haze widget (hidden) when the tip composer opens; nothing else may leave the page.
-  assert.deepEqual(errors,[]);assert.deepEqual(external.filter(u=>u!=='https://hazewallet.com/widget.html?haze-chat=1'),[]);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log('PASS: fren card tipping (no message buttons), /tip … pepe, /airdrop 600m, airdrop lengths, recipient party. Simulated services only.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});

@@ -45,7 +45,6 @@ const root=path.join(__dirname,'..');let server,browser;
   await page.getByLabel('Transaction ID for the server check').fill('AB'.repeat(32));await page.getByRole('button',{name:'Run check'}).click();
   await page.getByText(/Indexer OK/).waitFor();
   assert.deepEqual(await page.evaluate(()=>window.t.calls.at(-1)),{action:'preflight',txid:'ab'.repeat(32)});
-  // Quick Tips preload the Haze widget (hidden) when the tip composer opens; nothing else may leave the page.
-  assert.deepEqual(errors,[]);assert.deepEqual(external.filter(u=>u!=='https://hazewallet.com/widget.html?haze-chat=1'),[]);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log('PASS: /tip opens the prefilled tip dialog for the newest message by that nick; /answer, unknown, own and shared nicks are not tipped. With ?haze=check the Server check reports the indexer. Simulated services only.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});
