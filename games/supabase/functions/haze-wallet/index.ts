@@ -6,7 +6,11 @@ const service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const configured=Deno.env.get('PEP_BLOCKBOOK_URL')||'';
 const allowed=accessList(Deno.env.get('HAZE_ACCESS'));
 let indexer: URL|null=null;
-try {const url=new URL(configured);if(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/')indexer=url;}catch{}
+const pinned=(value: string): URL|null=>{try{const url=new URL(value);if(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/')return url;}catch{}return null;};
+indexer=pinned(configured);
+// Other Scrypt coins: one Blockbook per coin, set as a secret (e.g. DOGE_BLOCKBOOK_URL). A coin without one cannot be checked.
+const coinIndexers: Record<string,URL>={};
+for(const asset of ['DOGE','LTC']){const url=pinned(Deno.env.get(asset+'_BLOCKBOOK_URL')||'');if(url)coinIndexers[asset]=url;}
 
 async function read(url: string,init: RequestInit={}) {
   const response=await fetch(url,{...init,redirect:'error',signal:AbortSignal.any([init.signal||AbortSignal.timeout(25000),AbortSignal.timeout(10000)])});
@@ -23,8 +27,12 @@ Deno.serve((req:Request)=>{
   const requestRead=(url:string,init:RequestInit={})=>read(url,{...init,signal:budget});
   const rpc=(name:string,args:Record<string,unknown>)=>requestRead(sb+'/rest/v1/rpc/'+name,{
     method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const coins=Object.fromEntries(Object.entries(coinIndexers).map(([asset,url])=>[asset,{
+    readGenesis:async()=>{const block=await requestRead(url.href+'api/v2/block/0');return block.hash;},
+    readTx:(txid:string)=>requestRead(url.href+'api/v2/tx/'+txid),
+  }]));
   return handleHaze(req,{
-    allowed,
+    allowed,coins,
     authenticate:(token:string)=>requestRead(sb+'/auth/v1/user',{headers:{apikey:service,Authorization:'Bearer '+token}}),rpc,
     readGenesis:async()=>{const block=await requestRead(indexer!.href+'api/v2/block/0');return block.hash;},
     readTx:(txid:string)=>requestRead(indexer!.href+'api/v2/tx/'+txid),

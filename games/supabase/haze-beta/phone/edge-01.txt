@@ -4,7 +4,7 @@
 import {secp256k1} from 'npm:@noble/curves@2.4.0/secp256k1.js';
 import {sha256} from 'npm:@noble/hashes@2.4.0/sha2.js';
 import {ripemd160} from 'npm:@noble/hashes@2.4.0/legacy.js';
-import {base58check} from 'npm:@scure/base@2.4.0';
+import {base58check,bech32} from 'npm:@scure/base@2.4.0';
 
 // ---- protocol.mjs ----
 // Shared, dependency-free sign-in protocol. This never creates a transaction.
@@ -108,4 +108,4 @@ export function authMessage(challenge, address) {
 
 export const PEP_GENESIS = '37981c0c48b8d48965376c8a42ece9a0838daadb93ff975cb091f57f8c2a5faa';
 export const isHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
-// ==== END OF PART 1 OF 5 — next: paste part 02 at the very end ====
+// ==== END OF PART 1 OF 6 — next: paste part 02 at the very end ====

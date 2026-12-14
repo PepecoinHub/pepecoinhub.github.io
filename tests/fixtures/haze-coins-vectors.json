@@ -1,0 +1,256 @@
+{
+  "exampleOnly": true,
+  "challengeVerificationTimeMs": 1797271200000,
+  "intentVerificationTimeMs": 1797271202000,
+  "examples": [
+    {
+      "asset": "DOGE",
+      "network": "dogecoin",
+      "accounts": [
+        {
+          "challenge": {
+            "asset": "DOGE",
+            "network": "dogecoin",
+            "address": "DGm91dij7YPH9FFhhWgVPmkp6RgJAxRA69",
+            "account": "tester-a",
+            "nonce": "94d436b6416a690a2ea2dda6ae1dc2db3283d1eff180af249a2974e2a6e7750b",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"DOGE\",\"dogecoin\",\"DGm91dij7YPH9FFhhWgVPmkp6RgJAxRA69\",\"tester-a\",\"94d436b6416a690a2ea2dda6ae1dc2db3283d1eff180af249a2974e2a6e7750b\",1797271290000]",
+          "sha256": "12b6b7cf08a6fb1ac5eee9575e6313aad00a23588149ca7e6bae4bd8e5cb2604",
+          "proof": {
+            "publicKey": "036084b2362f054758e2c5e6a5299f63ad1d5e6865c278745346db50a137f89b56",
+            "signature": "6e0a1ec4e869df6dc27172a7d36f097ef1bb97cee124b638be57a33e151597ef61546e463dd457c3212283cf5a0b39ac5a2736319de3ce6f75e4699c899d6596"
+          },
+          "linkId": "5e72dd90-99fd-4f43-95b4-890d6d466c8e",
+          "linkedAt": "2026-12-14T18:00:01.000001Z"
+        },
+        {
+          "challenge": {
+            "asset": "DOGE",
+            "network": "dogecoin",
+            "address": "D898rcvNJhgiXJdMud5GJCLszGoe55wA7y",
+            "account": "tester-b",
+            "nonce": "cfd4b34f17d76477a1cac65f406cb301d42d434cf08801daebb54820bb0a5000",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"DOGE\",\"dogecoin\",\"D898rcvNJhgiXJdMud5GJCLszGoe55wA7y\",\"tester-b\",\"cfd4b34f17d76477a1cac65f406cb301d42d434cf08801daebb54820bb0a5000\",1797271290000]",
+          "sha256": "4adad41e5e3c9a941c1c856c7854491060755251612ba7de869ed0bec00a45d5",
+          "proof": {
+            "publicKey": "03584eccf7489730626c08f366b481d292b339c2d8209161d00270277e01b14f03",
+            "signature": "33e8240e2449a2ce4fa8840c89664c060c45f00c7a79530e2bbd0c4256c30eb678f7c0f5ec80ca389a802d1ecf69739f7cb60eabccb4291c9d92db157f86386f"
+          },
+          "linkId": "8df55436-5620-4f82-88fa-f74c170c4c40",
+          "linkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      ],
+      "request": {
+        "type": "haze:tip-request",
+        "version": 2,
+        "id": "c449f5ea-898b-4828-be8e-4ae286f26132",
+        "asset": "DOGE",
+        "network": "dogecoin",
+        "sender": "DGm91dij7YPH9FFhhWgVPmkp6RgJAxRA69",
+        "recipient": "D898rcvNJhgiXJdMud5GJCLszGoe55wA7y",
+        "amountAtomic": "100000000",
+        "expiresAt": 1797271501000,
+        "linkId": "5e72dd90-99fd-4f43-95b4-890d6d466c8e",
+        "linkedAt": "2026-12-14T18:00:01.000001Z",
+        "recipientLinkId": "8df55436-5620-4f82-88fa-f74c170c4c40",
+        "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+      },
+      "trustedLookup": {
+        "open": true,
+        "intent": {
+          "type": "haze:tip-request",
+          "version": 2,
+          "id": "c449f5ea-898b-4828-be8e-4ae286f26132",
+          "asset": "DOGE",
+          "network": "dogecoin",
+          "sender": "DGm91dij7YPH9FFhhWgVPmkp6RgJAxRA69",
+          "recipient": "D898rcvNJhgiXJdMud5GJCLszGoe55wA7y",
+          "amountAtomic": "100000000",
+          "expiresAt": 1797271501000,
+          "linkId": "5e72dd90-99fd-4f43-95b4-890d6d466c8e",
+          "linkedAt": "2026-12-14T18:00:01.000001Z",
+          "recipientLinkId": "8df55436-5620-4f82-88fa-f74c170c4c40",
+          "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      },
+      "reply": {
+        "type": "haze:tip-submitted",
+        "version": 2,
+        "asset": "DOGE",
+        "network": "dogecoin",
+        "id": "c449f5ea-898b-4828-be8e-4ae286f26132",
+        "txid": "f9242338c586ebd42ffcc48df99b1768b13715e21cd87e39dc8fe4dd61de0ebc"
+      }
+    },
+    {
+      "asset": "LTC",
+      "network": "litecoin",
+      "accounts": [
+        {
+          "challenge": {
+            "asset": "LTC",
+            "network": "litecoin",
+            "address": "ltc1q6rs264e077l6vxae3q4wkakuzdke3x6rnha5pe",
+            "account": "tester-a",
+            "nonce": "683ae480ec27116f8f84a1ef93c56904646a82952e5c67f010e4874b99eb0829",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"LTC\",\"litecoin\",\"ltc1q6rs264e077l6vxae3q4wkakuzdke3x6rnha5pe\",\"tester-a\",\"683ae480ec27116f8f84a1ef93c56904646a82952e5c67f010e4874b99eb0829\",1797271290000]",
+          "sha256": "aba5fe70e5475a710e9e7a47aa9c4682cef4ea95c6dae67ed79875ba0c513030",
+          "proof": {
+            "publicKey": "026d6a202f7a0ba5c6a15c746f3695674f989288897a1bf08308c84effc99c6941",
+            "signature": "ebf06bbd99ccfd7c2077942345e42ca8fda2e8a27f437aec346094bac947106b360e3813fb82451c0bdf102e7aa96b7d150854184d51162af35fd39756f9d65a"
+          },
+          "linkId": "a52b1c4a-1243-454b-b95d-0467c7ad2db7",
+          "linkedAt": "2026-12-14T18:00:01.000001Z"
+        },
+        {
+          "challenge": {
+            "asset": "LTC",
+            "network": "litecoin",
+            "address": "ltc1qgt43v60a8dsl29pxkzgwu9wx7mytagf3p7g5gp",
+            "account": "tester-b",
+            "nonce": "6881ff7562340d9971228b8011b428f9a67d13a4104cada5acef8e50d747062e",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"LTC\",\"litecoin\",\"ltc1qgt43v60a8dsl29pxkzgwu9wx7mytagf3p7g5gp\",\"tester-b\",\"6881ff7562340d9971228b8011b428f9a67d13a4104cada5acef8e50d747062e\",1797271290000]",
+          "sha256": "cd69de94a2a54a294b0ca2320c4a54411bc2b403c807de37440a285ef46c8765",
+          "proof": {
+            "publicKey": "02863aa9f1002539d916d98d232d933649921078977072f231186c79bbb0e43909",
+            "signature": "89e159932ac63e33980cbf3314f8b2c522e185b7ee96ee5624177614273e045f0f38fed5585168cd77c35574a44877ed57f858eca6f5741b334429847ef82ef5"
+          },
+          "linkId": "91841e15-fd76-46b6-9085-56e6879e3f84",
+          "linkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      ],
+      "request": {
+        "type": "haze:tip-request",
+        "version": 2,
+        "id": "56852e1f-a7ae-458c-bc51-e18d84cb746b",
+        "asset": "LTC",
+        "network": "litecoin",
+        "sender": "ltc1q6rs264e077l6vxae3q4wkakuzdke3x6rnha5pe",
+        "recipient": "ltc1qgt43v60a8dsl29pxkzgwu9wx7mytagf3p7g5gp",
+        "amountAtomic": "100000",
+        "expiresAt": 1797271501000,
+        "linkId": "a52b1c4a-1243-454b-b95d-0467c7ad2db7",
+        "linkedAt": "2026-12-14T18:00:01.000001Z",
+        "recipientLinkId": "91841e15-fd76-46b6-9085-56e6879e3f84",
+        "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+      },
+      "trustedLookup": {
+        "open": true,
+        "intent": {
+          "type": "haze:tip-request",
+          "version": 2,
+          "id": "56852e1f-a7ae-458c-bc51-e18d84cb746b",
+          "asset": "LTC",
+          "network": "litecoin",
+          "sender": "ltc1q6rs264e077l6vxae3q4wkakuzdke3x6rnha5pe",
+          "recipient": "ltc1qgt43v60a8dsl29pxkzgwu9wx7mytagf3p7g5gp",
+          "amountAtomic": "100000",
+          "expiresAt": 1797271501000,
+          "linkId": "a52b1c4a-1243-454b-b95d-0467c7ad2db7",
+          "linkedAt": "2026-12-14T18:00:01.000001Z",
+          "recipientLinkId": "91841e15-fd76-46b6-9085-56e6879e3f84",
+          "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      },
+      "reply": {
+        "type": "haze:tip-submitted",
+        "version": 2,
+        "asset": "LTC",
+        "network": "litecoin",
+        "id": "56852e1f-a7ae-458c-bc51-e18d84cb746b",
+        "txid": "0b92206d55b9f8e40d1eb217d3912059cfa1a84d4906bdba2ab27f2c57e353cc"
+      }
+    },
+    {
+      "asset": "BTC",
+      "network": "bitcoin",
+      "accounts": [
+        {
+          "challenge": {
+            "asset": "BTC",
+            "network": "bitcoin",
+            "address": "bc1q7pd64xdk06n87u4ez5rjmpaykj9pk4ww0t6nzl",
+            "account": "tester-a",
+            "nonce": "eee812967efec9cad2c4df219608d6686513aa9b24a6cbd860cac76cbe9f7c6a",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"BTC\",\"bitcoin\",\"bc1q7pd64xdk06n87u4ez5rjmpaykj9pk4ww0t6nzl\",\"tester-a\",\"eee812967efec9cad2c4df219608d6686513aa9b24a6cbd860cac76cbe9f7c6a\",1797271290000]",
+          "sha256": "958e7e3c9d5fa646fdde6af05dcdee3ceb9e050cbe8e7e9af78af38493af9097",
+          "proof": {
+            "publicKey": "02742bae15ee7fe1aaeeef9a1b1e132094df71ada6214176be251bebe53b08cbe0",
+            "signature": "1f203f45e6df34ec4eb933498ad40f05f90737e0a36ed46e28f9e30352e5fc7076a74065bb7234bbbf183aac7b4288ecd38d65db4ebf729e01efd59b857d1068"
+          },
+          "linkId": "85f452f0-9311-4889-a7cc-2d7396481802",
+          "linkedAt": "2026-12-14T18:00:01.000001Z"
+        },
+        {
+          "challenge": {
+            "asset": "BTC",
+            "network": "bitcoin",
+            "address": "bc1qclyvamm0fn7g6n83jm0xsee426lh5ac8gtw89f",
+            "account": "tester-b",
+            "nonce": "e5e9b1b98e21326527c92b770a6411cb835d785fc7135df73db6e774df889003",
+            "expiresAt": 1797271290000
+          },
+          "message": "[\"HazeWallet/PepecoinHub/test/link-ownership/v2\",\"https://test.hazewallet.com\",\"https://pepecoinhub.com\",\"BTC\",\"bitcoin\",\"bc1qclyvamm0fn7g6n83jm0xsee426lh5ac8gtw89f\",\"tester-b\",\"e5e9b1b98e21326527c92b770a6411cb835d785fc7135df73db6e774df889003\",1797271290000]",
+          "sha256": "4d60e820c45a92fd1884d7cb5f48247e7c3fb39c0aa0b95f13f7e6e5ead049e0",
+          "proof": {
+            "publicKey": "031eacc7e504f1a5ffd3472a8fa14a1eb9c30aec0f486c485a79e8deb8ef58c9b3",
+            "signature": "9e80f575d03c0e5c835bd1c822572a55854da79b29ea2ef07ceebd87dca09f115727792122a6d37f6fd315270ca108ebec85beda99c659211d14409205ab03b4"
+          },
+          "linkId": "de6f13f9-24fb-46e9-80fa-9e5989d77211",
+          "linkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      ],
+      "request": {
+        "type": "haze:tip-request",
+        "version": 2,
+        "id": "152bb68c-00f5-416e-b952-5ac22156782a",
+        "asset": "BTC",
+        "network": "bitcoin",
+        "sender": "bc1q7pd64xdk06n87u4ez5rjmpaykj9pk4ww0t6nzl",
+        "recipient": "bc1qclyvamm0fn7g6n83jm0xsee426lh5ac8gtw89f",
+        "amountAtomic": "10000",
+        "expiresAt": 1797271501000,
+        "linkId": "85f452f0-9311-4889-a7cc-2d7396481802",
+        "linkedAt": "2026-12-14T18:00:01.000001Z",
+        "recipientLinkId": "de6f13f9-24fb-46e9-80fa-9e5989d77211",
+        "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+      },
+      "trustedLookup": {
+        "open": true,
+        "intent": {
+          "type": "haze:tip-request",
+          "version": 2,
+          "id": "152bb68c-00f5-416e-b952-5ac22156782a",
+          "asset": "BTC",
+          "network": "bitcoin",
+          "sender": "bc1q7pd64xdk06n87u4ez5rjmpaykj9pk4ww0t6nzl",
+          "recipient": "bc1qclyvamm0fn7g6n83jm0xsee426lh5ac8gtw89f",
+          "amountAtomic": "10000",
+          "expiresAt": 1797271501000,
+          "linkId": "85f452f0-9311-4889-a7cc-2d7396481802",
+          "linkedAt": "2026-12-14T18:00:01.000001Z",
+          "recipientLinkId": "de6f13f9-24fb-46e9-80fa-9e5989d77211",
+          "recipientLinkedAt": "2026-12-14T18:00:01.000002Z"
+        }
+      },
+      "reply": {
+        "type": "haze:tip-submitted",
+        "version": 2,
+        "asset": "BTC",
+        "network": "bitcoin",
+        "id": "152bb68c-00f5-416e-b952-5ac22156782a",
+        "txid": "11408863e2db02b56ba9fdadfb145c2392259f46baffe380d3f7ac948855d3e6"
+      }
+    }
+  ]
+}

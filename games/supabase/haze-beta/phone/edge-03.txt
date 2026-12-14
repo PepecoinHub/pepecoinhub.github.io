@@ -52,27 +52,32 @@ export function pickSpendingTxid(block){
   return tx?tx.txid:null;
 }
 
-// ---- handler.mjs ----
-// HAZE_ACCESS: 'all' opens the function to every Discord account; otherwise a comma-separated list of
-// Supabase user IDs (closed beta). Empty or invalid means nobody: the function fails closed.
-export function accessList(value){
-  const text=String(value||'').trim();if(text==='all')return ()=>true;
-  const ids=new Set(text.split(',').map(x=>x.trim().toLowerCase()).filter(x=>isUUID(x)));
-  return id=>ids.has(String(id||'').toLowerCase());
-}
-const ORIGIN='https://pepecoinhub.com';
-const headers={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store','Content-Type':'application/json'};
-const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
-export async function boundedJSON(body,limit=16384) {
-  if(!body) throw Error('Missing body.');
-  const reader=body.getReader();let size=0;const chunks=[];
-  try {for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit)throw Error('Request too large.');chunks.push(value);}}
-  finally {await reader.cancel().catch(()=>{});}
-  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
-  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-}
-export async function handleHaze(req,{authenticate,rpc,readTx,readGenesis,findRecentTx,allowed=()=>false,now=()=>Date.now()}) {
-  if(req.headers.get('origin')!==ORIGIN)return json(403,{error:'This integration is for PepecoinHub.'});
-  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
-  if(req.method!=='POST')return json(405,{error:'POST required.'});
-// ==== END OF PART 3 OF 5 — next: paste part 04 at the very end ====
+// ---- coins.mjs ----
+// Haze tips in other Scrypt coins (owner 2026-12-14). Separate from core.mjs: PEP tips keep their own code path.
+// Ownership proof and request shapes follow the Haze v2 contract (vectors.json, 2026-12-14).
+
+const coinFail=message=>{throw new Error(message);};
+const coinHex=bytes=>[...bytes].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+const coinUnhex=text=>Uint8Array.from(text.match(/../g),byte=>parseInt(byte,16));
+const coinBase58=base58check(sha256);
+const coinHash160=publicKey=>ripemd160(sha256(publicKey));
+
+// One entry per coin. A new Scrypt coin needs: its network name, mainnet genesis hash and address rule here,
+// a row in games.haze_coin_assets, its line in games.haze_coin_address_ok and a <ASSET>_BLOCKBOOK_URL secret.
+export const COINS=Object.freeze({
+  DOGE:Object.freeze({network:'dogecoin',genesis:'1a91e3dace36e2be3bf030a65679fe821aa1d6ef92e7c9902eb318182c355691',kind:'p2pkh',version:0x1e,shape:/^D[1-9A-HJ-NP-Za-km-z]{33}$/}),
+  LTC:Object.freeze({network:'litecoin',genesis:'12a765e31ffd4059bada1e25190f6e98c99d9714d334efa41a195a7e7e04bfe2',kind:'p2wpkh',hrp:'ltc',shape:/^ltc1q[02-9ac-hj-np-z]{38}$/}),
+});
+export const coin=asset=>Object.hasOwn(COINS,asset)?COINS[asset]:coinFail('Unsupported coin.');
+
+// Address -> output script (hex), checksum included. Blockbook gives each output's script as vout[].hex.
+export function coinScript(asset,address){
+  const c=coin(asset);
+  if(typeof address!=='string'||!c.shape.test(address))coinFail('Invalid '+asset+' address.');
+  if(c.kind==='p2pkh'){
+    const decoded=coinBase58.decode(address);
+    if(decoded.length!==21||decoded[0]!==c.version)coinFail('Wrong receiving network.');
+    return '76a914'+coinHex(decoded.slice(1))+'88ac';
+  }
+  const {prefix,words}=bech32.decode(address);
+// ==== END OF PART 3 OF 6 — next: paste part 04 at the very end ====
