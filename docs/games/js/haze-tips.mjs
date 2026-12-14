@@ -90,6 +90,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
   const walletBase=HAZE_ORIGIN+'/widget.html?haze-chat=1',queueKey='ph-haze-submitted-v1';
   const messages=new Map(),receivers=new Map(),flights=new Map(),rendered=new Map(),seenReceipts=new Set(),timers=new Set();
   const currentUser=()=>{const user=session()?.user;return user&&!user.is_anonymous?user.id:null;};
+  hazeQuick(win); // remember ?haze=quick / ?haze=noquick as soon as the chat loads, not only when a tip opens
   // The identifier scopes a user's Haze preference. It grants no authority.
   // Keep raw account and wallet identifiers out of the preference record.
   const scopeKey='ph-haze-tip-scope-v1',scopeEvent='ph-haze-tip-scope-changed';
