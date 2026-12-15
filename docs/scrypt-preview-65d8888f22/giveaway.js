@@ -31,6 +31,12 @@
   if (x) x.addEventListener('click', closeEntry);
   if (box) box.addEventListener('click', function (e) { if (e.target === box) closeEntry(); });
   window.scryptOpenEntry = openEntry;
+  document.querySelectorAll('[data-scroll]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+  });
 
   // After a successful entry the window switches to "You're in" and Pepe speaks up.
   window.scryptEntered = function (refLink) {

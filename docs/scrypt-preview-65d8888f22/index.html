@@ -56,6 +56,8 @@ h2 + .note, h2 + p { margin-top: 0; }
 .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .about .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
 .about .card p { margin: 0; font-size: 0.95rem; }
+.buy { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-size: 0.95rem; }
+.buy a { color: var(--accent); font-weight: 700; }
 .about .card p + p { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
 
 .board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -171,7 +173,7 @@ form { display: grid; gap: 16px; }
     <p class="lede"><strong>Dogecoin Tricks</strong> by chromatic, a Dogecoin Core developer, is up for grabs: <span class="tbc">8 free ebooks</span>. Whether you hold LTC, DOGE, PEP, BELLS, LKY, JKC, DINGO or SHIC, most of its tricks work on your coin too: same Scrypt roots, same tools.</p>
     <div class="hero-cta">
       <button class="btn" type="button" data-open-entry>Enter in 30 seconds</button>
-      <a class="btn ghost" href="https://www.amazon.com/dp/B0DRJ84KM2" target="_blank" rel="noopener">Get the book</a>
+      <a class="btn ghost" href="#get" data-scroll>Get the book</a>
     </div>
     <p class="note">Entries <span class="tbc">18–24 December</span> · draw on 25 December · <span data-countdown></span></p>
   </div>
@@ -198,12 +200,22 @@ form { display: grid; gap: 16px; }
     <div class="card">
       <h3>📖 What's inside</h3>
       <p>101 short, practical tricks for doing real things with Dogecoin: how the cryptography works, running your own node, keeping a wallet safe, exploring the ecosystem, building payment tools and even making art with it.</p>
-      <p>354 pages, out since December 2024. Written for everyone, from first-time shibes to seasoned techies. Each trick takes just a few minutes to read.</p>
+      <p>352 pages, out since December 2024. Written for everyone, from first-time shibes to seasoned techies. Each trick takes just a few minutes to read.</p>
     </div>
     <div class="card">
       <h3>🛠️ Who's chromatic</h3>
       <p>A long-time free and open source developer who contributes to Dogecoin Core and other crypto projects.</p>
       <p>He wrote the book out in the open on GitHub, where anyone could suggest a trick or fix one.</p>
+    </div>
+    <div class="card" id="get">
+      <h3>🛒 Get your copy</h3>
+      <ul class="buy">
+        <li><a href="https://amzn.to/4hhLZsu" target="_blank" rel="noopener">Paperback on Amazon</a></li>
+        <li><a href="https://link.amazon/B0dSTLXOj" target="_blank" rel="noopener">Kindle edition</a></li>
+        <li><a href="https://ifdogethenwow.com/books/dogecoin-tricks/" target="_blank" rel="noopener">PDF from the author</a>, payable in DOGE or PEP</li>
+        <li><a href="https://ifdogethenwow.com/books/dogecoin-tricks/" target="_blank" rel="noopener">Free preview</a> with ten tricks</li>
+      </ul>
+      <p>Can't wait for the draw? Every copy supports the author directly.</p>
     </div>
   </div>
 </section>
@@ -293,7 +305,7 @@ form { display: grid; gap: 16px; }
     <li>One entry per person. Duplicate or automated entries are removed.</li>
     <li>Referral tickets come only from new, real people who enter through your link, up to +5. Only the person who shared the link gets the ticket: there are no chains.</li>
     <li>Entries from the same device or network as the person who referred them, repeated contacts and look-alike clusters don't count, and are removed before the draw.</li>
-    <li>Prizes: <span class="tbc">8</span> ebooks of Dogecoin Tricks, sponsored and sent by the author. More copies if the response is big.</li>
+    <li>Prizes: 8 ebooks of Dogecoin Tricks drawn from all entries, plus 1 drawn among frens from our daily Pepmas drop who tick the box. Sponsored and sent by the author. More copies if the response is big.</li>
     <li>Winners are announced on this page and contacted where they asked. They have 7 days to answer. Unclaimed prizes go to the next number drawn.</li>
     <li>Display names and answers may be shown. Contact details are seen only by the organisers and the author, used only to deliver the prize and deleted after the giveaway.</li>
   </ul>
@@ -346,7 +358,7 @@ form { display: grid; gap: 16px; }
         <div class="ref"><input type="text" readonly value="pepecoinhub.com/scrypt?r=fren42" aria-label="Your referral link"><button class="btn" type="button" data-copy>Copy</button></div>
       </div>
       <ul class="next">
-        <li><a href="../pepmas/"><b>🎁 Grab free PEP today</b><span>Pepmas drop: 1,000,000 PEP shared out daily until 31 Dec</span></a></li>
+        <li><a href="../pepmas/"><b>🎁 Grab free PEP today</b><span>Join the Pepmas drop and tick the box for one more shot at the book</span></a></li>
         <li><a href="../meme/"><b>🐸 Explore the Pond</b><span>Games, chat and secrets on PondOS 98</span></a></li>
       </ul>
     </div>
@@ -365,7 +377,7 @@ form { display: grid; gap: 16px; }
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261215d" defer></script>
+<script src="giveaway.js?v=20261215e" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>
