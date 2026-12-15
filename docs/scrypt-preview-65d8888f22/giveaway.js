@@ -13,13 +13,15 @@
   // Dates come from the database (scrypt_stats). Until the owner starts the giveaway, opens_at is far in the future.
   var opensAt = new Date('2099-01-01T00:00:00Z'), closesAt = new Date('2099-01-08T00:00:00Z');
   function scheduled() { return opensAt.getUTCFullYear() < 2090; }
-  function day(dt) { return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
+  // The giveaway ends at 8 PM Los Angeles time (owner, 2026-12-16), so dates are shown in that zone.
+  var TZ = 'America/Los_Angeles';
+  function day(dt) { return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: TZ }); }
+  function hourPT(dt) { return dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: dt.getUTCMinutes() ? '2-digit' : undefined, timeZone: TZ }) + ' PT'; }
   function fillDates() {
-    var last = new Date(closesAt - 1000);
-    document.querySelectorAll('[data-close-day]').forEach(function (e) { e.textContent = scheduled() ? day(last) : 'the last day'; });
-    document.querySelectorAll('[data-draw-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) : 'the day after entries close'; });
+    document.querySelectorAll('[data-close-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) + ' at ' + hourPT(closesAt) + ' (Los Angeles time)' : 'the last day'; });
+    document.querySelectorAll('[data-draw-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) : 'the last day'; });
     var w = document.querySelector('[data-when]');
-    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(last) + ' · draw on ' + day(closesAt);
+    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(closesAt) + ', ' + hourPT(closesAt) + ' · draw right after';
   }
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
