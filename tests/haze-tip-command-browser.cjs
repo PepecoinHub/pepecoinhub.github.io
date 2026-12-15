@@ -18,7 +18,7 @@ const root=path.join(__dirname,'..');let server,browser;
   </script>`;
   server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
-    const files={'/games/js/haze-tips.mjs':'docs/games/js/haze-tips.mjs','/games/js/haze-groups.mjs':'docs/games/js/haze-groups.mjs','/games/haze-tips.css':'docs/games/haze-tips.css'};
+    const files={'/games/js/haze-tips.mjs':'docs/games/js/haze-tips.mjs','/games/js/haze-groups.mjs':'docs/games/js/haze-groups.mjs','/games/js/haze-coins.mjs':'docs/games/js/haze-coins.mjs','/games/haze-tips.css':'docs/games/haze-tips.css'};
     if(url.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html'});res.end(html);return;}
     if(files[url.pathname]){res.writeHead(200,{'Content-Type':url.pathname.endsWith('.css')?'text/css':'text/javascript'});res.end(fs.readFileSync(path.join(root,files[url.pathname])));return;}
     res.writeHead(404);res.end();

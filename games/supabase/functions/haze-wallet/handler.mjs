@@ -1,4 +1,5 @@
 import {verifyWalletProof,verifyTipTransaction,verifyGroupTransaction,preflightTransaction,exact,isHash,isUUID,PEP_GENESIS} from './core.mjs';
+import {COINS,verifyCoinProof,verifyCoinTip} from './coins.mjs';
 // HAZE_ACCESS: 'all' opens the function to every Discord account; otherwise a comma-separated list of
 // Supabase user IDs (closed beta). Empty or invalid means nobody: the function fails closed.
 export function accessList(value){
@@ -17,7 +18,8 @@ export async function boundedJSON(body,limit=16384) {
   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
-export async function handleHaze(req,{authenticate,rpc,readTx,readGenesis,findRecentTx,allowed=()=>false,now=()=>Date.now()}) {
+// coins: {DOGE:{readTx,readGenesis},...} for the coins whose <ASSET>_BLOCKBOOK_URL is configured; proofOptions only in tests.
+export async function handleHaze(req,{authenticate,rpc,readTx,readGenesis,findRecentTx,allowed=()=>false,now=()=>Date.now(),coins={},proofOptions={}}) {
   if(req.headers.get('origin')!==ORIGIN)return json(403,{error:'This integration is for PepecoinHub.'});
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
   if(req.method!=='POST')return json(405,{error:'POST required.'});
@@ -29,6 +31,25 @@ export async function handleHaze(req,{authenticate,rpc,readTx,readGenesis,findRe
   if(!allowed(user.id))return json(403,{error:'Haze tips are in a closed beta.'});
   try {
     const body=await boundedJSON(req.body);
+    // Other Scrypt coins (v2). Server data decides everything: the stored challenge and the stored intent.
+    if(exact(body,['action','proof'])&&body.action==='coin-link') {
+      const asset=body.proof?.asset;
+      if(!Object.hasOwn(COINS,asset)||typeof body.proof?.nonce!=='string'||!/^[a-f0-9]{64}$/.test(body.proof.nonce))throw Error('Invalid wallet-link request.');
+      const challenge=await rpc('haze_coin_link_context',{p_user:user.id,p_asset:asset,p_nonce:body.proof.nonce});
+      const address=verifyCoinProof(body.proof,challenge,{...proofOptions,now:now()});
+      return json(200,await rpc('haze_coin_link_finish',{p_user:user.id,p_asset:asset,p_nonce:challenge.nonce,p_address:address}));
+    }
+    if(exact(body,['action','asset','intent','txid'])&&body.action==='coin-check') {
+      if(!Object.hasOwn(COINS,body.asset)||!isUUID(body.intent)||!isHash(body.txid))throw Error('Invalid tip request.');
+      const reader=coins[body.asset];
+      if(!reader)throw Error('The '+body.asset+' payment reader is not configured yet. Keep your transaction ID.');
+      const intent=await rpc('haze_coin_tip_context',{p_user:user.id,p_intent:body.intent,p_asset:body.asset,p_txid:body.txid});
+      if(intent.confirmed)return json(200,{id:body.intent,asset:body.asset,state:'confirmed',txid:body.txid});
+      if(await reader.readGenesis()!==COINS[body.asset].genesis)throw Error('The payment reader is not '+body.asset+' mainnet.');
+      const result=await verifyCoinTip(intent,await reader.readTx(body.txid),reader.readTx);
+      if(result.state==='pending')return json(200,{id:body.intent,asset:body.asset,txid:body.txid,...result});
+      return json(200,await rpc('haze_coin_tip_confirm',{p_user:user.id,p_intent:body.intent,p_asset:body.asset,p_txid:body.txid,p_vout:result.vout,p_block:result.block,p_time:result.time}));
+    }
     if(exact(body,['action','proof'])&&body.action==='link') {
       if(typeof body.proof?.nonce!=='string'||!/^[a-f0-9]{64}$/.test(body.proof.nonce))throw Error('Invalid wallet-link request.');
       const challenge=await rpc('haze_link_context',{p_user:user.id,p_nonce:body.proof.nonce});
