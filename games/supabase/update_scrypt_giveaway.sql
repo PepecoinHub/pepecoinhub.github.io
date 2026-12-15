@@ -29,7 +29,7 @@ create table if not exists games.scrypt_entries(
   created_at timestamptz not null default now(),
   pool text not null default 'main' check (pool in ('main', 'pepmas')),
   code text not null unique,                                   -- referral code, public
-  coin text not null check (coin in ('LTC','DOGE','PEP','BELLS','LKY','JKC','DINGO','SHIC','TRMP','Other')),
+  coin text not null check (coin in ('LTC','DOGE','PEP','BELLS','LKY','JKC','DINGO','SHIC','Other')),
   answer text not null check (char_length(answer) between 3 and 280),
   display_name text not null check (char_length(display_name) between 1 and 32),
   contact_kind text not null check (contact_kind in ('Email','X','Reddit','Discord')),
@@ -83,7 +83,7 @@ begin
   if ip is null then raise exception 'Entering needs a normal connection. Try again.'; end if;
 
   v_coin := coalesce(p->>'coin', '');
-  if v_coin not in ('LTC','DOGE','PEP','BELLS','LKY','JKC','DINGO','SHIC','TRMP','Other') then raise exception 'Pick your favorite Scrypt coin.'; end if;
+  if v_coin not in ('LTC','DOGE','PEP','BELLS','LKY','JKC','DINGO','SHIC','Other') then raise exception 'Pick your favorite Scrypt coin.'; end if;
   ans := games.scrypt_clean(p->>'answer', 280);
   if char_length(ans) < 3 then raise exception 'Tell us why, in a sentence or two.'; end if;
   nm := games.scrypt_clean(p->>'name', 32);
