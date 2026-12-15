@@ -202,7 +202,8 @@
 
   setSubmit();
   loadStats();
-  setInterval(loadStats, 60000);
+  // light on the database when a big subreddit sends traffic: refresh every 5 minutes, only while the tab is visible
+  setInterval(function () { if (!document.hidden) loadStats(); }, 300000);
 })();
 
 // Corner Pepe. Before entering: a quiet Pepe; tapping him says "enter first, then come back".
