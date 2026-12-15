@@ -175,7 +175,7 @@ form { display: grid; gap: 16px; }
       <button class="btn" type="button" data-open-entry>Enter in 30 seconds</button>
       <a class="btn ghost" href="#get" data-scroll>Get the book</a>
     </div>
-    <p class="note">Entries <span class="tbc">18–24 December</span> · draw on 25 December · <span data-countdown></span></p>
+    <p class="note"><span data-when>Entries open soon</span> · <span data-countdown></span></p>
   </div>
   <figure class="book">
     <img src="../assets/scrypt/dogecoin-tricks.jpg" alt="Cover of Dogecoin Tricks: 101 tools, tips and techniques for the original memecoin, written by chromatic" width="220" height="330">
@@ -285,8 +285,8 @@ form { display: grid; gap: 16px; }
 <section aria-labelledby="draw">
   <h2 id="draw">How the draw works</h2>
   <ol class="steps">
-    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined on 25 December. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
-    <li><div><h3>Every ticket gets a number</h3><p>Entries close on 24 December at 23:59 UTC. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
+    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined on <span data-draw-day>the day after entries close</span>. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
+    <li><div><h3>Every ticket gets a number</h3><p>Entries close on <span data-close-day>the last day</span> at 23:59 UTC. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
     <li><div><h3>The hash picks</h3><p>The block hash, turned into a number, points at the winning tickets, one book per person. The script is public, so anyone can re-run it.</p></div></li>
   </ol>
 </section>
@@ -339,12 +339,12 @@ form { display: grid; gap: 16px; }
       <div class="captcha" data-captcha></div>
       <label class="check"><input type="checkbox" required> I've read the rules. One entry per person.</label>
       <p class="form-err" data-err role="alert" hidden></p>
-      <button class="btn" type="submit" data-submit disabled>Entries open 18 December</button>
+      <button class="btn" type="submit" data-submit disabled>Entries open soon</button>
     </form>
     <div class="done" aria-live="polite">
       <div class="ticket">🎟️</div>
       <h3>You're in!</h3>
-      <p>The draw is on 25 December. Good luck, fren.</p>
+      <p>The draw is on <span data-draw-day>the day after entries close</span>. Good luck, fren.</p>
       <p class="tix" data-tix>🎟️ 1 ticket</p>
       <div class="ref-box">
         <b>Bring a fren, get +1 ticket</b>
@@ -371,7 +371,7 @@ form { display: grid; gap: 16px; }
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261215poll" defer></script>
+<script src="giveaway.js?v=20261215cmd" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>

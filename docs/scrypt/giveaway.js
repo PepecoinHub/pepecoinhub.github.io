@@ -10,7 +10,17 @@
   var SITEKEY = '0x4AAAAAAFUZHXoXT2P6KI_s';                     // public Turnstile site key
   var SHARE = (location.host === 'pepecoinhub.com' || location.host === 'www.pepecoinhub.com' ? 'pepecoinhub.com' : location.host) + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
   var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC'];
-  var opensAt = new Date('2026-12-18T00:00:00Z'), closesAt = new Date('2026-12-25T00:00:00Z');
+  // Dates come from the database (scrypt_stats). Until the owner starts the giveaway, opens_at is far in the future.
+  var opensAt = new Date('2099-01-01T00:00:00Z'), closesAt = new Date('2099-01-08T00:00:00Z');
+  function scheduled() { return opensAt.getUTCFullYear() < 2090; }
+  function day(dt) { return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
+  function fillDates() {
+    var last = new Date(closesAt - 1000);
+    document.querySelectorAll('[data-close-day]').forEach(function (e) { e.textContent = scheduled() ? day(last) : 'the last day'; });
+    document.querySelectorAll('[data-draw-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) : 'the day after entries close'; });
+    var w = document.querySelector('[data-when]');
+    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(last) + ' · draw on ' + day(closesAt);
+  }
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function rpc(name, args) {
@@ -32,6 +42,7 @@
   function tick() {
     if (!cd) return;
     var now = Date.now(), target = now < opensAt ? opensAt : closesAt, ms = target - now;
+    if (!scheduled()) { cd.textContent = 'starting soon'; return; }
     if (now >= closesAt) { cd.textContent = 'entries closed'; return; }
     var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24;
     cd.textContent = (now < opensAt ? 'opens in ' : '') + d + ' days ' + h + ' h' + (now < opensAt ? '' : ' left to enter');
@@ -54,11 +65,11 @@
       li.append(a, bar, b); board.append(li);
     });
     if (total) total.textContent = n ? n + (n === 1 ? ' entry' : ' entries') + ' so far' + (c.Other ? ' (' + c.Other + ' picked another coin)' : '') + '.'
-      : (isOpen() ? 'No entries yet. Be the first!' : 'The board fills up when entries open on 18 December.');
+      : (isOpen() ? 'No entries yet. Be the first!' : 'The board fills up when entries open.');
   }
   function loadStats() {
     rpc('scrypt_stats').then(function (st) {
-      if (st && st.opens_at) { opensAt = new Date(st.opens_at); closesAt = new Date(st.closes_at); tick(); setSubmit(); }
+      if (st && st.opens_at) { opensAt = new Date(st.opens_at); closesAt = new Date(st.closes_at); tick(); setSubmit(); fillDates(); }
       drawBoard(st);
     });
   }
@@ -102,7 +113,7 @@
     if (!submit) return;
     var now = Date.now();
     submit.disabled = busy || !isOpen();
-    submit.textContent = busy ? 'Sending…' : now < opensAt ? 'Entries open 18 December' : now >= closesAt ? 'Entries are closed' : 'Enter the giveaway';
+    submit.textContent = busy ? 'Sending…' : now < opensAt ? (scheduled() ? 'Entries open ' + day(opensAt) : 'Entries open soon') : now >= closesAt ? 'Entries are closed' : 'Enter the giveaway';
   }
   function showErr(m) { if (!err) return; err.textContent = m || ''; err.hidden = !m; }
 
@@ -201,6 +212,7 @@
   });
 
   setSubmit();
+  fillDates();
   loadStats();
   // light on the database when a big subreddit sends traffic: refresh every 5 minutes, only while the tab is visible
   setInterval(function () { if (!document.hidden) loadStats(); }, 300000);
