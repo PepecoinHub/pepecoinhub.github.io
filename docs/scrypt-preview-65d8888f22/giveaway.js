@@ -7,7 +7,7 @@
   'use strict';
   var SUPA = 'https://azbwciqfbsdpwubznncg.supabase.co';
   var KEY = 'sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX'; // public by design
-  var SITEKEY = '0x4AAAAAAFUZHXoXT2P6KI_s';                     // public Turnstile site key
+  var SITEKEY = '0x4AAAAAAGgQsRG3EgAb1woc';                     // public Turnstile site key: widget "PondOS Pepmas" (its secret = TURNSTILE_SECRET in Supabase)
   var SHARE = (location.host === 'pepecoinhub.com' || location.host === 'www.pepecoinhub.com' ? 'pepecoinhub.com' : location.host) + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
   var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC'];
   // Dates come from the database (scrypt_stats). Until the owner starts the giveaway, opens_at is far in the future.
