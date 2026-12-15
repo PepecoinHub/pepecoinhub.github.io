@@ -184,12 +184,23 @@
   function showTickets(n, refs) {
     if (tix) tix.textContent = '🎟️ ' + n + (n === 1 ? ' ticket' : ' tickets') + (refs ? ' (1 + ' + refs + ' from frens)' : '');
   }
+  // live numbers of today's PEP drop for the "Join today's airdrop" card (public, read-only)
+  function dropLive() {
+    var el = document.querySelector('[data-drop-live]'); if (!el) return;
+    rpc('gry_gdrop_state').then(function (st) {
+      var d = st && st.drop; if (!d || d.phase !== 'open') return;
+      var ms = Date.parse(d.closes_at) - Date.now(); if (ms <= 0) return;
+      var h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60;
+      el.textContent = Number(d.pool).toLocaleString('en-US') + ' PEP · ' + d.entries + (d.entries === 1 ? ' fren' : ' frens') + ' in · ' + h + 'h ' + m + 'm left';
+    });
+  }
   function entered(code, tickets) {
     if (!box) return;
     box.setAttribute('data-state', 'done');
     if (code) box.querySelector('.ref input').value = SHARE + '?r=' + code;
     showTickets(tickets || 1, 0);
     openEntry();
+    dropLive();
     if (window.scryptShowNudge) window.scryptShowNudge();
   }
   window.scryptEntered = entered;
@@ -200,6 +211,7 @@
     box.setAttribute('data-state', 'done');
     box.querySelector('.ref input').value = SHARE + '?r=' + mine;
     document.querySelectorAll('.hero [data-open-entry]').forEach(function (b) { b.textContent = 'You\'re in: see your tickets'; });
+    dropLive();
     rpc('scrypt_my', { p_code: mine }).then(function (m) { if (m && m.tickets) showTickets(m.tickets, m.referrals || 0); });
     setTimeout(function () { if (window.scryptShowNudge) window.scryptShowNudge(true); }, 0);
   }
