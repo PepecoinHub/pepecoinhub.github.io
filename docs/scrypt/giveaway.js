@@ -8,7 +8,8 @@
   var SUPA = 'https://azbwciqfbsdpwubznncg.supabase.co';
   var KEY = 'sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX'; // public by design
   var SITEKEY = '0x4AAAAAAGgQsRG3EgAb1woc';                     // public Turnstile site key: widget "PondOS Pepmas" (its secret = TURNSTILE_SECRET in Supabase)
-  var SHARE = (location.host === 'pepecoinhub.com' || location.host === 'www.pepecoinhub.com' ? 'pepecoinhub.com' : location.host) + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+  // short invite links: pepecoinhub.com/s?CODE (docs/s/ sends the visitor on to /scrypt/?r=CODE)
+  var SHARE = 'pepecoinhub.com/s';
   var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC'];
   // Dates come from the database (scrypt_stats). Until the owner starts the giveaway, opens_at is far in the future.
   var opensAt = new Date('2099-01-01T00:00:00Z'), closesAt = new Date('2099-01-08T00:00:00Z');
@@ -21,7 +22,7 @@
     document.querySelectorAll('[data-close-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) + ' at ' + hourPT(closesAt) + ' (Los Angeles time)' : 'the last day'; });
     document.querySelectorAll('[data-draw-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) : 'the last day'; });
     var w = document.querySelector('[data-when]');
-    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(closesAt) + ', ' + hourPT(closesAt) + ' · draw right after';
+    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(closesAt) + ', ' + hourPT(closesAt) + ' · then a PEP block picks the winners';
   }
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -199,7 +200,7 @@
   function entered(code, tickets) {
     if (!box) return;
     box.setAttribute('data-state', 'done');
-    if (code) box.querySelector('.ref input').value = SHARE + '?r=' + code;
+    if (code) box.querySelector('.ref input').value = SHARE + '?' + code;
     showTickets(tickets || 1, 0);
     openEntry();
     dropLive();
@@ -211,7 +212,7 @@
   var mine = store('scrypt-code');
   if (mine && box) {
     box.setAttribute('data-state', 'done');
-    box.querySelector('.ref input').value = SHARE + '?r=' + mine;
+    box.querySelector('.ref input').value = SHARE + '?' + mine;
     document.querySelectorAll('.hero [data-open-entry]').forEach(function (b) { b.textContent = 'You\'re in: see your tickets'; });
     dropLive();
     rpc('scrypt_my', { p_code: mine }).then(function (m) { if (m && m.tickets) showTickets(m.tickets, m.referrals || 0); });

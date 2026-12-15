@@ -80,3 +80,9 @@ a { color: #9fe8a0; }
   .pd-more { grid-template-columns: repeat(2, 1fr); }
   .pd-tray a { display: none; }
 }
+
+/* Scrypt Family Giveaway: bonus book for drop frens */
+.pd-book { display: flex; gap: 16px; align-items: center; }
+.pd-book img { width: 96px; height: auto; flex: 0 0 auto; border-radius: 4px; transform: rotate(-3deg); box-shadow: 4px 4px 0 rgba(0,0,0,.35); }
+.pd-book h2 { margin-top: 0; }
+@media (max-width: 520px) { .pd-book { flex-direction: column; text-align: center; } }
