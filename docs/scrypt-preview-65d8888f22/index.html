@@ -30,6 +30,7 @@
 .gw > * { min-width: 0; }
 .draft { margin: 0; padding: 10px 14px; border: 1px dashed var(--flag); border-radius: 10px; color: var(--flag); font-family: var(--f-mono); font-size: 0.85rem; }
 .tbc { background: var(--gold-soft); border-radius: 4px; padding: 0 4px; }
+h2 + .note, h2 + p { margin-top: 0; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; align-items: center; }
 .hero h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; }
@@ -39,20 +40,31 @@
 .book img { width: 220px; height: auto; border-radius: 6px; box-shadow: 0 18px 40px -18px rgba(0,0,0,.55); transform: rotate(-2deg); }
 .book figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: #fff; font: 700 1rem var(--f-body); text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: #fff; font: 700 1rem var(--f-body); text-decoration: none; cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn[disabled] { opacity: .55; cursor: not-allowed; }
 
 .logos { list-style: none; margin: 0; padding: 14px 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 14px 8px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
-.logos li { display: grid; justify-items: center; gap: 4px; font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); min-width: 56px; }
+.logos li { display: grid; justify-items: center; gap: 4px; font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
 .logos img { width: 44px; height: 44px; object-fit: contain; }
+
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.about .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.about .card p { margin: 0; font-size: 0.95rem; }
+.about .card p + p { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
+
+.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.board li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 48px; gap: 10px; align-items: center; font-family: var(--f-mono); font-size: 0.85rem; }
+.board i { display: block; height: 14px; border-radius: 7px; background: var(--rule); position: relative; overflow: hidden; }
+.board i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: 7px; }
+.board b { text-align: right; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .fact { padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; display: grid; gap: 2px; }
 .fact b { font-size: 1.35rem; }
 .fact span { font-size: 0.85rem; color: var(--muted); }
 
-.family { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.family { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 .coin { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-content: start; padding: 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
 .coin img { width: 40px; height: 40px; object-fit: contain; }
 .coin h3 { margin: 0; font-size: 1.08rem; line-height: 1.25; }
@@ -61,18 +73,8 @@
 .coin ul { grid-column: 1 / -1; margin: 0; padding-left: 18px; font-size: 0.9rem; color: var(--muted); }
 .coin p { grid-column: 1 / -1; margin: 0; font-size: 0.92rem; }
 
-.entry { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .card { padding: 22px; background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); }
-form.card { display: grid; gap: 16px; }
-label { display: grid; gap: 6px; font-weight: 500; }
-label small { font-weight: 400; color: var(--muted); }
-input[type=text], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--panel) 82%, var(--ink) 18%); color: var(--ink); font: 1rem var(--f-body); }
-input::placeholder, textarea::placeholder { color: var(--muted); }
-textarea { min-height: 92px; resize: vertical; }
-.row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px; }
-.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 0.92rem; }
-.captcha { height: 65px; border: 1px dashed var(--rule); border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
-.count { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); justify-self: end; margin-top: -10px; }
+.how { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
 
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
@@ -80,28 +82,42 @@ textarea { min-height: 92px; resize: vertical; }
 .steps h3 { margin: 0; font-size: 1rem; }
 .steps p { margin: 2px 0 0; font-size: 0.92rem; color: var(--muted); }
 
+/* Entry window: opens over the page from any "Enter" button. */
+dialog.entry-box { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--rule); border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
+dialog.entry-box::backdrop { background: rgba(5, 12, 8, .7); backdrop-filter: blur(3px); }
+.entry-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.entry-head h2 { margin: 0; font-size: 1.15rem; }
+.entry-head button { border: 0; background: none; color: var(--muted); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 4px 8px; }
+.entry-body { padding: 18px 20px 22px; display: grid; gap: 16px; }
+.entry-box[data-state=done] form, .entry-box:not([data-state=done]) .done { display: none; }
+label { display: grid; gap: 6px; font-weight: 500; }
+label small { font-weight: 400; color: var(--muted); }
+input[type=text], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: color-mix(in srgb, var(--panel) 82%, var(--ink) 18%); color: var(--ink); font: 1rem var(--f-body); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { min-height: 84px; resize: vertical; }
+form { display: grid; gap: 16px; }
+.row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 0.92rem; }
+.captcha { height: 65px; border: 1px dashed var(--rule); border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
+.count { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); justify-self: end; margin-top: -10px; }
+
 .done { display: grid; gap: 14px; text-align: center; justify-items: center; }
 .done .ticket { font-size: 3rem; line-height: 1; }
-.done h2 { margin: 0; }
-.ref { display: flex; gap: 8px; width: 100%; max-width: 460px; }
+.done h3 { margin: 0; font-size: 1.5rem; }
+.done p { margin: 0; }
+.ref-box { width: 100%; display: grid; gap: 8px; padding: 14px; border: 2px dashed var(--accent); border-radius: 12px; text-align: left; }
+.ref-box b { color: var(--accent); }
+.ref-box small { color: var(--muted); }
+.ref { display: flex; gap: 8px; }
 .ref input { font-family: var(--f-mono); font-size: 0.85rem; }
-.next { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; width: 100%; }
-.next a { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); text-decoration: none; color: var(--ink); text-align: left; }
+.next { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.next a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); text-decoration: none; color: var(--ink); text-align: left; }
 .next a b { color: var(--accent); }
 .next a span { font-size: 0.85rem; color: var(--muted); }
 
-.entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.entries li { padding: 12px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; font-size: 0.92rem; }
-.entries b { margin-right: 6px; }
-.entries .n { font-family: var(--f-mono); color: var(--muted); margin-right: 8px; }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.92rem; color: var(--muted); }
 
-.board { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.board li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 48px; gap: 10px; align-items: center; font-family: var(--f-mono); font-size: 0.85rem; }
-.board i { display: block; height: 14px; border-radius: 7px; background: var(--rule); position: relative; overflow: hidden; }
-.board i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--accent); border-radius: 7px; }
-.board b { text-align: right; }
-
-/* Corner Pepe: a nudge to PondOS and the Pepmas drop. Closable, remembered per browser. */
+/* Corner Pepe: quiet before entering, points to PondOS and the Pepmas drop after. */
 .pond-nudge { position: fixed; right: 16px; bottom: 16px; z-index: 50; display: grid; justify-items: end; gap: 6px; max-width: 290px; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; pointer-events: none; }
 .pond-nudge.on { opacity: 1; transform: none; pointer-events: auto; }
 .pond-nudge .bubble { position: relative; padding: 12px 30px 12px 14px; background: #fffbea; color: #1d2a20; border: 2px solid #1d2a20; border-radius: 14px; font-size: 0.9rem; line-height: 1.4; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
@@ -114,15 +130,14 @@ textarea { min-height: 92px; resize: vertical; }
 .pond-nudge.mini img { width: 64px; opacity: .9; }
 .pond-nudge img { cursor: pointer; transition: width .3s; width: 92px; height: auto; margin-right: 6px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
 
-.rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.92rem; color: var(--muted); }
-
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .book { order: -1; }
   .book img { width: 170px; }
-  .entry { grid-template-columns: minmax(0, 1fr); }
-  .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .how { grid-template-columns: minmax(0, 1fr); }
   .row { grid-template-columns: minmax(0, 1fr); }
+  .logos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  dialog.entry-box { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; }
   .pond-nudge { right: 10px; bottom: 10px; max-width: 240px; }
   .pond-nudge .bubble { font-size: 0.84rem; }
   .pond-nudge img { width: 70px; }
@@ -136,7 +151,7 @@ textarea { min-height: 92px; resize: vertical; }
 
 <header class="site-head">
   <a class="brand brand-hub-link" href="../" aria-label="Pepecoin Hub"><img class="lockup on-light" src="../assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="../assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
-  <nav class="site-nav" aria-label="Pages"><a href="#enter">Enter</a><a href="#family">The family</a><a href="#draw">The draw</a><a href="../scrypt-family.html">Merged mining</a></nav>
+  <nav class="site-nav" aria-label="Pages"><a href="#how">Enter</a><a href="#family">The family</a><a href="#draw">The draw</a><a href="../scrypt-family.html">Merged mining</a></nav>
 </header>
 
 <main class="wrap" id="main">
@@ -148,12 +163,12 @@ textarea { min-height: 92px; resize: vertical; }
   <div class="hero-text">
     <p class="eyebrow">Scrypt Family Giveaway · LTC · DOGE · PEP &amp; friends</p>
     <h1 id="title">One book for the whole Scrypt fam 📚</h1>
-    <p class="lede"><strong>Dogecoin Tricks</strong> by chromatic, a Dogecoin Core developer, is up for grabs: <span class="tbc">8 free ebooks</span>, one for every Scrypt community, plus <span class="tbc">1 for our Pepmas drop frens</span>. Its author says about 90% of it works for every Scrypt coin, and Litecoin and Pepecoin show up early in the book.</p>
+    <p class="lede"><strong>Dogecoin Tricks</strong> by chromatic, a Dogecoin Core developer, is up for grabs: <span class="tbc">8 free ebooks</span>, one for every Scrypt community. Its author says about 90% of it works for every Scrypt coin, and Litecoin and Pepecoin show up early in the book.</p>
     <div class="hero-cta">
-      <a class="btn" href="#enter">Enter in 30 seconds</a>
+      <button class="btn" type="button" data-open-entry>Enter in 30 seconds</button>
       <a class="btn ghost" href="#" data-buy>Get the book</a>
     </div>
-    <p class="note">Entries <span class="tbc">18–24 December</span> · draw on 25 December · <span data-countdown></span> · No purchase, no wallet, no seed phrase.</p>
+    <p class="note">Entries <span class="tbc">18–24 December</span> · draw on 25 December · <span data-countdown></span></p>
   </div>
   <figure class="book">
     <img src="../assets/scrypt/dogecoin-tricks.jpg" alt="Cover of Dogecoin Tricks: 101 tools, tips and techniques for the original memecoin, written by chromatic" width="220" height="330">
@@ -172,14 +187,45 @@ textarea { min-height: 92px; resize: vertical; }
   <li><img src="../assets/coins/shic.png" alt="">SHIC</li>
 </ul>
 
+<section aria-labelledby="book">
+  <h2 id="book">The book and its author</h2>
+  <div class="about">
+    <div class="card">
+      <h3>📖 What's inside</h3>
+      <p>101 short, practical tricks for doing real things with Dogecoin: how the cryptography works, running your own node, keeping a wallet safe, exploring the ecosystem, building payment tools and even making art with it.</p>
+      <p>354 pages, out since December 2024. Written for everyone, from first-time shibes to seasoned techies. Each trick takes just a few minutes to read.</p>
+    </div>
+    <div class="card">
+      <h3>🛠️ Who's chromatic</h3>
+      <p>A long-time free and open source developer who contributes to Dogecoin Core and other crypto projects.</p>
+      <p>He wrote the book out in the open on GitHub, where anyone could suggest a trick or fix one.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="board">
+  <h2 id="board">Which community shows up?</h2>
+  <p class="note">When you enter, you pick your favorite Scrypt coin. It doesn't change your odds: every entry counts the same. It just shows which community turned up the most, so bring your fam. <span class="tbc">Example numbers</span></p>
+  <ul class="board" data-board>
+    <li><span>DOGE</span><i style="--w:34%"></i><b>34%</b></li>
+    <li><span>LTC</span><i style="--w:22%"></i><b>22%</b></li>
+    <li><span>PEP</span><i style="--w:18%"></i><b>18%</b></li>
+    <li><span>BELLS</span><i style="--w:8%"></i><b>8%</b></li>
+    <li><span>DINGO</span><i style="--w:6%"></i><b>6%</b></li>
+    <li><span>LKY</span><i style="--w:5%"></i><b>5%</b></li>
+    <li><span>JKC</span><i style="--w:4%"></i><b>4%</b></li>
+    <li><span>SHIC</span><i style="--w:3%"></i><b>3%</b></li>
+  </ul>
+</section>
+
 <section aria-labelledby="why">
   <h2 id="why">Why it's one family</h2>
-  <p class="note">Litecoin, Dogecoin, Pepecoin and their smaller cousins all run on the same Scrypt proof of work. With merged mining, one machine does the work once and gets paid by several chains at the same time. Every miner that joins helps secure all of them.</p>
+  <p class="note">Litecoin, Dogecoin, Pepecoin, Bellscoin, Luckycoin, Junkcoin, Dingocoin and Shibacoin all run on the same Scrypt proof of work. With merged mining, one machine does the work once and gets paid by several chains at the same time. Every miner that joins helps secure all of them.</p>
   <div class="facts">
     <div class="fact"><b>1 machine</b><span>mines LTC, DOGE, PEP and more at once</span></div>
     <div class="fact"><b>0 extra power</b><span>every chain checks the same work</span></div>
     <div class="fact"><b>Since 2014</b><span>Dogecoin merge-mined with Litecoin</span></div>
-    <div class="fact"><b>8 chains</b><span>paid out by pools like ViaBTC</span></div>
+    <div class="fact"><b>8 chains</b><span>paid out together by pools like ViaBTC</span></div>
   </div>
   <p class="note"><a href="../scrypt-family.html">The full story of merged mining →</a></p>
 </section>
@@ -187,37 +233,78 @@ textarea { min-height: 92px; resize: vertical; }
 <section aria-labelledby="family">
   <h2 id="family">Meet the family</h2>
   <ul class="family">
-    <li class="coin"><img src="../assets/coins/ltc.png" alt=""><div><h3>Litecoin<small>LTC</small></h3><span class="since">since Oct 2011</span></div>
-      <p>The parent chain. Charlie Lee's Scrypt version of Bitcoin.</p>
-      <ul><li>2.5-minute blocks</li><li>84 million cap</li><li>Spot ETF (LTCC) on Nasdaq since Oct 2025</li></ul></li>
-    <li class="coin"><img src="../assets/coins/doge.png?v=20261214w" alt=""><div><h3>Dogecoin<small>DOGE</small></h3><span class="since">since Dec 2013</span></div>
-      <p>The original memecoin, and the star of the book.</p>
-      <ul><li>1-minute blocks, 10,000 DOGE each</li><li>Merge-mined with Litecoin since Sep 2014</li><li>Spot fund GDOG on NYSE Arca</li></ul></li>
-    <li class="coin"><img src="../assets/brand/icon.svg" alt=""><div><h3>Pepecoin<small>PEP</small></h3><span class="since">since Jan 2024</span></div>
-      <p>A fork of Dogecoin Core: no premine, no ICO, no team allocation.</p>
+    <li class="coin"><img src="../assets/coins/ltc.png" alt=""><div><h3>Litecoin<small>LTC</small></h3><span class="since">since October 2011</span></div>
+      <p>Charlie Lee's "silver to Bitcoin's gold", and the chain that brought Scrypt mining to the world. Today it's the parent chain the whole family merge-mines with.</p>
+      <ul><li>2.5-minute blocks</li><li>Capped at 84 million LTC</li><li>Spot ETF (LTCC) on Nasdaq since October 2025</li></ul></li>
+    <li class="coin"><img src="../assets/coins/doge.png?v=20261214w" alt=""><div><h3>Dogecoin<small>DOGE</small></h3><span class="since">since December 2013</span></div>
+      <p>Started by Billy Markus and Jackson Palmer as a joke, it grew into the best-known community in crypto, famous for tipping and charity drives. The star of the book.</p>
+      <ul><li>1-minute blocks, 10,000 DOGE each</li><li>Merge-mined with Litecoin since 2014</li><li>Spot fund GDOG on NYSE Arca</li></ul></li>
+    <li class="coin"><img src="../assets/brand/icon.svg" alt=""><div><h3>Pepecoin<small>PEP</small></h3><span class="since">since January 2024</span></div>
+      <p>A fork of Dogecoin Core with no premine, no ICO and no team allocation: every coin was mined.</p>
       <ul><li>1-minute blocks, 10,000 PEP each</li><li>Merged mining from block 42,000</li><li>Listed on Kraken</li></ul></li>
-    <li class="coin"><img src="../assets/coins/bells.png" alt=""><div><h3>Bellscoin<small>BELLS</small></h3><span class="since">since Nov 2013</span></div>
-      <p>Billy Markus's Animal Crossing coin, launched days before Dogecoin.</p>
-      <ul><li>Revived in December 2023</li><li>Merge-mined from block 144,000</li></ul></li>
+    <li class="coin"><img src="../assets/coins/bells.png" alt=""><div><h3>Bellscoin<small>BELLS</small></h3><span class="since">since November 2013</span></div>
+      <p>Billy Markus's Animal Crossing-inspired coin, launched just before Dogecoin. Brought back to life by its community in December 2023.</p>
+      <ul><li>Merged mining since block 144,000 (August 2024)</li><li>Mined alongside LTC and DOGE on pools like ViaBTC and Binance Pool</li></ul></li>
     <li class="coin"><img src="../assets/coins/lky.png" alt=""><div><h3>Luckycoin<small>LKY</small></h3><span class="since">since May 2013</span></div>
-      <p>The Litecoin fork whose code Dogecoin was built on.</p>
-      <ul><li>Revived in 2024 on its original 2013 chain</li></ul></li>
+      <p>Created by the anonymous LuckyC, with random "lucky blocks" that could pay many times the normal reward. Its code is where Dogecoin started.</p>
+      <ul><li>Revived in 2024 on its original chain, picking up right after its last 2013 block</li><li>Supply of about 20 million LKY</li></ul></li>
     <li class="coin"><img src="../assets/coins/jkc.png" alt=""><div><h3>Junkcoin<small>JKC</small></h3><span class="since">since May 2013</span></div>
-      <p>One of the very first meme coins.</p>
-      <ul><li>Capped at 54 million</li><li>Restarted by its community in Nov 2024</li></ul></li>
-    <li class="coin"><img src="../assets/coins/dingo.png" alt=""><div><h3>Dingocoin<small>DINGO</small></h3><span class="since">since Apr 2021</span></div>
-      <p>A fair-launch Dogecoin fork.</p>
-      <ul><li>1-minute blocks, 10,000 DINGO each</li><li>No cap</li></ul></li>
-    <li class="coin"><img src="../assets/coins/shic.png" alt=""><div><h3>Shibacoin<small>SHIC</small></h3><span class="since">since Dec 2024</span></div>
-      <p>A newer Dogecoin fork.</p>
-      <ul><li>Merge-mined with Litecoin from block 24,000</li></ul></li>
+      <p>One of the very first meme coins, a Litecoin fork with random bonus blocks. Its own motto: "Designed to fail in 2013, failed to fail in 2024."</p>
+      <ul><li>1-minute blocks, capped at 54 million JKC</li><li>Revived by its community in November 2024</li></ul></li>
+    <li class="coin"><img src="../assets/coins/dingo.png" alt=""><div><h3>Dingocoin<small>DINGO</small></h3><span class="since">since April 2021</span></div>
+      <p>Forked from Dogecoin on April Fools' Day 2021 and named after the wild Australian dingo. A fair launch with no team allocation, built entirely by its community.</p>
+      <ul><li>1-minute blocks, 10,000 DINGO each</li><li>Merged mining with Litecoin</li></ul></li>
+    <li class="coin"><img src="../assets/coins/shic.png" alt=""><div><h3>Shibacoin<small>SHIC</small></h3><span class="since">since December 2024</span></div>
+      <p>The youngest of the family, made to bring back the fun of early Dogecoin. Fair launch: no premine, no ICO, no developer allocation.</p>
+      <ul><li>Merged mining since block 24,000</li><li>Six halvings planned</li></ul></li>
   </ul>
 </section>
 
-<section aria-labelledby="enter">
-  <h2 id="enter">Enter the giveaway</h2>
-  <div class="entry">
-    <form class="card" data-form novalidate>
+<section aria-labelledby="how" id="how-wrap">
+  <h2 id="how">How to enter</h2>
+  <div class="card how">
+    <ol class="steps">
+      <li><div><h3>Answer one question</h3><p>Pick your favorite Scrypt coin and say why in a sentence or two.</p></div></li>
+      <li><div><h3>Bring frens, get more tickets</h3><p>After entering you get your own link. Every new fren who enters through it gives you +1 ticket, up to +5.</p></div></li>
+      <li><div><h3>A block picks the winners</h3><p>A Pepecoin block announced in advance decides. Anyone can check the result.</p></div></li>
+      <li><div><h3>chromatic sends the book</h3><p>Winners are shown on this page and contacted the way they asked.</p></div></li>
+    </ol>
+    <button class="btn" type="button" data-open-entry>Enter now</button>
+  </div>
+</section>
+
+<section aria-labelledby="draw">
+  <h2 id="draw">How the draw works</h2>
+  <ol class="steps">
+    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined on 25 December. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
+    <li><div><h3>Every ticket gets a number</h3><p>Entries close on 24 December at 23:59 UTC. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
+    <li><div><h3>The hash picks</h3><p>The block hash, turned into a number, points at the winning tickets, one book per person. The script is public, so anyone can re-run it.</p></div></li>
+  </ol>
+</section>
+
+<section aria-labelledby="rules">
+  <h2 id="rules">Rules</h2>
+  <ul class="rules">
+    <li>One entry per person. Duplicate or automated entries are removed.</li>
+    <li>Referral tickets come only from new, real people who enter through your link, up to +5. Only the person who shared the link gets the ticket: there are no chains.</li>
+    <li>Entries from the same device or network as the person who referred them, repeated contacts and look-alike clusters don't count, and are removed before the draw.</li>
+    <li>Prizes: <span class="tbc">8</span> ebooks of Dogecoin Tricks, sponsored and sent by the author. More copies if the response is big.</li>
+    <li>Winners are announced on this page and contacted where they asked. They have 7 days to answer. Unclaimed prizes go to the next number drawn.</li>
+    <li>Display names and answers may be shown. Contact details are seen only by the organisers and the author, used only to deliver the prize and deleted after the giveaway.</li>
+    <li>A community giveaway, not run by or affiliated with any coin's official team.</li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<dialog class="entry-box" data-entry aria-labelledby="entry-title">
+  <div class="entry-head">
+    <h2 id="entry-title">Scrypt Family Giveaway</h2>
+    <button type="button" data-close-entry aria-label="Close">×</button>
+  </div>
+  <div class="entry-body">
+    <form data-form novalidate>
       <label>Your favorite Scrypt coin
         <small>Just for the leaderboard: it doesn't change your odds.</small>
         <select name="coin" required>
@@ -231,89 +318,36 @@ textarea { min-height: 92px; resize: vertical; }
       </label>
       <span class="count" data-count>0 / 280</span>
       <label>Display name
-        <small>Shown on the public entry list.</small>
+        <small>Shown if you win.</small>
         <input type="text" name="name" maxlength="32" required placeholder="such fren">
       </label>
       <label>Where do we find you if you win?
-        <small>Only the organisers see this. We announce winners on this page and reach out here, so pick the one you actually check. Email is the surest.</small>
+        <small>Only the organisers see this. Email is the surest.</small>
         <span class="row">
           <select name="where" aria-label="Platform"><option>Email</option><option>X</option><option>Reddit</option><option>Discord</option></select>
-          <input type="text" name="handle" maxlength="64" required placeholder="you@mail.com or @handle" aria-label="Your handle">
+          <input type="text" name="handle" maxlength="64" required placeholder="you@mail.com or @handle" aria-label="Your contact">
         </span>
       </label>
       <div class="captcha" aria-hidden="true">Cloudflare check goes here</div>
-      <label class="check"><input type="checkbox" required> I've read the rules below. One entry per person.</label>
-      <button class="btn" type="submit" disabled>Entries open soon</button>
+      <label class="check"><input type="checkbox" required> I've read the rules. One entry per person.</label>
+      <button class="btn" type="submit" disabled>Entries open 18 December</button>
     </form>
-    <ol class="steps" aria-label="How it works">
-      <li><div><h3>Answer one question</h3><p>Tell us your favorite Scrypt coin. That's it.</p></div></li>
-      <li><div><h3>Bring frens, get more tickets</h3><p>You get your own link. Every fren who enters through it gives you +1 ticket, up to +5.</p></div></li>
-      <li><div><h3>A block picks the winners</h3><p>A Pepecoin block announced in advance decides. Anyone can check the result.</p></div></li>
-      <li><div><h3>The book comes from chromatic</h3><p>Winners are announced here and contacted. They can also reach out first, from the account they entered with.</p></div></li>
-    </ol>
+    <div class="done" aria-live="polite">
+      <div class="ticket">🎟️</div>
+      <h3>You're in!</h3>
+      <p>The draw is on 25 December. Good luck, fren.</p>
+      <div class="ref-box">
+        <b>Bring a fren, get +1 ticket</b>
+        <small>Share your own link. Every new fren who enters through it adds a ticket for you, up to +5.</small>
+        <div class="ref"><input type="text" readonly value="pepecoinhub.com/scrypt?r=fren42" aria-label="Your referral link"><button class="btn" type="button" data-copy>Copy</button></div>
+      </div>
+      <ul class="next">
+        <li><a href="../pepmas/"><b>🎁 Grab free PEP today</b><span>Pepmas drop: 1,000,000 PEP shared out daily until 31 Dec</span></a></li>
+        <li><a href="../meme/"><b>🐸 Explore the Pond</b><span>Games, chat and secrets on PondOS 98</span></a></li>
+      </ul>
+    </div>
   </div>
-</section>
-
-<section class="card done" data-done hidden aria-live="polite">
-  <div class="ticket">🎟️</div>
-  <h2>You're in!</h2>
-  <p>The draw is on 25 December, from Pepecoin block <span class="tbc">#[height]</span>. Good luck, fren.</p>
-  <p><strong>Bring a fren, get +1 ticket</strong> (up to +5):</p>
-  <div class="ref"><input type="text" readonly value="pepecoinhub.com/scrypt?r=fren42" aria-label="Your referral link"><button class="btn" type="button" data-copy>Copy</button></div>
-  <ul class="next">
-    <li><a href="../pepmas/"><b>🎁 Grab free PEP today</b><span>Pepmas drop: 1,000,000 PEP shared out daily until 31 Dec</span></a></li>
-    <li><a href="../meme/"><b>🐸 Explore the Pond</b><span>Games, chat and secrets on PondOS 98</span></a></li>
-    <li><a href="../scrypt-family.html"><b>⛏️ How merged mining works</b><span>One machine, many coins</span></a></li>
-  </ul>
-</section>
-
-<section aria-labelledby="draw">
-  <h2 id="draw">How the draw works</h2>
-  <ol class="steps">
-    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined on 25 December. Nobody knows its hash until it's mined, and nobody has to work on Christmas: the block does the picking.</p></div></li>
-    <li><div><h3>Every ticket gets a number</h3><p>Entries close on 24 December at 23:59 UTC. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
-    <li><div><h3>The hash picks</h3><p>The block hash, turned into a number, points at the winning tickets, one book per person. The script is public, so anyone can re-run it.</p></div></li>
-  </ol>
-</section>
-
-<section aria-labelledby="board">
-  <h2 id="board">Who's showing up</h2>
-  <p class="note">Every entry counts the same. This is just bragging rights for your coin. <span class="tbc">Example numbers</span></p>
-  <ul class="board" data-board>
-    <li><span>DOGE</span><i style="--w:34%"></i><b>34%</b></li>
-    <li><span>LTC</span><i style="--w:22%"></i><b>22%</b></li>
-    <li><span>PEP</span><i style="--w:18%"></i><b>18%</b></li>
-    <li><span>BELLS</span><i style="--w:8%"></i><b>8%</b></li>
-    <li><span>DINGO</span><i style="--w:6%"></i><b>6%</b></li>
-    <li><span>LKY</span><i style="--w:5%"></i><b>5%</b></li>
-    <li><span>JKC</span><i style="--w:4%"></i><b>4%</b></li>
-    <li><span>SHIC</span><i style="--w:3%"></i><b>3%</b></li>
-  </ul>
-</section>
-
-<section aria-labelledby="list">
-  <h2 id="list">Entries so far</h2>
-  <ul class="entries" data-entries>
-    <li><span class="n">#1</span><b>example fren</b> · LTC · It carries the whole family on its back.</li>
-    <li><span class="n">#2</span><b>much shibe</b> · DOGE · Do only good everyday.</li>
-  </ul>
-</section>
-
-<section aria-labelledby="rules">
-  <h2 id="rules">Rules</h2>
-  <ul class="rules">
-    <li>One entry per person. Duplicate or automated entries are removed.</li>
-    <li>Referral tickets count only for real, unique entries, up to +5 per person.</li>
-    <li>Prizes: <span class="tbc">8</span> ebooks of Dogecoin Tricks drawn from all entries, plus <span class="tbc">1</span> drawn among Pepmas drop frens who opt in. Sponsored and sent by the author. More copies if the response is big.</li>
-    <li>Winners are announced on this page and contacted where they asked. They have 7 days to answer. Unclaimed prizes go to the next number drawn.</li>
-    <li>Display names and answers are public. Contact details are seen only by the organisers and the author, used only to deliver the prize and deleted after the giveaway.</li>
-    <li>Free to enter. No purchase, no wallet, no personal data beyond one way to reach you.</li>
-    <li>A community giveaway, not run by or affiliated with any coin's official team.</li>
-  </ul>
-</section>
-
-</div>
-</main>
+</dialog>
 
 <footer class="site-foot">
   <p><strong>Scrypt Family Giveaway</strong>, hosted by Pepecoin Hub, a community site made by a regular guy from r/pepecoin. Book sponsored by its author.</p>
@@ -322,12 +356,12 @@ textarea { min-height: 92px; resize: vertical; }
 <aside class="pond-nudge" data-nudge aria-label="While you're here">
   <div class="bubble">
     <button class="x" type="button" data-nudge-close aria-label="Close">×</button>
-    <span class="before">Hold up, fren! 🐸 <a href="#enter" data-nudge-enter>Enter the giveaway</a> first, then come back to me.</span>
+    <span class="before">Hold up, fren! 🐸 <a href="#how" data-nudge-enter>Enter the giveaway</a> first, then come back to me.</span>
     <span class="after">Psst, fren! 🐸 While you wait for the draw, peek into <a href="../meme/">PondOS</a> and grab some free PEP in the <a href="../pepmas/">Pepmas drop</a> 🎁</span>
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261215c" defer></script>
+<script src="giveaway.js?v=20261215d" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>
