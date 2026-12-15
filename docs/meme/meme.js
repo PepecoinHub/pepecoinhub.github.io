@@ -5,6 +5,7 @@
   'use strict';
   var root = document.documentElement;
   var BASE = root.getAttribute('data-base') || '../';          // the serious site
+  var SCRYPT_URL = BASE + 'scrypt-preview-65d8888f22/';            // Scrypt Family Giveaway page (moves to scrypt/ at launch)
   var DATA = root.getAttribute('data-data') || BASE + 'data/'; // its data files
   var PAGE = document.body.getAttribute('data-page') || 'index';
   // Hype guard (7 Dec 2026): docs/status.json lets the owner slow every server poll and show a banner
@@ -6712,6 +6713,7 @@
           '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
         if (d.mine) {
           h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (18-24 Dec)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
           var hl = helpVotesLeft();
           h += '<button type="button" class="drop-help"><img src="' + ico('mentioned') + '" alt="" width="34" height="21"><span><b>Got 30 sec? Help the Pond</b><small>' +
@@ -6775,6 +6777,7 @@
           say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
+      var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
       if (hostOpen) host(box.querySelector('.drop-host'));
       var f = box.querySelector('.drop-form');
@@ -6813,6 +6816,35 @@
           });
         });
       }
+    };
+    // Scrypt Family Giveaway (owner + chromatic, 2026-12-15): 1 ebook of "Dogecoin Tricks" is drawn among Pepmas drop
+    // frens who tick this box (18-24 Dec). Needs a contact so the author can reach the winner. Server rules:
+    // gry_scrypt_pepmas_state / gry_scrypt_pepmas_enter (games/supabase/update_scrypt_giveaway.sql).
+    var bookSt = null;
+    var bookBox = function (el) {
+      var draw = function () {
+        if (!bookSt || !bookSt.open) { el.hidden = true; return; }
+        el.hidden = false;
+        if (bookSt.entered) {
+          el.innerHTML = '<p class="drop-line">📚 <b>You\u2019re in the book draw ✓</b> One <i>Dogecoin Tricks</i> ebook for Pepmas frens, drawn on 25 December. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">Want more chances? ↗</a></p>';
+          return;
+        }
+        el.innerHTML = '<label class="drop-line drop-book-tick"><input type="checkbox"> 📚 <b>Also enter the free book draw</b>: one <i>Dogecoin Tricks</i> ebook (by chromatic) for Pepmas frens. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></label>' +
+          '<form class="app-row drop-book-form" hidden><select class="ac-in" aria-label="Where to find you"><option>Email</option><option>X</option><option>Reddit</option><option>Discord</option></select>' +
+          '<input class="ac-in" type="text" maxlength="100" placeholder="Where do we find you if you win?" aria-label="Your contact"><button type="submit" class="app-btn">Enter</button></form>' +
+          '<p class="drop-line wp-small drop-book-note" hidden>Only the organisers and the author see this, just to send the book. Deleted after the giveaway.</p>';
+        var tk = el.querySelector('input[type=checkbox]'), fm = el.querySelector('form'), nt = el.querySelector('.drop-book-note');
+        tk.addEventListener('change', function () { fm.hidden = nt.hidden = !tk.checked; if (tk.checked) fm.querySelector('input').focus(); });
+        fm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var bt = fm.querySelector('button'); bt.disabled = true;
+          wpRpc('gry_scrypt_pepmas_enter', { p_kind: fm.querySelector('select').value, p_contact: fm.querySelector('input').value })
+            .then(function () { bookSt.entered = true; draw(); say('You are in the book draw ✓ Good luck, fren!'); },
+              function (err) { bt.disabled = false; say(err.message, true); });
+        });
+      };
+      if (bookSt) { draw(); return; }
+      wpRpc('gry_scrypt_pepmas_state').then(function (r) { bookSt = r || { open: false }; if (el.isConnected) draw(); }, function () {});
     };
     var host = function (hb) {
       wpRpc('gry_gdrop_host').then(function (d) {

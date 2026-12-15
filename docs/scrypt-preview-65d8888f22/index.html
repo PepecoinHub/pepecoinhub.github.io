@@ -105,7 +105,10 @@ textarea { min-height: 84px; resize: vertical; }
 form { display: grid; gap: 16px; }
 .row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 0.92rem; }
-.captcha { height: 65px; border: 1px dashed var(--rule); border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 0.85rem; }
+.captcha { min-height: 65px; display: grid; place-items: center; }
+.form-err { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(220, 80, 60, .14); color: var(--flag); font-size: 0.92rem; }
+.tix { font-family: var(--f-mono); font-weight: 700; color: var(--accent); }
+.board li.zero b { color: var(--muted); }
 .count { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); justify-self: end; margin-top: -10px; }
 
 .done { display: grid; gap: 14px; text-align: center; justify-items: center; }
@@ -222,17 +225,9 @@ form { display: grid; gap: 16px; }
 
 <section aria-labelledby="board">
   <h2 id="board">Which community shows up?</h2>
-  <p class="note">When you enter, you pick your favorite Scrypt coin. It doesn't change your odds: every entry counts the same. It just shows which community turned up the most, so bring your fam. <span class="tbc">Example numbers</span></p>
-  <ul class="board" data-board>
-    <li><span>DOGE</span><i style="--w:34%"></i><b>34%</b></li>
-    <li><span>LTC</span><i style="--w:22%"></i><b>22%</b></li>
-    <li><span>PEP</span><i style="--w:18%"></i><b>18%</b></li>
-    <li><span>BELLS</span><i style="--w:8%"></i><b>8%</b></li>
-    <li><span>DINGO</span><i style="--w:6%"></i><b>6%</b></li>
-    <li><span>LKY</span><i style="--w:5%"></i><b>5%</b></li>
-    <li><span>JKC</span><i style="--w:4%"></i><b>4%</b></li>
-    <li><span>SHIC</span><i style="--w:3%"></i><b>3%</b></li>
-  </ul>
+  <p class="note">When you enter, you pick your favorite Scrypt coin. It doesn't change your odds: every entry counts the same. It just shows which community turned up the most, so bring your fam.</p>
+  <ul class="board" data-board><li><span>…</span><i style="--w:0%"></i><b></b></li></ul>
+  <p class="note" data-board-total></p>
 </section>
 
 <section aria-labelledby="why">
@@ -344,14 +339,16 @@ form { display: grid; gap: 16px; }
           <input type="text" name="handle" maxlength="64" required placeholder="you@mail.com or @handle" aria-label="Your contact">
         </span>
       </label>
-      <div class="captcha" aria-hidden="true">Cloudflare check goes here</div>
+      <div class="captcha" data-captcha></div>
       <label class="check"><input type="checkbox" required> I've read the rules. One entry per person.</label>
-      <button class="btn" type="submit" disabled>Entries open 18 December</button>
+      <p class="form-err" data-err role="alert" hidden></p>
+      <button class="btn" type="submit" data-submit disabled>Entries open 18 December</button>
     </form>
     <div class="done" aria-live="polite">
       <div class="ticket">🎟️</div>
       <h3>You're in!</h3>
       <p>The draw is on 25 December. Good luck, fren.</p>
+      <p class="tix" data-tix>🎟️ 1 ticket</p>
       <div class="ref-box">
         <b>Bring a fren, get +1 ticket</b>
         <small>Share your own link. Every new fren who enters through it adds a ticket for you, up to +5.</small>
@@ -377,7 +374,7 @@ form { display: grid; gap: 16px; }
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261215e" defer></script>
+<script src="giveaway.js?v=20261215g" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>
