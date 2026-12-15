@@ -14,7 +14,7 @@ declare
          || E'- Pick your favorite Scrypt coin and say why. That''s it.\n'
          || E'- Share your own link: every fren who enters through it gives you **+1 ticket** (up to +5).\n'
          || E'- Joined today''s Pepmas drop? Tick the 📚 box in the drop for **1 extra book**, just for Pepmas frens.\n\n'
-         || E'Entries until **24 December**. On **25 December** a Pepecoin block picks the winners, and anyone can check it.',
+         || E'Entries until **22 December, 8 PM Los Angeles time**. Then Pepecoin block **#1,346,800** picks the winners, and anyone can check it.',
     'btns', jsonb_build_array(jsonb_build_object('go', 'url', 'url', 'https://pepecoinhub.com/scrypt/', 'label', 'Enter in 30 seconds')));
   b jsonb;
 begin

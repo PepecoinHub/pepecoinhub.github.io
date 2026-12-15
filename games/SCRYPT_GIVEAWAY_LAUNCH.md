@@ -1,5 +1,7 @@
 # Scrypt Family Giveaway: launch runbook (owner + chromatic, Dec 2026)
 
+LAUNCHED 2026-12-15 23:38 UTC. Closes 2026-12-23 04:00 UTC (22 Dec 8 PM PT). Draw block #1,346,800.
+
 Everything lives on branch `scrypt-launch` until the owner says "start".
 
 ## On "start"

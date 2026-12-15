@@ -22,7 +22,7 @@
     document.querySelectorAll('[data-close-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) + ' at ' + hourPT(closesAt) + ' (Los Angeles time)' : 'the last day'; });
     document.querySelectorAll('[data-draw-day]').forEach(function (e) { e.textContent = scheduled() ? day(closesAt) : 'the last day'; });
     var w = document.querySelector('[data-when]');
-    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(closesAt) + ', ' + hourPT(closesAt) + ' · draw right after';
+    if (w) w.textContent = !scheduled() ? 'Entries open soon' : Date.now() < opensAt ? 'Entries open ' + day(opensAt) : 'Entries until ' + day(closesAt) + ', ' + hourPT(closesAt) + ' · then a PEP block picks the winners';
   }
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
