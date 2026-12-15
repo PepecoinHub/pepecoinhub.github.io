@@ -259,7 +259,7 @@ begin
   if t.confirmed_at is null then
     if clock_timestamp()>t.expires_at+interval '2 hours' then raise exception 'Tip check expired. Keep your transaction ID and contact support.'; end if;
     if t.checks>=120 or t.last_checked_at>clock_timestamp()-interval '15 seconds' then raise exception 'Wait at least 15 seconds before checking again.'; end if;
-    if (select coalesce(sum(checks),0) from games.haze_coin_tips where sender=p_user and created_at>clock_timestamp()-interval '24 hours')>=200 then
+    if (select coalesce(sum(checks),0) from games.haze_coin_tips where sender=p_user and created_at>clock_timestamp()-interval '24 hours')>=2000 then
       raise exception 'Daily payment-check limit reached. Keep your transaction ID and contact support.'; end if;
     update games.haze_coin_tips set last_checked_at=clock_timestamp(),checks=checks+1,submitted_txid=coalesce(submitted_txid,p_txid) where id=t.id;
   end if;

@@ -215,7 +215,7 @@ begin
  if g.state<>'confirmed' then
    if g.state<>'ready' or clock_timestamp()>g.expires_at+interval '2 hours' then raise exception 'This group payment cannot be checked.';end if;
    if g.checks>=120 or g.last_checked_at>clock_timestamp()-interval '15 seconds' then raise exception 'Wait at least 15 seconds before checking again.';end if;
-   if (select coalesce(sum(checks),0) from games.haze_groups where owner=p_user and created_at>clock_timestamp()-interval '24 hours')>=200 then raise exception 'Daily group check limit reached.';end if;
+   if (select coalesce(sum(checks),0) from games.haze_groups where owner=p_user and created_at>clock_timestamp()-interval '24 hours')>=2000 then raise exception 'Daily group check limit reached.';end if;
    update games.haze_groups set submitted_txid=p_txid,last_checked_at=clock_timestamp(),checks=checks+1 where id=g.id;
  end if;
  return games.haze_group_manifest(g.id)||jsonb_build_object('txid',p_txid,'confirmed',g.state='confirmed');
