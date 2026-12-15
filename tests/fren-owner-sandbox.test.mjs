@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createContext, runInContext, Script } from 'node:vm';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
@@ -144,8 +144,19 @@ test('QA unlock control is visible in the Maker, not only the Passport window', 
   assert.ok(!maker.includes("localStorage.setItem('pondos-passport-secret-v1:"));
 });
 
+// No hard-coded version (2026-12-15): it had to be retyped on every bump and was often forgotten. The rule it guards:
+// every page loads the same meme.js?v=, and that version is never older than any ?v= that meme.js itself loads
+// (bumping a module changes meme.js, so meme.js must be bumped too or browsers keep the stale copy).
 test('the home page busts stale JS and the maker reloads fresh approved V3 CSS', () => {
   const home = read('docs/meme/index.html');
-  assert.match(home, /<script src="meme\.js\?v=20261215coins"><\/script>/);
-  assert.match(source, /passport\.css\?v=20261213post/);
+  const v = /<script src="meme\.js\?v=(\d{8}[A-Za-z0-9]*)"><\/script>/.exec(home)?.[1];
+  assert.ok(v, 'the home page loads meme.js with a dated ?v=');
+  const pages = readdirSync(new URL('../docs/meme/', import.meta.url)).filter(f => f.endsWith('.html'));
+  for (const page of pages) for (const m of read('docs/meme/' + page).matchAll(/meme\.js\?v=([A-Za-z0-9]+)/g))
+    assert.equal(m[1], v, page + ' loads the same meme.js version as the home page');
+  const day = x => x.slice(0, 8);
+  const inside = [...source.matchAll(/\.(?:m?js|css)\?v=(\d{8})[A-Za-z0-9]*/g)].map(m => m[1]);
+  assert.ok(inside.length > 0);
+  for (const d of inside) assert.ok(day(v) >= d, 'meme.js?v=' + v + ' is older than a module it loads (' + d + '): bump meme.js too');
+  assert.match(source, /passport\.css\?v=\d{8}[A-Za-z0-9]*/);
 });

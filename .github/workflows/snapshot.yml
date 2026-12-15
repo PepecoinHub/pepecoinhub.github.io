@@ -110,9 +110,14 @@ jobs:
             else
               git commit -m "data: prices $(date -u '+%F %H:%M') UTC"
             fi
-            # a merge can land at the same moment: rebase and try again a few times
+            # A merge or another data run can land at the same moment: rebase and try again a few times.
+            # This commit holds only generated files (prices, snapshot, sitemap, generated pages), so on a
+            # conflict the freshly generated version wins (-X theirs = the commit being replayed). A rebase that
+            # still stops is aborted so the next attempt starts clean (2026-12-15: two runs at once left the
+            # rebase half done and every retry failed with "unmerged files").
             for i in 1 2 3; do
-              git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+              if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
               echo "push attempt $i failed, retrying"; sleep $((i * 10))
             done
             exit 1
