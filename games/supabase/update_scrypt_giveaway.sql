@@ -76,7 +76,7 @@ declare s games.scrypt_settings; ip text; k text; c text; ck text; v_coin text; 
   ref games.scrypt_entries; refok boolean := false; v_code text; e games.scrypt_entries; n int;
 begin
   select * into s from games.scrypt_settings where id;
-  if now() < s.opens_at then raise exception 'Entries open on 18 December.'; end if;
+  if now() < s.opens_at then raise exception 'Entries are not open yet. Check back soon!'; end if;
   if now() >= s.closes_at then raise exception 'Entries are closed. Good luck in the draw!'; end if;
   ip := case when coalesce(p_ip, '') = '' then null
         else encode(sha256(convert_to((select host_code_salt from games.config where id = 1) || '|ip|' || p_ip, 'UTF8')), 'hex') end;
@@ -146,7 +146,7 @@ declare u uuid := auth.uid(); s games.scrypt_settings; k text := coalesce(p_kind
 begin
   if u is null then raise exception 'Sign in first (as a guest or with Discord).'; end if;
   select * into s from games.scrypt_settings where id;
-  if now() < s.opens_at then raise exception 'The book giveaway opens on 18 December.'; end if;
+  if now() < s.opens_at then raise exception 'The book giveaway is not open yet.'; end if;
   if now() >= s.closes_at then raise exception 'The book giveaway is closed.'; end if;
   if not exists (select 1 from games.gdrop_entries e where e.user_id = u and e.created_at >= s.opens_at) then
     raise exception 'Join today''s Pepmas drop first, then tick the box.'; end if;
