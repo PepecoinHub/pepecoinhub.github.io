@@ -8,7 +8,7 @@ doge.png
   The Dogecoin (DOGE) coin logo with a white D, supplied by the site owner (December 2026),
   scaled to 128 px and cut to a circle.
 
-bells.png, lky.png, jkc.png, dingo.png, shic.png
+bells.png, lky.png, jkc.png, dingo.png, shic.png, trmp.png
   The wallet icons from each project's own repository, scaled to 128 px. Each repository is
   released under the MIT License (see the COPYING file in each repository):
     bells.png  https://github.com/Nintondo/bellscoinV3            src/qt/res/icons/bitcoin.png
@@ -16,6 +16,7 @@ bells.png, lky.png, jkc.png, dingo.png, shic.png
     jkc.png    https://github.com/Junkcoin-Foundation/junkcoin-core src/qt/res/icons/junkcoin.png
     dingo.png  https://github.com/dingocoincrypto/dingocoin       src/qt/res/icons/bitcoin.png
     shic.png   https://github.com/shibacoinppc/shibacoin          src/qt/res/icons/shibacoin.png
+    trmp.png   https://github.com/trumpowppc/trumpow              src/qt/res/icons/trumpow.png
 
 pep.png
   The official Pepecoin (PEP) coin logo from assets/brand/pepe-coin.png, scaled to 128 px.

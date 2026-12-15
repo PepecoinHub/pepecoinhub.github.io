@@ -9,7 +9,7 @@
   var KEY = 'sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX'; // public by design
   var SITEKEY = '0x4AAAAAAFUZHXoXT2P6KI_s';                     // public Turnstile site key
   var SHARE = (location.host === 'pepecoinhub.com' || location.host === 'www.pepecoinhub.com' ? 'pepecoinhub.com' : location.host) + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
-  var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC'];
+  var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC', 'TRMP'];
   var opensAt = new Date('2026-12-18T00:00:00Z'), closesAt = new Date('2026-12-25T00:00:00Z');
 
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
