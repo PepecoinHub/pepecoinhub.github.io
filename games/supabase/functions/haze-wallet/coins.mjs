@@ -35,6 +35,14 @@ export function coinScript(asset,address){
   if(program.length!==20)coinFail('Only native P2WPKH addresses are supported.');
   return '0014'+coinHex(program);
 }
+// Output script -> address (the inverse of coinScript), for plain P2PKH (DOGE) / P2WPKH (LTC) outputs only; null otherwise.
+export function scriptAddress(asset,hex){
+  const c=coin(asset);
+  if(typeof hex!=='string')return null;
+  if(c.kind==='p2pkh'&&/^76a914[a-f0-9]{40}88ac$/.test(hex))return coinBase58.encode(Uint8Array.from([c.version,...coinUnhex(hex.slice(6,46))]));
+  if(c.kind==='p2wpkh'&&/^0014[a-f0-9]{40}$/.test(hex))return bech32.encode(c.hrp,[0,...bech32.toWords(coinUnhex(hex.slice(4)))]);
+  return null;
+}
 export function addressFromKey(asset,publicKey){
   const c=coin(asset),h=coinHash160(publicKey);
   return c.kind==='p2pkh'?coinBase58.encode(Uint8Array.from([c.version,...h])):bech32.encode(c.hrp,[0,...bech32.toWords(h)]);
