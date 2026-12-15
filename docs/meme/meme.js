@@ -6835,10 +6835,10 @@
         if (!bookSt || !bookSt.open) { el.hidden = true; return; }
         el.hidden = false;
         if (bookSt.entered) {
-          el.innerHTML = '<p class="drop-line">📚 <b>You\u2019re in the book draw ✓</b> One <i>Dogecoin Tricks</i> ebook for Pepmas frens, drawn on 25 December. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">Want more chances? ↗</a></p>';
+          el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren when the giveaway ends. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">16 more books on the giveaway page ↗</a></small></span></div>';
           return;
         }
-        el.innerHTML = '<label class="drop-line drop-book-tick"><input type="checkbox"> 📚 <b>Also enter the free book draw</b>: one <i>Dogecoin Tricks</i> ebook (by chromatic) for Pepmas frens. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></label>' +
+        el.innerHTML = '<label class="drop-book-card drop-book-tick"><input type="checkbox"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 Bonus: win a free book</b><small>Tick to enter the draw for 1 ebook of <i>Dogecoin Tricks</i> by chromatic, just for Pepmas frens. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span></label>' +
           '<form class="app-row drop-book-form" hidden><select class="ac-in" aria-label="Where to find you"><option>Email</option><option>X</option><option>Reddit</option><option>Discord</option></select>' +
           '<input class="ac-in" type="text" maxlength="100" placeholder="Where do we find you if you win?" aria-label="Your contact"><button type="submit" class="app-btn">Enter</button></form>' +
           '<p class="drop-line wp-small drop-book-note" hidden>Only the organisers and the author see this, just to send the book. Deleted after the giveaway.</p>';

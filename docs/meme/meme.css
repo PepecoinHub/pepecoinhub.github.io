@@ -3416,9 +3416,13 @@ footer.foot a { color: #edf3e3; }
 .ad-classified { display: inline-block; padding: 2px 10px; border: 3px solid #e23b2e; color: #ff4b3a; font: 400 clamp(16px, 2.6vw, 22px)/1.1 Impact, "Arial Black", sans-serif; letter-spacing: .14em; transform: rotate(-6deg); background: rgba(0,0,0,.35); }
 
 /* Scrypt Family Giveaway: book-draw tick box in the Pepmas drop (2026-12-15) */
-.drop-book { margin-top: 6px; }
-.drop-book-tick { display: flex; gap: 6px; align-items: flex-start; cursor: pointer; }
-.drop-book-tick input { margin-top: 3px; flex: 0 0 auto; }
+.drop-book { margin: 8px 0; display: grid; gap: 6px; }
+.drop-book-card { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 2px dashed currentColor; border-radius: 6px; }
+.drop-book-card img { width: 40px; height: 60px; object-fit: cover; border-radius: 2px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); flex: 0 0 auto; }
+.drop-book-card span { display: grid; gap: 2px; min-width: 0; }
+.drop-book-card small { font-size: .85em; line-height: 1.35; opacity: .9; }
+.drop-book-tick { cursor: pointer; }
+.drop-book-tick input { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; }
 .drop-book-form select.ac-in { flex: 0 0 auto; width: auto; }
 .drop-book-form input.ac-in { flex: 1 1 140px; min-width: 0; }
 
