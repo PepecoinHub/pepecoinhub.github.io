@@ -8,7 +8,8 @@
   var SUPA = 'https://azbwciqfbsdpwubznncg.supabase.co';
   var KEY = 'sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX'; // public by design
   var SITEKEY = '0x4AAAAAAGgQsRG3EgAb1woc';                     // public Turnstile site key: widget "PondOS Pepmas" (its secret = TURNSTILE_SECRET in Supabase)
-  var SHARE = (location.host === 'pepecoinhub.com' || location.host === 'www.pepecoinhub.com' ? 'pepecoinhub.com' : location.host) + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+  // short invite links: pepecoinhub.com/s?CODE (docs/s/ sends the visitor on to /scrypt/?r=CODE)
+  var SHARE = 'pepecoinhub.com/s';
   var COINS = ['LTC', 'DOGE', 'PEP', 'BELLS', 'LKY', 'JKC', 'DINGO', 'SHIC'];
   // Dates come from the database (scrypt_stats). Until the owner starts the giveaway, opens_at is far in the future.
   var opensAt = new Date('2099-01-01T00:00:00Z'), closesAt = new Date('2099-01-08T00:00:00Z');
@@ -184,12 +185,23 @@
   function showTickets(n, refs) {
     if (tix) tix.textContent = '🎟️ ' + n + (n === 1 ? ' ticket' : ' tickets') + (refs ? ' (1 + ' + refs + ' from frens)' : '');
   }
+  // live numbers of today's PEP drop for the "Join today's airdrop" card (public, read-only)
+  function dropLive() {
+    var el = document.querySelector('[data-drop-live]'); if (!el) return;
+    rpc('gry_gdrop_state').then(function (st) {
+      var d = st && st.drop; if (!d || d.phase !== 'open') return;
+      var ms = Date.parse(d.closes_at) - Date.now(); if (ms <= 0) return;
+      var h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60;
+      el.textContent = Number(d.pool).toLocaleString('en-US') + ' PEP · ' + d.entries + (d.entries === 1 ? ' fren' : ' frens') + ' in · ' + h + 'h ' + m + 'm left';
+    });
+  }
   function entered(code, tickets) {
     if (!box) return;
     box.setAttribute('data-state', 'done');
-    if (code) box.querySelector('.ref input').value = SHARE + '?r=' + code;
+    if (code) box.querySelector('.ref input').value = SHARE + '?' + code;
     showTickets(tickets || 1, 0);
     openEntry();
+    dropLive();
     if (window.scryptShowNudge) window.scryptShowNudge();
   }
   window.scryptEntered = entered;
@@ -198,8 +210,9 @@
   var mine = store('scrypt-code');
   if (mine && box) {
     box.setAttribute('data-state', 'done');
-    box.querySelector('.ref input').value = SHARE + '?r=' + mine;
+    box.querySelector('.ref input').value = SHARE + '?' + mine;
     document.querySelectorAll('.hero [data-open-entry]').forEach(function (b) { b.textContent = 'You\'re in: see your tickets'; });
+    dropLive();
     rpc('scrypt_my', { p_code: mine }).then(function (m) { if (m && m.tickets) showTickets(m.tickets, m.referrals || 0); });
     setTimeout(function () { if (window.scryptShowNudge) window.scryptShowNudge(true); }, 0);
   }

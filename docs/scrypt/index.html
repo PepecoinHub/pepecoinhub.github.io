@@ -122,6 +122,8 @@ form { display: grid; gap: 16px; }
 .next a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); text-decoration: none; color: var(--ink); text-align: left; }
 .next a b { color: var(--accent); }
 .next a span { font-size: 0.85rem; color: var(--muted); }
+.next a .hot { color: var(--ink); font-weight: 700; font-family: var(--f-mono); }
+.next a .hot:empty { display: none; }
 
 .rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.92rem; color: var(--muted); }
 
@@ -352,8 +354,8 @@ form { display: grid; gap: 16px; }
         <div class="ref"><input type="text" readonly value="pepecoinhub.com/scrypt?r=fren42" aria-label="Your referral link"><button class="btn" type="button" data-copy>Copy</button></div>
       </div>
       <ul class="next">
-        <li><a href="../pepmas/"><b>🎁 Grab free PEP today</b><span>Join the Pepmas drop and tick the box for one more shot at the book</span></a></li>
-        <li><a href="../meme/"><b>🐸 Explore the Pond</b><span>Games, chat and secrets on PondOS 98</span></a></li>
+        <li><a href="../meme/#lan" data-drop-card><b>🪂 Join today's free PEP airdrop</b><span data-drop-line>Thousands of PEP shared equally by everyone who joins today. Free, no sign-up: just paste a PEP address.</span><span class="hot" data-drop-live></span><span>Tick the 📚 box there for one more shot at the book.</span></a></li>
+        <li><a href="../meme/"><b>🐸 Explore PondOS 98</b><span>A free retro desktop full of frogs: duels with frens, Pepe Guesser, a pet frog to raise, live chat and secrets to find.</span></a></li>
       </ul>
     </div>
   </div>
@@ -371,7 +373,7 @@ form { display: grid; gap: 16px; }
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261216ts" defer></script>
+<script src="giveaway.js?v=20261216cards" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>
