@@ -3,7 +3,8 @@
 Everything lives on branch `scrypt-launch` until the owner says "start".
 
 ## On "start"
-1. Supabase: `update games.scrypt_settings set opens_at = now(), closes_at = <now + 7 days, at 00:00 UTC>;`
+1. Supabase: `update games.scrypt_settings set opens_at = now(), closes_at = ((<launch date + 7 days> || ' 20:00')::timestamp at time zone 'America/Los_Angeles');`
+   The giveaway always ends at 8 PM Los Angeles time (owner, 2026-12-16): 04:00 UTC / 05:00 Warsaw the next day.
 2. Pick the draw block: current PEP height + minutes until closes_at + ~60 (1-min blocks). Put it in
    docs/scrypt/index.html (the `#[height]` span) and remove the `tbc` class there.
 3. Static dates (not from the database): homepage news line (docs/index.html), PEP-TV ad scene 5

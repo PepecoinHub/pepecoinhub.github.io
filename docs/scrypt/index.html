@@ -287,8 +287,8 @@ form { display: grid; gap: 16px; }
 <section aria-labelledby="draw">
   <h2 id="draw">How the draw works</h2>
   <ol class="steps">
-    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined on <span data-draw-day>the day after entries close</span>. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
-    <li><div><h3>Every ticket gets a number</h3><p>Entries close on <span data-close-day>the last day</span> at 23:59 UTC. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
+    <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <span class="tbc">#[height]</span>, mined right after entries close, on <span data-draw-day>the last day</span>. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
+    <li><div><h3>Every ticket gets a number</h3><p>Entries close on <span data-close-day>the last day</span>. The full numbered list is published, and chromatic gets a copy of every entry.</p></div></li>
     <li><div><h3>The hash picks</h3><p>The block hash, turned into a number, points at the winning tickets, one book per person. The <a href="draw.py">draw script</a> is public, so anyone can re-run it.</p></div></li>
   </ol>
 </section>
@@ -346,7 +346,7 @@ form { display: grid; gap: 16px; }
     <div class="done" aria-live="polite">
       <div class="ticket">🎟️</div>
       <h3>You're in!</h3>
-      <p>The draw is on <span data-draw-day>the day after entries close</span>. Good luck, fren.</p>
+      <p>The draw is right after entries close, on <span data-draw-day>the last day</span>. Good luck, fren.</p>
       <p class="tix" data-tix>🎟️ 1 ticket</p>
       <div class="ref-box">
         <b>Bring a fren, get +1 ticket</b>
@@ -373,7 +373,7 @@ form { display: grid; gap: 16px; }
   </div>
   <img src="../meme/img/pepmas-santa.webp" alt="" width="92" height="90">
 </aside>
-<script src="giveaway.js?v=20261216cards" defer></script>
+<script src="giveaway.js?v=20261216la" defer></script>
 <script src="../prices.js?v=20261104lazy" defer></script>
 <script src="../chrome.js?v=20261125mm" defer></script>
 </body>
