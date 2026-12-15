@@ -34,7 +34,7 @@
   });
 })();
 
-// Corner Pepe. Before entering: just a quiet Pepe in the corner (tap him to read the bubble).
+// Corner Pepe. Before entering: a quiet Pepe; tapping him says "enter first, then come back".
 // After entering: the bubble pops up by itself and points to PondOS and the Pepmas drop.
 // The entry form calls window.scryptShowNudge() after a successful entry.
 (function () {
@@ -50,13 +50,15 @@
   setTimeout(function () { n.classList.add('on'); }, entered ? 600 : 4000);
 
   window.scryptShowNudge = function () {
-    n.classList.add('on');
+    n.classList.add('on', 'entered');
     setTimeout(function () { n.classList.remove('mini'); }, 500);
   };
   if (entered) window.scryptShowNudge();
 
   var img = n.querySelector('img');
   if (img) img.addEventListener('click', function () { n.classList.toggle('mini'); });
+  var go = n.querySelector('[data-nudge-enter]');
+  if (go) go.addEventListener('click', function () { n.classList.add('mini'); });
   var x = n.querySelector('[data-nudge-close]');
   if (x) x.addEventListener('click', function () {
     n.classList.add('mini');
