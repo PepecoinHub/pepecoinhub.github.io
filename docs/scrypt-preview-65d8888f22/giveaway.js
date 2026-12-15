@@ -34,22 +34,32 @@
   });
 })();
 
-// Corner Pepe: shows after a few seconds, stays closed once closed (per browser).
+// Corner Pepe. Before entering: just a quiet Pepe in the corner (tap him to read the bubble).
+// After entering: the bubble pops up by itself and points to PondOS and the Pepmas drop.
+// The entry form calls window.scryptShowNudge() after a successful entry.
 (function () {
   var n = document.querySelector('[data-nudge]');
   if (!n) return;
   var closed = false;
   try { closed = localStorage.getItem('scrypt-nudge-closed') === '1'; } catch (e) {}
-  if (closed) { n.remove(); return; }
-  setTimeout(function () { n.classList.add('on'); }, 4000);
-  // On phones the bubble folds into just Pepe after 10 s; tapping Pepe opens it again.
-  if (window.matchMedia && matchMedia('(max-width: 760px)').matches) setTimeout(function () { n.classList.add('mini'); }, 14000);
+  var done = document.querySelector('[data-done]');
+  var entered = done && !done.hidden;
+  if (closed && !entered) { n.remove(); return; }
+
+  n.classList.add('mini');
+  setTimeout(function () { n.classList.add('on'); }, entered ? 600 : 4000);
+
+  window.scryptShowNudge = function () {
+    n.classList.add('on');
+    setTimeout(function () { n.classList.remove('mini'); }, 500);
+  };
+  if (entered) window.scryptShowNudge();
+
   var img = n.querySelector('img');
   if (img) img.addEventListener('click', function () { n.classList.toggle('mini'); });
   var x = n.querySelector('[data-nudge-close]');
   if (x) x.addEventListener('click', function () {
-    n.classList.remove('on');
+    n.classList.add('mini');
     try { localStorage.setItem('scrypt-nudge-closed', '1'); } catch (e) {}
-    setTimeout(function () { n.remove(); }, 400);
   });
 })();
