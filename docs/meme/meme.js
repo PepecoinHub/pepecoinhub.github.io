@@ -5,7 +5,7 @@
   'use strict';
   var root = document.documentElement;
   var BASE = root.getAttribute('data-base') || '../';          // the serious site
-  var SCRYPT_URL = BASE + 'scrypt-preview-65d8888f22/';            // Scrypt Family Giveaway page (moves to scrypt/ at launch)
+  var SCRYPT_URL = BASE + 'scrypt/';                               // Scrypt Family Giveaway page
   var DATA = root.getAttribute('data-data') || BASE + 'data/'; // its data files
   var PAGE = document.body.getAttribute('data-page') || 'index';
   // Hype guard (7 Dec 2026): docs/status.json lets the owner slow every server poll and show a banner
@@ -6082,6 +6082,15 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
+    // community, entries 18-24 Dec on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
+    { file: 'free_book_for_frens.mpg', added: '2026-12-18', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
+      adBurst('FREE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Calling all Scrypt frens!</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">16 free<br><em>ebooks!</em></h3>',
+      '<p class="ad-kick">Written by chromatic, a Dogecoin Core dev</p><h3 class="ad-big">Dogecoin<br><em>Tricks!</em></h3><p class="ad-sub">101 short, practical tricks: run your own node, keep your wallet safe, tip, build, even make art. Most of them work on every Scrypt coin.</p>',
+      '<p class="ad-kick">LTC? DOGE? PEP? BELLS? You too!</p><h3 class="ad-big">2 copies for<br><em>every community!</em></h3><p class="ad-coins"><img src="../assets/coins/ltc.png" alt=""><img src="../assets/coins/doge.png" alt=""><img src="img/pep-logo.webp" alt=""><img src="../assets/coins/bells.png" alt=""><img src="../assets/coins/lky.png" alt=""><img src="../assets/coins/jkc.png" alt=""><img src="../assets/coins/dingo.png" alt=""><img src="../assets/coins/shic.png" alt=""></p><p class="ad-sub">Pick your coin and watch the leaderboard: which family shows up the most?</p>',
+      '<p class="ad-kick">How hard is it?</p><h3 class="ad-big">One question.<br><em>30 seconds.</em></h3><p class="ad-sub">Your favorite Scrypt coin and why. Then share your own link: every fren who enters through it gives you +1 ticket, up to +5.</p>',
+      '<p class="ad-kick ad-blink">Entries 18–24 December</p><h3 class="ad-big">A PEP block<br><em>picks the winners!</em></h3><p class="ad-fine">Free. No wallet, no purchase. Draw on 25 December from a Pepecoin block hash anyone can check. Pepmas drop frens: tick the box in the drop for 1 extra book.</p><a class="ad-cta" href="../scrypt/" target="_blank" rel="noopener">Enter the giveaway →</a>'
+    ] },
     // 13 December (owner): FROGAGEDDON goes online. A recruitment spot in the spirit of 80s action films and artillery
     // classics: camo, stencil letters, orders in steps. Real facts only: rooms, invite link, record, match stats, bug reports.
     { file: 'frogageddon_online.mpg', added: '2026-12-13', from: '2026-12-13T19:00:00+01:00', look: 'army', kitsch: true, ms: 5000, title: 'FROGAGEDDON ONLINE: the pond needs YOU', ch: 'CH 1988 · FREN SOFTWARE WAR ROOM', icon: 'pondwars', scenes: [

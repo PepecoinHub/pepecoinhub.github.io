@@ -3421,3 +3421,7 @@ footer.foot a { color: #edf3e3; }
 .drop-book-tick input { margin-top: 3px; flex: 0 0 auto; }
 .drop-book-form select.ac-in { flex: 0 0 auto; width: auto; }
 .drop-book-form input.ac-in { flex: 1 1 140px; min-width: 0; }
+
+/* PEP-TV: Scrypt Family Giveaway coin row (2026-12) */
+.ad-coins { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
+.ad-coins img { width: 30px; height: 30px; object-fit: contain; }
