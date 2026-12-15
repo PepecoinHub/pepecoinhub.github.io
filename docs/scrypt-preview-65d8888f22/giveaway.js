@@ -33,3 +33,23 @@
     try { navigator.clipboard.writeText('https://' + inp.value); copy.textContent = 'Copied!'; } catch (e) { inp.select(); }
   });
 })();
+
+// Corner Pepe: shows after a few seconds, stays closed once closed (per browser).
+(function () {
+  var n = document.querySelector('[data-nudge]');
+  if (!n) return;
+  var closed = false;
+  try { closed = localStorage.getItem('scrypt-nudge-closed') === '1'; } catch (e) {}
+  if (closed) { n.remove(); return; }
+  setTimeout(function () { n.classList.add('on'); }, 4000);
+  // On phones the bubble folds into just Pepe after 10 s; tapping Pepe opens it again.
+  if (window.matchMedia && matchMedia('(max-width: 760px)').matches) setTimeout(function () { n.classList.add('mini'); }, 14000);
+  var img = n.querySelector('img');
+  if (img) img.addEventListener('click', function () { n.classList.toggle('mini'); });
+  var x = n.querySelector('[data-nudge-close]');
+  if (x) x.addEventListener('click', function () {
+    n.classList.remove('on');
+    try { localStorage.setItem('scrypt-nudge-closed', '1'); } catch (e) {}
+    setTimeout(function () { n.remove(); }, 400);
+  });
+})();
