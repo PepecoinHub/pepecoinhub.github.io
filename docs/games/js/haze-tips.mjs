@@ -186,6 +186,14 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     if(activeView)endView();
     if(shared.owner&&shared.owner!==me)shared.owner.endView();
     shared.owner=me;adopt();
+    ensureDialog();
+    const controller=new AbortController(),d=dialog,body=d.querySelector('.haze-tip-body'),status=d.querySelector('.haze-tip-status');
+    body.replaceChildren();status.textContent='';d.querySelector('h2').textContent=title;d.setAttribute('aria-label',title);walletHost.hidden=true;
+    const view={d,body,status,controller,signal:controller.signal,oldFocus:doc.activeElement,active:()=>!destroyed&&activeView===view&&!controller.signal.aborted};
+    view.close=()=>{if(view.active()){endView();d.close();}};
+    activeView=view;if(!d.open)d.showModal();return view;
+  }
+  function ensureDialog(){
     if(!dialog){
       dialog=node('dialog',{class:'haze-tip-dialog'});
       const close=node('button',{type:'button',class:'haze-tip-close','aria-label':'Close Haze dialog',onclick:()=>{shared.owner?.endView();shared.dialog?.close();}},'×');
@@ -196,11 +204,17 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       const own=dialog;own.addEventListener('close',()=>{if(!own.open)shared.owner?.endView();});doc.body.append(dialog);
       Object.assign(shared,{dialog,walletHost});
     }
-    const controller=new AbortController(),d=dialog,body=d.querySelector('.haze-tip-body'),status=d.querySelector('.haze-tip-status');
-    body.replaceChildren();status.textContent='';d.querySelector('h2').textContent=title;d.setAttribute('aria-label',title);walletHost.hidden=true;
-    const view={d,body,status,controller,signal:controller.signal,oldFocus:doc.activeElement,active:()=>!destroyed&&activeView===view&&!controller.signal.aborted};
-    view.close=()=>{if(view.active()){endView();d.close();}};
-    activeView=view;if(!d.open)d.showModal();return view;
+  }
+  // Quick Tips (owner, 2026-12-15): the composer gives Haze 3.5 s to arm the one-tap strip. A phone loading Haze cold
+  // for the first tip took longer, fell back to the normal review in a new Haze tab and asked for the password, while
+  // later tips (Haze already loaded) went through with one tap. So the page loads Haze in the background as soon as
+  // a linked player opens the chat with ?haze=quick, and the first tip finds it ready.
+  let warming=false;
+  function warmWallet(){
+    if(warming||destroyed||!wallet?.address||!hazeQuick(win)||(walletFrame&&walletCaps))return;
+    warming=true;adopt();ensureDialog();
+    const view={active:()=>!destroyed,signal:new AbortController().signal};
+    void ensureWallet(view,true).catch(()=>{}).finally(()=>{warming=false;});
   }
   async function ensureWallet(view,background=false){
     if(!walletFrame){
@@ -232,7 +246,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       const value=await rpc('gry_haze_status',{});
       if(owner===user&&currentUser()===user&&!destroyed){
         if(!value?.address||activeLink&&(value.address!==activeLink.sender||activeLink.epoch!==(value.link_id??value.linked_at??null)))rotateLink();
-        wallet=value;paintButton();restoreQueue();void groups?.sync(true);void coins?.refresh();
+        wallet=value;paintButton();restoreQueue();void groups?.sync(true);warmWallet();void coins?.refresh();
       }
     }catch{}finally{groups?.setWalletLoading(false);}
   }
@@ -430,7 +444,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     const quickOn=hazeQuick(win);
     let quick=null,arming=quickOn;
     if(quickOn){submit.disabled=true;submit.textContent='Preparing Haze…';}
-    const timer=quickOn?setTimeout(()=>{if(arming&&view.active())fallback('');},3500):null;
+    const timer=quickOn?setTimeout(()=>{if(arming&&view.active())fallback('');},walletCaps?3500:8000):null;  // a cold Haze gets longer
     view.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
     function fallback(detail){
       if(!view.active())return;

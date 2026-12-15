@@ -39,7 +39,12 @@ const root=path.join(__dirname,'..','docs');let server,browser;
     external.push(u.href);return route.abort();});
   await page.goto(base+'/?haze=quick');await page.waitForFunction(()=>window.t);
   await page.evaluate(async()=>{window.t.a.invalidate();await window.t.a.sync();});
-  // First chat window: a tip loads the wallet frame (Quick Tips prepares it in the background).
+  // With ?haze=quick a linked player's page loads Haze in the background before any tip, so the first tip can arm
+  // the one-tap strip in time (a cold load on a phone used to miss the 3.5 s window and ask for the password).
+  await page.waitForFunction(()=>document.querySelectorAll('iframe.haze-tip-frame').length===1);
+  assert.equal(loads,1,'Haze preloads when the chat opens');
+  assert.equal(await page.evaluate(()=>document.querySelector('dialog.haze-tip-dialog').open),false,'nothing pops up');
+  // First chat window: the tip reuses the preloaded wallet frame.
   assert.equal(await page.evaluate(()=>window.t.a.command('/tip Jules 5')),'opened');
   await page.getByRole('button',{name:'Review tip in Haze'}).waitFor();
   await page.waitForFunction(()=>document.querySelectorAll('iframe.haze-tip-frame').length===1);
