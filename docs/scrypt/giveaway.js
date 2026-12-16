@@ -67,7 +67,12 @@
       var b = document.createElement('b'); b.textContent = pct + '%';
       li.append(a, bar, b); board.append(li);
     });
-    if (total) total.textContent = n ? n + (n === 1 ? ' entry' : ' entries') + ' so far' + (c.Other ? ' (' + c.Other + ' picked another coin)' : '') + '.'
+    // the bars count only this page (frens who picked a coin); the total also counts the Pepmas drop frens who ticked
+    // the book box (owner, 17 Dec 2026)
+    var pm = (st && st.pepmas) || 0, all = n + pm;
+    if (total) total.textContent = all
+      ? all + (all === 1 ? ' fren' : ' frens') + ' entered so far' + (pm ? ' (' + n + ' here + ' + pm + ' from the Pepmas drop)' : '') + '.' +
+        (n ? ' The bars show the ' + n + ' who picked a coin here' + (c.Other ? ', ' + c.Other + ' of them another coin' : '') + '.' : '')
       : (isOpen() ? 'No entries yet. Be the first!' : 'The board fills up when entries open.');
   }
   function loadStats() {

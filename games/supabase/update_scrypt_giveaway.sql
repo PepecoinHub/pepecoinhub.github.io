@@ -133,6 +133,7 @@ create or replace function public.scrypt_stats() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'entries', (select count(*) from games.scrypt_entries where pool = 'main' and not removed),
+    'pepmas', (select count(*) from games.scrypt_entries where pool = 'pepmas' and not removed),
     'coins', coalesce((select jsonb_object_agg(coin, n) from (
         select coin, count(*) n from games.scrypt_entries where pool = 'main' and not removed group by coin) t), '{}'::jsonb),
     'opens_at', (select opens_at from games.scrypt_settings where id),
