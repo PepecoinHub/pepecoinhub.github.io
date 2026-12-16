@@ -176,6 +176,7 @@ create or replace function public.gry_scrypt_pepmas_state() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'open', now() >= s.opens_at and now() < s.closes_at,
+    'closes_at', s.closes_at,
     'entered', exists (select 1 from games.scrypt_entries x where x.pool = 'pepmas' and x.user_id = auth.uid()))
   from games.scrypt_settings s where s.id
 $$;

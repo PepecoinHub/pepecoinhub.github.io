@@ -6898,15 +6898,23 @@
         };
       });
     };
+    // how long the book draw still runs (owner, 17 Dec 2026): a tag with the time left + the closing time in PT
+    var bookLeft = function () {
+      var ms = new Date(bookSt.closes_at) - Date.now();
+      if (!(ms > 0)) return '';
+      var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24);
+      return d >= 2 ? d + ' days left' : h >= 1 ? h + ' h left' : Math.max(1, m) + ' min left';
+    };
+    var bookEnds = 'Ends 25 Dec, 8 PM PT';
     var bookBox = function (el) {
       var draw = function () {
         if (!bookSt || !bookSt.open) { el.hidden = true; return; }
         el.hidden = false;
         if (bookSt.entered) {
-          el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren when the giveaway ends. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">16 more books on the giveaway page ↗</a></small></span></div>';
+          el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren. ' + bookEnds + (bookLeft() ? ' (' + bookLeft() + ')' : '') + '. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">16 more books on the giveaway page ↗</a></small></span></div>';
           return;
         }
-        el.innerHTML = '<label class="drop-book-card drop-book-tick"><img src="img/dogecoin-tricks.jpg" alt="" width="48" height="72"><span><em class="drop-book-free">FREE BOOK</em><b>Win <i>Dogecoin Tricks</i> by chromatic</b><small>1 ebook just for Pepmas frens. One tick, no purchase. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span><span class="drop-book-cta"><input type="checkbox"> Count me in</span></label>' +
+        el.innerHTML = '<label class="drop-book-card drop-book-tick"><img src="img/dogecoin-tricks.jpg" alt="" width="48" height="72"><span><span class="drop-book-tags"><em class="drop-book-free">FREE BOOK</em>' + (bookLeft() ? '<em class="drop-book-left" title="' + bookEnds + '">⏳ ' + bookLeft() + '</em>' : '') + '</span><b>Win <i>Dogecoin Tricks</i> by chromatic</b><small>1 ebook just for Pepmas frens. One tick, no purchase. ' + bookEnds + '. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span><span class="drop-book-cta"><input type="checkbox"> Count me in</span></label>' +
           '<form class="app-row drop-book-form" hidden><select class="ac-in" aria-label="Where to find you"><option>Email</option><option>X</option><option>Reddit</option><option>Discord</option></select>' +
           '<input class="ac-in" type="text" maxlength="100" placeholder="Where do we find you if you win?" aria-label="Your contact"><button type="submit" class="app-btn">Enter</button></form>' +
           '<p class="drop-line wp-small drop-book-note" hidden>Only the organisers and the author see this, just to send the book. Deleted after the giveaway.</p>';

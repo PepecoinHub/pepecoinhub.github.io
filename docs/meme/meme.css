@@ -3486,6 +3486,8 @@ footer.foot a { color: #edf3e3; }
 .lan-drop.pepmas .drop-book-card b { font: 800 15px/1.2 "Figtree", var(--f-chrome); }
 .lan-drop.pepmas .drop-book-card small { font-size: 12px; opacity: 1; color: #4a3410; }
 .drop-book-free { justify-self: start; font: 800 10px/1.4 "Figtree", var(--f-chrome); font-style: normal; letter-spacing: .08em; color: #fff; background: #b8323a; padding: 0 6px; }
+.drop-book-card .drop-book-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-self: start; }
+.drop-book-left { font: 800 10px/1.4 "Figtree", var(--f-chrome); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: #1b1608; background: #e1c14b; padding: 0 6px; }
 .drop-book-cta { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; background: #b8323a; color: #fff; font: 800 13px/1 "Figtree", var(--f-chrome);
   border: 2px solid #7a1c21; border-radius: 4px; box-shadow: 0 2px 0 #5a1418; white-space: nowrap; }
 .drop-book-cta input { width: 18px !important; height: 18px !important; margin: 0; accent-color: #2f7d32; }
