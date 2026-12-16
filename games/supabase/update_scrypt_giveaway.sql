@@ -148,7 +148,9 @@ begin
   select * into s from games.scrypt_settings where id;
   if now() < s.opens_at then raise exception 'The book giveaway is not open yet.'; end if;
   if now() >= s.closes_at then raise exception 'The book giveaway is closed.'; end if;
-  if not exists (select 1 from games.gdrop_entries e where e.user_id = u and e.created_at >= s.opens_at) then
+  -- any drop still open when the giveaway started counts (16 Dec: 15 frens joined that day's drop before the launch)
+  if not exists (select 1 from games.gdrop_entries e join games.gdrops d on d.id = e.drop_id
+                 where e.user_id = u and d.closes_at > s.opens_at) then
     raise exception 'Join today''s Pepmas drop first, then tick the box.'; end if;
   if exists (select 1 from games.scrypt_entries x where x.pool = 'pepmas' and x.user_id = u) then
     return jsonb_build_object('ok', true, 'already', true); end if;

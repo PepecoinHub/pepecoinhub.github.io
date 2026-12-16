@@ -6723,12 +6723,21 @@
             return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + ' c' + (i % 4) + '"' + (now ? ' aria-current="date"' : '') + ' title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (now ? ': today' : Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"></li>';
           }).join('') + '</ol>';
       }
+      // Pepmas counter + bar. When you are in, it sits right under the drop (owner, 16 Dec 2026): drop, bar, book,
+      // Help the Pond, then the games; otherwise at the end as before
+      var pmH = '';
+      if (pm && Number(pm.total) > 0) {
+        var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
+        pmH = '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
+          '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div></div>';
+      }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
         h = '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>' +
           '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
         if (d.mine) {
           h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
           var hl = helpVotesLeft();
@@ -6736,7 +6745,7 @@
             (spLive || hl ? (spLive ? spLive + (spLive === 1 ? ' raid live · ' : ' raids live · ') : '') + hl + (hl === 1 ? ' vote' : ' votes') + ' left today' : 'All done today ✓ Thanks, fren!') +
             '</small></span><span class="app-btn">Open</span></button>';
           var told = myCurl && curlTold().indexOf(myCurl) >= 0;
-          h += '<div class="drop-duel"><p class="drop-line"><b>While you wait, challenge a fren</b></p><div class="drop-duel-row">' +
+          h += '<div class="drop-duel"><p class="drop-line"><b>Take on the frens</b></p><div class="drop-duel-row">' +
             (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
               : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
             '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button>' +
@@ -6759,11 +6768,7 @@
       } else {
         h = '<p class="drop-head"><b>🪂 PEP Drop</b> (off)</p><p class="drop-line">Only you see this, host. Turn drops on below.</p>';
       }
-      if (pm && Number(pm.total) > 0) {
-        var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
-        h += '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
-          '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div></div>';
-      }
+      h += pmH;
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html#wl-h">No wallet? Get one</a>' + (PEPMAS_ON ? ' · <a href="#" class="drop-share-l">📤 Send Pepmas to your frens</a>' : '') + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
       box.innerHTML = (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
@@ -6836,7 +6841,7 @@
     // Scrypt Family Giveaway (owner + chromatic, 2026-12-15): 1 ebook of "Dogecoin Tricks" is drawn among Pepmas drop
     // frens who tick this box (until 25 Dec 8 PM PT). Needs a contact so the author can reach the winner. Server rules:
     // gry_scrypt_pepmas_state / gry_scrypt_pepmas_enter (games/supabase/update_scrypt_giveaway.sql).
-    var bookSt = null;
+    var bookSt = null, bookAt = 0;
     var bookBox = function (el) {
       var draw = function () {
         if (!bookSt || !bookSt.open) { el.hidden = true; return; }
@@ -6859,8 +6864,10 @@
               function (err) { bt.disabled = false; say(err.message, true); });
         });
       };
-      if (bookSt) { draw(); return; }
-      wpRpc('gry_scrypt_pepmas_state').then(function (r) { bookSt = r || { open: false }; if (el.isConnected) draw(); }, function () {});
+      if (bookSt) draw();
+      if (bookSt && Date.now() - bookAt < 300000) return;
+      bookAt = Date.now();
+      wpRpc('gry_scrypt_pepmas_state').then(function (r) { bookSt = r || { open: false }; if (el.isConnected) draw(); }, function () { bookAt = 0; });
     };
     var host = function (hb) {
       wpRpc('gry_gdrop_host').then(function (d) {
