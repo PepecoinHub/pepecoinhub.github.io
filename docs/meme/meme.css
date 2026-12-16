@@ -3429,3 +3429,9 @@ footer.foot a { color: #edf3e3; }
 /* PEP-TV: Scrypt Family Giveaway coin row (2026-12) */
 .ad-coins { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; }
 .ad-coins img { width: 30px; height: 30px; object-fit: contain; }
+
+/* X / Telegram / Discord in-app browsers (owner, 16 Dec 2026: on a phone the grey bar covered half the screen in X).
+   The taskbar no longer grows by the part their buttons cover (--vvb) as a tall grey slab: it keeps its own
+   height and stands just above that part, and the wallpaper shows through under it, where their floating
+   buttons sit. Everything that sits on the taskbar still counts --sab, so it stays where it was. */
+.pondos header.top { bottom: var(--vvb, 0px); height: calc(40px + var(--tb2, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
