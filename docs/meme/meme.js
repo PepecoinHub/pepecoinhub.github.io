@@ -6827,7 +6827,7 @@
       }
     };
     // Scrypt Family Giveaway (owner + chromatic, 2026-12-15): 1 ebook of "Dogecoin Tricks" is drawn among Pepmas drop
-    // frens who tick this box (18-24 Dec). Needs a contact so the author can reach the winner. Server rules:
+    // frens who tick this box (until 25 Dec 8 PM PT). Needs a contact so the author can reach the winner. Server rules:
     // gry_scrypt_pepmas_state / gry_scrypt_pepmas_enter (games/supabase/update_scrypt_giveaway.sql).
     var bookSt = null;
     var bookBox = function (el) {
