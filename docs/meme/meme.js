@@ -6575,7 +6575,27 @@
   function emoKnown(c) { return !!(PEPE_EMO && PEPE_EMO.by[c]) || EMO.indexOf(' ' + c + ' ') >= 0; }
   // A run of one character ("aaaa…" spam) shows as 12 of them and an ellipsis; the message itself is unchanged.
   function squash(t) { return String(t == null ? '' : t).replace(/(.)\1{11,}/gu, function (r, c) { return c + c + c + c + c + c + c + c + c + c + c + c + '…'; }); }
+  // If the emote list has not loaded yet (slow phone network, a failed fetch), the codes would stay as text for good
+  // (owner, 16 Dec 2026). Such messages are marked, the list is fetched again, and the marked ones are redrawn.
+  var emoRetryAt = 0;
+  function emoRetry() {
+    if (PEPE_EMO || Date.now() - emoRetryAt < 5000) return;
+    emoRetryAt = Date.now();
+    loadPepeEmotes().then(function (e) {
+      if (!e) { setTimeout(emoRetry, 6000); return; }
+      document.querySelectorAll('.emo-wait').forEach(function (w) {
+        w.outerHTML = chatBody(w.getAttribute('data-t') || '');
+      });
+    });
+  }
   function chatBody(t) {
+    if (!PEPE_EMO && /:[a-z0-9_]{2,32}:/.test(String(t))) {
+      emoRetry();
+      return '<span class="emo-wait" data-t="' + esc(String(t == null ? '' : t)) + '">' + chatBody0(t) + '</span>';
+    }
+    return chatBody0(t);
+  }
+  function chatBody0(t) {
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
       if (PEPE_EMO && PEPE_EMO.by[c]) return '<img class="emo-img" src="' + EMO_DIR + c + '.webp' + EMO_V + '" alt=":' + c + ':" title=":' + c + ':" width="28" height="28">';
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
