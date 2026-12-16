@@ -6911,7 +6911,7 @@
         if (!bookSt || !bookSt.open) { el.hidden = true; return; }
         el.hidden = false;
         if (bookSt.entered) {
-          el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren. ' + bookEnds + (bookLeft() ? ' (' + bookLeft() + ')' : '') + '. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">16 more books on the giveaway page ↗</a></small></span></div>';
+          el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren. ' + bookEnds + (bookLeft() ? ' (' + bookLeft() + ')' : '') + '.</small></span></div>';
           return;
         }
         el.innerHTML = '<label class="drop-book-card drop-book-tick"><img src="img/dogecoin-tricks.jpg" alt="" width="48" height="72"><span><span class="drop-book-tags"><em class="drop-book-free">FREE BOOK</em>' + (bookLeft() ? '<em class="drop-book-left" title="' + bookEnds + '">⏳ ' + bookLeft() + '</em>' : '') + '</span><b>Win <i>Dogecoin Tricks</i> by chromatic</b><small>1 ebook just for Pepmas frens. One tick, no purchase. ' + bookEnds + '. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span><span class="drop-book-cta"><input type="checkbox"> Count me in</span></label>' +
