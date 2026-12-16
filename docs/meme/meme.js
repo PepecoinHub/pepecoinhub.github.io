@@ -66,7 +66,7 @@
   })();
   // In-app browsers (X, Telegram, Discord...) can cover the bottom of the page with their own buttons without
   // making the page shorter, so a taskbar fixed at the bottom ends up under them. The visual viewport says
-  // how much is really visible: --vvb is the covered part, and the taskbar grows by it (meme.css --sab).
+  // how much is really visible: --vvb is the covered part, and the taskbar stands just above it (meme.css --sab).
   // Not while zoomed in or typing (the keyboard), so the taskbar does not jump around.
   (function () {
     var vv = window.visualViewport, root = document.documentElement, last = -1, timer = 0;
@@ -1287,7 +1287,7 @@
   function fitApp(A) {
     var host = A.host;
     if (window.innerWidth <= 760 || A.moved || !document.body.contains(host) || host.classList.contains('is-max') || host.classList.contains('app-full') || host.classList.contains('is-min')) return;
-    var tb = document.querySelector('.pondos header.top'), lim = window.innerHeight - (tb ? tb.offsetHeight : 40) - 6, r = host.getBoundingClientRect();
+    var tb = document.querySelector('.pondos header.top'), lim = (tb ? tb.getBoundingClientRect().top : window.innerHeight - 40) - 6, r = host.getBoundingClientRect();
     if (r.bottom <= lim) return;
     var t = Math.max(4, Math.round(lim - r.height));
     if (t < r.top) { host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px'); }
