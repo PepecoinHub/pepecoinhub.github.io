@@ -5518,10 +5518,12 @@
     var seen = {}, out = [];
     gzRemote.issues.concat(GZ_BUILTIN).forEach(function (x) { var n = +x.num; if (n >= 2 && !seen[n]) { seen[n] = 1; out.push({ num: n, title: String(x.title || ''), at: String(x.at || '').slice(0, 10), edition: String(x.edition || ''), leaf: gzIsLeaf(x.edition) }); } });
     out.sort(function (a, b) { return a.num - b.num; });
-    var leaves = 0;
+    // leaflets started after #16; a leaflet left as a draft is not in the list, so the issues after #16 are counted one
+    // by one (No. 17, 18, ...) instead of subtracting the leaflets we can see (games.push_on_gazette names the same number)
+    var regular = 16;
     out.forEach(function (x) {
-      if (x.leaf) { leaves++; x.disp = 0; x.label = '🎄 ' + (x.edition.split('·')[1] || 'Pepmas leaflet').trim(); }
-      else { x.disp = x.num - leaves; x.label = '#' + x.disp; }
+      if (x.leaf) { x.disp = 0; x.label = '🎄 ' + (x.edition.split('·')[1] || 'Pepmas leaflet').trim(); }
+      else { x.disp = x.num <= 16 ? x.num : ++regular; x.label = '#' + x.disp; }
     });
     return out.reverse();
   }
@@ -5747,9 +5749,14 @@
           pane.innerHTML = '<article class="gazette"><p class="gz-foot">Fetching issue #' + issue + ' from the printing press…</p></article>';
           rpc('gry_gazette_issue', { p_num: issue }).then(function (is) {
             if (cur !== issue) return;
-            if (is && is.num) is.disp = gzInfo(issue).disp;
-            pane.innerHTML = is && is.num ? gzIssueHtml(is) : '<article class="gazette"><p class="gz-foot">Issue #' + issue + ' is not on the stands (yet).</p></article>';
-            wire();
+            // the issue number readers see needs the index (leaflets are not counted); a deep link can beat the index here
+            var paint = function () {
+              if (cur !== issue) return;
+              if (is && is.num) is.disp = gzInfo(issue).disp;
+              pane.innerHTML = is && is.num ? gzIssueHtml(is) : '<article class="gazette"><p class="gz-foot">Issue #' + issue + ' is not on the stands (yet).</p></article>';
+              wire();
+            };
+            if (is && is.num && !gzAll().some(function (x) { return x.num === issue; })) gzLoadIndex(true).then(paint, paint); else paint();
           }, function () { if (cur === issue) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The printing press is not answering. Try again in a minute.</p></article>'; });
           return;
         }
