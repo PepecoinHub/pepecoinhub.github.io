@@ -1485,7 +1485,7 @@
           '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
             '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
             '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
-            '<li><b>Wait for the timer.</b> Everyone who joined gets an equal share, usually the same day.</li></ol>' +
+            '<li><b>Wait for the timer.</b> It ends at 23:00 UTC. Everyone who joined gets an equal share, usually soon after, sometimes a few hours later.</li></ol>' +
             '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
       heroBody.insertBefore(desk, heroBody.firstChild);
       var left = desk.querySelector('.pmd-left');
@@ -6664,7 +6664,7 @@
         '<li>Free. Nothing to buy, no entry fee. 18+ only.</li>' +
         '<li>Join while the timer runs. When it ends, the pool is split equally among everyone who joined (at least 1 PEP each, so a drop has room for as many frens as it has whole PEP, up to 10 000).</li>' +
         '<li>One entry per person and per address. Guests: one entry per network (on a shared network, log on with Discord). Extra accounts are removed, and so is their share.</li>' +
-        '<li>The host pays from their own wallet with Haze, usually the same day (big drops go out in batches of up to 1420 addresses). You see the transaction here when it is done.</li>' +
+        '<li>The host pays from their own wallet with Haze, usually soon after the timer ends, sometimes a few hours later (big drops go out in batches of up to 1420 addresses). You see the transaction here when it is done.</li>' +
         '<li>Leave only a PEP address (it starts with P). Never give anyone your seed phrase or a password. PondOS never asks for them.</li>' +
         '<li>The host can remove entries that break the rules and can pause drops at any time.</li>' +
         '<li>A small gift to try PEP, not an investment and no promise about the price. DYOR.</li></ul>' +
@@ -6697,9 +6697,12 @@
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
     var paintClock = function () {
-      var c = box.querySelector('.drop-clock'); if (!c || !st) return;
+      var c = box.querySelector('.drop-clock'), dg = box.querySelector('.pm-digits'); if ((!c && !dg) || !st) return;
       var d = st.drop, t = d ? Date.parse(d.closes_at) - Date.now() : st.next_at ? Date.parse(st.next_at) - Date.now() : null;
       if (t == null) return;
+      // digital clock by the Pepmas title (owner, 16 Dec 2026): one clock up top instead of a second "drop is open" line
+      if (dg) { var ss = Math.max(0, Math.ceil(t / 1000)); dg.textContent = [Math.floor(ss / 3600), Math.floor(ss % 3600 / 60), ss % 60].map(function (x) { return String(x).padStart(2, '0'); }).join(':'); }
+      if (!c) { if (t <= 0 && Date.now() - zeroAt >= 30000) { zeroAt = Date.now(); load(); } return; }
       // at zero, reload at most once every 30 s (13 Dec 2026): a browser clock that runs ahead of the server used to
       // reload, repaint, see zero again and reload in a tight loop, plus one more loop every second (~9 400 calls from one tab)
       if (t <= 0) {
@@ -6736,8 +6739,11 @@
       var top = '';
       if (xmas) {
         var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
-        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="52" height="51"><div><p class="pm-title">Happy Pepmas' + (di ? ' · day ' + di + ' of ' + pm.days.length : '') + '</p>' +
-          '<p class="pm-sub">A free PEP drop every day until New Year</p></div></div>' +
+        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="64" height="62"><div class="pm-tt"><p class="pm-title">Happy Pepmas</p>' +
+          '<p class="pm-sub">' + (di ? '<b>Day ' + di + ' of ' + pm.days.length + '</b> · ' : '') + 'a free PEP drop every day until New Year</p>' +
+          (d ? '<div class="pm-clock" role="timer" aria-label="Today\u2019s drop closes in"><small>' + 'Drop closes in' + '</small><b class="pm-digits">--:--:--</b></div>' : '') + '</div>' +
+          '<div class="pm-right">' + (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') +
+          '<button type="button" class="pm-book" hidden title="Win a free book"><img src="img/dogecoin-tricks.jpg" alt="Dogecoin Tricks ebook" width="56" height="84"><span class="pm-book-tag">WIN ME</span></button></div></div>' +
           '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
             var now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
             return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + ' c' + (i % 4) + '"' + (now ? ' aria-current="date"' : '') + ' title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (now ? ': today' : Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"></li>';
@@ -6753,10 +6759,12 @@
       }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
-        h = '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>' +
-          '<p class="drop-line"><b>' + dropPep(d.pool) + ' PEP</b> shared equally · ' + n + (n === 1 ? ' fren' : ' frens') + ' in · about <b>' + dropPep(each) + ' PEP</b> each' + (d.mine ? '' : ' if you join now') + '.</p>';
+        var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
+        h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
+          '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
+          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>';
         if (d.mine) {
-          h += '<p class="drop-line drop-in">✓ You are in with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code>. Paid after the timer ends, usually the same day.</p>';
+          h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span>Paid after the timer ends at ' + utc + '. Usually soon after, sometimes a few hours later.</span></p>';
           h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
@@ -6778,7 +6786,7 @@
         var share = Number(l.pool) / Math.max(1, l.entries);
         h = '<p class="drop-head"><b>🪂 ' + esc(l.title) + '</b> · ' + l.entries + (l.entries === 1 ? ' fren' : ' frens') + ' · ' + dropPep(share) + ' PEP each</p>' +
           '<p class="drop-line">' + (l.phase === 'paid' ? 'Paid ✓ <a href="https://pepeblocks.com/tx/' + esc(l.txid) + '" target="_blank" rel="noopener">see the transaction</a>' + (l.mine ? ': your ' + dropPep(share) + ' PEP went to <code>' + esc(l.mine.address.slice(0, 6) + '…') + '</code>' : '') + '.'
-            : (l.mine ? '✓ You are in. ' : '') + 'The payout is on its way: the host sends it with Haze, usually the same day.' + (l.batches > 1 ? ' Batches paid: ' + l.batches_done + ' of ' + l.batches + '.' : '')) + '</p>';
+            : (l.mine ? '✓ You are in. ' : '') + 'The payout is on its way: the host sends it with Haze, usually soon after the timer ends, sometimes a few hours later.' + (l.batches > 1 ? ' Batches paid: ' + l.batches_done + ' of ' + l.batches + '.' : '')) + '</p>';
         if (st.next_at && st.enabled) h += '<p class="drop-line">Next drop: <b>' + at(st.next_at) + '</b> (<span class="drop-clock"></span>).</p>';
       } else if (st.enabled && st.next_at) {
         h = '<p class="drop-head"><b>🪂 Next PEP Drop: ' + at(st.next_at) + '</b> · <span class="drop-clock"></span></p>' +
@@ -6791,7 +6799,7 @@
       h += pmH;
       h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html#wl-h">No wallet? Get one</a>' + (PEPMAS_ON ? ' · <a href="#" class="drop-share-l">📤 Send Pepmas to your frens</a>' : '') + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
-      box.innerHTML = (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
+      box.innerHTML = (canMini && !top ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
       paintClock();
       var bf = box.querySelector('.drop-fold'); if (bf) bf.addEventListener('click', function () { setMini(true); });
       box.querySelector('.drop-rules-l').addEventListener('click', function (e) { e.preventDefault(); dropRules(); });
@@ -6819,6 +6827,7 @@
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
+      var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
       if (hostOpen) host(box.querySelector('.drop-host'));
       var f = box.querySelector('.drop-form');
@@ -6861,7 +6870,34 @@
     // Scrypt Family Giveaway (owner + chromatic, 2026-12-15): 1 ebook of "Dogecoin Tricks" is drawn among Pepmas drop
     // frens who tick this box (until 25 Dec 8 PM PT). Needs a contact so the author can reach the winner. Server rules:
     // gry_scrypt_pepmas_state / gry_scrypt_pepmas_enter (games/supabase/update_scrypt_giveaway.sql).
-    var bookSt = null, bookAt = 0;
+    var bookSt = null, bookAt = 0, bookWait = [];
+    var bookLoad = function (cb) {
+      if (bookSt) cb();
+      if (bookSt && Date.now() - bookAt < 300000) return;
+      bookWait.push(cb); if (bookWait.length > 1) return;
+      bookAt = Date.now();
+      wpRpc('gry_scrypt_pepmas_state').then(function (r) { bookSt = r || { open: false }; var w = bookWait; bookWait = []; w.forEach(function (f) { f(); }); }, function () { bookAt = 0; bookWait = []; });
+    };
+    // the cover in the empty corner under Hide (owner, 16 Dec 2026): makes the book draw easy to spot
+    var bookCover = function (el) {
+      bookLoad(function () {
+        if (!el.isConnected) return;
+        var on = !!(bookSt && bookSt.open); el.hidden = !on; if (!on) return;
+        var inn = !!bookSt.entered, mine = !!(st && st.drop && st.drop.mine);
+        el.classList.toggle('in', inn);
+        el.querySelector('.pm-book-tag').textContent = inn ? '✓ IN DRAW' : 'WIN ME';
+        el.title = inn ? 'You are in the book draw' : mine ? 'Tick the box to win this ebook' : 'Join today\u2019s drop, then tick the box to win this ebook';
+        el.onclick = function () {
+          var card = box.querySelector('.drop-book:not([hidden])') || box.querySelector('.drop-form');
+          if (!card) { window.open(SCRYPT_URL, '_blank', 'noopener'); return; }
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var tk = card.querySelector('input[type=checkbox]');
+          if (tk && !tk.checked) { tk.checked = true; tk.dispatchEvent(new Event('change')); }
+          else { var a = card.querySelector('input:not([type=checkbox])'); if (a) a.focus({ preventScroll: true }); }
+          card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+        };
+      });
+    };
     var bookBox = function (el) {
       var draw = function () {
         if (!bookSt || !bookSt.open) { el.hidden = true; return; }
@@ -6870,7 +6906,7 @@
           el.innerHTML = '<div class="drop-book-card"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 You\u2019re in the book draw ✓</b><small>One <i>Dogecoin Tricks</i> ebook goes to a Pepmas fren when the giveaway ends. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">16 more books on the giveaway page ↗</a></small></span></div>';
           return;
         }
-        el.innerHTML = '<label class="drop-book-card drop-book-tick"><input type="checkbox"><img src="img/dogecoin-tricks.jpg" alt="" width="40" height="60"><span><b>📚 Bonus: win a free book</b><small>Tick to enter the draw for 1 ebook of <i>Dogecoin Tricks</i> by chromatic, just for Pepmas frens. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span></label>' +
+        el.innerHTML = '<label class="drop-book-card drop-book-tick"><img src="img/dogecoin-tricks.jpg" alt="" width="48" height="72"><span><em class="drop-book-free">FREE BOOK</em><b>Win <i>Dogecoin Tricks</i> by chromatic</b><small>1 ebook just for Pepmas frens. One tick, no purchase. <a href="' + SCRYPT_URL + '" target="_blank" rel="noopener">About it ↗</a></small></span><span class="drop-book-cta"><input type="checkbox"> Count me in</span></label>' +
           '<form class="app-row drop-book-form" hidden><select class="ac-in" aria-label="Where to find you"><option>Email</option><option>X</option><option>Reddit</option><option>Discord</option></select>' +
           '<input class="ac-in" type="text" maxlength="100" placeholder="Where do we find you if you win?" aria-label="Your contact"><button type="submit" class="app-btn">Enter</button></form>' +
           '<p class="drop-line wp-small drop-book-note" hidden>Only the organisers and the author see this, just to send the book. Deleted after the giveaway.</p>';
@@ -6880,14 +6916,11 @@
           e.preventDefault();
           var bt = fm.querySelector('button'); bt.disabled = true;
           wpRpc('gry_scrypt_pepmas_enter', { p_kind: fm.querySelector('select').value, p_contact: fm.querySelector('input').value })
-            .then(function () { bookSt.entered = true; draw(); say('You are in the book draw ✓ Good luck, fren!'); },
+            .then(function () { bookSt.entered = true; draw(); var pb = box.querySelector('.pm-book'); if (pb) bookCover(pb); say('You are in the book draw ✓ Good luck, fren!'); },
               function (err) { bt.disabled = false; say(err.message, true); });
         });
       };
-      if (bookSt) draw();
-      if (bookSt && Date.now() - bookAt < 300000) return;
-      bookAt = Date.now();
-      wpRpc('gry_scrypt_pepmas_state').then(function (r) { bookSt = r || { open: false }; if (el.isConnected) draw(); }, function () { bookAt = 0; });
+      bookLoad(function () { if (el.isConnected) draw(); });
     };
     var host = function (hb) {
       wpRpc('gry_gdrop_host').then(function (d) {
