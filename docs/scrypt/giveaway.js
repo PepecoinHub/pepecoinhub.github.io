@@ -71,8 +71,7 @@
     // the book box (owner, 17 Dec 2026)
     var pm = (st && st.pepmas) || 0, all = n + pm;
     if (total) total.textContent = all
-      ? all + (all === 1 ? ' fren' : ' frens') + ' entered so far' + (pm ? ' (' + n + ' here + ' + pm + ' from the Pepmas drop)' : '') + '.' +
-        (n ? ' The bars show the ' + n + ' who picked a coin here' + (c.Other ? ', ' + c.Other + ' of them another coin' : '') + '.' : '')
+      ? all + (all === 1 ? ' fren' : ' frens') + ' entered so far.'
       : (isOpen() ? 'No entries yet. Be the first!' : 'The board fills up when entries open.');
   }
   function loadStats() {
