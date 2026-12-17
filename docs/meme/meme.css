@@ -1358,11 +1358,25 @@ footer.foot a { color: #edf3e3; }
 }
 
 .lan-form .lan-nick { flex: 0 1 110px; }
+/* a phone with the nickname box out: the nickname gets its own row, so the message box keeps its room next to the GIF button */
+@media (max-width: 520px) { .lan-form { flex-wrap: wrap; } .lan-form .lan-nick { order: -1; flex: 1 1 100%; } }
 /* LAN Party emote picker: floats above the message box over the bottom of the chat (placed by meme.js) */
 .lan-win .emo-pop { position: absolute; z-index: 6; left: 8px; right: 8px; display: flex; flex-direction: column; box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-dk), 2px 3px 0 rgba(0,0,0,.35); }
 .lan-win .emo-pop[hidden] { display: none; }
 .lan-win .emo-pop .emo-head { flex: none; }
 .lan-win .emo-pop .emo-grid { flex: 1 1 auto; min-height: 0; max-height: none; align-content: start; }
+.lan-form .gif-btn { align-self: stretch; padding: 2px 6px; min-width: 38px; font: 700 12px/1 var(--f-chrome); letter-spacing: .5px; }
+/* GIFs from KLIPY (owner, 2026-12-17): the picker floats like the emote picker; the grid flows in columns */
+.lan-win .gif-pop .gif-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); grid-auto-rows: 92px; gap: 4px; align-content: start; padding: 4px; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); overscroll-behavior: contain; }
+.lan-win .gif-pop .gif-grid .bin-tip { grid-column: 1 / -1; margin: 6px; }
+.lan-win .gif-pop .gif-grid button { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 2px solid transparent; overflow: hidden; background: var(--chrome-lo); }
+.lan-win .gif-pop .gif-grid button.gif-sending { opacity: .5; }
+.lan-win .gif-pop .gif-grid img { display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; }
+.lan-win .gif-pop .gif-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 22px; }
+.lan-win .gif-pop .gif-more { padding: 3px 8px; font-size: 12px; }
+.lan-win .gif-pop .gif-by { margin-left: auto; font: 700 10px/1 var(--f-chrome); letter-spacing: .4px; color: var(--chrome-dk); text-transform: uppercase; }
+.lan-gif { display: block; width: auto; max-width: min(220px, 75%); max-height: 200px; margin: 3px 0 1px; border: 1px solid var(--chrome-dk); background: var(--chrome-lo); }
+.pmd-msgs .lan-gif { display: inline-block; vertical-align: middle; max-width: 90px; max-height: 64px; margin: 0; }
 .pane > .sec.off img { display: none; }   /* pictures in the hidden sections of a book window load when the section opens */
 
 /* folder file names: wrap inside their own column instead of running into the next one */

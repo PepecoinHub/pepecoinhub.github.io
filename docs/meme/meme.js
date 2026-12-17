@@ -6566,6 +6566,9 @@
   // the Pepe emotes from Pepecoin.com's "Pepe Emojis for Reddit" set (scripts/build_chat_emotes.py), self-hosted as webp.
   // The old frog-crew codes above still draw (old messages, PEP Games); the picker offers the Pepes.
   var PEPE_EMO = null, pepeEmoP = null, EMO_DIR = BASE + 'meme/emotes/', EMO_V = '?v=20261109pe';
+  // GIFs from KLIPY (owner, 2026-12-17): a message that is only [gif:<path>] is drawn as that GIF, from KLIPY's server
+  // only. The server takes only GIFs that its gif-search function handed out (games/supabase/update_lobby_gifs.sql).
+  var GIF_RE = /^\[gif:([0-9a-f]{32}\/[0-9a-z]{2}\/[0-9a-z]{2}\/[A-Za-z0-9_-]{4,48}\.webp)\]$/, GIF_CDN = 'https://static.klipy.com/ii/';
   var EMO_FAM = [['pepe', 'Pepe'], ['apu', 'Apu'], ['peepo', 'Peepo'], ['pepega', 'Pepega']];
   function loadPepeEmotes() {
     if (!pepeEmoP) pepeEmoP = fetch(EMO_DIR + 'emotes.json' + EMO_V).then(function (r) { if (!r.ok) throw new Error('emotes'); return r.json(); })
@@ -6597,6 +6600,8 @@
     return chatBody0(t);
   }
   function chatBody0(t) {
+    var g = GIF_RE.exec(String(t == null ? '' : t).trim());
+    if (g) return '<img class="lan-gif" src="' + GIF_CDN + g[1] + '" alt="GIF" title="GIF via KLIPY" loading="lazy" decoding="async">';
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
       if (PEPE_EMO && PEPE_EMO.by[c]) return '<img class="emo-img" src="' + EMO_DIR + c + '.webp' + EMO_V + '" alt=":' + c + ':" title=":' + c + ':" width="28" height="28">';
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
@@ -7021,7 +7026,9 @@
         '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
         '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
         '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔️</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<div class="emo-pop gif-pop" hidden role="group" aria-label="GIFs"><div class="emo-head"><input type="search" class="emo-q gif-q" placeholder="Search GIFs… (gm, wagmi, frog)" aria-label="Search GIFs" autocomplete="off" maxlength="50"></div>' +
+        '<div class="gif-grid" role="group" aria-label="GIFs"></div><div class="gif-foot"><button type="button" class="app-btn gif-more" hidden>More GIFs</button><span class="gif-by">Powered by KLIPY</span></div></div>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn gif-btn" aria-expanded="false" aria-label="GIFs" title="GIFs">GIF</button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔️</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -7390,6 +7397,77 @@
       });
       var nickIn = form.querySelector('.lan-nick');
       try { nickIn.value = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+      // ----- GIFs (KLIPY, through our gif-search function; owner 2026-12-17): trending first, a search box, a click sends it
+      var gpop = A.body.querySelector('.gif-pop'), gbtn = form.querySelector('.gif-btn'), gq = gpop.querySelector('.gif-q'),
+          ggrid = gpop.querySelector('.gif-grid'), gmore = gpop.querySelector('.gif-more'), gst = { q: null, page: 1, tok: 0, sending: false }, gT = 0;
+      var placeGif = function () {
+        if (gpop.hidden) return;
+        var body = A.body, br = body.getBoundingClientRect(), fr = form.getBoundingClientRect(), lr = log.getBoundingClientRect();
+        var bottom = fr.top - br.top + body.scrollTop - 4, room = Math.max(0, fr.top - Math.max(lr.top, br.top) - 8);
+        var h = Math.round(Math.min(320, Math.max(180, room)));
+        gpop.style.height = h + 'px'; gpop.style.top = Math.max(body.scrollTop + 4, bottom - h) + 'px';
+      };
+      var closeGif = function () { gpop.hidden = true; gbtn.setAttribute('aria-expanded', 'false'); };
+      var gifLoad = function (q, page) {
+        var tok = ++gst.tok;
+        if (page === 1) ggrid.innerHTML = '<p class="bin-tip">Loading GIFs…</p>';
+        gmore.hidden = true;
+        fetch(SB_URL + '/functions/v1/gif-search?' + (q ? 'q=' + encodeURIComponent(q) + '&' : '') + 'page=' + page)
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'GIFs are not available right now.'); return j; }); })
+          .then(function (j) {
+            if (tok !== gst.tok) return;
+            gst.q = q; gst.page = page;
+            var html = (j.items || []).map(function (i) {
+              return '<button type="button" data-g="' + esc(i.p) + '" title="' + esc(i.t || 'GIF') + '"><img src="' + GIF_CDN + esc(i.s) + '" alt="' + esc(i.t || 'GIF') + '" width="' + (+i.w || 1) + '" height="' + (+i.h || 1) + '" loading="lazy" decoding="async"></button>';
+            }).join('');
+            if (page === 1) { ggrid.innerHTML = html || '<p class="bin-tip">No GIFs for “' + esc(q) + '”. Try another word.</p>'; ggrid.scrollTop = 0; }
+            else ggrid.insertAdjacentHTML('beforeend', html);
+            gmore.hidden = !j.more;
+          }, function (err) {
+            if (tok !== gst.tok) return;
+            if (page === 1) ggrid.innerHTML = '<p class="bin-tip">' + esc(err.message) + '</p>'; else note.textContent = err.message;
+          });
+      };
+      gbtn.addEventListener('click', function () {
+        gpop.hidden = !gpop.hidden; gbtn.setAttribute('aria-expanded', String(!gpop.hidden));
+        if (!gpop.hidden) {
+          pop.hidden = true; eb.setAttribute('aria-expanded', 'false');
+          if (gst.q === null) gifLoad('', 1);
+          placeGif();
+        }
+      });
+      eb.addEventListener('click', function () { if (!pop.hidden) closeGif(); });
+      gq.addEventListener('input', function () {
+        clearTimeout(gT);
+        gT = setTimeout(function () { var v = gq.value.replace(/\s+/g, ' ').trim(); if (v.length === 1 || v === gst.q) return; gifLoad(v, 1); }, 450);
+      });
+      gq.addEventListener('keydown', function (e) { if (e.key === 'Enter') e.preventDefault(); if (e.key === 'Escape') { closeGif(); inp.focus(); } });
+      gmore.addEventListener('click', function () { gifLoad(gst.q || '', gst.page + 1); });
+      window.addEventListener('resize', placeGif);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', placeGif);
+      ggrid.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-g]'); if (!b || inp.disabled || gst.sending) return;
+        var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (err) {}
+        if (!nickIn.hidden) {
+          nick = nickIn.value.trim();
+          if (nick.length < 2) { closeGif(); note.textContent = 'Pick a nickname first (2 to 20 letters or digits).'; nickIn.focus(); return; }
+          try { localStorage.setItem('pepgry-nick', nick); } catch (err) {}
+        }
+        gst.sending = true; b.classList.add('gif-sending');
+        chatRpc('gry_lobby_say', { p_text: '[gif:' + b.getAttribute('data-g') + ']', p_nick: nick }).then(function (r) {
+          if (r && r.error) note.textContent = r.error; else { closeGif(); paintNote(); }
+          if (r && r.error && /nickname/i.test(r.error)) { closeGif(); nickIn.hidden = false; nickIn.focus(); }
+          poll();
+        }, function (err) {
+          note.textContent = err.message;
+          if (/nickname/i.test(err.message)) { closeGif(); nickIn.hidden = false; nickIn.focus(); }
+        }).then(function () { gst.sending = false; b.classList.remove('gif-sending'); });
+      });
+      // a GIF that finishes loading keeps the chat at the bottom if you were reading the newest messages
+      log.addEventListener('load', function (e) {
+        var g = e.target; if (!g || !g.classList || !g.classList.contains('lan-gif')) return;
+        if (log.scrollHeight - log.scrollTop - log.clientHeight < g.offsetHeight + 120) log.scrollTop = log.scrollHeight;
+      }, true);
       // @mentions: highlight messages for me, suggest names after "@", ring on new ones, a switch to turn them off
       var PM = null, me = { verified: false }, mrow = A.body.querySelector('.lan-ment'), mbtn = mrow.querySelector('button');
       var forMe = function (m) { var s = anySession(); return !!(PM && me.verified && !me.optout && !(s && s.user && s.user.id === m.user_id) && (m.broadcast === true || PM.mentionsMe(m.body, me.nick))); };

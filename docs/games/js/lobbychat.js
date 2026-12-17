@@ -95,7 +95,7 @@ export function lobbyChat(be, { openLogin }) {
     const row = h('div', { class: 'cmsg', 'data-id': m.id },
       h('span', { class: 'ct' }, hhmm(m.at)),
       nameOf(m), m.verified ? h('span', { class: 'cv', title: 'Verified with Discord' }, '✓') : '', ': ',
-      h('span', { class: 'cb' }, ...renderBody(m.body)));
+      h('span', { class: 'cb' }, ...(/^\[gif:[^\]]+\]$/.test(m.body) ? ['🎞️ GIF (see it in the PondOS LAN Party)'] : renderBody(m.body))));   // GIFs show only in PondOS
     row._m = m;
     haze?.bindMessage(row,m);
     if (forMe(m)) row.classList.add('cmsg-me');
