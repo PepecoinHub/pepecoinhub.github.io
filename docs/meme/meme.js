@@ -6566,6 +6566,9 @@
   // the Pepe emotes from Pepecoin.com's "Pepe Emojis for Reddit" set (scripts/build_chat_emotes.py), self-hosted as webp.
   // The old frog-crew codes above still draw (old messages, PEP Games); the picker offers the Pepes.
   var PEPE_EMO = null, pepeEmoP = null, EMO_DIR = BASE + 'meme/emotes/', EMO_V = '?v=20261109pe';
+  // GIFs from KLIPY (owner, 2026-12-17): a message that is only [gif:<path>] is drawn as that GIF, from KLIPY's server
+  // only. The server takes only GIFs that its gif-search function handed out (games/supabase/update_lobby_gifs.sql).
+  var GIF_RE = /^\[gif:([0-9a-f]{32}\/[0-9a-z]{2}\/[0-9a-z]{2}\/[A-Za-z0-9_-]{4,48}\.webp)\]$/, GIF_CDN = 'https://static.klipy.com/ii/';
   var EMO_FAM = [['pepe', 'Pepe'], ['apu', 'Apu'], ['peepo', 'Peepo'], ['pepega', 'Pepega']];
   function loadPepeEmotes() {
     if (!pepeEmoP) pepeEmoP = fetch(EMO_DIR + 'emotes.json' + EMO_V).then(function (r) { if (!r.ok) throw new Error('emotes'); return r.json(); })
@@ -6597,6 +6600,8 @@
     return chatBody0(t);
   }
   function chatBody0(t) {
+    var g = GIF_RE.exec(String(t == null ? '' : t).trim());
+    if (g) return '<img class="lan-gif" src="' + GIF_CDN + g[1] + '" alt="GIF" title="GIF via KLIPY" loading="lazy" decoding="async">';
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
       if (PEPE_EMO && PEPE_EMO.by[c]) return '<img class="emo-img" src="' + EMO_DIR + c + '.webp' + EMO_V + '" alt=":' + c + ':" title=":' + c + ':" width="28" height="28">';
       return EMO.indexOf(' ' + c + ' ') >= 0 ? '<img class="emo-img" src="' + BASE + 'games/img/emotes/' + c + '.webp" alt=":' + c + ':" width="24" height="24">' : m;
@@ -7018,10 +7023,10 @@
         '<div class="lan-drop" hidden aria-label="PEP Drop"></div>' +
         '<div class="lan-main"><div class="lan-log" role="log" aria-live="polite"><p class="bin-tip">Connecting to the pond…</p></div>' +
         '<aside class="lan-buddies" id="lan-buddies" aria-label="Who is online"><div class="lan-bl"><p class="lan-bh">Loading…</p></div></aside></div>' +
-        '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes… (laugh, pray, apu)" aria-label="Search emotes" autocomplete="off">' +
-        '<div class="emo-tabs" role="tablist"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif">GIFs</button></div></div>' +
-        '<div class="emo-grid" role="group" aria-label="Emotes"></div></div>' +
-        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Emotes" title="Emotes"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔️</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
+        '<div class="emo-pop" hidden role="group" aria-label="Pepe emotes and GIFs"><div class="emo-head"><input type="search" class="emo-q" placeholder="Search Pepes and GIFs… (gm, laugh, wagmi)" aria-label="Search Pepes and GIFs" autocomplete="off" maxlength="50">' +
+        '<div class="emo-tabs" aria-label="Jump to"><button type="button" data-t="recent" title="Recently used">⏱</button>' + EMO_FAM.map(function (f) { return '<button type="button" data-t="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '<button type="button" data-t="gif" title="Animated Pepes">Animated</button></div></div>' +
+        '<div class="emo-grid" role="group" aria-label="Emotes and GIFs"></div><div class="gif-foot" hidden><span class="gif-by">GIFs powered by KLIPY</span></div></div>' +
+        '<form class="app-row lan-form"><button type="button" class="app-btn emo-btn" aria-expanded="false" aria-label="Pepes and GIFs" title="Pepes and GIFs"><img src="' + EMO_DIR + 'peepo_happy.webp' + EMO_V + '" alt="" width="22" height="22"></button><button type="button" class="app-btn lan-duel-btn" aria-expanded="false" aria-label="Throw a challenge to the chat" title="Throw a challenge to the chat">⚔️</button><button type="button" class="app-btn lan-poll-btn" aria-expanded="false" aria-label="Start a poll" title="Start a poll" hidden>📊</button><input name="n" class="lan-nick" maxlength="20" autocomplete="nickname" placeholder="Nickname" aria-label="Nickname" hidden><input name="t" maxlength="200" autocomplete="off" placeholder="Say gm…" aria-label="Message"><button type="submit" class="app-btn">Send</button></form>' +
         '<p class="hs-note lan-note"></p><p class="hs-note lan-ment" hidden><button type="button" class="app-btn lan-ment-btn"></button> <span></span></p>' +
         '<div class="lan-status"><span class="lan-st">Connecting…</span><span class="lan-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Chat height. Drag, or use the arrow keys, to make the chat taller or shorter" title="Drag to make the chat taller"><i></i><i></i><i></i></span></div>';
       var log = A.body.querySelector('.lan-log'), form = A.body.querySelector('.lan-form'), inp = form.querySelector('input[name=t]'), note = A.body.querySelector('.lan-note');
@@ -7342,24 +7347,74 @@
       });
 
       var pop = A.body.querySelector('.emo-pop'), eb = A.body.querySelector('.emo-btn');
-      // the picker: tabs by family (static), GIFs, recently used (this browser), and a search over the names
-      var grid = pop.querySelector('.emo-grid'), q = pop.querySelector('.emo-q'), tab = '';
+      // One picker for everything (owner, 2026-12-18): all Pepes, Apus, Peepos and Pepegas plus the animated ones in one
+      // scrolling list, the buttons on top jump to a family. Typing filters the Pepes, and from 2 letters on the same
+      // words also search GIFs on KLIPY (our gif-search function), shown under the Pepes. A GIF is sent at once.
+      var grid = pop.querySelector('.emo-grid'), q = pop.querySelector('.emo-q'), gfoot = pop.querySelector('.gif-foot');
       var recent = function () { try { return JSON.parse(localStorage.getItem('pondos-emo-recent') || '[]').filter(function (c) { return PEPE_EMO && PEPE_EMO.by[c]; }); } catch (e) { return []; } };
+      var emoBtn = function (e) { return '<button type="button" data-e="' + e.c + '" title=":' + e.c + ':"><img src="' + EMO_DIR + e.c + '.webp' + EMO_V + '" alt=":' + e.c + ':" width="40" height="40" loading="lazy"></button>'; };
+      var sec = function (key, label, list) { return list.length ? '<h4 class="emo-sec" data-s="' + key + '">' + label + '</h4><div class="emo-set">' + list.map(emoBtn).join('') + '</div>' : ''; };
+      var gifs = {}, gT = 0, gTok = 0, gSending = false;   // gifs[query] = { items, more, page }
+      var gifTiles = function (items) {
+        return items.map(function (i) {
+          return '<button type="button" data-g="' + esc(i.p) + '" title="' + esc(i.t || 'GIF') + '"><img src="' + GIF_CDN + esc(i.s) + '" alt="' + esc(i.t || 'GIF') + '" width="' + (+i.w || 1) + '" height="' + (+i.h || 1) + '" loading="lazy" decoding="async"></button>';
+        }).join('');
+      };
+      var paintGifs = function (s) {
+        var set = grid.querySelector('.gif-set'), more = grid.querySelector('.gif-more'); if (!set) return;
+        var g = gifs[s];
+        if (s.length < 2) { set.innerHTML = '<p class="bin-tip">Type one more letter to search GIFs.</p>'; more.hidden = true; return; }
+        if (!g) { set.innerHTML = '<p class="bin-tip">Searching GIFs…</p>'; more.hidden = true; return; }
+        if (g.error) { set.innerHTML = '<p class="bin-tip">' + esc(g.error) + '</p>'; more.hidden = true; return; }
+        set.innerHTML = g.items.length ? gifTiles(g.items) : '<p class="bin-tip">No GIFs for “' + esc(s) + '”. Try another word.</p>';
+        more.hidden = !g.more;
+      };
+      var gifLoad = function (s, page) {
+        var tok = ++gTok;
+        fetch(SB_URL + '/functions/v1/gif-search?q=' + encodeURIComponent(s) + '&page=' + page)
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'GIFs are not available right now.'); return j; }); })
+          .then(function (j) {
+            var g = gifs[s] && page > 1 ? gifs[s] : { items: [] };
+            g.items = g.items.concat(j.items || []); g.more = !!j.more; g.page = page; g.error = '';
+            gifs[s] = g;
+          }, function (err) {
+            if (page === 1) gifs[s] = { items: [], error: err.message }; else note.textContent = err.message;
+          }).then(function () { if (tok === gTok && curQ() === s) paintGifs(s); });
+      };
+      var curQ = function () { return q.value.replace(/\s+/g, ' ').trim().toLowerCase().slice(0, 50); };
       var paintEmo = function () {
         if (!PEPE_EMO) { grid.innerHTML = '<p class="bin-tip">Loading Pepes…</p>'; return; }
-        var s = q.value.trim().toLowerCase(), list;
-        if (s) list = PEPE_EMO.list.filter(function (e) { return e.n.toLowerCase().indexOf(s) >= 0 || e.c.indexOf(s.replace(/\s+/g, '_')) >= 0; });
-        else if (tab === 'recent') list = recent().map(function (c) { return PEPE_EMO.by[c]; });
-        else if (tab === 'gif') list = PEPE_EMO.list.filter(function (e) { return e.a; });
-        else list = PEPE_EMO.list.filter(function (e) { return !e.a && e.f === tab; });
-        pop.querySelectorAll('.emo-tabs [data-t]').forEach(function (b) { b.setAttribute('aria-pressed', String(!s && b.getAttribute('data-t') === tab)); });
-        grid.innerHTML = list.length ? list.map(function (e) { return '<button type="button" data-e="' + e.c + '" title=":' + e.c + ':"><img src="' + EMO_DIR + e.c + '.webp' + EMO_V + '" alt=":' + e.c + ':" width="40" height="40" loading="lazy"></button>'; }).join('')
-          : '<p class="bin-tip">' + (s ? 'No Pepe called “' + esc(s) + '”.' : 'Nothing here yet. Pick a Pepe from the other tabs.') + '</p>';
+        var s = curQ(), html;
+        pop.classList.toggle('emo-searching', !!s);
+        if (s) {
+          var hit = PEPE_EMO.list.filter(function (e) { return e.n.toLowerCase().indexOf(s) >= 0 || e.c.indexOf(s.replace(/\s+/g, '_')) >= 0; });
+          html = sec('hit', 'Pepes', hit) +
+            '<h4 class="emo-sec">GIFs</h4><div class="emo-set gif-set"></div><button type="button" class="app-btn gif-more" hidden>More GIFs</button>';
+          grid.innerHTML = html; gfoot.hidden = false;
+          paintGifs(s);
+          clearTimeout(gT);
+          if (s.length >= 2 && !gifs[s]) gT = setTimeout(function () { if (curQ() === s) gifLoad(s, 1); }, 450);
+        } else {
+          var rc = recent().map(function (c) { return PEPE_EMO.by[c]; });
+          html = sec('recent', 'Recently used', rc) +
+            EMO_FAM.map(function (f) { return sec(f[0], f[1], PEPE_EMO.list.filter(function (e) { return !e.a && e.f === f[0]; })); }).join('') +
+            sec('gif', 'Animated Pepes', PEPE_EMO.list.filter(function (e) { return e.a; }));
+          grid.innerHTML = html; gfoot.hidden = true;
+        }
         grid.scrollTop = 0;
       };
-      pop.querySelector('.emo-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (!b) return; tab = b.getAttribute('data-t'); q.value = ''; paintEmo(); placePop(); });
+      // the buttons on top jump to that family in the list (the search box is cleared first)
+      pop.querySelector('.emo-tabs').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-t]'); if (!b) return;
+        if (q.value) { q.value = ''; paintEmo(); }
+        var h = grid.querySelector('.emo-sec[data-s="' + b.getAttribute('data-t') + '"]');
+        if (h) grid.scrollTop = h.offsetTop - grid.offsetTop - 2;
+      });
       q.addEventListener('input', paintEmo);
-      q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = grid.querySelector('[data-e]'); if (f) f.click(); } });
+      q.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); var f = grid.querySelector('[data-e]'); if (f) f.click(); }
+        if (e.key === 'Escape') { pop.hidden = true; eb.setAttribute('aria-expanded', 'false'); inp.focus(); }
+      });
       // the picker floats over the bottom of the chat, right above the message box, at a fixed height. In the window's
       // own flow it pushed the message box out of view on a phone, the window scrolled, and with the keyboard up the
       // emotes ended up drawn over the messages without their search bar (Lemon, iPhone video, 2026-11-21).
@@ -7367,10 +7422,8 @@
         if (pop.hidden) return;
         var body = A.body, br = body.getBoundingClientRect(), fr = form.getBoundingClientRect(), lr = log.getBoundingClientRect();
         var bottom = fr.top - br.top + body.scrollTop - 4, room = Math.max(0, fr.top - Math.max(lr.top, br.top) - 8);
-        // as tall as its Pepes need, never more than 240px (it used to fill half the chat; owner, 2026-12-06)
-        pop.style.height = 'auto';
-        var need = pop.offsetHeight;
-        var h = Math.round(Math.min(240, Math.max(150, need), Math.max(150, room)));
+        // one long list now, so a fixed, comfortable height: up to 300px, never more than the chat has room for
+        var h = Math.round(Math.min(300, Math.max(170, room)));
         pop.style.height = h + 'px'; pop.style.top = Math.max(body.scrollTop + 4, bottom - h) + 'px';
       };
       window.addEventListener('resize', placePop);
@@ -7378,9 +7431,10 @@
       if (window.ResizeObserver) new ResizeObserver(placePop).observe(log);
       eb.addEventListener('click', function () {
         pop.hidden = !pop.hidden; eb.setAttribute('aria-expanded', String(!pop.hidden)); placePop();
-        if (!pop.hidden) loadPepeEmotes().then(function () { if (!tab) tab = recent().length ? 'recent' : 'pepe'; paintEmo(); placePop(); });
+        if (!pop.hidden) loadPepeEmotes().then(function () { paintEmo(); placePop(); });
       });
       pop.addEventListener('click', function (e) {
+        if (e.target.closest('.gif-more')) { var s0 = curQ(); if (gifs[s0]) { e.target.closest('.gif-more').hidden = true; gifLoad(s0, (gifs[s0].page || 1) + 1); } return; }
         var b = e.target.closest('[data-e]'); if (!b || inp.disabled) return;
         try { var rc = JSON.parse(localStorage.getItem('pondos-emo-recent') || '[]').filter(function (c) { return c !== b.getAttribute('data-e'); }); rc.unshift(b.getAttribute('data-e')); localStorage.setItem('pondos-emo-recent', JSON.stringify(rc.slice(0, 24))); } catch (err) {}
         var v = inp.value, at = inp.selectionStart == null ? v.length : inp.selectionStart, code = ':' + b.getAttribute('data-e') + ':';
@@ -7390,6 +7444,31 @@
       });
       var nickIn = form.querySelector('.lan-nick');
       try { nickIn.value = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+      // a GIF from the picker is sent at once (owner, 2026-12-17)
+      pop.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-g]'); if (!b || inp.disabled || gSending) return;
+        var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (err) {}
+        var close = function () { pop.hidden = true; eb.setAttribute('aria-expanded', 'false'); };
+        if (!nickIn.hidden) {
+          nick = nickIn.value.trim();
+          if (nick.length < 2) { close(); note.textContent = 'Pick a nickname first (2 to 20 letters or digits).'; nickIn.focus(); return; }
+          try { localStorage.setItem('pepgry-nick', nick); } catch (err) {}
+        }
+        gSending = true; b.classList.add('gif-sending');
+        chatRpc('gry_lobby_say', { p_text: '[gif:' + b.getAttribute('data-g') + ']', p_nick: nick }).then(function (r) {
+          if (r && r.error) note.textContent = r.error; else { close(); paintNote(); }
+          if (r && r.error && /nickname/i.test(r.error)) { close(); nickIn.hidden = false; nickIn.focus(); }
+          poll();
+        }, function (err) {
+          note.textContent = err.message;
+          if (/nickname/i.test(err.message)) { close(); nickIn.hidden = false; nickIn.focus(); }
+        }).then(function () { gSending = false; b.classList.remove('gif-sending'); });
+      });
+      // a GIF that finishes loading keeps the chat at the bottom if you were reading the newest messages
+      log.addEventListener('load', function (e) {
+        var g = e.target; if (!g || !g.classList || !g.classList.contains('lan-gif')) return;
+        if (log.scrollHeight - log.scrollTop - log.clientHeight < g.offsetHeight + 120) log.scrollTop = log.scrollHeight;
+      }, true);
       // @mentions: highlight messages for me, suggest names after "@", ring on new ones, a switch to turn them off
       var PM = null, me = { verified: false }, mrow = A.body.querySelector('.lan-ment'), mbtn = mrow.querySelector('button');
       var forMe = function (m) { var s = anySession(); return !!(PM && me.verified && !me.optout && !(s && s.user && s.user.id === m.user_id) && (m.broadcast === true || PM.mentionsMe(m.body, me.nick))); };
