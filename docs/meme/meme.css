@@ -3505,3 +3505,23 @@ footer.foot a { color: #edf3e3; }
 .lan-drop.pepmas .drop-book-card .drop-book-cta { display: inline-flex; gap: 7px; }
 .pm-clock small { max-width: none; white-space: nowrap; }
 .lan-drop .drop-youin code { padding: 1px 6px; background: rgba(0,0,0,.35); color: #f3e6c0; border-radius: 3px; font-size: 12px; }
+
+/* "Take on the frens" as one compact row of tiles (owner, 17 Dec 2026) */
+.lan-drop .drop-duel { margin: 6px 0 8px; padding: 0; border: 0; }
+.lan-drop .drop-duel-h { margin: 0 0 4px; font: 700 11px/1.3 var(--f-chrome); text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.lan-drop .drop-duel-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.drop-duel-b { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 5px 8px; border: 1px solid #c9a227; border-radius: 4px; background: rgba(201,162,39,.1);
+  color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.drop-duel-b i { font-style: normal; font-size: 18px; line-height: 1; flex: none; }
+.drop-duel-b span { display: grid; min-width: 0; }
+.drop-duel-b b { font: 800 13px/1.2 "Figtree", var(--f-chrome); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop-duel-b small { font-size: 11px; line-height: 1.2; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drop-duel-b:hover, .drop-duel-b:focus-visible { background: rgba(201,162,39,.22); }
+.drop-duel-b:disabled { opacity: .55; cursor: default; }
+.lan-drop.pepmas .drop-duel-h { color: #b9cfae; opacity: 1; }
+.lan-drop.pepmas .drop-duel-b { border-color: rgba(217,164,65,.55); background: rgba(0,0,0,.25); }
+.lan-drop.pepmas .drop-duel-b:hover, .lan-drop.pepmas .drop-duel-b:focus-visible { background: rgba(217,164,65,.18); border-color: #d9a441; }
+.lan-drop.pepmas .drop-duel-b b { color: #f6e3a6; }
+.lan-drop.pepmas .drop-duel-b.hot { border-color: #e0545c; background: rgba(184,50,58,.35); }
+.lan-drop.pepmas .drop-duel-b.hot:hover { background: rgba(184,50,58,.55); }
+@media (max-width: 420px) { .drop-duel-b { padding: 5px 6px; gap: 5px; } .drop-duel-b i { font-size: 15px; } .drop-duel-b small { display: none; } }

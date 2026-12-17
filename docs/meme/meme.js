@@ -6773,12 +6773,14 @@
             (spLive || hl ? (spLive ? spLive + (spLive === 1 ? ' raid live · ' : ' raids live · ') : '') + hl + (hl === 1 ? ' vote' : ' votes') + ' left today' : 'All done today ✓ Thanks, fren!') +
             '</small></span><span class="app-btn">Open</span></button>';
           var told = myCurl && curlTold().indexOf(myCurl) >= 0;
-          h += '<div class="drop-duel"><p class="drop-line"><b>Take on the frens</b></p><div class="drop-duel-row">' +
-            (myCurl ? (told ? '<button type="button" class="app-btn drop-curl-open">🥌 Your Curling challenge is waiting</button>' : '<button type="button" class="app-btn go drop-tell">📣 Post my Curling challenge in the chat</button>')
-              : '<button type="button" class="app-btn go drop-curl">🥌 Leave a Curling challenge</button>') +
-            '<button type="button" class="app-btn drop-king">👑 Dethrone the Pond King</button>' +
-            '<button type="button" class="app-btn drop-golf">⛳ Play today\u2019s Pond Golf</button></div>' +
-            '<p class="drop-line wp-small">' + (myCurl && !told ? 'A fren in the chat takes it with one click, even when you are gone.' : 'Curling: slide your frog now, a fren plays when they come. Pond King: rock, paper, scissors for the throne. Golf: post your score and dare the pond to beat it.') + '</p></div>';
+          // compact duel row (owner, 17 Dec 2026): three small tiles, the long how-to moved into tooltips
+          var duel = function (cls, ico2, t, sub, tip) { return '<button type="button" class="drop-duel-b ' + cls + '" title="' + tip + '"><i aria-hidden="true">' + ico2 + '</i><span><b>' + t + '</b><small>' + sub + '</small></span></button>'; };
+          h += '<div class="drop-duel"><p class="drop-duel-h">⚔️ Take on the frens</p><div class="drop-duel-row">' +
+            (myCurl ? (told ? duel('drop-curl-open', '🥌', 'Curling', 'Your challenge waits', 'Open your Curling challenge')
+              : duel('drop-tell hot', '📣', 'Post it', 'Your Curling challenge', 'A fren in the chat takes it with one click, even when you are gone'))
+              : duel('drop-curl hot', '🥌', 'Curling', 'Leave a challenge', 'Slide your frog now, a fren plays when they come')) +
+            duel('drop-king', '👑', 'Pond King', 'Take the throne', 'Rock, paper, scissors for the throne') +
+            duel('drop-golf', '⛳', 'Pond Golf', 'Today\u2019s holes', 'Post your score and dare the pond to beat it') + '</div></div>';
         }
         else if (st.is_host) h += '<p class="drop-line">You are the host: you pay this one.</p>';
         else h += '<form class="app-row drop-form"><input class="ac-in drop-addr" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your PEP address" placeholder="Your PEP address (P…)"><button type="submit" class="app-btn">' + (st.signed_in ? 'Join' : 'Join as guest') + '</button></form>';
