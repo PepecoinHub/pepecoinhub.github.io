@@ -6755,7 +6755,10 @@
       if (pm && Number(pm.total) > 0) {
         var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
         pmH = '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
-          '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div></div>';
+          '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div>' +
+          // wallet tip and "bring a fren" right by the totals and every payout (owner, 17 Dec 2026)
+          '<div class="drop-pm-more"><p class="drop-line">👛 <b>No wallet yet?</b> <a href="https://hazewallet.com" target="_blank" rel="noopener">Haze Wallet ↗</a> is free and works with tips here. Or pick <a href="wallets.html#wl-h">another PEP wallet</a>.</p>' +
+          (PEPMAS_ON ? '<p class="drop-line drop-bring"><span>🎄 <b>Bring a fren:</b> free PEP is better with frens.</span><button type="button" class="app-btn drop-share-l">🎁 Copy the Pepmas link</button></p>' : '') + '</div></div>';
       }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
@@ -6799,7 +6802,7 @@
         h = '<p class="drop-head"><b>🪂 PEP Drop</b> (off)</p><p class="drop-line">Only you see this, host. Turn drops on below.</p>';
       }
       h += pmH;
-      h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a> · <a href="wallets.html#wl-h">No wallet? Get one</a>' + (PEPMAS_ON ? ' · <a href="#" class="drop-share-l">📤 Send Pepmas to your frens</a>' : '') + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
+            h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
       box.innerHTML = (canMini && !top ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
       paintClock();

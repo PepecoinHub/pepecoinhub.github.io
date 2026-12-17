@@ -3525,3 +3525,10 @@ footer.foot a { color: #edf3e3; }
 .lan-drop.pepmas .drop-duel-b.hot { border-color: #e0545c; background: rgba(184,50,58,.35); }
 .lan-drop.pepmas .drop-duel-b.hot:hover { background: rgba(184,50,58,.55); }
 @media (max-width: 420px) { .drop-duel-b { padding: 5px 6px; gap: 5px; } .drop-duel-b i { font-size: 15px; } .drop-duel-b small { display: none; } }
+
+/* wallet tip + bring-a-fren under the Pepmas totals (owner, 17 Dec 2026): classic PondOS look */
+.drop-pm-more { margin-top: 6px; }
+.drop-pm-more .drop-line { margin: 0 0 4px; }
+.drop-bring { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.drop-bring .drop-share-l { padding: 4px 10px; font-size: 12px; background: #fff3c4; color: #7a1c21; }
+.lan-drop.pepmas .drop-bring .drop-share-l { background: #fff3c4; color: #7a1c21; }
