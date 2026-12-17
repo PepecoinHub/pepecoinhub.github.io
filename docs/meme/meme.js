@@ -1502,8 +1502,13 @@
         b.addEventListener('click', go); gb.appendChild(b);
         return b.querySelector('.pmd-live');
       };
-      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
+      // order (owner, 17 Dec 2026): the Gazette first, LAN Party next to it, Pond King third, then the rest
+      // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
+      var lvGz = game('newspaper-still', 'The Pond Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
+      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
       var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
       var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
       var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
       setTimeout(function () {
@@ -1516,10 +1521,6 @@
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('pond-playground', 'Board games', 'Chess, Checkers, Connect Four, Sea Battle', function () { boardsFolder(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
-      // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
-      var lvGz = game('newspaper-still', 'The Pond Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
-      if (!mailRead()) lvGz.textContent = '📰 New to read';
-      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
       var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
       var tick = function () {
