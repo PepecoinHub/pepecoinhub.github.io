@@ -1,3 +1,8 @@
+      const step=async(name,run)=>{try{return await run();}catch(error){
+        throw Error('Beta check failed at "'+name+'"'+(error?.status?' (HTTP '+error.status+(error.host?' from '+error.host:'')+')':'')+': '+(error instanceof Error?error.message:String(error)));}};
+      const genesis=await step('indexer genesis block',()=>readGenesis());
+      const txid=body.txid??await step('indexer recent block',()=>findRecentTx?.());
+      if(!isHash(txid))throw Error('Beta check failed at "indexer recent block": no ordinary transaction found.');
       const tx=await step('indexer transaction',()=>readTx(txid));
       return json(200,{genesis_ok:genesis===PEP_GENESIS,...await step('indexer funding output',()=>preflightTransaction(tx,readTx))});
     }
