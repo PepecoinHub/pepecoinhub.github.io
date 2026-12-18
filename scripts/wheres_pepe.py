@@ -3,7 +3,8 @@
 For each new puzzle it
   1. picks a well-known, "point-like" place from Wikidata (a bridge, tower, castle, square, waterfall…; no walls,
      rivers, mountain ranges or deserts, which are too big to score fairly), at a random level of fame;
-  2. takes the place's photo from Wikimedia Commons, only under a free licence (public domain, CC0, CC BY, CC BY-SA);
+  2. takes a photo of the place from Wikimedia Commons (preferably another one from the place's Commons category,
+     not the main Wikipedia photo, which a reverse image search finds at once), only under a free licence (public domain, CC0, CC BY, CC BY-SA);
   3. crops it a little, adds one of the Pepe traveller poses (scripts/wp/poses), drops all metadata (EXIF/GPS)
      and saves it as WebP;
   4. sends it, with the answer, to Supabase through gry_wp_robot_add. That function accepts only the robot token
@@ -153,9 +154,42 @@ def details(c):
         return None
     labels = entities(conts[:2], "labels")
     cont = " / ".join(labels[k].get("labels", {}).get("en", {}).get("value", "") for k in conts[:2] if k in labels).strip(" /")
+    c["commons_cat"] = (claim_ids(e, "P373") or [None])[0]
     c.update({"title": title, "country": ce.get("labels", {}).get("en", {}).get("value", ""), "country_code": iso, "continent": cont,
               "wiki_url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(wiki.replace(" ", "_")) if wiki else None})
     return c if c["country"] and cont else None
+
+
+# file names that are rarely a fair outdoor view of the place
+NOT_A_VIEW = re.compile(r"(map|plan|logo|coat.of.arms|flag|diagram|drawing|interior|inside|detail|plaque|sign|stamp|postcard|"
+                        r"ticket|organ|altar|ceiling|window|painting|fresco|tomb|grave|night)", re.I)
+
+
+def other_photos(category, skip, rng, limit=6):
+    """A few other photos from the place's Commons category, in random order (not the Wikipedia/Wikidata main photo,
+    which a reverse image search finds at once). The host still checks each puzzle before it goes live."""
+    if not category:
+        return []
+    q = urllib.parse.urlencode({"action": "query", "format": "json", "list": "categorymembers", "cmtype": "file",
+                                "cmtitle": "Category:" + category, "cmlimit": 200})
+    try:
+        members = json.loads(http("https://commons.wikimedia.org/w/api.php?" + q)).get("query", {}).get("categorymembers", [])
+    except Exception:
+        return []
+    names = [m["title"].split(":", 1)[1] for m in members if m.get("title", "").lower().endswith((".jpg", ".jpeg"))]
+    names = [n for n in names if n != skip and not NOT_A_VIEW.search(n)]
+    rng.shuffle(names)
+    return names[:limit]
+
+
+def pick_photo(c, rng):
+    """Another photo of the place when there is a good one, else its main photo."""
+    for name in other_photos(c.get("commons_cat"), c["image"], rng):
+        info = commons_info(name)
+        if info:
+            return info, "other"
+    info = commons_info(c["image"])
+    return (info, "main") if info else (None, None)
 
 
 def strip_html(s):
@@ -262,7 +296,7 @@ def main():
             if not details(c):
                 skips["no details, licence or size"] += 1
                 continue
-            info = commons_info(c["image"])
+            info, which = pick_photo(c, rng)
             if not info:
                 skips["no details, licence or size"] += 1
                 continue
@@ -273,6 +307,7 @@ def main():
             continue
         c.update({k: info[k] for k in ("license", "credit", "source_url")})
         c.pop("image")
+        c.pop("commons_cat", None)
         if dry:
             pathlib.Path(dry).mkdir(parents=True, exist_ok=True)
             (pathlib.Path(dry) / f"{c['qid']}.webp").write_bytes(webp)
@@ -288,7 +323,7 @@ def main():
         if res and res.get("duplicate"):
             continue
         added += 1
-        print(f"added puzzle {added} ({pose}, {len(webp) // 1024} KB)", flush=True)   # no place, no Q-id: Actions logs are public
+        print(f"added puzzle {added} ({pose}, {which} photo, {len(webp) // 1024} KB)", flush=True)   # no place, no Q-id: Actions logs are public
         time.sleep(1)
     print(f"done: {added} new after {tries} tries, skipped: {skips}", flush=True)
     return 0
