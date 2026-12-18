@@ -1975,7 +1975,7 @@
         A.body.querySelector('.lead-tip').textContent = LEAD_TIP[g];
         var box = A.body.querySelector('.lead-lists');
         box.className = 'lead-lists' + (g === 'wp' ? ' two' : '');
-        box.innerHTML = g === 'wp' ? '<div>' + list('Today') + '</div><div>' + list('This week') + '</div><div>' + list('Last 7 days') + '</div><div>' + list('All time') + '</div>' : list('');
+        box.innerHTML = g === 'wp' ? '<div>' + list('Today') + '</div><div>' + list('This week') + '</div><div>' + list('Last 7 days') + '</div>' : list('');
         var ols = box.querySelectorAll('ol');
         if (g === 'fud' || g === 'snake' || g === 'goldhook') rpc('gry_arcade_top', { p_game: g }).then(function (rows) {
           ols[0].innerHTML = rows && rows.length ? rows.map(function (r, i) { return row(r, i, fmt.int(r.score) + (g === 'snake' ? ' blocks' : g === 'goldhook' ? ' pts' : '')); }).join('') : empty;
@@ -1984,7 +1984,7 @@
           var rows = (r && r.top) || [];
           ols[0].innerHTML = rows.length ? rows.map(function (x, i) { return row(x, i, (x.score / 10).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' m'); }).join('') : empty;
         }, fail(ols[0]));
-        else if (g === 'wp') ['day', 'week', 'last7', 'all'].forEach(function (sc, k) {
+        else if (g === 'wp') ['day', 'week', 'last7'].forEach(function (sc, k) {
           rpc('gry_wp_top', { p_scope: sc }).then(function (rows) {
             ols[k].innerHTML = rows && rows.length ? rows.map(function (x, i) { return row(x, i, Number(x.points).toLocaleString('en-US') + ' pts' + hostHidden(x)); }).join('') : empty;
           }, fail(ols[k]));
@@ -4955,7 +4955,7 @@
       };
       var board = function (box) {
         if (!box) return;
-        box.innerHTML = '<div class="tabs98 wp-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-s="day">Today</button><button type="button" role="tab" aria-selected="false" data-s="week">This week</button><button type="button" role="tab" aria-selected="false" data-s="last7">7 days</button><button type="button" role="tab" aria-selected="false" data-s="all">All time</button></div><ol class="wp-top10"><li class="wp-small">Loading…</li></ol>' + whoLegend();
+        box.innerHTML = '<div class="tabs98 wp-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-s="day">Today</button><button type="button" role="tab" aria-selected="false" data-s="week">This week</button><button type="button" role="tab" aria-selected="false" data-s="last7">7 days</button></div><ol class="wp-top10"><li class="wp-small">Loading…</li></ol>' + whoLegend();
         wireLegend(box);
         var ol = box.querySelector('ol');
         var show = function (s) {
