@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TRAILS } from '../docs/meme/pepegochi-rumors.mjs';
-import { cluesUnlocked, nextClueDay, wellKept, createNotebook, clueOrder, readNotes, notesKey, TRUST_NOTE, NEW_PUZZLES, NEW_CLUES, IDLE_HUNT_DAYS } from '../docs/meme/pepegochi-notes.mjs';
+import { EXPLORE, cluesUnlocked, nextClueDay, wellKept, createNotebook, clueOrder, readNotes, notesKey, TRUST_NOTE, NEW_PUZZLES, NEW_CLUES, IDLE_HUNT_DAYS } from '../docs/meme/pepegochi-notes.mjs';
 import { describeTaskbarFrog } from '../docs/meme/pepegochi-taskbar.mjs';
 import { roomScene, renderRoom } from '../docs/games/js/pepegochi-room.mjs';
 
@@ -66,39 +66,42 @@ test('after day 50 the 12 PondOS secrets are never hinted, and nothing is said w
   });
 });
 
-test('before day 50 a player who is not hunting gets gentle nudges about the 12, kept on the table', () => {
+test('before day 50 a player who is not hunting gets a nudge about the 12 every 2 days, kept on the table', () => {
   const s = storage(); let time = 100 * DAY;
-  const nb = createNotebook({ storage: s, now: () => time, random: () => 0 });
+  const nb = createNotebook({ storage: s, now: () => time, random: () => 0.99 });
   nb.observe('user-a', pet({ good_days: 20 }));
   const v = view({ good_days: 20 });
-  assert.equal(nb.deliver(v, prog(), 'life-1'), null, 'nothing without the day\'s roll');
-  assert.equal(nb.due(v), true);
+  assert.equal(nb.deliver(v, prog(), 'life-1'), null, 'nothing before the day is due');
+  assert.equal(nb.due(v), true, 'no dice any more (owner, 2026-12-19)');
+  assert.equal(nb.due(v), true, 'still due until the frog has said it');
   const t = nb.deliver(v, prog(), 'life-1');
   assert.equal(t.kind, 'nudge'); assert.ok(ALL.includes(t.secret)); assert.match(t.text, /dozen little secrets/);
   assert.equal(nb.deliver(v, prog(), 'life-1'), null, 'once');
-  time += 2 * DAY; assert.equal(nb.due(v), false);
-  // three days later, someone whose last find is old is still "not hunting": a different secret
+  assert.equal(nb.due(v), false, 'said today');
+  time += DAY; assert.equal(nb.due(v), false, 'next day: too soon');
+  // two days later, someone whose last find is old is still "not hunting": a different secret
   time += DAY; assert.equal(nb.due(v), true);
   const u = nb.deliver(v, prog(['wrong_frog'], time - IDLE_HUNT_DAYS * DAY), 'life-1');
   assert.equal(u.kind, 'nudge'); assert.notEqual(u.secret, t.secret); assert.notEqual(u.secret, 'wrong_frog');
   assert.deepEqual(readNotes(s, notesKey('user-a', 'life-1')).notes.map(n => n.kind), ['nudge', 'nudge']);
-  // an unlucky roll uses up the day, so refreshing does not roll again
-  time += 3 * DAY; let roll = 0.9; const nb2 = createNotebook({ storage: s, now: () => time, random: () => roll }); nb2.observe('user-a', pet({ good_days: 20 }));
-  assert.equal(nb2.due(v), false); roll = 0; assert.equal(nb2.due(v), false);
+  // low needs do not keep the frog quiet before day 50
+  time += 2 * DAY; const hungry = view({ good_days: 20 }); hungry.needsOk = false; assert.equal(nb.due(hungry), true);
 });
 
-test('before day 50 a player who is hunting gets no hint: only a rare "not yet", once the new puzzles exist', () => {
+test('before day 50 a player who is hunting hears "keep exploring", or the "not yet" once the new puzzles exist', () => {
   let time = 100 * DAY;
   const nb = createNotebook({ storage: storage(), now: () => time, random: () => 0 });
   nb.observe('user-a', pet({ good_days: 20 }));
   const v = view({ good_days: 20 }), hunting = prog(['wrong_frog'], time - DAY);
-  assert.equal(nb.due(v), true); assert.equal(nb.deliver(v, hunting, 'life-1'), null, 'no new puzzles yet: no promise');
+  assert.equal(nb.due(v), true);
+  const e = nb.deliver(v, hunting, 'life-1');
+  assert.equal(e.kind, 'explore'); assert.ok(EXPLORE.includes(e.text));
   withNewClues(() => {
-    time += 3 * DAY; assert.equal(nb.due(v), true);
+    time += 2 * DAY; assert.equal(nb.due(v), true);
     const t = nb.deliver(v, prog(['wrong_frog'], time - DAY), 'life-1');
     assert.equal(t.kind, 'tease'); assert.match(t.text, /trust|sure|Give it time|tell you/);
-    time += 3 * DAY; assert.equal(nb.due(v), true);
-    assert.equal(nb.deliver(v, prog(['wrong_frog', ...NEW_PUZZLES], time - DAY), 'life-1'), null, 'puzzles solved: a tease would be silly');
+    time += 2 * DAY; assert.equal(nb.due(v), true);
+    assert.equal(nb.deliver(v, prog(['wrong_frog', ...NEW_PUZZLES], time - DAY), 'life-1').kind, 'explore', 'puzzles solved: no tease, just explore');
   });
   assert.deepEqual(nb.notes, []);
 });

@@ -118,26 +118,51 @@ export async function openPondMap(backend, { doc = document, say = () => {} } = 
     st.found = [...new Set([...(st.found || []), r.piece])].sort(); st.count = r.count; st.done = r.done;
     paint();
     tip.textContent = r.new ? 'A piece slides out of the slot: piece ' + r.piece + ' of 6!' : 'You already have piece ' + r.piece + '.';
-    if (r.done && r.new) finale(backend, doc, end, end.querySelector('.pm-read'));
+    if (r.done && r.new) finale(backend, doc, end, end.querySelector('.pm-read'), { ping: true });
   });
   if (st.count > 0) lead.textContent = INTRO;
   paint(); setTimeout(() => input.focus(), 30);
   return true;
 }
 
-async function finale(backend, doc, end, btn) {
+// owner, 2026-12-19: the moment the map is whole, a direct message "arrives", like an unread one on Discord: the
+// sender's round picture with a red 1. The finder has to click it to read. The text itself comes only from the server.
+function ping(doc, end, f) {
+  return new Promise(done => {
+    end.textContent = '';
+    const who = f.signature || 'someone';
+    const b = el(doc, 'button', 'pm-ping'); b.type = 'button';
+    b.setAttribute('aria-label', '1 new message from ' + who + '. Open it.');
+    const pic = el(doc, 'span', 'pm-ping-pic');
+    const av = el(doc, 'img', 'pm-ping-av'); av.src = IMG + 'sender.webp'; av.alt = ''; av.width = 64; av.height = 64;
+    pic.append(av, el(doc, 'span', 'pm-ping-dot', '1'));
+    const txt = el(doc, 'span', 'pm-ping-txt'); txt.append(el(doc, 'b', '', who), el(doc, 'small', '', 'sent you a message'));
+    b.append(pic, txt);
+    end.append(el(doc, 'p', 'pm-kick', 'The map is whole. Then something blinks in the corner…'), b);
+    b.addEventListener('click', () => done(), { once: true });
+    setTimeout(() => b.focus(), 60);
+  });
+}
+
+async function finale(backend, doc, end, btn, opts = {}) {
   if (btn) btn.disabled = true;
   let f = null;
   try { f = await backend.rpc('gry_map_finale'); } catch {}
   if (!f?.ok) { if (btn) btn.disabled = false; return; }
+  if (opts.ping) await ping(doc, end, f);
   end.textContent = '';
   const box = el(doc, 'article', 'pm-letter');
-  box.append(el(doc, 'p', 'pm-kick', 'POND_MAP.DAT · restored'));
-  const map = el(doc, 'img', 'pm-map'); map.src = IMG + 'map-full.webp'; map.alt = 'The old pond map, whole again'; box.append(map);
+  // the message, as a direct message from its sender
+  const dm = el(doc, 'header', 'pm-dm');
+  const av = el(doc, 'img', 'pm-dm-av'); av.src = IMG + 'sender.webp'; av.alt = ''; av.width = 40; av.height = 40;
+  const who = el(doc, 'span', 'pm-dm-who'); who.append(el(doc, 'b', '', f.signature || '???'), el(doc, 'small', '', 'Direct message'));
+  dm.append(av, who); box.append(dm);
   if (f.title) box.append(el(doc, 'h3', '', f.title));
   const pic = el(doc, 'div', 'pm-pic'); box.append(pic);
   if (f.text) for (const para of String(f.text).split(/\n{2,}/)) box.append(el(doc, 'p', 'pm-text', para));
   if (f.signature) box.append(el(doc, 'p', 'pm-sign', '— ' + f.signature));
+  box.append(el(doc, 'p', 'pm-kick', 'POND_MAP.DAT · restored'));
+  const map = el(doc, 'img', 'pm-map'); map.src = IMG + 'map-full.webp'; map.alt = 'The old pond map, whole again'; box.append(map);
   const prize = el(doc, 'div', 'pm-prize');
   const stamp = el(doc, 'img'); stamp.src = IMG + 'archivist.webp'; stamp.alt = 'The gold Pond Archivist stamp';
   prize.append(stamp, el(doc, 'p', 'pm-rank', 'You are fren #' + f.rank + ' to read this. The gold Pond Archivist stamp is yours.'));

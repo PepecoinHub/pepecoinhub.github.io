@@ -77,16 +77,16 @@ test('PepeGochi A12 server: trips, lemon, signal, diary, stamps',
       assert.match((await as(1, T + 5 * HOUR)('gry_pepegochi_trip_start($1, $2)', ['short', null])).error, /fed, clean and rested/);
     });
 
-    await t.test('grand expedition only when the owner opens it, once a week', async () => {
+    await t.test('the expedition only when the owner opens it, once every 3 days', async () => {
       await setRules(db, base, {});
       const rules = { ...(await rows('select games.pepegochi_rules() as r'))[0].r, trips_grand_enabled: true };
       await db.exec(`create or replace function games.pepegochi_rules() returns jsonb language sql stable set search_path = '' as $$ select '${JSON.stringify(rules)}'::jsonb $$;`);
       const t2 = T + 6 * HOUR; await fill(1, t2);
       assert.equal((await ok(1, t2, 'gry_pepegochi_life()')).grand_open, true);
       await ok(1, t2, 'gry_pepegochi_trip_start($1, $2)', ['grand', 'map']);
-      await ok(1, t2 + 48 * HOUR, 'gry_pepegochi_trip_claim()');
-      await fill(1, t2 + 49 * HOUR);
-      assert.match((await as(1, t2 + 49 * HOUR)('gry_pepegochi_trip_start($1, $2)', ['grand', null])).error, /One grand expedition a week/);
+      await ok(1, t2 + 24 * HOUR, 'gry_pepegochi_trip_claim()');
+      await fill(1, t2 + 25 * HOUR);
+      assert.match((await as(1, t2 + 25 * HOUR)('gry_pepegochi_trip_start($1, $2)', ['grand', null])).error, /One expedition every 3 days/);
       await setRules(db, base, {});
     });
 

@@ -2782,7 +2782,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261212under').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261219wave').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3053,10 +3053,10 @@
   // The last snapshot stays in memory for the same Discord user, so the Avatar Maker can show the saved
   // look and refresh the Passport after a save without asking the server again.
   var passportCache = null; // { userId, state, catalog, opts }
-  var PP_CATALOG = 'passport-catalog.json?v=20261206haze';
+  var PP_CATALOG = 'passport-catalog.json?v=20261219wave';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261213post'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261219wave'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -3236,7 +3236,8 @@
     'quiz_first', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99',
     'long_live_the_king', 'frogageddon_beta',
     'lord_of_the_lilies', 'master_tactician', 'gold_digger', 'gold_rush', 'pond_sweeper', 'general_fren', 'super_parent',
-    'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop', 'haze_linked', 'haze_first_tip'];
+    'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop', 'haze_linked', 'haze_first_tip',
+    'curling_first_stone', 'curling_skip', 'golf_fore', 'golf_under_par', 'golf_hole_in_one', 'golf_regular', 'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor', 'souvenir_collector', 'souvenir_full_shelf'];
   // the 20 places on the Passport's front page, in order: gold row, silver row, then the first steps
   // owner, 2026-11-12: Pond Pioneer opens the gold row; the rest moved one place on (Secret Starter is in the Stamps tab)
   var PP_FRONT = ['pond_pioneer', 'moonwalker', 'season_champion', 'frog_of_the_week', 'certified_fren',
@@ -3768,7 +3769,7 @@
   var avOpts = null;
   function avatarOptions() {
     if (!avOpts) {
-      avOpts = fetch('avatar-options.json?v=20261118crown').then(function (r) { if (!r.ok) throw new Error('avatar options'); return r.json(); });
+      avOpts = fetch('avatar-options.json?v=20261219wave').then(function (r) { if (!r.ok) throw new Error('avatar options'); return r.json(); });
       avOpts.catch(function () { avOpts = null; });
     }
     return avOpts;
@@ -3844,7 +3845,11 @@
   var FA_EVENT = { pep_birthday: 'visit PondOS on 30 January, Pepecoin\'s birthday', thanksgiving_fren: 'visit PondOS on Thanksgiving weekend',
     valentine_fren: 'visit PondOS on 14 February, Valentine\'s Day' };
   // how a locked special avatar opens, in a few words (secrets keep their hiding place to themselves)
+  // two backgrounds open with a legendary souvenir from a PepeGochi trip (owner, 2026-12-19)
+  var FA_SOUV = { souv_dragon_scale: 'Opens when your PepeGochi brings the dragon scale home from Kraków.',
+    souv_moon_dust: 'Opens when your PepeGochi brings moon dust home from the Moon.' };
   function avHow(u) {
+    if (FA_SOUV[u]) return FA_SOUV[u];
     if (FA_EVENT[u]) return 'Opens when you ' + FA_EVENT[u] + '.';
     if (FA_SECRET[u]) return 'Hidden behind a secret somewhere in PondOS.';
     if (u === 'frogmas') return 'Earn the Pepmas 2026 stamp: log on with Discord during Pepmas (2–31 December).';
@@ -3862,18 +3867,22 @@
       // opened from the Passport: its snapshot already has the saved look; otherwise read it once
       var loading = FREN_TEST
         ? frenTestAuthorize().then(function () { return Promise.all([avatarOptions(), passportLoad(session)]); })
-        : Promise.all([avatarOptions(), signed && !passportMine() ? passportLoad(session).catch(function () { return null; }) : null]);
+        : Promise.all([avatarOptions(), signed && !passportMine() ? passportLoad(session).catch(function () { return null; }) : null,
+            // the PepeGochi souvenirs open two backgrounds (the save RPC checks them again)
+            signed ? rpc('gry_pepegochi_life', {}).catch(function () { return null; }) : null]);
       loading.then(function (r) {
         if (signed && r[1] && !r[1].signed_in) signed = false;
-        build(r[0], signed);
+        build(r[0], signed, r[2] && Array.isArray(r[2].souvenirs) ? r[2].souvenirs : []);
       }, function (err) {
         var box = A.body.querySelector('.fa-load');
         if (box) box.replaceChildren(piece('p', 'passport-note', FREN_TEST ? (err.message || 'Owner verification failed.') : 'Could not load the Fren parts. Please try again later.'));
       });
-      function build(o, signed) {
+      function build(o, signed, souvenirs) {
         var d = signed ? passportMine() : null;
+        var souv = (souvenirs || []).map(function (x) { return x && x.id; });
         // a stamp the server says this player has earned (reward parts open with it)
         var owns = function (id) {
+          if (FA_SOUV[id]) return !!(FREN_TEST && d && d.state.test_all_unlocked) || souv.indexOf(id) >= 0;
           var l = d && Array.isArray(d.state.achievements) ? d.state.achievements : [], s = d && Array.isArray(d.state.secrets) ? d.state.secrets : [];
           return !!(FREN_TEST && d && d.state.test_all_unlocked) ||
             l.some(function (b) { return b.id === id && !!b.earned_at; }) || s.some(function (x) { return x.id === id && !!x.discovered_at; });
@@ -3934,7 +3943,7 @@
           // a reward part already on the saved look is not locked (the server agrees)
           (o.options[k] || []).forEach(function (p) {
             var locked = !!p.unlock && !owns(p.unlock) && !(saved && saved[k] === p.id), stamp = locked && FA_UNLOCK[p.unlock] || 'a future stamp';
-            var lab = el('label', { class: 'fa-opt' + (locked ? ' is-locked' : ''), title: locked ? (FA_SECRET[p.unlock] || FA_EVENT[p.unlock] ? p.label + ' - locked: ' + avHow(p.unlock) : p.label + ' - locked: earn the ' + stamp + ' stamp') : p.label });
+            var lab = el('label', { class: 'fa-opt' + (locked ? ' is-locked' : ''), title: locked ? (FA_SECRET[p.unlock] || FA_EVENT[p.unlock] || FA_SOUV[p.unlock] ? p.label + ' - locked: ' + avHow(p.unlock) : p.label + ' - locked: earn the ' + stamp + ' stamp') : p.label });
             var inp = el('input', { type: 'radio', name: 'fa-' + k, value: p.id });
             // reserved parts are shown with a lock and cannot be picked; the save RPC rejects them too
             if (locked) inp.disabled = true;
@@ -7599,7 +7608,13 @@
         var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
         var meta = (p.goal ? '🎁 ' + fmt.int(Math.min(votes, p.goal)) + '/' + fmt.int(p.goal) : fmt.int(votes) + (votes === 1 ? ' vote' : ' votes')) + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
         pinBar.hidden = false; syncTops();
-        pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">📌</span><b>' + esc(p.question) + '</b><small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
+        // a poll with a goal (owner, 2026-12-19: the 100-vote Pepmas Eve poll got lost under newer polls) is the
+        // pond's big moment: a festive bar, the progress always visible, and a "Vote" call while you have not voted
+        var goal = !!p.goal && p.open, gpc = p.goal ? Math.min(100, Math.round(votes * 100 / p.goal)) : 0;
+        pinBar.classList.toggle('is-goal', goal);
+        pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">' + (goal ? '🎁' : '📌') + '</span><b>' + esc(p.question) + '</b>' +
+          (goal && p.can_vote && !open ? '<em class="lan-pin-cta">Vote</em>' : '') + '<small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
+          (goal && !open ? '<span class="lan-pin-gbar" aria-hidden="true"><i style="width:' + gpc + '%"></i></span>' : '') +
           (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
       };
       pinBar.addEventListener('click', function (e) {

@@ -39,6 +39,9 @@ V3 = [
     'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop',
     # Haze (ChatGPT, owner, 2026-12-06): the two Haze stamps go live
     'haze_linked', 'haze_first_tip',
+    # December wave (ChatGPT sheet, owner, 2026-12-19): Curling, Golf, Pepmas Drops, Help the Pond, Scrypt, quiz streaks, souvenirs
+    'curling_first_stone', 'curling_skip', 'golf_fore', 'golf_under_par', 'golf_hole_in_one',
+    'golf_regular', 'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor', 'souvenir_collector', 'souvenir_full_shelf',
 ]
 SMALL = set()   # every stamp has its full-size file now
 TILE = (138, 150)

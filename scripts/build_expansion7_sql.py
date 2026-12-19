@@ -77,7 +77,10 @@ def build_on():
 
 
 if __name__ == '__main__':
-    outs = [(OUT, build()), (OUT_ON, build_on())]
+    # Three Lilies was retired on 2026-12-19 (update_passport_december_wave.sql): its two stamps left the allowlist,
+    # so EXPANSION7_LILIES_ON.sql stays as it was shipped (history) and is no longer rebuilt
+    lilies = "'lord_of_the_lilies'" in award()
+    outs = [(OUT, build())] + ([(OUT_ON, build_on())] if lilies else [])
     if '--check' in sys.argv:
         for path, text in outs:
             with open(path, encoding='utf-8') as f:

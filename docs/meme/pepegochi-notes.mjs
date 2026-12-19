@@ -10,7 +10,7 @@
 //  - Every important message (clues, nudges, the "I trust you now" note) lies on the table in the room.
 // Cosmetic only: no reward, no RPC of its own. Notes live in this browser (per account and per frog life).
 import { TRAILS } from './pepegochi-rumors.mjs?v=20261120notes3';
-import { MAP_HINTS } from '../games/js/pond-map.mjs?v=20261121map';
+import { MAP_HINTS } from '../games/js/pond-map.mjs?v=20261219wave';
 
 // The new puzzles (passport-catalog.json pond_map_1..6, "planned"). Their clue texts go here when the puzzles
 // ship; an empty text means "not written yet" and the frog stays quiet about it.
@@ -22,7 +22,9 @@ const newClue = id => globalThis.__pondMapOn === true && typeof NEW_CLUES[id] ==
 // "clearly not hunting": no PondOS secret found yet, or none for this long
 export const IDLE_HUNT_DAYS = 14;
 
-export const CLUE_FROM = 50, CLUE_EVERY = 10, TEASE_GAP_DAYS = 3, WELL_KEPT = 75;
+// owner, 2026-12-19: before day 50 the frog talks about the secrets every 2-3 days (no dice roll any more), also
+// to players who are hunting already, and whatever its needs are; the clues from day 50 still need a well-kept frog
+export const CLUE_FROM = 50, CLUE_EVERY = 10, TEASE_GAP_DAYS = 2, WELL_KEPT = 75;
 const NUDGE_INTRO = 'Psst, fren. PondOS hides a dozen little secrets, and you have not been looking. Here is one to start with:\n\n';
 const DAY = 86400000;
 
@@ -31,12 +33,22 @@ export const cluesUnlocked = goodDays => goodDays >= CLUE_FROM ? Math.floor((goo
 // the good care day the next clue arrives on
 export const nextClueDay = given => CLUE_FROM + given * CLUE_EVERY;
 
+// a frog that can talk about secrets before day 50: a living froglet or adult without a warning
+export const canHint = view => view?.hasPet === true && !view.warning && (view.stage === 'froglet' || view.stage === 'adult');
 // "healthy and well looked after": a living froglet or adult, no warning, every need at 75 or more
 export const wellKept = view => view?.hasPet === true && !view.warning && view.healthy === true &&
   (view.stage === 'froglet' || view.stage === 'adult') && view.needsOk === true;
 
 export const notesKey = (owner, lifeId) => owner && lifeId ? 'pepegochi:notes:v1:' + owner + ':' + lifeId : null;
 
+// for players who are already hunting, when the Pond Map is not open yet: a nudge to keep exploring
+export const EXPLORE = [
+  'Psst, fren. Have you looked behind everything yet? PondOS still hides things.',
+  'I heard a rumour: some secrets in PondOS only show up at the right moment. Keep your eyes open.',
+  'Click around, fren. The pond rewards the curious. Even the boring folders. Especially the boring folders.',
+  'Some frens type strange words in strange places. Sometimes the pond answers.',
+  'Not everything in PondOS is what it looks like. I am a frog, I would know.',
+];
 const TEASES = [
   'Psst… I know something about this pond that most frens never notice. Not yet, though. I still have to trust you a little more.',
   'Some day I will tell you a secret, fren. A frog has to be sure first. Keep looking after me.',
@@ -108,25 +120,27 @@ export function createNotebook({ storage, now = () => Date.now(), random = Math.
     get notes() { return load().notes; },
     // Is it worth reading the Passport to maybe say something? Cheap and local; deliver() makes the final call.
     due(view) {
-      if (!key || !wellKept(view)) return false;
+      if (!key || !canHint(view)) return false;
       const d = load();
       if (view.goodDays >= CLUE_FROM) {
+        if (!wellKept(view)) return false;
         const clues = d.notes.filter(n => n.kind === 'clue').length;
         return clues < cluesUnlocked(view.goodDays) && NEW_PUZZLES.some(newClue);
       }
-      // before day 50: one roll a day, at least TEASE_GAP_DAYS days apart, rolled here so the Passport is
-      // read only on the rare greeting that may really say something
+      // before day 50: one talk every TEASE_GAP_DAYS days or more; it waits for the player's next greeting that day
       const today = Math.floor(now() / DAY);
-      if (d.teaseDay === today || (d.teaseAt != null && now() - d.teaseAt < TEASE_GAP_DAYS * DAY)) return false;
-      d.teaseDay = today; d.teaseWon = random() < 0.5;
-      return save(d) && d.teaseWon;
+      if (d.teaseDay === today) return d.teaseWon;
+      if (d.teaseAt != null && now() - d.teaseAt < TEASE_GAP_DAYS * DAY) return false;
+      d.teaseDay = today; d.teaseWon = true;
+      return save(d);
     },
     // progress: this account's Passport (rumorProgress): allFoundIds, foundIds (the 12), lastFoundAt.
     // Returns { kind: 'clue' | 'nudge' | 'tease', text } or null.
     deliver(view, progress, lifeId) {
-      if (!key || !wellKept(view) || !Array.isArray(progress?.allFoundIds)) return null;
+      if (!key || !canHint(view) || !Array.isArray(progress?.allFoundIds)) return null;
       const found = new Set(progress.allFoundIds), d = load();
       if (view.goodDays >= CLUE_FROM) {
+        if (!wellKept(view)) return null;
         const clued = new Set(d.notes.filter(n => n.kind === 'clue').map(n => n.secret));
         if (clued.size >= cluesUnlocked(view.goodDays)) return null;
         const id = NEW_PUZZLES.find(s => newClue(s) && !found.has(s) && !clued.has(s));
@@ -155,6 +169,8 @@ export function createNotebook({ storage, now = () => Date.now(), random = Math.
         } else talk = { kind: 'nudge', text: 'There are still a few secrets hidden in PondOS, fren. The notes on my table might help.' };
       } else if (!idle && NEW_PUZZLES.some(newClue) && !NEW_PUZZLES.every(id => found.has(id))) {
         talk = { kind: 'tease', text: TEASES[today % TEASES.length] };
+      } else {
+        talk = { kind: 'explore', text: EXPLORE[today % EXPLORE.length] };
       }
       if (!talk) return null;
       d.teaseWon = false; d.teaseAt = now();

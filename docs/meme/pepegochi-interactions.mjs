@@ -52,6 +52,8 @@ const lines = {
   familiar: ["I know that gentle pat. That's my human. Unfortunately for you, I am keeping you.", "Right behind the eyes. You know me well, fren. Do not get smug.", "That's my human. Highly trained in frog maintenance.", "You know me well, fren. This is officially our patch of pond."],
   space: ["Tiny frog break. Let's just sit together for a moment."],
   news: ["PondOS has games, stamps and a whole pond of frens. Go explore!", "Check the Pond Quiz, your Fren Passport or the arcade."],
+  // the frog has a word about the secrets today (pepegochi-notes.mjs due): click it to hear
+  psst: ["Psst, fren. Click me. I have something to tell you.", "Psst! Over here, fren. Click me, it is about a secret."],
 };
 const greetings = {
   morning: ["Morning, fren. The modem is awake before I am.", "Good morning. One fly coffee, please."],

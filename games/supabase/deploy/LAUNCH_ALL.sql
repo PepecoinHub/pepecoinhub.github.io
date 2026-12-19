@@ -914,7 +914,7 @@ begin
   end if;
   -- Exact per-slot allowlists, in manifest order: every part of the manifest,
   -- the free ones first, then the reward parts (the ones with an 'unlock' key).
-  if p_bg is null or p_bg not in ('bg_sky', 'bg_night', 'bg_city', 'bg_snow', 'bg_forest', 'bg_sunset')
+  if p_bg is null or p_bg not in ('bg_sky', 'bg_night', 'bg_city', 'bg_snow', 'bg_forest', 'bg_sunset', 'bg_dragons_den', 'bg_moon_dust')
      or p_clothing is null or p_clothing not in ('clothing_none', 'clothing_blue', 'clothing_purple_hoodie', 'clothing_black_hoodie', 'clothing_shirt_tie', 'clothing_camo', 'clothing_suit')
      or p_mouth is null or p_mouth not in ('mouth_flat', 'mouth_smile', 'mouth_open', 'mouth_tongue', 'mouth_teeth', 'mouth_smirk', 'mouth_shout', 'mouth_wide_tongue', 'mouth_laugh')
      or p_eyes is null or p_eyes not in ('eyes_classic', 'eyes_sleepy', 'eyes_angry', 'eyes_bloodshot', 'eyes_3d', 'eyes_hypno', 'eyes_side', 'eyes_happy', 'eyes_hearts')
@@ -938,11 +938,14 @@ begin
                           ('special_seeker', 'secret_starter'), ('special_looking', 'find_fren'), ('special_sherlock', 'address_check'),
                           ('special_scribe', 'dear_editor'), ('special_editor', 'senior_editor'), ('special_birthday', 'pep_birthday'),
                           ('special_santa', 'frogmas'), ('special_turkey', 'thanksgiving_fren'),
-                          ('special_gamer', 'arcade_hopper'), ('special_gigachad', 'share_fren'), ('special_party', 'old_frog'), ('special_cupid', 'valentine_fren'), ('special_juice', 'welcome_back'), ('special_beanie', 'streak_14'), ('special_chill', 'like_it_here'), ('special_bigfren', 'certified_fren'), ('special_dolphin', 'nasa_is_hiring'), ('special_retro', 'fud_buster'), ('special_king', 'long_live_the_king'), ('special_crown_breaker', 'crown_breaker')) r(part, stamp)
+                          ('special_gamer', 'arcade_hopper'), ('special_gigachad', 'share_fren'), ('special_party', 'old_frog'), ('special_cupid', 'valentine_fren'), ('special_juice', 'welcome_back'), ('special_beanie', 'streak_14'), ('special_chill', 'like_it_here'), ('special_bigfren', 'certified_fren'), ('special_dolphin', 'nasa_is_hiring'), ('special_retro', 'fud_buster'), ('special_king', 'long_live_the_king'), ('special_crown_breaker', 'crown_breaker'),
+                          ('bg_dragons_den', 'souv_dragon_scale'), ('bg_moon_dust', 'souv_moon_dust')) r(part, stamp)
      where r.part in (p_bg, p_clothing, p_hat, p_accessory, p_special)
        -- the unlock is a stamp, or (for most special avatars) a secret
        and not exists (select 1 from games.passport_badges b where b.user_id = u and b.badge_id = r.stamp)
        and not exists (select 1 from games.passport_secrets s where s.user_id = u and s.secret_id = r.stamp)
+       -- or (two backgrounds, owner 2026-12-19) a legendary souvenir the PepeGochi brought home
+       and not exists (select 1 from games.pepegochi_souvenirs v where v.user_id = u and v.souvenir_id = r.stamp)
        -- a part already on the player's saved look stays allowed (a reward part never locks a saved look)
        and not exists (select 1 from games.passport_avatars a where a.user_id = u
                           and r.part in (a.bg, a.clothing, a.hat, a.accessory, a.special))) then
@@ -1227,8 +1230,13 @@ begin
       'quiz_master', 'certified_fren', 'old_frog', 'arcade_hopper', 'frogmas', 'season_champion', 'frog_of_the_week',
       'junior_editor', 'senior_editor', 'vox_populi', 'bali', 'pep_birthday', 'thanksgiving_fren', 'valentine_fren',
       'first_hatch', 'little_fren', 'grown_fren', 'good_parent', 'super_parent', 'interior_designer', 'picasso_fren',
-      'pond_dominator', 'long_live_the_king', 'crown_breaker', 'lord_of_the_lilies', 'master_tactician', 'quiz_first', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99',
-      'snoop', 'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary') then
+      'pond_dominator', 'long_live_the_king', 'crown_breaker', 'quiz_first', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99',
+      'snoop', 'tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary',
+      -- December wave, owner 2026-12-19: update_passport_december_wave.sql. Three Lilies' two stamps are retired
+      'gold_digger', 'gold_rush', 'frogageddon_beta',
+      'curling_first_stone', 'curling_skip', 'golf_fore', 'golf_under_par', 'golf_hole_in_one', 'golf_regular',
+      'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor',
+      'souvenir_collector', 'souvenir_full_shelf') then
     raise exception 'Unknown passport stamp %', b;
   end if;
   if u is null or games.discord_identity(u) is null then return false; end if;

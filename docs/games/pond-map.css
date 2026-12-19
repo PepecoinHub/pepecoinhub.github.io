@@ -52,3 +52,24 @@
 .pm-notes h4 { margin: 0 0 4px; font: bold 12px Tahoma, Verdana, sans-serif; }
 .pm-notes ol { margin: 0; padding-left: 20px; }
 .pm-notes li { margin: 3px 0; }
+
+/* The finale "message" (owner, 2026-12-19): an unread direct message, Discord-like, that the finder must click. */
+.pm-ping { display: flex; align-items: center; gap: 14px; margin: 12px auto 4px; padding: 12px 18px 12px 12px; border: 0; border-radius: 40px;
+  background: #313338; color: #f2f3f5; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.35); animation: pm-ping-in .5s ease-out both; }
+.pm-ping:hover, .pm-ping:focus-visible { background: #3a3c42; outline: 2px solid #5865f2; outline-offset: 2px; }
+.pm-ping-pic { position: relative; flex: none; width: 64px; height: 64px; }
+.pm-ping-av { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; display: block; }
+.pm-ping-dot { position: absolute; right: -4px; bottom: -4px; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box;
+  border-radius: 12px; border: 4px solid #313338; background: #f23f43; color: #fff; font: 800 13px/16px system-ui, sans-serif; text-align: center;
+  animation: pm-ping-pulse 1.6s ease-in-out infinite; }
+.pm-ping-txt { display: grid; text-align: left; }
+.pm-ping-txt b { font: 700 16px system-ui, sans-serif; }
+.pm-ping-txt small { font: 13px system-ui, sans-serif; color: #b5bac1; }
+.pm-dm { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.pm-dm-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.pm-dm-who { display: grid; }
+.pm-dm-who b { font: 700 15px system-ui, sans-serif; }
+.pm-dm-who small { font: 12px system-ui, sans-serif; color: #5c5c5c; }
+@keyframes pm-ping-in { from { transform: translateY(14px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pm-ping-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { .pm-ping, .pm-ping-dot { animation: none; } }

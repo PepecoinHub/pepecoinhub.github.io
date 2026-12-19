@@ -5,13 +5,13 @@ import { getBackend } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261206trip';
-import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261205read';
-import { openPondMap, noteLines } from './pond-map.mjs?v=20261121map';
+import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261219wave';
+import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
 // A12 on the server (update_pepegochi_life.sql): trips, postcards, souvenirs, the golden lemon, the night signal
-import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20261122life';
-import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261210font';
+import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
+import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261219wave';
 import { rareOfDay, localDay } from '../../meme/pepegochi-rare.mjs?v=20261121a12';
 import { renderCarePanel } from './pepegochi-care-ui.mjs?v=20261121compact';
 
@@ -173,10 +173,20 @@ function renderPostcard(box) {
     .then(c => { c.className = 'pgb-postcard-canvas'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', img.alt); holder.replaceChildren(c); pad._canvas = c; })
     .catch(() => {});
   if (postcard.fresh && postcard.newPlace) pad.append(el('p', { class: 'small' }, 'A new place for the postcard album.'));
+  // a rare find gets its moment (owner, 2026-12-19): a banner in the rarity's colour on a fresh postcard
+  if (sv && postcard.fresh && RARITY_BANNER[sv.rarity]) {
+    const souvImg = el('img', { src: souvenirSrc(sv.id), alt: '', width: 48, height: 48 });
+    const ban = el('div', { class: 'pgb-find is-' + sv.rarity, role: 'status' });
+    ban.append(souvImg, el('b', {}, RARITY_BANNER[sv.rarity]), el('span', {}, sv.name));
+    pad.append(ban);
+  }
   if (sv) pad.append(el('p', {}, `Souvenir: ${sv.name} (${sv.rarity}). "${sv.text}"`));
   const row = el('div', { class: 'pgb-row' });
-  row.append(el('button', { type: 'button', class: 'btn', 'data-save-postcard': '1' }, 'Save as picture'),
-    el('button', { type: 'button', class: 'btn', 'data-close-postcard': '1' }, 'Close'));
+  row.append(el('button', { type: 'button', class: 'btn', 'data-save-postcard': '1' }, 'Save as picture'));
+  // epic and legendary finds can be shown off in the LAN Party chat, by the player's own choice and once
+  if (sv && postcard.fresh && (sv.rarity === 'epic' || sv.rarity === 'legendary'))
+    row.append(el('button', { type: 'button', class: 'btn primary', 'data-brag': '1', disabled: postcard.bragged || bragBusy }, postcard.bragged ? 'Shared in LAN Party ✓' : 'Show it in LAN Party'));
+  row.append(el('button', { type: 'button', class: 'btn', 'data-close-postcard': '1' }, 'Close'));
   pad.append(row);
   box.append(pad);
 }
@@ -203,13 +213,17 @@ function tripForm(p) {
   const f = el('form', { class: 'pgb-trip', 'data-trip': '1' });
   f.append(el('p', { class: 'pgb-title' }, 'Send your Fren on a trip'));
   const len = el('select', { id: 'pgb-trip-len', 'aria-label': 'Trip length' });
-  for (const [id, l] of Object.entries(LENGTHS)) if (id !== 'grand' || life.grand_open) len.append(el('option', { value: id }, `${l.label} (${l.hours} h)`));
+  // the expedition: once every 3 days (the server checks it too); until then it shows when it opens again
+  const grandAt = life.grand_ready_at ? Date.parse(life.grand_ready_at) : NaN, grandWait = Number.isFinite(grandAt) && grandAt > lifeNow();
+  for (const [id, l] of Object.entries(LENGTHS)) if (id !== 'grand' || life.grand_open)
+    len.append(el('option', { value: id, disabled: id === 'grand' && grandWait },
+      id === 'grand' ? `${l.label} (${l.hours} h, ${grandWait ? 'again in ' + formatLeft(grandAt - lifeNow()) : 'every ' + l.everyDays + ' days'})` : `${l.label} (${l.hours} h)`));
   const pack = el('select', { id: 'pgb-trip-pack', 'aria-label': 'What to pack' });
   pack.append(el('option', { value: '' }, 'Nothing'));
   for (const [id, k] of Object.entries(PACKS)) pack.append(el('option', { value: id }, `${k.label}: ${k.note}`));
   f.append(el('label', { for: 'pgb-trip-len' }, 'Length'), len, el('label', { for: 'pgb-trip-pack' }, 'Backpack'), pack,
     el('button', { type: 'submit', class: 'btn', disabled: tripBusy || game.busy || !ready }, 'Send on a trip'));
-  f.append(el('p', { class: 'small muted' }, ready ? 'It comes back with a postcard, sometimes a souvenir, and always a diary page.'
+  f.append(el('p', { class: 'small muted' }, ready ? 'It comes back with a postcard, sometimes a souvenir, and always a diary page. Far places hide legendary souvenirs.'
     : 'Your Fren wants to be fed, clean and rested (every need 75 or more) before a trip.'));
   return f;
 }
@@ -492,6 +506,21 @@ async function showPage(i) {
   const pv = $('pgb-page-preview');
   if (pv) { pv.scrollIntoView({ block: 'nearest' }); pv.focus({ preventScroll: true }); }
 }
+const RARITY_BANNER = { rare: '★ RARE FIND', epic: '★★ EPIC FIND', legendary: '★★★ LEGENDARY!' };
+let bragBusy = false;
+// one chat message, sent as the player (gry_lobby_say): "My PepeGochi came back from Kraków with a dragon scale!"
+async function bragPostcard() {
+  const sv = postcard?.souvenir ? SOUVENIR[postcard.souvenir] : null, pl = PLACE[postcard?.place];
+  if (!sv || !pl || postcard.bragged || bragBusy || !backend) return;
+  bragBusy = true; render();
+  const where = String(pl.name).replace(/^the /, '');
+  const icon = sv.rarity === 'legendary' ? '🌟' : '✨';
+  try {
+    await backend.rpc('gry_lobby_say', { p_text: `${icon} My PepeGochi came back from ${where} with ${sv.name}! (${sv.rarity})`, p_nick: null });
+    postcard.bragged = true; game.message = 'Shared in the LAN Party chat.';
+  } catch (e) { game.message = (e && e.message) || 'The chat did not answer. Try again in a moment.'; }
+  bragBusy = false; render();
+}
 async function savePostcard() {
   if (!postcard) return;
   try { saveCanvas(document, await drawPostcard(document, { place: postcard.place, souvenir: postcard.souvenir, name: game.last?.pet?.name || '' }), 'pepegochi-postcard-' + postcard.place + '.png'); }
@@ -512,6 +541,7 @@ $('pgb-body').addEventListener('click', e => {
   if (t.dataset.claim) { claimTrip(); return; }
   if (t.dataset.closePostcard) { postcard = null; render(); return; }
   if (t.dataset.savePostcard) { savePostcard(); return; }
+  if (t.dataset.brag) { bragPostcard(); return; }
   if (t.dataset.savePage) { showPage(Number(t.dataset.savePage)); return; }
   if (t.dataset.downloadPage && pagePreview) { saveCanvas(document, pagePreview.canvas, 'pepegochi-diary-day-' + pagePreview.page.day + '.png'); return; }
   if (t.dataset.closePreview) { pagePreview = null; render(); return; }
