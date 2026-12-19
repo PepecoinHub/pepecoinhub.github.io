@@ -3303,6 +3303,9 @@ footer.foot a { color: #edf3e3; }
 .lan-pfoot { margin: 4px 0 0; font: 400 11px/1.3 var(--f-chrome); color: var(--muted); }
 .lan-pfoot a { color: inherit; }
 .lan-perr { margin: 2px 0 0; font: 400 11px/1.3 var(--f-chrome); color: #c33; }
+.lan-pgoal { margin: 6px 0 0; max-width: 420px; display: grid; gap: 3px; font: 400 12px/1.3 var(--f-chrome); }
+.lan-pgoal .lan-pbar i { background: #c9a227; }
+.lan-pgoal.done { display: block; padding: 4px 6px; background: rgba(201, 162, 39, .15); border: 1px solid #c9a227; }
 .lan-perr[hidden] { display: none; }
 .lan-form .lan-poll-btn { padding: 2px 7px; font-size: 16px; }
 .lan-form .lan-poll-btn[hidden] { display: none; }

@@ -7521,6 +7521,13 @@
             return '<button type="button" class="app-btn lan-pv" data-c="' + esc(o.id) + '"' + (p.can_vote ? '' : ' disabled') + '>' + esc(o.label) + '</button>';
           }).join('') + '</div>';
         }
+        // a goal poll (owner, 2026-12-19, Pepmas Eve): a bar counts the votes up to the goal, then the gift is "unwrapped"
+        if (p.goal) {
+          var gpc = Math.min(100, Math.round(100 * votes / p.goal));
+          html += votes >= p.goal
+            ? '<p class="lan-pgoal done">🎁 <b>Unwrapped!</b> ' + fmt.int(p.goal) + ' votes reached. The reveal is coming in PEP TV and The Pond Gazette 🐸</p>'
+            : '<div class="lan-pgoal"><span>🎁 <b>' + fmt.int(votes) + ' / ' + fmt.int(p.goal) + '</b> votes to unwrap the gift</span><span class="lan-pbar"><i style="width:' + gpc + '%"></i></span></div>';
+        }
         var foot = (p.open ? '🗳 ' : '🔒 ') + fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') +
           (p.open ? (left ? ' · closes in ' + left : '') : ' · closed') + (p.by ? ' · by ' + esc(p.by) : '');
         if (p.open && !p.show_results && !anySession()) foot += ' · <a href="#" class="lan-plog">Log on to vote</a>';
@@ -7590,7 +7597,7 @@
       var paintPin = function () {
         if (!pinned || !pinned.options) { pinBar.hidden = true; pinBar.innerHTML = ''; syncTops(); return; }
         var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
-        var meta = fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
+        var meta = (p.goal ? '🎁 ' + fmt.int(Math.min(votes, p.goal)) + '/' + fmt.int(p.goal) : fmt.int(votes) + (votes === 1 ? ' vote' : ' votes')) + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
         pinBar.hidden = false; syncTops();
         pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">📌</span><b>' + esc(p.question) + '</b><small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
           (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
