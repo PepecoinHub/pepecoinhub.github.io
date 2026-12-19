@@ -1,4 +1,4 @@
-/* Press kit page: its own small bar (day/night, language), copy buttons and the running frog. */
+/* Press kit page: its own small bar (day/night, language), copy buttons and the footer link. */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -27,7 +27,7 @@
   }
   var tb = document.querySelector('[data-pk-theme]');
   if (tb) {
-    var paint = function () { tb.textContent = dark() ? '☀️' : '🌙'; };
+    var paint = function () { tb.textContent = ''; tb.dataset.icon = dark() ? 'sun' : 'moon'; };
     paint();
     tb.addEventListener('click', function () {
       var next = dark() ? 'light' : 'dark';
@@ -55,31 +55,10 @@
     });
   });
 
-  // The frog runs down beside the scrollbar as you read; a click opens the meme edition.
+  // Keep the alternate edition reachable at the end of the document.
   var frog = document.querySelector('.pk-frog');
-  if (!frog) return;
-  frog.hidden = false;
-  frog.addEventListener('click', function () { try { localStorage.setItem('hub-mode', 'meme'); } catch (e) {} });
-  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var lastY = scrollY, timer = 0, queued = false;
-  function place() {
-    queued = false;
-    var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    var p = Math.min(1, Math.max(0, scrollY / max));
-    frog.style.setProperty('--p', p.toFixed(4));
-    // On a phone the bubble only greets at the top, so it does not sit over the text.
-    frog.classList.toggle('quiet', scrollY > 60 && innerWidth <= 560);
-    if (still) return;
-    var dy = scrollY - lastY;
-    lastY = scrollY;
-    if (!dy) return;
-    frog.classList.toggle('up', dy < 0);
-    frog.classList.add('run');
-    clearTimeout(timer);
-    timer = setTimeout(function () { frog.classList.remove('run'); }, 260);
+  if (frog) {
+    frog.hidden = false;
+    frog.addEventListener('click', function () { try { localStorage.setItem('hub-mode', 'meme'); } catch (e) {} });
   }
-  function onScroll() { if (!queued) { queued = true; requestAnimationFrame(place); } }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  place();
 })();

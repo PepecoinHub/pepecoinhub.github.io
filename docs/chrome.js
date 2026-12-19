@@ -156,6 +156,8 @@
     head.insertAdjacentElement('afterend', bar);
   }
 
+  // Games also load chrome.js. Only the editorial site opts into this navigation.
+  var editorial = !!document.querySelector('link[href*="hub.css"]');
   function mount() {
     var nav = document.querySelector('.site-nav, .pf-nav');
     if (!nav || nav.querySelector('[data-chrome]')) return;
@@ -174,7 +176,7 @@
     linkHosts();
     linkFold();
     backToTop();
-    bgLayer();
+    if (!editorial) bgLayer();
     langHint(alt);
     dataStrip();
     supportCopy();
@@ -193,7 +195,8 @@
     b.setAttribute('data-chrome', 'theme');
     function paint() {
       var dark = darkNow();
-      b.textContent = dark ? '☀️' : '🌙';
+      if (editorial) b.dataset.icon = dark ? 'sun' : 'moon';
+      else b.textContent = dark ? '☀️' : '🌙';
       b.title = t.theme + t.sep + (dark ? t.light : t.dark);
       b.setAttribute('aria-label', b.title);
     }
@@ -359,6 +362,22 @@
     });
     panel.appendChild(langs);
 
+    if (editorial) {
+      var shortcuts = document.createElement('span');
+      shortcuts.className = 'shortcuts';
+      var byKey = {};
+      groups.forEach(function (group) {
+        group.forEach(function (link) { byKey[link.key] = link; });
+      });
+      ['guides', 'price', 'network', 'calculator', 'press'].forEach(function (key) {
+        var link = byKey[key], a = document.createElement('a');
+        a.href = link.href;
+        a.textContent = link.label;
+        if (link.current) a.setAttribute('aria-current', 'page');
+        shortcuts.appendChild(a);
+      });
+      nav.appendChild(shortcuts);
+    }
     nav.appendChild(themeButton());
     nav.appendChild(langMenu(alt));
     nav.appendChild(btn);

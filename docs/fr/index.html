@@ -32,14 +32,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pepecoinhub.com/assets/og-image.png">
 <link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="../facts.css?v=20261125mm">
+<link rel="stylesheet" href="../hub.css?v=20261219">
 <script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/fr/", "description": "Pages d’information communautaires sur Pepecoin (PEP).", "inLanguage": "fr"}</script>
 <script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="../home-focus.css?v=20261109coin">
+<link rel="stylesheet" href="../home-focus.css?v=20261219hub">
 </head>
 <body class="home-focus">
 <a class="skip" href="#main">Aller au contenu</a>
@@ -52,23 +50,29 @@
 <header class="page-head home-hero">
   <div class="home-hero-copy">
     <p class="eyebrow">Pages d’information communautaires · <span class="eyebrow-date">capture de la chaîne <span data-v="home-date">19 décembre 2026</span></span></p>
-  <h1>Qu’est-ce que Pepecoin (PEP)&nbsp;? <span class="h1-sub">Pas Pepe. Une grenouille avec sa propre blockchain.</span></h1>
-  <p class="lede">Pepecoin (PEP) est une cryptomonnaie en proof of work (sécurisée par la puissance de calcul des mineurs), dotée de sa propre blockchain et <a href="mining.html">minée en même temps que Litecoin et Dogecoin</a>. Ces pages réunissent les chiffres et précisent la source de chacun.</p>
-  <div class="home-evidence"><p class="pledge honest"><span><strong>Commencez par les faits.</strong> Consultez les sources et les dates des données.</span></p><a class="home-media-link" href="press.html">Les faits pour les médias&nbsp;→</a></div>
-  
-  <p class="ctas hero-tabs"><a class="btn main" id="tab-pep" data-panel="panel-pep" href="which-pepecoin.html">PEP vs PEPE</a><a class="btn soft" id="tab-buy" data-panel="panel-buy" href="buy.html">Comment acheter du PEP</a><a class="btn soft" id="tab-mine" data-panel="panel-mine" href="mining.html">Comment miner du PEP</a></p>
+    <h1><span class="question">Qu’est-ce que <em>Pepecoin</em> (PEP)&nbsp;?</span> <span class="h1-sub">Pas Pepe. Une grenouille avec sa propre blockchain.</span></h1>
+    <p class="lede">Pepecoin (PEP) est une cryptomonnaie en proof of work (sécurisée par la puissance de calcul des mineurs), dotée de sa propre blockchain et <a href="mining.html">minée en même temps que Litecoin et Dogecoin</a>. Ces pages réunissent les chiffres et précisent la source de chacun.</p>
+    <div class="home-evidence"><a class="learn" href="guides.html">Voir les guides <span aria-hidden="true">→</span></a><a class="home-media-link" href="press.html">Les faits pour les médias&nbsp;→</a></div>
   </div>
   <div class="home-hero-visual">
-    <div class="home-hero-glow" aria-hidden="true"></div>
-    <img class="home-hero-frog" src="../assets/brand/pepe-coin.webp" alt="Logo de Pepecoin" width="280" height="280">
+    <div class="coin-face">
+      <img class="home-hero-frog" src="../assets/brand/pepe-coin.webp" alt="Logo de Pepecoin" width="280" height="280">
+    </div>
+    <span class="orbit-ltc" aria-hidden="true"></span><span class="orbit-doge" aria-hidden="true"></span>
   </div>
-  <aside class="pep-glance" aria-labelledby="glance-h">
-    <h2 id="glance-h">PEP en bref</h2>
-    <dl><div><dt>Symbole</dt><dd>PEP</dd></div><div><dt>Blockchain</dt><dd>la sienne, un fork de Dogecoin Core</dd></div><div><dt>Minage</dt><dd>proof of work Scrypt, avec LTC et DOGE</dd></div><div><dt>Lancement</dt><dd>30 janvier 2024</dd></div><div><dt>Offre</dt><dd><span data-v="home-supply">105,85 Md</span> PEP, +10 000 par bloc, sans plafond</dd></div></dl>
-    <p class="pep-glance-src">Sources: <a href="https://pepecoin.com/mica-whitepaper.xhtml">MiCA whitepaper</a> (D.8, H.4, G.13), <a href="https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp">chainparams.cpp</a> · <a href="press.html">Les faits pour les médias&nbsp;→</a></p>
-  </aside>
 </header>
 
+<section class="home-stats" aria-label="L’essentiel">
+  <div class="stats">
+    <div class="stat is-live"><a class="label" href="price.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9m-6 0h6v6"/></svg>Prix</a><span class="value" data-v="home-price">0,0000686 $</span><span class="sub">24h: <span data-v="home-change">-1,83%</span></span><span class="src">Source : <a href="https://www.coingecko.com/en/coins/pepecoin-network">CoinGecko</a> · <a href="price.html">graphique</a></span></div>
+    <div class="stat"><a class="label" href="calculator.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m5 10V4m5 16v-7m5 7V7"/></svg>Capitalisation</a><span class="value" data-v="home-mcap">7,26 M $</span><span class="sub">à ×100 : <span data-v="home-x100">726 M $</span><span class="x100-rank">soit le rang #<span data-v="home-x100-rank">76</span> en crypto</span></span><span class="src">Prix × offre. Simple calcul, pas une prévision. <a href="price.html#x100">Calculer ×N</a></span></div>
+    <div class="stat"><a class="label" href="network.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Hashrate</a><span class="value" data-v="home-hash">1,89 PH/s</span><span class="sub">Scrypt, 10 000 PEP par bloc</span><span class="src">Source : <a href="https://pepeblocks.com/">PepeBlocks</a>, <span data-v="home-hash-date">19 déc. 2026</span></span></div>
+    <div class="stat"><a class="label" href="press.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5q0 7 8 10 8-3 8-10V6z M8.5 12l2.5 2.5 4.5-5"/></svg>Allocation initiale</a><span class="value">0 %</span><span class="sub">ni premine, ni ICO</span><span class="src">Source : <a href="https://pepecoin.com/mica-whitepaper.xhtml">Whitepaper MiCA</a> (D.9, G.5)</span></div>
+  </div>
+<p class="src" data-supply-note>Valorisation de PEP = prix × offre émise selon la capture datée de la chaîne. Les agrégateurs peuvent utiliser une autre offre. Tout le site partage les mêmes cours, actualisés chaque heure.</p>
+</section>
+
+<p class="ctas hero-tabs"><a class="btn main" id="tab-pep" data-panel="panel-pep" href="which-pepecoin.html">PEP vs PEPE</a><a class="btn soft" id="tab-buy" data-panel="panel-buy" href="buy.html">Comment acheter du PEP</a><a class="btn soft" id="tab-mine" data-panel="panel-mine" href="mining.html">Comment miner du PEP</a></p>
 <section class="pep-id hpanel" id="panel-pep" aria-labelledby="pep-id-h">
   <h2 id="pep-id-h">Vous cherchez « Pepe coin » ?</h2>
   <p class="note">Trois actifs différents portent presque le même nom. Pepecoin (PEP), le sujet de ce site, fonctionne sur sa propre blockchain ; les deux autres sont des jetons sur Ethereum. Vérifiez le symbole et l’adresse avant d’acheter.</p>
@@ -90,26 +94,11 @@
   <p class="pep-id-more">Pools, matériel, minage sur un portable et calculateur de gains : <a href="mining.html">Comment miner du PEP&nbsp;→</a></p>
 </section>
 
-<section class="home-stats" aria-label="L’essentiel">
-  <div class="stats">
-    <div class="stat is-live"><span class="label">Prix</span><span class="value" data-v="home-price">0,0000686 $</span><span class="sub">24h: <span data-v="home-change">-1,83%</span></span><span class="src">Source : <a href="https://www.coingecko.com/en/coins/pepecoin-network">CoinGecko</a> · <a href="price.html">graphique</a></span></div>
-    <div class="stat"><span class="label">Capitalisation</span><span class="value" data-v="home-mcap">7,26 M $</span><span class="sub">à ×100 : <span data-v="home-x100">726 M $</span><span class="x100-rank">soit le rang #<span data-v="home-x100-rank">76</span> en crypto</span></span><span class="src">Prix × offre. Simple calcul, pas une prévision. <a href="price.html#x100">Calculer ×N</a></span></div>
-    <div class="stat"><span class="label">Hashrate</span><span class="value" data-v="home-hash">1,89 PH/s</span><span class="sub">Scrypt, 10 000 PEP par bloc</span><span class="src">Source : <a href="https://pepeblocks.com/">PepeBlocks</a>, <span data-v="home-hash-date">19 déc. 2026</span></span></div>
-    <div class="stat"><span class="label">Allocation initiale</span><span class="value">0 %</span><span class="sub">ni premine, ni ICO</span><span class="src">Source : <a href="https://pepecoin.com/mica-whitepaper.xhtml">Whitepaper MiCA</a> (D.9, G.5)</span></div>
-  </div>
-<p class="src" data-supply-note>Valorisation de PEP = prix × offre émise selon la capture datée de la chaîne. Les agrégateurs peuvent utiliser une autre offre. Tout le site partage les mêmes cours, actualisés chaque heure.</p>
-</section>
-<aside class="other-side" aria-labelledby="other-side-h">
-  <a class="os-door" href="../meme/">
-    <span class="os-bar"><img src="../meme/img/pep-logo.webp" alt="" width="16" height="16">PondOS 98 - meme edition<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>
-    <span class="os-screen"><span class="os-icons" aria-hidden="true"><img src="../meme/img/ico/wp-folder.webp" alt=""><img src="../meme/img/ico/yeet.webp" alt=""><img src="../meme/img/ico/games-folder.webp" alt=""><img src="../meme/img/ico/pep-tv-ads.webp" alt=""></span><span class="os-task" aria-hidden="true"><b>Start</b></span></span>
-  </a>
-  <div class="os-text">
-    <p class="os-kick">Psst… ce site a une autre face.</p>
-    <h2 id="other-side-h">Les mêmes faits. Plus de grenouilles.</h2>
-    <p>Un bureau façon Windows 98 rempli de Pepe : la chasse photo quotidienne « Pepe Guesser », YEET THE PEP, un chat et les pubs PEP-TV. Chaque chiffre garde sa source.</p>
-    <a class="btn os-go" href="../meme/">Entrer dans PondOS 98 →</a>
-  </div>
+<aside class="pep-glance" aria-labelledby="glance-h">
+    <h2 id="glance-h">PEP en bref</h2>
+    <dl><div><dt>Symbole</dt><dd>PEP</dd></div><div><dt>Blockchain</dt><dd>la sienne, un fork de Dogecoin Core</dd></div><div><dt>Minage</dt><dd>proof of work Scrypt, avec LTC et DOGE</dd></div><div><dt>Lancement</dt><dd>30 janvier 2024</dd></div><div><dt>Offre</dt><dd><span data-v="home-supply">105,85 Md</span> PEP, +10 000 par bloc, sans plafond</dd></div></dl>
+    <p class="pep-glance-src">Sources: <a href="https://pepecoin.com/mica-whitepaper.xhtml">MiCA whitepaper</a> (D.8, H.4, G.13), <a href="https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp">chainparams.cpp</a> · <a href="press.html">Les faits pour les médias&nbsp;→</a></p>
+    <p class="pledge honest"><span><strong>Commencez par les faits.</strong> Consultez les sources et les dates des données.</span></p>
 </aside>
 <section aria-labelledby="about-pep">
   <h2 id="about-pep" class="visually-hidden">À propos de Pepecoin</h2>
@@ -126,8 +115,6 @@
     </article>
   </div>
 </section>
-
-
 
 <p class="pledge soon news-rot"><img src="../assets/new-games.webp" alt="" width="64" height="64"><span class="rot-items"><span class="rot-item"><strong>Qui détient le plus de PEP ? La rich list.</strong> Les plus grandes adresses PEP, mises à jour chaque jour. Colle une adresse pour voir son rang. <a href="rich-list.html">Voir →</a></span><span class="rot-item" hidden><strong>Nouveau : tout sur le minage.</strong> Pools, Antminer L7/L9, unMineable et minage fusionné au même endroit. <a href="mining.html">Lire →</a></span><span class="rot-item" hidden><strong>À découvrir : Pepe.coffee.</strong> Ta propre page de pourboires en Pepecoin : réserve pepe.coffee/ton-nom et reçois des PEP de tes fans. Sans vrai nom, sans pièce d'identité, sans banque. Les streamers ont aussi des alertes en direct. <a href="https://pepe.coffee/" rel="noopener">pepe.coffee ↗</a></span><span class="rot-item" hidden><strong>Nouveau : le prix du PEP en direct.</strong> Graphique avec Pepe superposé et ce qu’il faudrait pour un ×100. <a href="price.html">Voir →</a></span></span></p>
 <section aria-labelledby="pages">
@@ -264,6 +251,18 @@
   <p class="more-links"><a href="links.html">Tous les liens, avec les pools de minage, les discussions et les projets de la communauté →</a></p>
 </section>
 
+<aside class="other-side" aria-labelledby="other-side-h">
+  <a class="os-door" href="../meme/">
+    <span class="os-bar"><img src="../meme/img/pep-logo.webp" alt="" width="16" height="16">PondOS 98 - meme edition<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>
+    <span class="os-screen"><span class="os-icons" aria-hidden="true"><img src="../meme/img/ico/wp-folder.webp" alt=""><img src="../meme/img/ico/yeet.webp" alt=""><img src="../meme/img/ico/games-folder.webp" alt=""><img src="../meme/img/ico/pep-tv-ads.webp" alt=""></span><span class="os-task" aria-hidden="true"><b>Start</b></span></span>
+  </a>
+  <div class="os-text">
+    <p class="os-kick">Psst… ce site a une autre face.</p>
+    <h2 id="other-side-h">Les mêmes faits. Plus de grenouilles.</h2>
+    <p>Un bureau façon Windows 98 rempli de Pepe : la chasse photo quotidienne « Pepe Guesser », YEET THE PEP, un chat et les pubs PEP-TV. Chaque chiffre garde sa source.</p>
+    <a class="btn os-go" href="../meme/">Entrer dans PondOS 98 →</a>
+  </div>
+</aside>
 </main>
 <footer class="site-foot">
   <p><strong>Pages d’information communautaires</strong>, faites par un type ordinaire de r/pepecoin, comme vous. Ce site n’est pas une publication officielle de Pepecoin.</p>
@@ -273,7 +272,7 @@
   <p class="foot-langs">Langue : <a href="/" hreflang="en" lang="en">English</a>&nbsp;· <a href="/pl/" hreflang="pl" lang="pl">Polski</a>&nbsp;· <a href="/es/" hreflang="es" lang="es">Español</a>&nbsp;· <a href="/de/" hreflang="de" lang="de">Deutsch</a>&nbsp;· <a href="/tr/" hreflang="tr" lang="tr">Türkçe</a>&nbsp;· <a href="/it/" hreflang="it" lang="it">Italiano</a>&nbsp;· <a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></p>
 </footer>
 <script src="../prices.js?v=20261104lazy" defer></script>
-<script src="../home.js?v=20261104coin" defer></script>
-<script src="../chrome.js?v=20261125mm" defer></script>
+<script src="../home.js?v=20261219hub" defer></script>
+<script src="../chrome.js?v=20261219hub" defer></script>
 </body>
 </html>
