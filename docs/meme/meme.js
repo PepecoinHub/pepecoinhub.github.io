@@ -7608,7 +7608,13 @@
         var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
         var meta = (p.goal ? '🎁 ' + fmt.int(Math.min(votes, p.goal)) + '/' + fmt.int(p.goal) : fmt.int(votes) + (votes === 1 ? ' vote' : ' votes')) + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
         pinBar.hidden = false; syncTops();
-        pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">📌</span><b>' + esc(p.question) + '</b><small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
+        // a poll with a goal (owner, 2026-12-19: the 100-vote Pepmas Eve poll got lost under newer polls) is the
+        // pond's big moment: a festive bar, the progress always visible, and a "Vote" call while you have not voted
+        var goal = !!p.goal && p.open, gpc = p.goal ? Math.min(100, Math.round(votes * 100 / p.goal)) : 0;
+        pinBar.classList.toggle('is-goal', goal);
+        pinBar.innerHTML = '<button type="button" class="lan-pin-h" aria-expanded="' + open + '"><span aria-hidden="true">' + (goal ? '🎁' : '📌') + '</span><b>' + esc(p.question) + '</b>' +
+          (goal && p.can_vote && !open ? '<em class="lan-pin-cta">Vote</em>' : '') + '<small>' + meta + '</small><i aria-hidden="true">' + (open ? '▴' : '▾') + '</i></button>' +
+          (goal && !open ? '<span class="lan-pin-gbar" aria-hidden="true"><i style="width:' + gpc + '%"></i></span>' : '') +
           (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
       };
       pinBar.addEventListener('click', function (e) {
