@@ -9,7 +9,7 @@
   var shown = 0, data = null;
   function countTo(el, to) {
     var from = shown, t0 = performance.now(); shown = to;
-    (function step(t) { var k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
+    (function step(t) { var k = Math.max(0, Math.min(1, (t - t0) / 1400)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
   }
   function untilMidnight() {
     var w = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Warsaw' }));

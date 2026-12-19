@@ -7585,7 +7585,7 @@
           }).join('') + '</ul>';
         } else {
           html = '<div class="lan-popts">' + p.options.map(function (o) {
-            return '<button type="button" class="app-btn lan-pv" data-c="' + esc(o.id) + '"' + (p.can_vote ? '' : ' disabled') + '>' + esc(o.label) + '</button>';
+            return '<button type="button" class="app-btn lan-pv" data-c="' + esc(o.id) + '"' + (p.can_vote || (p.open && !anySession()) ? '' : ' disabled') + '>' + esc(o.label) + '</button>';
           }).join('') + '</div>';
         }
         // a goal poll (owner, 2026-12-19, Pepmas Eve): a bar counts the votes up to the goal, then the gift is "unwrapped"
@@ -7598,7 +7598,7 @@
         }
         var foot = (p.open ? '🗳 ' : '🔒 ') + fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') +
           (p.open ? (left ? ' · closes in ' + left : '') : ' · closed') + (p.by ? ' · by ' + esc(p.by) : '');
-        if (p.open && !p.show_results && !anySession()) foot += ' · <a href="#" class="lan-plog">Log on to vote</a>';
+        if (p.open && !p.show_results && !anySession()) foot += ' · guests can vote, just tap an answer';
         else if (p.open && p.show_results) foot += ' · results so far';
         if (canMod) foot += ' · <button type="button" class="lan-ppin">' + (p.pinned ? 'Unpin' : '📌 Pin on top') + '</button>';
         return html + '<p class="lan-pfoot">' + foot + '</p><p class="lan-perr" hidden></p>';
@@ -7730,10 +7730,17 @@
           return;
         }
         box.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = true; });
-        chatRpc('gry_poll_vote', { p_poll: p.id, p_choice: b.getAttribute('data-c') }).then(function () {
+        // no sign-in yet (a guest from the Vote button on /pepmas): make a guest player quietly, the same bot check as the chat
+        freshSession().then(function (s) {
+          if (s) return s;
+          if (er) { er.textContent = 'Quick bot check…'; er.hidden = false; }
+          return guestSignIn().then(function (s2) { if (er) er.hidden = true; return s2; });
+        }).then(function () {
+          return chatRpc('gry_poll_vote', { p_poll: p.id, p_choice: b.getAttribute('data-c') });
+        }).then(function () {
           if (pinned && pinned.chat_id === cid) pinOpen = true;
           return Promise.all([loadPolls([cid]), pinned && pinned.chat_id === cid ? loadPinned() : null]);
-        }, function (err) { fail(err); box.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = !p.can_vote; }); });
+        }, function (err) { fail(err); box.querySelectorAll('.lan-pv').forEach(function (x) { x.disabled = !(p.can_vote || (p.open && !anySession())); }); });
       });
       var closePollMk = function () { if (pollMk) { pollMk.remove(); pollMk = null; } pollBtn.setAttribute('aria-expanded', 'false'); };
       pollBtn.addEventListener('click', function () {
@@ -7887,7 +7894,9 @@
           poll();
         }, function (err) { note.textContent = err.message; if (/nickname/i.test(err.message)) { nickIn.hidden = false; nickIn.focus(); } }).then(function () { setTimeout(function () { b.disabled = false; }, 3000); });
       });
-      paintNote(); loadPepeEmotes().then(poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
+      // the first load waits at most 1.5 s for the emote list (owner, 19 Dec 2026: on slow phones the chat sat on "Connecting…");
+      // codes that arrive before the list are marked and redrawn once it is there (emoRetry)
+      paintNote(); Promise.race([loadPepeEmotes(), new Promise(function (r) { setTimeout(r, 1500); })]).then(poll, poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
       // coming back to the tab: load the chat now instead of waiting for the next doorbell
