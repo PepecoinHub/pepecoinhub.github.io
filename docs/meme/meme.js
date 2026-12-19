@@ -6313,13 +6313,13 @@
       '<p class="ad-fine">Block times vary: “about 60 seconds” is the target, not a promise. Frog not included.</p><a class="ad-cta" href="network.html">Watch the live network →</a>'
     ] }
   ];
-  // Santa came to PondOS (owner, 2026-12-19): shown only once the Pepmas Eve poll reaches its 100 votes (peAddAd puts it
+  // Santa is coming to PondOS (owner, 2026-12-19): shown only once the Pepmas Eve poll reaches its 100 votes (peAddAd puts it
   // first in the folder, with the red dot). Real facts only: the 24 Dec drop pool, the book draw's deadline.
-  var PE_AD = { file: 'santa_came.mpg', added: '2026-12-19', look: 'pepmas', ms: 4800, title: 'Ho ho ho! Santa came to PondOS', ch: 'CH 24 · PEPMAS EVE SPECIAL', iconSrc: 'img/pepmas-santa.webp', scenes: [
-    adBurst('HO HO<br>HO!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Breaking news from the pond</p><img class="ad-pic" src="img/pepmas-santa.webp" alt=""><h3 class="ad-big">Santa came<br><em>to PondOS!</em></h3><p class="ad-sub">100 frens voted in LAN Party. He heard you.</p>',
-    '<p class="ad-kick">…and he left a gift under the tree</p><h3 class="ad-big">250,000 PEP<br><em>on Pepmas Eve!</em></h3><p class="ad-sub">The Pepmas Drop of 24 December in LAN Party. Paste your PEP address, press Join, the pool is shared equally between every fren in.</p><p class="ad-fine">A gift from the community, frog to frog. Guests can join too.</p>',
-    adBurst('LAST<br>CALL!', 'b-br', 'b-red') + '<p class="ad-kick">Bookworms, listen up</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">Free ebook draw:<br><em>last days!</em></h3><p class="ad-sub">chromatic\u2019s <b>Dogecoin Tricks</b>. Entries close 25 December, 8 PM PT, on pepecoinhub.com/scrypt.</p>',
-    '<p class="ad-kick ad-blink">See you in the pond</p><h3 class="ad-big">HO HO HO,<br><em>Merry Pepmas!</em></h3><p class="ad-fine">Free. No purchase, never type a seed phrase.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop →</button><a class="ad-cta" href="/scrypt/">Win a book →</a></div>'
+  var PE_AD = { file: 'santa_came.mpg', added: '2026-12-19', look: 'pepmas', ms: 4800, title: 'Ho ho ho! Santa is coming to PondOS', ch: 'CH 24 · PEPMAS EVE SPECIAL', iconSrc: 'img/santa-pepe.webp', scenes: [
+    adBurst('HO HO<br>HO!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Breaking news from the pond</p><img class="ad-santa" src="img/santa-pepe.webp" alt="Pepe as Santa Claus"><h3 class="ad-big">Santa is coming<br><em>to PondOS!</em></h3><p class="ad-sub">100 frens voted in LAN Party. He heard you.</p>',
+    '<p class="ad-kick">Mark your calendar: 24 December</p><h3 class="ad-big">Pepmas Eve will be<br><em>exciting!</em></h3><p class="ad-sub">Two things are waiting under the tree. Here they come…</p>',
+    adBurst('LAST<br>CALL!', 'b-br', 'b-red') + '<p class="ad-kick">First: bookworms, listen up</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">Free ebook draw:<br><em>the final stretch!</em></h3><p class="ad-sub">chromatic\u2019s <b>Dogecoin Tricks</b>. Entries close 25 December, 8 PM PT, on pepecoinhub.com/scrypt.</p>',
+    adBurst('HO HO<br>HO!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">And then: the gift</p><h3 class="ad-big">250,000 PEP<br><em>in the Pepmas pool!</em></h3><p class="ad-sub">The Pepmas Drop of 24 December in LAN Party. Paste your PEP address, press Join, the pool is shared equally between every fren in.</p><p class="ad-fine">A gift from the community, frog to frog. Guests can join too. Never type a seed phrase.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop →</button><a class="ad-cta" href="/scrypt/">Win a book →</a></div>'
   ] };
   if (peReached()) ADS.unshift(PE_AD);
   var adSeen = function () { try { return JSON.parse(localStorage.getItem('pondos-ads-seen') || '[]'); } catch (e) { return []; } };
@@ -6578,7 +6578,7 @@
   // the line; '' when there is nothing to show (no such poll, or closed without reaching the goal)
   function peHtml(st, where) {
     if (!st) return '';
-    if (st.reached) return '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa came to PondOS!</b><small>100 frens voted and he left a gift for Pepmas Eve.</small></span>' +
+    if (st.reached) return '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa is coming to PondOS!</b><small>100 frens voted: Pepmas Eve will be exciting.</small></span>' +
       '<button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></div>';
     if (!st.open) return '';
     var pc = Math.round(100 * st.votes / st.goal);
@@ -7592,7 +7592,7 @@
         if (p.goal) {
           var gpc = Math.min(100, Math.round(100 * votes / p.goal));
           html += votes >= p.goal
-            ? (p.id === PE_POLL ? '<p class="lan-pgoal done">🎅 <b>Ho ho ho! Santa came to PondOS!</b> ' + fmt.int(p.goal) + ' frens voted and he left a gift for Pepmas Eve. <button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></p>'
+            ? (p.id === PE_POLL ? '<p class="lan-pgoal done">🎅 <b>Ho ho ho! Santa is coming to PondOS!</b> ' + fmt.int(p.goal) + ' frens voted: Pepmas Eve will be exciting. <button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></p>'
               : '<p class="lan-pgoal done">🎁 <b>Unwrapped!</b> ' + fmt.int(p.goal) + ' votes reached. The reveal is coming in PEP TV and The Pond Gazette 🐸</p>')
             : '<div class="lan-pgoal"><span>🎁 <b>' + fmt.int(votes) + ' / ' + fmt.int(p.goal) + '</b> votes ' + (p.id === PE_POLL ? 'unlock a <b>bonus pool on Pepmas Eve</b>' : 'to unwrap the gift') + '</span><span class="lan-pbar"><i style="width:' + gpc + '%"></i></span></div>';
         }

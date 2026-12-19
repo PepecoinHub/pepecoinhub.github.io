@@ -1145,6 +1145,7 @@ footer.foot a { color: #edf3e3; }
 .ad-sub { margin: 0; max-width: 34em; font: 600 15px/1.35 var(--f-body); text-shadow: 1px 1px 0 #000; }
 .ad-fine { margin: 0; font: 400 13px/1.35 var(--f-body); color: #dfe6ff; }
 .ad-pic { max-height: 130px; width: auto; border: 3px solid #fff; box-shadow: 4px 4px 0 #000; background: #fff; }
+.ad-santa { max-height: 150px; width: auto; filter: drop-shadow(4px 4px 0 #000); }
 /* a full-width banner frame (e.g. a game's title screen) that sits above the ad copy */
 .ad-hero { width: 100%; max-height: 190px; object-fit: cover; object-position: 50% 42%; border: 3px solid #fff; box-shadow: 4px 4px 0 #000; }
 .gz-frame .ad-hero { max-height: 90px; }
