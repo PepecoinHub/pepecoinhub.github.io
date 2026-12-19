@@ -6,19 +6,19 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // and the hop out of the PEPEGOCHI.EXE window.
 import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261205notes';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
-import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261202curl';
+import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261219wave';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
 import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
 
 import { createBond } from './pepegochi-bond.mjs?v=20261120notes3';
-import { createNotebook } from './pepegochi-notes.mjs?v=20261121map';
+import { createNotebook } from './pepegochi-notes.mjs?v=20261219wave';
 
 import { EXPRESSIONS, expressionFrames, expressionFor } from './pepegochi-expressions.mjs?v=20261202curl';
 // A12 life of its own (owner spec 2026-11-21): habits on the taskbar, the diary, the day's rare event.
 import { pickHabit, habitSequence, HABITS } from './pepegochi-habits.mjs?v=20261123calm';
 import { createDiary, sameBook, adoptedMs } from './pepegochi-diary.mjs?v=20261124day2';
-import { tripState, formatLeft } from './pepegochi-trips.mjs?v=20261122life';
+import { tripState, formatLeft } from './pepegochi-trips.mjs?v=20261219wave';
 import { rareOfDay, localDay } from './pepegochi-rare.mjs?v=20261121a12';
 // Frog Post + the morning note (update_pepegochi_post.sql): parcels for tips received, a once-a-day short note.
 import { createPost, parcelLine, parcelSummary, briefItems, briefOpener, pep } from './pepegochi-post.mjs?v=20261211nolily';
@@ -456,6 +456,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   // picks the question from the account's own pool and keeps the points; it answers only for a Discord account whose
   // PepeGochi has hatched, so the browser does not even ask before that.
   let balloon = null, server = null, hatched = false, conversation = null, quizIntent = 0;
+  let psstCalled = false;
   const today = () => dayNumber(now());
   const signedIn = () => { const a = session(); return !!(a && a.discord && a.userId); };
   let serverAt = 0, serverUser = null;
@@ -755,6 +756,12 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     paint(view);
     const event = bond.observe(lastUser, state?.pet);
     notebook.observe(lastUser, state?.pet);
+    // owner, 2026-12-19: when the frog has something to say about the secrets (every 2-3 days), it calls the
+    // player once per page load; a click on the frog then tells it (pepegochi-interactions.mjs secretTalk)
+    if (!psstCalled && lastUser && notebook.due(view)) {
+      psstCalled = true;
+      setTimeout(() => { if (!disposed) conversation?.react('psst'); }, 6000);
+    }
     diaryFresh = writeDiary(state?.pet);
     const was = hatched;
     hatched = !!(state?.pet?.stage && state.pet.stage !== 'egg');

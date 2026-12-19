@@ -21,8 +21,10 @@ test('every live stamp has a server award path, and only live stamps do', () => 
   // the Pond Quiz stamps (owner, 2026-11-15) come with PepeGochi too: the quiz opens after the frog hatches
   const later = catalog.achievements.filter(x => ['pepegachi', 'pond_quiz'].includes(x.category)).map(x => x.id);
   // A12 (owner, 2026-11-22): trips, the golden lemon and the diary (update_pepegochi_life.sql)
+  // December wave (owner, 2026-12-19): two quiz streaks and the two souvenir shelves
   assert.deepEqual(later.sort(), ['dear_diary', 'first_hatch', 'globetrotter', 'golden_harvest', 'good_parent', 'grown_fren',
-    'interior_designer', 'little_fren', 'moon_frog', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99', 'quiz_first', 'snoop', 'super_parent', 'tourist']);
+    'interior_designer', 'little_fren', 'moon_frog', 'quiz_10', 'quiz_25', 'quiz_50', 'quiz_99', 'quiz_first', 'quiz_professor', 'quiz_streak',
+    'snoop', 'souvenir_collector', 'souvenir_full_shelf', 'super_parent', 'tourist']);
   // PepeGochi day (owner, 2026-11-30): all of them are live now
   for (const id of later) assert.equal(catalog.achievements.find(x => x.id === id).status, 'live', id);
   const live = catalog.achievements.filter(x => x.status === 'live' || later.includes(x.id)).map(x => x.id);
@@ -41,7 +43,8 @@ test('every live stamp has a server award path, and only live stamps do', () => 
     file('games/supabase/update_pond_king.sql') +   // Long Live the King: 10 duels won in a row as Pond King
     file('games/supabase/update_pond_quiz.sql') +   // the five Pond Quiz stamps
     file('games/supabase/update_pepegochi_life.sql') +   // A12: Tourist, Globetrotter, Moon Frog, Golden Harvest, Dear Diary, Snoop
-    file('games/supabase/update_passport_arcade_x7.sql');   // Lord of the Lilies, Master Tactician (expansion 7)
+    file('games/supabase/update_passport_arcade_x7.sql') +   // Gold Digger, Gold Rush (expansion 7)
+    file('games/supabase/update_passport_december_wave.sql');   // the December wave (2026-12-19)
   for (const id of allowed) assert.match(rest, new RegExp("'" + id + "'"), id + ' has no award');
   for (const gone of ['seven_day_fren', 'ten_day_fren', 'frog_detective'])
     assert.ok(!catalog.achievements.some(x => x.id === gone), gone + ' was removed');
@@ -106,7 +109,10 @@ test('Pond Pioneer: the beta snapshot plus beta check-ins, closed at the season 
 
 test('reward parts open with stamps that exist in the catalog', () => {
   // an unlock is a stamp, or (for most special avatars) a live secret
-  const ids = new Set([...catalog.achievements.map(x => x.id), ...catalog.secrets.filter(x => x.status === 'live').map(x => x.id)]);
+  // or (two backgrounds, owner 2026-12-19) a legendary PepeGochi souvenir
+  const souvenirs = [...file('games/supabase/update_pepegochi_life.sql').matchAll(/\('(souv_[a-z_]+)', 'legendary'/g)].map(x => x[1]);
+  assert.deepEqual(souvenirs.sort(), ['souv_dragon_scale', 'souv_moon_dust']);
+  const ids = new Set([...catalog.achievements.map(x => x.id), ...catalog.secrets.filter(x => x.status === 'live').map(x => x.id), ...souvenirs]);
   for (const o of Object.values(manifest.options).flat().filter(o => o.unlock)) assert.ok(ids.has(o.unlock), o.id + ' -> ' + o.unlock);
   // the Maker names only stamps that can be earned today
   const named = pond.match(/var FA_UNLOCK = \{([^}]*)\}/)[1];

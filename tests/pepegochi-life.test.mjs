@@ -149,7 +149,17 @@ test('trips: catalog sane, pack doubles its places, short trips never give legen
   // place-bound souvenirs only from their place; legendary downgrades where none exists
   assert.equal(souvenirFor('big_pond', 'legendary', () => 0), 'souv_photo');
   assert.equal(souvenirFor('moon', 'legendary', () => 0), 'souv_moon_dust');
-  assert.equal(LENGTHS.grand.hours, 48);
+  // owner, 2026-12-19: a 24 h expedition every 3 days; Kraków and the Moon always give their legendary on a long trip
+  // or an expedition (the same rule as games.pepegochi_trip_roll in update_passport_december_wave.sql)
+  assert.equal(LENGTHS.grand.hours, 24); assert.equal(LENGTHS.grand.everyDays, 3);
+  let legend = 0;
+  for (let i = 0; i < 20000; i++) {
+    const t = rollTrip('grand', null, r);
+    if (t.place === 'krakow_dragon') assert.equal(t.souvenir, 'souv_dragon_scale');
+    if (t.place === 'moon') assert.equal(t.souvenir, 'souv_moon_dust');
+    if (t.souvenir && SOUVENIRS.find(s => s.id === t.souvenir).rarity === 'legendary') { legend++; assert.ok(['krakow_dragon', 'moon'].includes(t.place)); }
+  }
+  assert.ok(Math.abs(legend / 20000 - 20 / 105) < .012, 'expedition legendary ' + legend / 20000);
 });
 
 test('postcards and the trip state the browser shows', () => {
@@ -180,7 +190,7 @@ test('the trips SQL catalog matches the browser catalog', () => {
     const from = s.from ? 'array[' + s.from.map(x => `'${x}'`).join(', ') + ']' : 'null';
     assert.ok(sql.includes(`('${s.id}', '${s.rarity}', ${from})`), s.id);
   }
-  assert.match(sql, /when 'short' then 0\.4 when 'long' then 0\.7 else 1/);
+  assert.match(sql, /when 'short' then 0\.4 when 'long' then 0\.7 else 0\.85/);
 });
 
 // ---------- A12 wiring: habits, room events, read-only diary ----------

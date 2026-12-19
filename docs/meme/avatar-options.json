@@ -22,7 +22,7 @@
     "accessory": "accessory_none",
     "special": "special_none"
   },
-  "unlock_note": "Options with an unlock key are rewards for server-verified stamps. The maker shows them with a lock until the player has the stamp, and the save RPC checks the stamp again. Sunset background: Adept (planned). Detective hat and jacket: Detective Fren. Hard hat: Miner Fren. Headphones: Gamer Fren (planned). Explorer hat and Explorer Pepe: Scout Fren. King Fren: Long Live the King. Crown Breaker Knight: Crown Breaker.",
+  "unlock_note": "Options with an unlock key are rewards for server-verified stamps. The maker shows them with a lock until the player has the stamp, and the save RPC checks the stamp again. Sunset background: Adept (planned). Detective hat and jacket: Detective Fren. Hard hat: Miner Fren. Headphones: Gamer Fren (planned). Explorer hat and Explorer Pepe: Scout Fren. King Fren: Long Live the King. Crown Breaker Knight: Crown Breaker. Dragon's Den and Moon Dust backgrounds: the legendary souvenir (dragon scale, moon dust) your PepeGochi brought home from a trip.",
   "options": {
     "bg": [
       {
@@ -49,6 +49,16 @@
         "id": "bg_sunset",
         "label": "Sunset",
         "unlock": "yeet_adept"
+      },
+      {
+        "id": "bg_dragons_den",
+        "label": "Dragon's Den",
+        "unlock": "souv_dragon_scale"
+      },
+      {
+        "id": "bg_moon_dust",
+        "label": "Moon Dust",
+        "unlock": "souv_moon_dust"
       }
     ],
     "mouth": [

@@ -9,7 +9,8 @@ export const HOUR = 3600000;
 export const LENGTHS = {
   short: { label: 'Short trip', hours: 4, souvenirChance: .4 },
   long: { label: 'Long trip', hours: 12, souvenirChance: .7 },
-  grand: { label: 'Grand expedition', hours: 48, souvenirChance: 1, weekly: true },
+  // owner, 2026-12-19: the 48 h grand expedition became a 24 h expedition, once every 3 days
+  grand: { label: 'Expedition', hours: 24, souvenirChance: .85, everyDays: 3 },
 };
 export const PACKS = {
   snack: { label: 'A snack', note: 'for lazy trips by the water' },
@@ -26,14 +27,17 @@ export const PLACES = [
   { id: 'duck_city', name: 'Duck City', text: 'went undercover. they know. they ALL know.', w: [10, 14, 14], pack: null },
   { id: 'exchange', name: 'the Exchange', text: 'saw the order book. it looked back at me.', w: [10, 14, 12], pack: 'map' },
   { id: 'old_internet', name: 'the Old Internet', text: 'found a 1998 website with a hit counter. i was visitor 000042. honored.', w: [10, 14, 12], pack: 'map' },
-  { id: 'krakow_dragon', name: 'Kraków', text: 'saw a dragon. he wanted to trade. i said no. diamond flippers.', w: [0, 4, 8], pack: 'map' },
-  { id: 'moon', name: 'the Moon', text: 'made it to the moon. it was quiet. pep was already here.', w: [0, 3, 4], pack: null },
+  { id: 'krakow_dragon', name: 'Kraków', text: 'saw a dragon. he wanted to trade. i said no. diamond flippers.', w: [0, 4, 11], pack: 'map' },
+  { id: 'moon', name: 'the Moon', text: 'made it to the moon. it was quiet. pep was already here.', w: [0, 3, 9], pack: null },
   { id: 'unknown', name: '???', text: '', w: [0, 1, 1], pack: null, secret: true },
 ];
 export const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
 
 // souvenir id, name, rarity, frog's comment, places it can come from (null = anywhere)
-export const RARITY = [['common', 70], ['rare', 22], ['epic', 7], ['legendary', 1]];
+// owner, 2026-12-19: no random legendary any more. A legendary comes from its own place, always (Kraków gives the
+// dragon scale, the Moon the moon dust, on a long trip or an expedition); epic is twice as common as before.
+export const RARITY = [['common', 63], ['rare', 22], ['epic', 15]];
+export const LEGENDARY_AT = { krakow_dragon: 'souv_dragon_scale', moon: 'souv_moon_dust' };
 export const SOUVENIRS = [
   { id: 'souv_pebble', name: 'a pond pebble', rarity: 'common', text: "it's a rock. it's MY rock.", from: null },
   { id: 'souv_shell', name: 'a little shell', rarity: 'common', text: 'you can hear the pond in it. or my tummy.', from: null },
@@ -63,7 +67,7 @@ export function placeWeights(length, pack) {
 
 // The souvenirs a place can give at a rarity, downgrading when the place has none (legendary -> epic -> ...).
 export function souvenirFor(place, rarity, random) {
-  const order = RARITY.map(r => r[0]);
+  const order = ['common', 'rare', 'epic', 'legendary'];
   for (let i = order.indexOf(rarity); i >= 0; i--) {
     const options = SOUVENIRS.filter(s => s.rarity === order[i] && (!s.from || s.from.includes(place)));
     if (options.length) return options[Math.floor(random() * options.length)].id;
@@ -77,10 +81,8 @@ export function rollTrip(length, pack, random = Math.random) {
   if (!len || (pack !== null && pack !== undefined && !Object.hasOwn(PACKS, pack))) return null;
   const place = pickWeighted(placeWeights(length, pack), random);
   let souvenir = null;
-  if (place !== 'unknown' && random() < len.souvenirChance) {
-    const rarities = length === 'short' ? RARITY.filter(([r]) => r !== 'legendary') : RARITY;
-    souvenir = souvenirFor(place, pickWeighted(rarities, random), random);
-  }
+  if (length !== 'short' && LEGENDARY_AT[place]) souvenir = LEGENDARY_AT[place];
+  else if (place !== 'unknown' && random() < len.souvenirChance) souvenir = souvenirFor(place, pickWeighted(RARITY, random), random);
   return { place, souvenir, hours: len.hours };
 }
 

@@ -227,7 +227,7 @@
   'use strict';
   var BASE = '../meme/', opts = null, SLOTS = ['bg', 'clothing', 'mouth', 'eyes', 'hat', 'accessory', 'special'];
   function options() {
-    if (!opts) { opts = fetch(BASE + 'avatar-options.json?v=20261111launch').then(function (r) { if (!r.ok) throw new Error('avatar'); return r.json(); }); opts.catch(function () { opts = null; }); }
+    if (!opts) { opts = fetch(BASE + 'avatar-options.json?v=20261219wave').then(function (r) { if (!r.ok) throw new Error('avatar'); return r.json(); }); opts.catch(function () { opts = null; }); }
     return opts;
   }
   function pick(o, k, id) { return (o.options[k] || []).filter(function (p) { return p.id === id; })[0]; }

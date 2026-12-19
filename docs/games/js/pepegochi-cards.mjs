@@ -1,7 +1,7 @@
 // PepeGochi A12 cards: the postcard a frog sends from a trip and a diary page, drawn on a canvas from the A12c art
 // (img/pepegochi/a12/postcard_<place>.png, diary_card.png; 1200 x 675) so the owner can keep or share them as a
 // picture. The art leaves the writing areas blank; the text is written here. No network, nothing saved.
-import { PLACE, SOUVENIR, postcardText } from '../../meme/pepegochi-trips.mjs?v=20261122life';
+import { PLACE, SOUVENIR, postcardText } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
 
 export const CARD_W = 1200, CARD_H = 675;
 export const A12_IMG = 'img/pepegochi/a12/';

@@ -292,6 +292,48 @@
       "status": "live"
     },
     {
+      "id": "curling_first_stone",
+      "title": "First Stone",
+      "description": "Win your first Pond Curling match against another fren (not a walkover).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "curling_skip",
+      "title": "Curling Skip",
+      "description": "Win 10 Pond Curling matches. A win over a guest counts once per guest.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_fore",
+      "title": "Fore!",
+      "description": "Play your first ranked round of Pond Golf.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_under_par",
+      "title": "Under Par",
+      "description": "Finish a ranked Pond Golf round in 5 strokes or fewer.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_hole_in_one",
+      "title": "Hole in One",
+      "description": "Sink a ball with one stroke in a ranked Pond Golf round.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_regular",
+      "title": "Pond Golfer",
+      "description": "Play ranked Pond Golf rounds on 7 different days (UTC).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
       "id": "long_snake",
       "title": "Long Snake",
       "description": "Grow PEP Snake to 40 blocks or more.",
@@ -306,11 +348,39 @@
       "status": "live"
     },
     {
+      "id": "pepmas_regular",
+      "title": "Pepmas Regular",
+      "description": "Join 10 daily Pepmas Drops signed in with Discord.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "pepmas_marathon",
+      "title": "Pepmas Marathon",
+      "description": "Join 20 daily Pepmas Drops signed in with Discord.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "raid_leader",
+      "title": "Raid Leader",
+      "description": "Get 3 of your PEP Spotted raids live on the board.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "scrypt_family",
+      "title": "Scrypt Family",
+      "description": "Sign up for the Scrypt Family giveaway signed in with Discord (until 25 December 2026).",
+      "category": "community",
+      "status": "live"
+    },
+    {
       "id": "frogageddon_beta",
       "title": "Beta Tester",
-      "description": "Play an online FROGAGEDDON match during the beta.",
+      "description": "Play an online FROGAGEDDON match during the beta (until 31 December 2026).",
       "category": "arcade",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "first_hatch",
@@ -383,32 +453,46 @@
       "status": "live"
     },
     {
+      "id": "quiz_streak",
+      "title": "Quiz Streak",
+      "description": "Answer the daily Pond Quiz right on 7 days in a row (UTC days).",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_professor",
+      "title": "Pond Professor",
+      "description": "Answer the daily Pond Quiz right on 30 days in a row (UTC days).",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
       "id": "lord_of_the_lilies",
       "title": "Lord of the Lilies",
       "description": "Win ten completed Battle of Three Lilies duels against other frens signed in with Discord.",
       "category": "arcade",
-      "status": "live"
+      "status": "retired"
     },
     {
       "id": "master_tactician",
       "title": "Master Tactician",
       "description": "Win five completed Battle of Three Lilies duels in a row against other frens signed in with Discord. A draw breaks the streak.",
       "category": "arcade",
-      "status": "live"
+      "status": "retired"
     },
     {
       "id": "gold_digger",
       "title": "Gold Digger",
       "description": "Complete level 10 in a verified Pepe Gold Hook run.",
       "category": "arcade",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "gold_rush",
       "title": "Gold Rush",
       "description": "Complete all 20 levels in a verified Pepe Gold Hook run.",
       "category": "arcade",
-      "status": "planned"
+      "status": "live"
     },
     {
       "id": "pond_sweeper",
@@ -463,6 +547,20 @@
       "id": "dear_diary",
       "title": "Dear Diary",
       "description": "Read your PepeGochi's diary on 7 different days.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "souvenir_collector",
+      "title": "Collector",
+      "description": "Your PepeGochi brought home 5 different souvenirs from its trips.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "souvenir_full_shelf",
+      "title": "Full Shelf",
+      "description": "All 9 souvenirs on the shelf, the dragon scale and the moon dust too.",
       "category": "pepegachi",
       "status": "live"
     },

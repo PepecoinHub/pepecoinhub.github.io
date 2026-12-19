@@ -11,7 +11,7 @@
 --      when the trip starts and keeps them hidden until the return time. The browser only counts down. When the frog
 --      is back the owner opens the postcard (claim): the souvenir goes to games.pepegochi_souvenirs, the place to
 --      the postcard album. The catalog numbers are the same as docs/meme/pepegochi-trips.mjs (a test checks it).
---      The grand expedition (48 h, once a week) stays switched off (rules key trips_grand_enabled): the needs keep
+--      The grand expedition (24 h since 2026-12-19, once every 3 days; opened in update_passport_december_wave.sql) was switched off at first (rules key trips_grand_enabled): the needs keep
 --      falling while the frog is away and 48 h is the neglect limit, so it needs an owner decision on the care rules
 --      first. Until then a trip needs every need at 75 or more.
 --   2. The golden lemon. Watering the lemon tree in the room on 14 UTC days in a row grows ONE golden lemon, for good
@@ -55,8 +55,8 @@ insert into games.pepegochi_trip_places (place_id, w_short, w_long, w_grand, pac
   ('duck_city', 10, 14, 14, null, false),
   ('exchange', 10, 14, 12, 'map', false),
   ('old_internet', 10, 14, 12, 'map', false),
-  ('krakow_dragon', 0, 4, 8, 'map', false),
-  ('moon', 0, 3, 4, null, false),
+  ('krakow_dragon', 0, 4, 11, 'map', false),
+  ('moon', 0, 3, 9, null, false),
   ('unknown', 0, 1, 1, null, true)
 on conflict (place_id) do update set w_short = excluded.w_short, w_long = excluded.w_long,
   w_grand = excluded.w_grand, pack = excluded.pack, secret = excluded.secret;
@@ -248,12 +248,18 @@ begin
   souvenir_id := null;
   if place_id = 'unknown' then return next; return; end if;
 
-  -- souvenir: chance by length, then rarity 70/22/7/1 (no legendary on a short trip), downgraded when the
-  -- place has nothing of that rarity
-  chance := case p_length when 'short' then 0.4 when 'long' then 0.7 else 1 end;
+  -- owner, 2026-12-19 (update_passport_december_wave.sql): a legendary comes only from its own place, and always
+  -- (Kraków: dragon scale, the Moon: moon dust) on a long trip or an expedition; elsewhere common 63 / rare 22 /
+  -- epic 15, downgraded when the place has nothing of that rarity
+  if p_length <> 'short' then
+    select c.souvenir_id into souvenir_id from games.pepegochi_souvenir_catalog c
+      where c.rarity = 'legendary' and place_id = any (c.from_places) order by c.souvenir_id limit 1;
+    if souvenir_id is not null then return next; return; end if;
+  end if;
+  chance := case p_length when 'short' then 0.4 when 'long' then 0.7 else 0.85 end;
   if random() < chance then
-    r := random() * case when p_length = 'short' then 99 else 100 end;
-    rarity := case when r < 70 then 'common' when r < 92 then 'rare' when r < 99 then 'epic' else 'legendary' end;
+    r := random() * 100;
+    rarity := case when r < 63 then 'common' when r < 85 then 'rare' else 'epic' end;
     for i in reverse array_position(order_r, rarity)..1 loop
       select c.souvenir_id into souvenir_id from games.pepegochi_souvenir_catalog c
         where c.rarity = order_r[i] and (c.from_places is null or place_id = any (c.from_places))
@@ -303,7 +309,7 @@ begin
       order by x.first_at) from (select tr.place_id, min(tr.claimed_at) first_at, count(*)::integer times
         from games.pepegochi_trips tr where tr.user_id = u and tr.claimed_at is not null group by tr.place_id) x), '[]'::jsonb),
     'grand_open', coalesce((games.pepegochi_rules()->>'trips_grand_enabled')::boolean, false),
-    'grand_ready_at', (select max(tr.started_at) + interval '7 days' from games.pepegochi_trips tr
+    'grand_ready_at', (select max(tr.started_at) + interval '3 days' from games.pepegochi_trips tr
       where tr.user_id = u and tr.length = 'grand'),
     'watered_today', exists (select 1 from games.pepegochi_watering w where w.user_id = u and w.day = day0),
     'shine', case when streak >= 11 then 2 when streak >= 7 then 1 else 0 end,
@@ -355,11 +361,11 @@ begin
     raise exception 'Your frog is already on a trip' using errcode = '22023';
   end if;
   if p_length = 'grand' and exists (select 1 from games.pepegochi_trips tr where tr.user_id = u
-      and tr.length = 'grand' and tr.started_at > t - interval '7 days') then
-    raise exception 'One grand expedition a week' using errcode = '22023';
+      and tr.length = 'grand' and tr.started_at > t - interval '3 days') then
+    raise exception 'One expedition every 3 days' using errcode = '22023';
   end if;
   select * into roll from games.pepegochi_trip_roll(p_length, p_pack);
-  hours := case p_length when 'short' then 4 when 'long' then 12 else 48 end;
+  hours := case p_length when 'short' then 4 when 'long' then 12 else 24 end;
   insert into games.pepegochi_trips (user_id, life_id, length, pack, place_id, souvenir_id, started_at, return_at)
   values (u, (pet->>'life_id')::uuid, p_length, p_pack, roll.place_id, roll.souvenir_id, t, t + make_interval(hours => hours));
   return games.pepegochi_life_view(u, t);
