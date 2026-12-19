@@ -3565,6 +3565,8 @@ footer.foot a { color: #edf3e3; }
 .drop-bring { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .drop-bring .drop-share-l { padding: 4px 10px; font-size: 12px; background: #fff3c4; color: #7a1c21; }
 .lan-drop.pepmas .drop-bring .drop-share-l { background: #fff3c4; color: #7a1c21; }
+/* the dark theme greys every .app-btn's text (#cfd6cc): on this cream button it vanished (owner, 2026-12-19) */
+:root.pondos .lan-drop .drop-bring .drop-share-l.app-btn { background: #fff3c4; color: #7a1c21; }
 
 /* Pepmas Eve poll line (owner, 2026-12-19): one festive look everywhere (drop window, PEPMAS.EXE, /pepmas, the poll) */
 .pe-goal { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 10px; border: 2px solid #c0392b; border-radius: 4px;
