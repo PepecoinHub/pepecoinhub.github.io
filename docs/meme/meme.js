@@ -6313,6 +6313,15 @@
       '<p class="ad-fine">Block times vary: “about 60 seconds” is the target, not a promise. Frog not included.</p><a class="ad-cta" href="network.html">Watch the live network →</a>'
     ] }
   ];
+  // Santa came to PondOS (owner, 2026-12-19): shown only once the Pepmas Eve poll reaches its 100 votes (peAddAd puts it
+  // first in the folder, with the red dot). Real facts only: the 24 Dec drop pool, the book draw's deadline.
+  var PE_AD = { file: 'santa_came.mpg', added: '2026-12-19', look: 'pepmas', ms: 4800, title: 'Ho ho ho! Santa came to PondOS', ch: 'CH 24 · PEPMAS EVE SPECIAL', iconSrc: 'img/pepmas-santa.webp', scenes: [
+    adBurst('HO HO<br>HO!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Breaking news from the pond</p><img class="ad-pic" src="img/pepmas-santa.webp" alt=""><h3 class="ad-big">Santa came<br><em>to PondOS!</em></h3><p class="ad-sub">100 frens voted in LAN Party. He heard you.</p>',
+    '<p class="ad-kick">…and he left a gift under the tree</p><h3 class="ad-big">250,000 PEP<br><em>on Pepmas Eve!</em></h3><p class="ad-sub">The Pepmas Drop of 24 December in LAN Party. Paste your PEP address, press Join, the pool is shared equally between every fren in.</p><p class="ad-fine">A gift from the community, frog to frog. Guests can join too.</p>',
+    adBurst('LAST<br>CALL!', 'b-br', 'b-red') + '<p class="ad-kick">Bookworms, listen up</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">Free ebook draw:<br><em>last days!</em></h3><p class="ad-sub">chromatic\u2019s <b>Dogecoin Tricks</b>. Entries close 25 December, 8 PM PT, on pepecoinhub.com/scrypt.</p>',
+    '<p class="ad-kick ad-blink">See you in the pond</p><h3 class="ad-big">HO HO HO,<br><em>Merry Pepmas!</em></h3><p class="ad-fine">Free. No purchase, never type a seed phrase.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop →</button><a class="ad-cta" href="/scrypt/">Win a book →</a></div>'
+  ] };
+  if (peReached()) ADS.unshift(PE_AD);
   var adSeen = function () { try { return JSON.parse(localStorage.getItem('pondos-ads-seen') || '[]'); } catch (e) { return []; } };
   // /meme/?adpreview shows ads that are scheduled for later (for the editor; nothing is stored)
   var AD_PREVIEW = /[?&]adpreview\b/.test(location.search);
@@ -6332,6 +6341,8 @@
     document.querySelectorAll('.ads-folder button[data-i]').forEach(function (b) { var i = +b.getAttribute('data-i'); b.classList.toggle('is-new', shown.indexOf(i) >= 0 && adNew(ADS[i])); });
   }
   gzAddAds();   // the Newsroom's ads from the last visit (refreshed a moment after start)
+  // the Pepmas Eve poll may have reached its goal since the last visit: Santa's ad joins the folder (until 26 Dec)
+  if (Date.now() < Date.UTC(2026, 11, 26)) setTimeout(function () { peLoad(); }, 5000);
   setTimeout(adBadges, 0);
   // The Pond Map: one archived broadcast is not what it used to be (only once the map is on for this player)
   function adScenes(ad) {
@@ -6544,6 +6555,51 @@
   // gry_pepmas_stats is the same answer for everybody (cached on the server for 15 s): one call per minute per page,
   // shared by every window that shows it, instead of one per window (Supabase logs, 12 Dec 2026). A failed call is not kept.
   var pmStatsP = null, pmStatsAt = 0;
+  // ---------- Pepmas Eve poll (owner, 2026-12-19): 100 votes in the poll pinned in LAN Party unlock the bonus pool of
+  // Pepmas Eve. One festive line (the same look everywhere: the drop window, PEPMAS.EXE; /pepmas has its own copy) shows
+  // the votes and a "Vote" button that opens LAN Party with the poll unfolded. At 100 votes Santa "arrives": the line turns
+  // into the reveal and the PEP-TV ad santa_came.mpg joins the folder. The count is the server's (gry_chat_poll_pinned).
+  var PE_POLL = 'cp_pepmas_eve', PE_KEY = 'pondos-pe-santa', peP = null, peAt = 0, peSt = null, lanPinReq = false, lanPinHook = null;
+  function peReached() { try { return localStorage.getItem(PE_KEY) === '1'; } catch (e) { return false; } }
+  function peLoad() {
+    if (!peP || Date.now() - peAt > 60000) {
+      peAt = Date.now();
+      peP = chatRpc('gry_chat_poll_pinned', {}).then(function (p) {
+        if (p && p.id === PE_POLL && p.goal) {
+          peSt = { votes: Math.min(p.voters || 0, p.goal), goal: p.goal, open: !!p.open, canVote: !!p.can_vote };
+          if ((p.voters || 0) >= p.goal) { try { localStorage.setItem(PE_KEY, '1'); } catch (e) {} peSt.reached = true; }
+        } else peSt = peReached() ? { reached: true } : null;
+        if (peSt && peSt.reached) peAddAd();
+        return peSt;
+      }, function () { peP = null; return peReached() ? { reached: true } : null; });
+    }
+    return peP;
+  }
+  // the line; '' when there is nothing to show (no such poll, or closed without reaching the goal)
+  function peHtml(st, where) {
+    if (!st) return '';
+    if (st.reached) return '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa came to PondOS!</b><small>100 frens voted and he left a gift for Pepmas Eve.</small></span>' +
+      '<button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></div>';
+    if (!st.open) return '';
+    var pc = Math.round(100 * st.votes / st.goal);
+    return '<div class="pe-goal"><span class="pe-ic" aria-hidden="true">🎁</span><span class="pe-tx"><b><span class="pe-n">' + fmt.int(st.votes) + ' / ' + fmt.int(st.goal) + ' votes</span> unlock a bonus pool on Pepmas Eve</b>' +
+      '<small>' + (where === 'drop' ? 'One vote, 5 seconds. Guests can vote too.' : 'Vote in the poll pinned in LAN Party. Guests can vote too.') + '</small>' +
+      '<span class="pe-bar" role="progressbar" aria-label="Votes for the Pepmas Eve bonus" aria-valuemin="0" aria-valuemax="' + st.goal + '" aria-valuenow="' + st.votes + '"><i style="width:' + pc + '%"></i></span></span>' +
+      '<button type="button" class="pe-btn pe-vote">' + (where === 'welcome' ? 'Vote in LAN Party' : 'Vote') + '</button></div>';
+  }
+  function peWire(root, before) {
+    var v = root.querySelector('.pe-vote'); if (v) v.addEventListener('click', function () { if (before) before(); pePollOpen(); });
+    var t = root.querySelector('.pe-tv'); if (t) t.addEventListener('click', function () { if (before) before(); peAddAd(); var i = adByFile('santa_came.mpg'); if (i >= 0) adPlayer(i); });
+  }
+  // LAN Party opens (or comes forward) with the pinned poll unfolded
+  function pePollOpen() {
+    lanPinReq = true; lanParty();
+    setTimeout(function () { if (lanPinHook) lanPinHook(); }, 0);
+  }
+  function peAddAd() {
+    if (!ADS || !PE_AD || adByFile(PE_AD.file) >= 0) return;
+    ADS.unshift(PE_AD); adBadges();
+  }
   function pepmasStats() {
     if (!pmStatsP || Date.now() - pmStatsAt > 60000) {
       pmStatsAt = Date.now();
@@ -6711,6 +6767,7 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
+      peLoad().then(function () { if (alive && st) paint(); });
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
@@ -6784,7 +6841,7 @@
         var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
-          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>';
+          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' + peHtml(peSt, 'drop');
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span>Paid after the timer ends at ' + utc + '. Usually soon after, sometimes a few hours later.</span></p>';
           h += pmH; pmH = '';
@@ -6850,6 +6907,7 @@
           say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
+      peWire(box);
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
@@ -7534,8 +7592,9 @@
         if (p.goal) {
           var gpc = Math.min(100, Math.round(100 * votes / p.goal));
           html += votes >= p.goal
-            ? '<p class="lan-pgoal done">🎁 <b>Unwrapped!</b> ' + fmt.int(p.goal) + ' votes reached. The reveal is coming in PEP TV and The Pond Gazette 🐸</p>'
-            : '<div class="lan-pgoal"><span>🎁 <b>' + fmt.int(votes) + ' / ' + fmt.int(p.goal) + '</b> votes to unwrap the gift</span><span class="lan-pbar"><i style="width:' + gpc + '%"></i></span></div>';
+            ? (p.id === PE_POLL ? '<p class="lan-pgoal done">🎅 <b>Ho ho ho! Santa came to PondOS!</b> ' + fmt.int(p.goal) + ' frens voted and he left a gift for Pepmas Eve. <button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></p>'
+              : '<p class="lan-pgoal done">🎁 <b>Unwrapped!</b> ' + fmt.int(p.goal) + ' votes reached. The reveal is coming in PEP TV and The Pond Gazette 🐸</p>')
+            : '<div class="lan-pgoal"><span>🎁 <b>' + fmt.int(votes) + ' / ' + fmt.int(p.goal) + '</b> votes ' + (p.id === PE_POLL ? 'unlock a <b>bonus pool on Pepmas Eve</b>' : 'to unwrap the gift') + '</span><span class="lan-pbar"><i style="width:' + gpc + '%"></i></span></div>';
         }
         var foot = (p.open ? '🗳 ' : '🔒 ') + fmt.int(votes) + (votes === 1 ? ' vote' : ' votes') +
           (p.open ? (left ? ' · closes in ' + left : '') : ' · closed') + (p.by ? ' · by ' + esc(p.by) : '');
@@ -7617,7 +7676,14 @@
           (goal && !open ? '<span class="lan-pin-gbar" aria-hidden="true"><i style="width:' + gpc + '%"></i></span>' : '') +
           (open ? '<div class="lan-poll" data-cid="' + p.chat_id + '">' + pollHtml(p) + '</div>' : '');
       };
+      lanPinHook = function () {
+        if (!lanPinReq) return;
+        if (!pinned) { loadPinned(); return; }
+        lanPinReq = false; pinOpen = true; paintPin();
+        try { pinBar.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      };
       pinBar.addEventListener('click', function (e) {
+        if (e.target.closest('.pe-tv')) { peAddAd(); var ai = adByFile('santa_came.mpg'); if (ai >= 0) adPlayer(ai); return; }
         if (!e.target.closest('.lan-pin-h')) return;
         pinOpen = !(pinOpen == null ? !!(pinned && pinned.can_vote) : pinOpen); paintPin();
       });
@@ -7629,6 +7695,8 @@
           pinned = p && p.options ? p : null;
           if (pinned) { if (was !== pinned.chat_id) pinOpen = null; polls[pinned.chat_id] = pinned; }
           paintPin();
+          if (pinned && lanPinReq) lanPinHook();
+          if (pinned && pinned.id === PE_POLL && (pinned.voters || 0) >= pinned.goal) { try { localStorage.setItem(PE_KEY, '1'); } catch (e) {} peAddAd(); }
           if (pinned && seen[pinned.chat_id]) paintPoll(pinned);
         }, function (err) { if (err && /gry_chat_poll_pinned|function|schema cache/i.test(err.message || '')) noPinRpc = true; });
       };
@@ -8329,8 +8397,15 @@
       var meL = whoAmI(), guestL = !(meL && meL.discord);
       A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">❄ Warming up the cocoa…</p></div>' +
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
+        '<div class="pmx-pe"></div>' +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
         '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="txt">📄 WELCOME.TXT</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
+      // the Pepmas Eve poll line, over the buttons (owner, 2026-12-19)
+      peLoad().then(function (st) {
+        var slot = A.body.querySelector('.pmx-pe'), h = peHtml(st, 'welcome');
+        if (!slot || !h || !A.host.isConnected) return;
+        slot.innerHTML = h; peWire(slot, function () { A.close(); }); fitPm();
+      });
       loadPepmasScene().then(function (P) {
         if (!A.host.isConnected) return;
         var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
@@ -8401,6 +8476,8 @@
     else if (h === '#king') pondKingApp();
     else if (h === '#notify') notifyApp();
   }
+  // /meme/#lanpoll (the Vote button on /pepmas): LAN Party with the Pepmas Eve poll unfolded
+  if (PAGE === 'index' && mainEl && location.hash === '#lanpoll') setTimeout(pePollOpen, 0);
   if (mainEl && 'serviceWorker' in navigator) {
     if (PAGE === 'index' && (location.hash === '#lan' || location.hash === '#notify')) setTimeout(function () { openFromNote(location.hash); }, 0);
     navigator.serviceWorker.addEventListener('message', function (e) {
