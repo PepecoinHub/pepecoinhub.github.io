@@ -4700,6 +4700,30 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.message) || 'The human check did not pass. Try again, or log on with Discord.'); return j; });
     });
   }
+  // PEP Drop: one person, many logins (owner, 2026-12-19). A random id kept by this browser, and a hash of how the device
+  // looks (screen, time zone, language, a canvas test). The server salts both again; it only compares them between logins.
+  function dropDeviceIds() {
+    var dev = '';
+    try { dev = localStorage.getItem('pondos-dev') || ''; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(dev)) {
+      var b = new Uint8Array(18); crypto.getRandomValues(b);
+      dev = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      try { localStorage.setItem('pondos-dev', dev); } catch (e) {}
+    }
+    var parts = [];
+    try {
+      var n = navigator, sc = window.screen || {};
+      parts.push(sc.width + 'x' + sc.height + 'x' + sc.colorDepth, window.devicePixelRatio, n.language, (n.languages || []).join(','), n.hardwareConcurrency, n.maxTouchPoints, n.platform,
+        (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone, new Date(2026, 0, 1).getTimezoneOffset());
+      var c = document.createElement('canvas'); c.width = 220; c.height = 30;
+      var x = c.getContext('2d');
+      if (x) { x.textBaseline = 'top'; x.font = '16px Arial'; x.fillStyle = '#3a7d44'; x.fillRect(2, 2, 60, 20); x.fillStyle = '#f5e6a8'; x.fillText('PondOS \u{1F438} 0xPEP', 4, 6); parts.push(c.toDataURL()); }
+    } catch (e) {}
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve({ dev: dev, fp: '' });
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('|'))).then(function (h) {
+      return { dev: dev, fp: Array.prototype.map.call(new Uint8Array(h), function (v) { return ('0' + v.toString(16)).slice(-2); }).join('') };
+    }, function () { return { dev: dev, fp: '' }; });
+  }
   // payout lines for a Discord tip bot, e.g. "send 12.5 PEPE to P..." for Filippy
   var WP_PAYOUT_TEMPLATE = 'send {amount} PEPE to {address}';   // Filippy's word for PEP
   // Start of the Pepe Guesser reward week (Monday 00:00 UTC), as on the server.
@@ -6935,7 +6959,7 @@
             btn.disabled = true;
             try { localStorage.setItem(DROP_ADDR, ad); } catch (err) {}
             var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (err) {}
-            var join = function () { return wpRpc('gry_gdrop_join', { p_address: ad, p_nick: nick }); };
+            var join = function () { return dropDeviceIds().then(function (d) { return wpRpc('gry_gdrop_join', { p_address: ad, p_nick: nick, p_device: d.dev, p_fp: d.fp }); }); };
             if (st && st.human) tsPrefetch(DROP_TS_KEY, 'gdrop');   // both checks at once, not one after the other
             freshSession().then(function (s) { if (s) return s; say('Quick bot check…'); return guestSignIn(); })
               .then(function () { return st && st.human ? dropHumanPass(say) : null; })
@@ -7012,6 +7036,13 @@
       };
       bookLoad(function () { if (el.isConnected) draw(); });
     };
+    var chainAuto = false;   // the host panel checks the chain by itself once, when the last check is over 20 hours old
+    var chainLine = function (c) {
+      if (!c) return '';
+      if (!c.last_run) return 'Never checked. Finds drop addresses that send PEP together or to the same place.';
+      var h = Math.round((Date.now() - new Date(c.last_run)) / 3600000);
+      return 'Last check ' + (h < 1 ? 'under an hour' : h + ' h') + ' ago · ' + c.links + ' link(s) between players';
+    };
     var host = function (hb) {
       wpRpc('gry_gdrop_host').then(function (d) {
         if (!alive || !hb.isConnected) return;
@@ -7022,6 +7053,7 @@
           '<label>max <input class="ac-in" name="max" type="number" min="1" max="10000" value="' + s.max_entries + '"> people</label> <button type="submit" class="app-btn">Save</button></form>' +
           (d.schedule && d.schedule.days ? '<p class="drop-line wp-small">Schedule: ' + d.schedule.days + ' days (' + esc(d.schedule.first) + ' to ' + esc(d.schedule.last) + '), ' + dropPep(d.schedule.total) + ' PEP in total. Each day\'s pool comes from the schedule; the pool above is used only for days without one.' + (s.until_day ? ' No daily drop after ' + esc(s.until_day) + '.' : '') + '</p>' : '') +
           '<div class="app-row"><button type="button" class="app-btn drop-now">🪂 Start a drop now</button><span class="wp-small">uses the pool and minutes above</span></div>' +
+          '<div class="app-row"><button type="button" class="app-btn drop-chain">🔗 Check the chain</button><span class="wp-small drop-chain-say">' + chainLine(d.chain) + '</span></div>' +
           (d.haze_linked ? '' : '<p class="drop-line bad">Link your Haze wallet (◇ Haze above) to pay drops.</p>') +
           '<ol class="drop-list">' + d.drops.map(function (g) {
             var bt = g.batches > 1 ? ' (' + g.batches_done + '/' + g.batches + ' batches paid)' : g.entries > 1420 && !g.locked ? ' (' + Math.ceil(g.entries / 1420) + ' batches of 1420)' : '';
@@ -7032,6 +7064,10 @@
             var flags = function (e) {
               var fl = []; if (!e.verified) fl.push('guest'); if (e.same_network) fl.push('⚠ ' + e.same_network + ' more on this network'); if (e.account_days != null && e.account_days < 2) fl.push('⚠ new account');
               if (e.other_drops) fl.push(e.other_drops + ' earlier drop(s)'); if (e.wp_other_players) fl.push('⚠ address used by ' + e.wp_other_players + ' other Guesser player(s)');
+              if (e.same_browser) fl.push('⚠ same browser as ' + e.same_browser + ' other login(s)');
+              if (e.same_device_net) fl.push('⚠ same device + network as ' + e.same_device_net + ' other login(s)');
+              if (e.chain_linked) fl.push('⚠ linked on the chain to ' + e.chain_linked + ' other player(s)');
+              if (e.net_other_players) fl.push('network used by ' + e.net_other_players + ' other player(s) in earlier drops');
               return fl;
             };
             var item = function (e) {
@@ -7053,6 +7089,21 @@
           e.preventDefault(); var f = e.target;
           act(wpRpc('gry_gdrop_host_settings', { p: { enabled: f.en.checked, daily: f.dy.checked, daily_at: f.at.value, pool: +f.pool.value, minutes: +f.min.value, max_entries: +f.max.value } }), function () { say('Saved.'); });
         });
+        var cbtn = hb.querySelector('.drop-chain'), csay = hb.querySelector('.drop-chain-say');
+        var runChain = function (quiet) {
+          cbtn.disabled = true; csay.textContent = 'Checking the chain… (up to 2 min)';
+          freshSession().then(function (se) {
+            if (!se || !se.access_token) throw new Error('Your login expired. Reload the page.');
+            return fetch(SB_URL + '/functions/v1/chain-watch', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + se.access_token, 'Content-Type': 'application/json' }, body: '{}' });
+          }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.message) || 'The chain check failed.'); return j; }); })
+            .then(function (j) {
+              cbtn.disabled = false;
+              csay.textContent = 'Checked ' + j.checked + ' of ' + j.addresses + ' addresses, ' + j.spends + ' new spend(s), ' + (j.links == null ? '?' : j.links) + ' link(s) in total.' + (j.more ? ' Not finished: press again.' : '') + (j.explorer_errors ? ' The explorer missed ' + j.explorer_errors + ' answer(s).' : '');
+              if (!quiet || j.spends) load();
+            }, function (e) { cbtn.disabled = false; csay.textContent = String(e.message || e); });
+        };
+        cbtn.addEventListener('click', function () { runChain(false); });
+        if (!chainAuto && (!d.chain || !d.chain.last_run || Date.now() - new Date(d.chain.last_run) > 20 * 3600 * 1000)) { chainAuto = true; runChain(true); }
         hb.querySelector('.drop-now').addEventListener('click', function () {
           var f = hb.querySelector('.drop-set');
           if (!confirm('Start a ' + f.pool.value + ' PEP drop for ' + f.min.value + ' minutes now?')) return;
