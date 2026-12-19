@@ -52,5 +52,18 @@
       $('pm-log').innerHTML = '<tr><td colspan="4">The payout log is resting. The drop itself is open: press Join.</td></tr>';
     }).then(function () { setTimeout(load, document.hidden ? 300000 : 120000); });
   }
-  load(); tick(); setInterval(tick, 1000);
+  // the Pepmas Eve poll (owner, 2026-12-19): the same festive line as in PondOS; Vote opens LAN Party with the poll unfolded
+  function pe() {
+    P.rpc('gry_chat_poll_pinned').then(function (p) {
+      var box = $('pm-pe'); if (!box) return;
+      if (!p || p.id !== 'cp_pepmas_eve' || !p.goal) { box.innerHTML = ''; return; }
+      var v = Math.min(p.voters || 0, p.goal);
+      if ((p.voters || 0) >= p.goal) box.innerHTML = '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa is coming to PondOS!</b><small>100 frens voted: Pepmas Eve will be exciting.</small></span><a class="pe-btn" href="/meme/#ads">▶ Watch on PEP-TV</a></div>';
+      else if (p.open) box.innerHTML = '<div class="pe-goal"><span class="pe-ic" aria-hidden="true">🎁</span><span class="pe-tx"><b><span class="pe-n">' + fmt(v) + ' / ' + fmt(p.goal) + ' votes</span> unlock a bonus pool on Pepmas Eve</b>' +
+        '<small>Vote in the poll pinned in LAN Party. Guests can vote too.</small><span class="pe-bar" role="progressbar" aria-label="Votes for the Pepmas Eve bonus" aria-valuemin="0" aria-valuemax="' + p.goal + '" aria-valuenow="' + v + '"><i style="width:' + Math.round(100 * v / p.goal) + '%"></i></span></span>' +
+        '<a class="pe-btn" href="/meme/#lanpoll">Vote</a></div>';
+      else box.innerHTML = '';
+    }, function () {}).then(function () { setTimeout(pe, document.hidden ? 300000 : 120000); });
+  }
+  load(); tick(); setInterval(tick, 1000); pe();
 })();
