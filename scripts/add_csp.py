@@ -53,7 +53,9 @@ IMG = ['\'self\'', 'data:', 'blob:', 'https://gc.zgo.at',
        'https://tile.openstreetmap.org', 'https://server.arcgisonline.com',
        # Pond Gazette pictures the owner uploads in the Newsroom (Supabase Storage,
        # public bucket "gazette"; update_gazette_newsroom.sql).
-       SUPA]
+       SUPA,
+       # GIFs in the LAN Party chat come straight from KLIPY's image server (owner, 2026-12-17).
+       'https://static.klipy.com']
 STYLE = ['\'self\'', '\'unsafe-inline\'', 'https://fonts.googleapis.com']
 FONT = ['\'self\'', 'https://fonts.gstatic.com']
 
