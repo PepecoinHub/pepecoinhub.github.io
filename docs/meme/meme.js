@@ -7067,16 +7067,20 @@
               if (e.same_browser) fl.push('⚠ same browser as ' + e.same_browser + ' other login(s)');
               if (e.same_device_net) fl.push('⚠ same device + network as ' + e.same_device_net + ' other login(s)');
               if (e.chain_linked) fl.push('⚠ linked on the chain to ' + e.chain_linked + ' other player(s)');
-              if (e.net_other_players) fl.push('network used by ' + e.net_other_players + ' other player(s) in earlier drops');
+              if (e.net_other_players >= 3) fl.push('⚠ network shared with ' + e.net_other_players + ' other players in earlier drops');
+              else if (e.net_other_players) fl.push('network used by ' + e.net_other_players + ' other player(s) in earlier drops');
               return fl;
             };
             var item = function (e) {
               return '<li>' + esc(e.nick) + (e.verified ? ' ✓' : '') + ' <code>' + esc(e.address) + '</code> <span class="wp-small">' + flags(e).join(' · ') + '</span>' + (rm ? ' <button type="button" class="app-btn" data-rm="' + g.id + '" data-u="' + esc(e.user_id) + '">Remove</button>' : '') + '</li>';
             };
-            var warn = g.list.filter(function (e) { return flags(e).some(function (f) { return f.charAt(0) === '⚠'; }); });
-            return '<li><b>' + esc(g.title) + '</b> · ' + dropPep(g.pool) + ' PEP · ' + g.entries + ' in · <i>' + g.phase + '</i>' + bt + (g.txid ? ' · <a href="https://pepeblocks.com/tx/' + esc(g.txid) + '" target="_blank" rel="noopener">tx</a>' : '') +
+            var warns = function (e) { return flags(e).filter(function (f) { return f.charAt(0) === '⚠'; }).length; };
+            var warn = g.list.filter(function (e) { return warns(e) > 0; });
+            var look = g.list.filter(function (e) { return warns(e) >= 2; });   // two flags or more: the host takes a closer look (owner, 2026-12-19)
+            return '<li><b>' + esc(g.title) + '</b> · ' + dropPep(g.pool) + ' PEP · ' + g.entries + ' in · <i>' + g.phase + '</i>' + bt + (look.length ? ' · <b class="bad">👀 ' + look.length + '</b>' : '') + (g.txid ? ' · <a href="https://pepeblocks.com/tx/' + esc(g.txid) + '" target="_blank" rel="noopener">tx</a>' : '') +
               ' ' + pay + (can ? ' <button type="button" class="app-btn" data-cancel="' + g.id + '">Cancel</button>' : '') +
               (g.list.length && g.phase !== 'open' && g.phase !== 'cancelled' ? '<details><summary class="wp-small">Copy the list (address,amount)</summary><textarea class="sc-in drop-csv" rows="4" readonly>' + esc(dropCsv(g)) + '</textarea><button type="button" class="app-btn" data-copy>Copy</button></details>' : '') +
+              (look.length ? '<details open><summary class="drop-line bad"><b>👀 Look closer: ' + look.length + ' with 2+ flags</b></summary><ul>' + look.map(item).join('') + '</ul></details>' : '') +
               (warn.length ? '<details><summary class="wp-small">⚠ Check these first (' + warn.length + ')</summary><ul>' + warn.map(item).join('') + '</ul></details>' : '') +
               (g.list.length ? '<details><summary class="wp-small">Who joined (' + g.list.length + ')</summary><ul>' + g.list.map(item).join('') + '</ul></details>' : '') + '</li>';
           }).join('') + '</ol>';

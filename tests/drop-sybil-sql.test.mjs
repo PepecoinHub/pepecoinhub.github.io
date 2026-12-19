@@ -47,15 +47,15 @@ test('Drops: the same browser, device and network under other logins; links foun
     assert.equal(sql(`select device_hash is null from games.gdrop_entries where user_id=${q(uid(2))}`),'t');
     // the table keeps only salted hashes, never the browser id itself
     assert.equal(sql(`select count(*) from games.gdrop_entries where device_hash=${q(DEV_A)} or fp_hash=${q(FP)}`),'0');
-    // the same browser cannot bring a second guest into this drop, from any network
-    assert.throws(()=>join(5,address(5),DEV_A,'','netY'),/This browser already joined/);
+    // the same browser under a second guest login is not refused, only flagged
+    assert.equal(join(5,address(5),DEV_A,'','netY').joined,true);
     // a Discord fren on a shared computer may, and is flagged
     assert.equal(join(3,address(3),DEV_A,'','netZ').joined,true);
     // junk browser ids are ignored, not stored
     assert.equal(join(6,address(6),'<script>','zz','netW').joined,true);
     assert.equal(sql(`select (device_hash is null and fp_hash is null)::text from games.gdrop_entries where user_id=${q(uid(6))}`),'true');
     let h=rpc(1,'gry_gdrop_host');let L=Object.fromEntries(h.drops[0].list.map(e=>[e.nick==='Guest'?e.address:e.nick,e]));
-    assert.equal(L.Fren3.same_browser,1);assert.equal(L[address(4)].same_browser,1);assert.equal(L.Fren2.no_browser_id,true);
+    assert.equal(L.Fren3.same_browser,2);assert.equal(L[address(4)].same_browser,2);assert.equal(L[address(5)].same_browser,2);assert.equal(L.Fren2.no_browser_id,true);
     assert.equal(h.chain.links,0);assert.equal(h.chain.last_run,null);
     sql(`update games.gdrops set opens_at=now()-interval '2 hours',closes_at=now()-interval '1 second',state='paid',paid_at=now(),txid=${q(TX(1))} where id=${one};`);
 
@@ -66,7 +66,7 @@ test('Drops: the same browser, device and network under other logins; links foun
     join(9,address(9),'browserCCCCCCCCCCCCCCCC','e'.repeat(64),'netX'.replace('X','V'));   // nothing in common
     join(10,address(10),'browserDDDDDDDDDDDDDDDD','d'.repeat(64),'netZ');   // the network fren 3 used yesterday
     h=rpc(1,'gry_gdrop_host');const cur=h.drops.find(d=>d.id===two);L=Object.fromEntries(cur.list.map(e=>[e.address,e]));
-    assert.equal(L[address(7)].same_browser,2,'Browser A: guest 4 and fren 3');
+    assert.equal(L[address(7)].same_browser,3,'Browser A: guests 4, 5 and fren 3');
     assert.equal(L[address(8)].same_device_net,1,'Same device look on the same network as guest 4');
     assert.equal(L[address(8)].net_other_players,1);
     assert.equal(L[address(10)].net_other_players,1);
@@ -77,7 +77,7 @@ test('Drops: the same browser, device and network under other logins; links foun
     assert.throws(()=>rpc(4,'gry_chain_report',q('{}')+'::jsonb'),/Only the host/);
     assert.throws(()=>as('anon',0,`select public.gry_chain_targets()`));
     let t=rpc(1,'gry_chain_targets');
-    assert.deepEqual(t.addresses.map(x=>x.a).sort(),[address(2),address(3),address(4),address(6)].sort());
+    assert.deepEqual(t.addresses.map(x=>x.a).sort(),[address(2),address(3),address(4),address(5),address(6)].sort());
     assert.deepEqual(t.payouts,[TX(1)]);assert.deepEqual(t.host,[address(1)]);
     // guest 4 and fren 2 spend together; guest 6 sends to fren 3; 3 and 4 send to one outside address;
     // five more players send to an exchange (a service: no link); 4 sends change back to itself (no link)

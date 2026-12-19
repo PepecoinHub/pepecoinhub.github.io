@@ -2,8 +2,8 @@
 -- Two layers, both only help the host decide; nothing here pays or removes anyone by itself.
 --  1. Devices. The page keeps a random browser id (localStorage) and a hash of the device's look (screen, time zone,
 --     language, a canvas test). gry_gdrop_join keeps both, salted again here, next to the network hash it already keeps.
---     A guest cannot join a drop twice from the same browser (like one guest per network). Everything else is a flag in
---     the host list: the same browser, or the same device on the same network, under another login in the last 30 days.
+--     Nobody is refused for it (owner, 2026-12-19): it is a flag in the host list, like the same browser, or the same
+--     device on the same network, under another login in the last 30 days. Two flags on one entry = look closer.
 --  2. The chain. The edge function chain-watch (host only) asks a PEP explorer which drop addresses spent their PEP
 --     and reports those spends (gry_chain_report). Addresses of different players that are spent together in one
 --     transaction, that send to each other, or that send to the same address are linked (games.chain_links) and shown
@@ -189,8 +189,6 @@ begin
   if same > 0 and not ver then
     raise exception 'Someone on this network already joined this drop. One guest entry per network: log on with Discord to join from a shared network.'; end if;
   if same >= 3 then raise exception 'This network already has 3 entries in this drop.'; end if;
-  if dv is not null and not ver and exists (select 1 from games.gdrop_entries e where e.drop_id = g.id and e.device_hash = dv) then
-    raise exception 'This browser already joined this drop with another login. One entry per person: log on with Discord if you share this device.'; end if;
   if exists (select 1 from games.gdrop_entries e where e.drop_id = g.id and e.address = a) then
     raise exception 'That address is already in this drop.'; end if;
   select bool_or(e.verified) into prev_ver from games.gdrop_entries e left join auth.users x on x.id = e.user_id
