@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co; script-src 'self' 'sha256-jlCq109h+ZKoxEYZQFkZ5UuZERnQqJOO39brh1n4t/Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEPStation 98 · PondOS Arcade Beta</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co; script-src 'self' 'sha256-iW2PTe/Hs/hOypyAKKRaz0No3NTwGxKjOirwgrZShDk='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEPStation 98 · PondOS Arcade Beta</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#295454a6,#0b2029aa),repeating-linear-gradient(45deg,#24474c 0 2px,#163138 2px 6px);font:700 14px Arial,sans-serif;color:#32323e;overflow:hidden}
@@ -887,11 +887,13 @@ function pepeFrame(key,seconds){
 ;
 // Invitations use a random URL fragment. Never use the production lobby or its session.
 const testerChat=(()=>{
- const site=['https://pepecoinhub.com','https://www.pepecoinhub.com'].includes(location.origin);
+ const onHub=['https://pepecoinhub.com','https://www.pepecoinhub.com'].includes(location.origin);
  const hash=new URLSearchParams(location.hash.slice(1)),validKey=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
  const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
- const incoming=hash.get('room'),saved=read('testRoom','');
- const room=validKey(incoming)?incoming:validKey(saved)?saved:randomKey();
+ const incoming=hash.get('room'),saved=read('testRoomPrivate','');
+ const room=validKey(incoming)?incoming:validKey(saved)?saved:'local';
+ const deadline=Date.parse('2026-12-31T23:00:00Z');
+ const site=onHub&&validKey(room)&&Date.now()<deadline;
  const roomURL=challengeUrl+'#room='+room,key='beta.1.'+room,posted=new WeakSet(),runIds=new WeakMap();
  let client,channel,connecting=false,live=false,busy=false,items=[],unread=0,lastSync=0;
  const validName=s=>typeof s==='string'&&/^[\p{L}\p{N}_. -]{2,20}$/u.test(s)&&s.trim()===s;
@@ -932,11 +934,11 @@ const testerChat=(()=>{
   const sent=q&&posted.has(q);
   $('post').disabled=!!sent||busy||site&&!live;
   $('post').textContent=sent?'CHALLENGE SENT':busy?'SENDING…':site?'CHALLENGE THIS ROOM':'POST TO LOCAL CHAT';
-  const label=site?(live?'LIVE':connecting?'CONNECTING…':'OFFLINE')+' · TEST ROOM '+room.slice(0,5).toUpperCase():'LOCAL TEST · THIS BROWSER ONLY';
+  const label=site?(live?'LIVE':connecting?'CONNECTING…':Date.now()>=deadline?'CLOSED':'OFFLINE')+' · TEST ROOM '+room.slice(0,5).toUpperCase():'LOCAL TEST · THIS BROWSER ONLY';
   for(const id of ['destination','roomStatus'])$(id).textContent=label;
-  $('retryRoom').hidden=!site||live||connecting;
+  $('retryRoom').hidden=!site||live||connecting||Date.now()>=deadline;
   $('roomInvite').hidden=!site;
-  $('chatHelp').textContent=site?'Anyone with the room link can join. Stay online together to receive challenges.':'Local preview. Open the beta online to play with other testers.'
+  $('chatHelp').textContent=site?'Anyone with the room link can join. Stay online together to receive challenges.':'Local preview. Use your tester invitation to join the shared room.'
  }
  function script(src){
   return new Promise((ok,fail)=>{
@@ -944,10 +946,9 @@ const testerChat=(()=>{
   })
  }
  async function connect(){
-  if(!site||connecting||live)return;
+  if(!site||connecting||live||Date.now()>=deadline)return;
   connecting=true;update();
   try{
-   write('testRoom',room);
    if(!client){
     if(!window.PEP_GRY)await script('/games/js/config.js');
     if(!window.supabase)await script('/games/vendor/supabase-2.117.3.js');
@@ -955,18 +956,24 @@ const testerChat=(()=>{
     client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey,{auth:{storageKey:'p98-test',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
    }
    if(channel){const old=channel;channel=null;await client.removeChannel(old)}
-   const c=channel=client.channel('p98-beta-'+room,{config:{broadcast:{ack:true,self:false}}});
+   await client.realtime.setAuth();
+   if(Date.now()>=deadline){connecting=false;update();return}
+   const c=channel=client.channel('p98-beta-'+room,{config:{private:true,broadcast:{ack:true,self:false}}});
    const broadcast=(event,payload)=>c.send({type:'broadcast',event,payload}).catch(()=>{});
    c.on('broadcast',{event:'challenge'},({payload})=>merge([payload],true));
    c.on('broadcast',{event:'recent'},({payload})=>merge(payload,true));
    c.on('broadcast',{event:'hello'},()=>{
-    if(!items.length||Date.now()-lastSync<1000)return;
+    if(Date.now()>=deadline||!items.length||Date.now()-lastSync<1000)return;
     lastSync=Date.now();broadcast('recent',items)
    });
    c.subscribe(status=>{
     if(c!==channel)return;
     live=status==='SUBSCRIBED';connecting=false;update();
-    if(live)broadcast('hello',{})
+    if(live){
+     write('testRoomPrivate',room);broadcast('hello',{})
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+     channel=null;client.removeChannel(c).catch(()=>{})
+    }
    })
   }catch{connecting=false;live=false;update()}
  }
@@ -1000,6 +1007,7 @@ const testerChat=(()=>{
    if(!runIds.has(run))runIds.set(run,randomKey());
    const card={id:runIds.get(run),nick:name,cart:num,score:checked.score,time:Date.now()};
    if(!valid(card))throw Error('replay');
+   if(site&&Date.now()>=deadline)throw Error('expired');
    if(site&&await channel.send({type:'broadcast',event:'challenge',payload:card})!=='ok')throw Error('network');
    posted.add(run);write('testName',name);merge([card]);
    if(q===run&&$('share').open){$('share').close();showChat()}
@@ -1016,7 +1024,16 @@ const testerChat=(()=>{
  $('post').onclick=post;$('retryRoom').onclick=connect;
  addEventListener('storage',e=>{if(e.key==='pond98.'+key)merge(read(key,[]),true)});
  merge(read(key,[]));
- return {offer,joinInvite(){if(validKey(incoming)){if(scene==='menu')showChat();else connect()}}}
+ return {offer,joinInvite(){if(site){
+  if(validKey(incoming)&&scene==='menu')showChat();else connect();
+  const closeAtEnd=()=>{
+   if(Date.now()<deadline){setTimeout(closeAtEnd,Math.min(2147483000,deadline-Date.now()));return}
+   const old=channel;channel=null;live=false;connecting=false;
+   if(old)client.removeChannel(old).catch(()=>{});
+   update()
+  };
+  closeAtEnd()
+ }}}
 })();
 
 ;
