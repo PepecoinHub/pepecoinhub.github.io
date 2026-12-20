@@ -44,6 +44,8 @@ async function loadPepboy() {
     render();
   } catch (e) { pepboy = null; }
 }
+// The test link is set by PondOS in the parent page; a room that opened first picks it up here without a reload.
+window.addEventListener('storage', e => { if (e.key === 'pondos-pepboy-test' && roomAccount && !pepboy) loadPepboy(); });
 function attachPepboy(room, giftOwner, lifeId) {
   if (!giftOpened.has(lifeId)) giftOpened.set(lifeId, backend.rpc('gry_pepboy_gift_state', { p_life_id: lifeId }).then(r => !!r?.opened, () => false));
   pepboy.attachGift(room, {

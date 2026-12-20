@@ -2857,7 +2857,7 @@
   // PEPEGOCHI.EXE: your frog on the server (one per Discord account)
   function pepegochiApp() {
     var A = openApp('pepegochi', 'PEPEGOCHI.EXE', 'pep-logo', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220pepboy" title="PEPEGOCHI.EXE"></iframe>';
+      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220pepboy2" title="PEPEGOCHI.EXE"></iframe>';
       var roomFrame = A.body.querySelector('iframe');
       A._roomTV = function (e) {
         if (GOCHI && e.origin === location.origin && e.source === roomFrame.contentWindow && roomFrame.isConnected &&
