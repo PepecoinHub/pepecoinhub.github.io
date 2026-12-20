@@ -14,6 +14,12 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 STEP = 2150
+# pools as in games.gdrop_schedule (owner, 2026-12-21): Pepmas Eve (day 23) is 250,000 PEP after 100 votes,
+# the old Eve pool (49,450) is spread over Dec 25-31 (+7,100 a day)
+POOLS = {k: k * STEP for k in range(1, 23)}
+POOLS[23] = 250000
+POOLS.update({k: k * STEP + 7100 for k in range(24, 31)})
+TOTAL = sum(POOLS.values())
 
 
 def build(day):
@@ -21,7 +27,7 @@ def build(day):
     random.seed(5)
     bars = ''
     for k in range(1, 31):
-        h = 18 + k * 7.4
+        h = 248 if k == 23 else 18 + POOLS[k] / STEP * 6.1  # Eve not to scale: it would leave the window
         cls = ['b']
         if k in (9, 23, 30):
             cls.append('g')
@@ -33,14 +39,14 @@ def build(day):
         if day and k < day:
             extra += '<i class="ok">✓</i>'
         if day and k == day:
-            pool = f'{k * STEP:,}'
+            pool = f'{POOLS[k]:,}'
             side = 'side' if k >= 16 else 'l' if k < 4 else ''
             extra += f'<em class="flag {side}"><b>TODAY</b>{pool} PEP</em>'
         bars += f'<div class="{" ".join(cls)}" style="height:{h:.0f}px">{extra}</div>'
     flakes = ''.join(f'<i class="dot" style="left:{random.randint(30, 790)}px;top:{random.randint(300, 500)}px;width:{(s := random.choice([3, 3, 4, 5]))}px;height:{s}px;opacity:{random.uniform(.5, .95):.2f}"></i>' for _ in range(14))
     flakes += ''.join(f'<i class="flake" style="left:{random.randint(60, 760)}px;top:{random.randint(290, 470)}px">✳</i>' for _ in range(5))
     sky = ''.join(f'<i class="dot" style="left:{random.randint(800, 1195)}px;top:{random.randint(415, 560)}px;width:{(s := random.choice([2, 3, 3, 4]))}px;height:{s}px;opacity:{random.uniform(.4, .9):.2f}"></i>' for _ in range(14))
-    kick = f'DAY {day} OF 30 · {day * STEP:,} PEP TODAY · FREE UNTIL DEC 31' if day else 'FREE · EVERY DAY · DEC 2 – DEC 31 · LAN PARTY'
+    kick = f'DAY {day} OF 30 · {POOLS.get(day, 0):,} PEP TODAY · FREE UNTIL DEC 31' if day else 'FREE · EVERY DAY · DEC 2 – DEC 31 · LAN PARTY'
     return f'''<!doctype html><html><head><meta charset="utf-8"><base href="{HERE.as_uri()}/"><link rel="stylesheet" href="base.css"><style>
 .main{{left:18px;top:14px;width:784px;height:566px}}
 .kick{{margin:4px 24px 0;font:700 16px Silk;letter-spacing:.5px;color:#ffd54a}}
@@ -81,11 +87,11 @@ def build(day):
 <section class="win main"><div class="bar">PEPMAS DROPS.EXE<span class="c"><i>_</i><i>□</i><i>×</i></span></div><div class="bd">
 <div class="lights">{L["L780"]}</div>
 <p class="kick">{kick}</p>
-<p class="big">1,000,000 <b>PEP</b></p>
+<p class="big">{TOTAL:,} <b>PEP</b></p>
 <p class="sub">Pepecoin airdrop for the whole pond</p>
 {flakes}
 <div class="chart">{bars}</div>
-<div class="lab" style="left:24px">Day 1<b>2,150</b></div><div class="lab" style="left:226px">Dec 10<b>19,350</b></div><div class="lab" style="left:560px">Dec 24<b>49,450</b></div><div class="lab" style="left:690px">Dec 31<b>64,500</b></div>
+<div class="lab" style="left:24px">Day 1<b>2,150</b></div><div class="lab" style="left:226px">Dec 10<b>19,350</b></div><div class="lab" style="left:560px">Dec 24 🎅<b>{POOLS[23]:,}</b></div><div class="lab" style="left:690px">Dec 31<b>{POOLS[30]:,}</b></div>
 </div></section>
 <section class="win greet"><div class="bar">GREETINGS.EXE<span class="c"><i>_</i><i>□</i><i>×</i></span></div><div class="gt"><i class="f" style="left:14px;top:10px">✳</i><i class="f" style="right:14px;top:10px">✳</i><i class="f" style="left:14px;bottom:8px">✳</i><i class="f" style="right:14px;bottom:8px">✳</i><p>Happy Pepmas<span>frens</span></p></div></section>
 <section class="win how"><div class="bar">HOW TO JOIN.TXT<span class="c"><i>_</i><i>□</i><i>×</i></span></div><ol>
