@@ -7995,7 +7995,10 @@
     ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
-    ['wallpaper', 'The wallpaper follows the clock: Pepe sets at 18:00 and the moon frog rises at 20:00. Pick another one in <b>Start → Wallpaper</b>.', '', null],
+    // the festive wallpapers (owner 2026-12-20) replace the clock in their season, so the tip says so
+    ['wallpaper', SEASON === 'pepmas' ? 'For Pepmas the pond has a festive wallpaper: <b>northern lights over the fjord</b>. Miss the living sky, where Pepe sets at 18:00 and the moon frog rises at 20:00? Pick <b>Clock</b> in <b>Start → Settings → Wallpaper</b>.'
+      : SEASON === 'nye' ? "For Frog Year's Eve the pond has a festive wallpaper: <b>fireworks over the fjord</b>. Miss the living sky, where Pepe sets at 18:00 and the moon frog rises at 20:00? Pick <b>Clock</b> in <b>Start → Settings → Wallpaper</b>."
+      : 'The wallpaper follows the clock: Pepe sets at 18:00 and the moon frog rises at 20:00. Pick another one in <b>Start → Settings → Wallpaper</b>.', '', null],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],
