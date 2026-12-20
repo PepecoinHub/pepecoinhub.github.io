@@ -241,12 +241,27 @@
   var markWall = function () {}, sky = null;
   // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
-  function wallMode() { try { return localStorage.getItem('pondos-sky') || 'auto'; } catch (e) { return 'auto'; } }
+  // Pepmas (owner 2026-12-20): the northern lights over the fjord, Pepe in a Santa hat, are everyone's default;
+  // the living sky stays one click away. A saved 'aurora' after Pepmas falls back to the clock (boot.js agrees).
+  var WALL_DEFAULT = SEASON === 'pepmas' ? 'aurora' : 'auto';
+  if (SEASON === 'pepmas') WALL_MODES.unshift(['aurora', 'Northern lights', 'the Pepmas wallpaper']);
+  var WALL_NAMES = { aurora: 'northern lights', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
+  function wallMode() {
+    var m = ''; try { m = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
+    if (!m || (m === 'aurora' && SEASON !== 'pepmas')) m = WALL_DEFAULT;
+    return m;
+  }
+  function saveWallMode(m) { try { if (m === WALL_DEFAULT) localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
   function setWallMode(m) {
     if (sky) sky.setMode(m);
-    else { try { if (m === 'auto') localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
+    else {
+      saveWallMode(m);
+      var rt = document.documentElement;
+      rt.classList.toggle('sky-aurora', m === 'aurora');
+      if (m === 'aurora') { rt.classList.add('sky-night'); rt.classList.remove('sky-day'); }
+    }
     markWall();
-    balloon('Wallpaper', ({ auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
+    balloon('Wallpaper', ({ aurora: 'Northern lights over the fjord. Happy Pepmas!', auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
       night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.' })[m], 'pep-logo');
   }
   if (top) {
@@ -1099,8 +1114,10 @@
     e.preventDefault(); closeCtx(); closeMenus();
     ctx = el('div', { class: 'ctx', role: 'menu' });
     [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
-      ['Wallpaper: ' + ({ auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' })[wallMode()] + ' (change)', function () {
-        setWallMode(({ auto: 'day', day: 'night', night: 'still', still: 'auto' })[wallMode()]);
+      ['Wallpaper: ' + WALL_NAMES[wallMode()] + ' (change)', function () {
+        // the next one in the same order as the Start menu list (northern lights first in Pepmas)
+        var ids = WALL_MODES.map(function (w) { return w[0]; }), at = ids.indexOf(wallMode());
+        setWallMode(ids[(at + 1) % ids.length]);
       }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
       ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
@@ -8166,8 +8183,7 @@
   }
   sky = (function () {
     if (!document.body || !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'))) return null;
-    var mode = 'auto', demo = null, timer = 0, lastM = null;
-    try { mode = localStorage.getItem('pondos-sky') || 'auto'; } catch (e) {}
+    var mode = wallMode(), demo = null, timer = 0, lastM = null;
     var box = el('div', { class: 'sky sky-jump', 'aria-hidden': 'true' });
     function scene(name) {
       var s = el('div', { class: 'sky-scene scene-' + name });
@@ -8223,8 +8239,16 @@
     function paint() {
       var m = minuteNow(), v = skyAt(m);
       var statusBar = document.querySelector('meta[name="theme-color"]');
-      var statusColor = v[2] >= 0.5 ? '#263451' : '#526e99';
+      var aurora = mode === 'aurora' && demo === null;
+      var statusColor = aurora ? '#0b1a33' : v[2] >= 0.5 ? '#263451' : '#526e99';
       if (statusBar && statusBar.content !== statusColor) statusBar.content = statusColor;
+      // Northern lights (Pepmas): one still picture under the sky, a night one, so the desktop reads as night
+      root.classList.toggle('sky-aurora', aurora);
+      if (aurora) {
+        box.hidden = true; lastM = null;
+        root.classList.add('sky-night'); root.classList.remove('sky-day');
+        return;
+      }
       // Still: only the plain picture under the sky, day or night by the clock; no layers load, nothing moves
       box.hidden = mode === 'still' && demo === null;
       if (box.hidden) {
@@ -8270,7 +8294,7 @@
       mode: function () { return mode; },
       setMode: function (m) {
         mode = m; lastM = null;
-        try { if (m === 'auto') localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {}
+        saveWallMode(m);
         tick();
       },
       // a whole evening and night in about 40 seconds, then back to the real clock

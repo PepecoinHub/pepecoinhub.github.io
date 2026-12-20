@@ -16,13 +16,18 @@
     var ss = sessionStorage.getItem('pondos-season'); if (ss) season = ss === 'none' ? '' : ss;
   } catch (e) {}
   if (season) r.classList.add('season-' + season, 'season-winter');
-  var mode = 'auto';
-  try { mode = localStorage.getItem('pondos-sky') || 'auto'; } catch (e) {}
+  // Pepmas (owner 2026-12-20): the northern lights over the fjord are everyone's wallpaper unless they pick
+  // another one; outside Pepmas a saved 'aurora' falls back to the clock. Same rule as wallMode() in meme.js.
+  var mode = '';
+  try { mode = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
+  if (!mode) mode = season === 'pepmas' ? 'aurora' : 'auto';
+  if (mode === 'aurora' && season !== 'pepmas') mode = 'auto';
   var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   // night from the middle of the evening fade (19:45) to the middle of the morning one (06:20); same as meme.js SKY
-  var night = mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
+  var night = mode === 'aurora' || mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
   r.classList.add(night ? 'sky-night' : 'sky-day');
+  if (mode === 'aurora') r.classList.add('sky-aurora');
   var statusBar = document.querySelector('meta[name="theme-color"]');
-  if (statusBar) statusBar.content = night ? '#263451' : '#526e99';
+  if (statusBar) statusBar.content = mode === 'aurora' ? '#0b1a33' : night ? '#263451' : '#526e99';
   setTimeout(function () { r.classList.remove('pond-boot'); }, 4000);
 })();
