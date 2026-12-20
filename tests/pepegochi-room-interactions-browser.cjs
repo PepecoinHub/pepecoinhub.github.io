@@ -18,7 +18,8 @@ window.fixtureCalls=[];
 // ?notes=1: a signed-in owner whose frog left two notes on the table (pepegochi-notes.mjs)
 if(q.has('notes'))localStorage.setItem('pepegochi:notes:v1:u1:'+sim.world.lives[0].life_id,JSON.stringify({notes:[
   {kind:'trust',text:'I trust you now, fren.',day:50,at:1},{kind:'clue',secret:'nerd_alert',title:'Nerds Only',text:'A gentle clue.',day:50,at:2}]}));
-export async function getBackend(){return {session:()=>({user:{id:'u1',is_anonymous:q.has('guest')}}),rpc:async(name,args)=>{
+export function userHasDiscord(u){return !!u&&!u.is_anonymous;}
+export async function getBackend(){return {sess:{user:{id:'u1',is_anonymous:q.has('guest')}},session:()=>({user:{id:'u1',is_anonymous:q.has('guest')}}),rpc:async(name,args)=>{
   window.fixtureCalls.push([name,args]);
   if(name==='gry_pepegochi_room_state')return {initialized:true,inventory:ids.map(item_id=>({item_id}))};
   const r=sim.rpc(name,args||{}); if(!r.ok)throw new Error(r.error);return r.value;

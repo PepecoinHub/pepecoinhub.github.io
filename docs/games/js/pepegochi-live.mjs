@@ -1,7 +1,7 @@
 // PEPEGOCHI.EXE, the real game (docs/games/pepegochi-live.html): draws LiveGame (pepegochi-live-view.mjs).
 // The frog lives on the server (games/supabase/update_pepegochi_v2.sql), one per Discord account.
 // PondOS opens this page in a window; it also works on its own.
-import { getBackend } from './backend.js?v=20261206nick';
+import { getBackend, userHasDiscord } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261206trip';
@@ -24,6 +24,44 @@ const el = (tag, attrs = {}, text = null) => {
 };
 
 let backend = null;
+let roomAccount = null;
+// PEP Boy 98 · PEPmas present (docs/pepboy/present). Loaded on its own: if those files are missing, the room still works.
+let pepboy = null;
+const giftOpened = new Map();
+function giftAccount(lifeId) {
+  const u = backend?.sess?.user, pet = game.last?.pet;
+  return pepboy && pepboy.release.giftOn() && lifeId && pet?.life_id === lifeId && pet.status !== 'departed' &&
+    roomAccount && roomAccount === owner() && u?.id === roomAccount && userHasDiscord(u) ? roomAccount : null;
+}
+async function loadPepboy() {
+  try {
+    const release = await import('../../pepboy/present/release.mjs');
+    if (!release.testMode() && release.GIFT_PUBLIC_AT === null) return;
+    const { attachGift } = await import('../../pepboy/present/gift.mjs');
+    pepboy = { release, attachGift };
+    const wait = Date.parse(release.GIFT_PUBLIC_AT) - Date.now();
+    if (wait > 0 && wait < 2147483647) setTimeout(render, wait + 1000);
+    render();
+  } catch (e) { pepboy = null; }
+}
+function attachPepboy(room, giftOwner, lifeId) {
+  if (!giftOpened.has(lifeId)) giftOpened.set(lifeId, backend.rpc('gry_pepboy_gift_state', { p_life_id: lifeId }).then(r => !!r?.opened, () => false));
+  pepboy.attachGift(room, {
+    owner: giftOwner, lifeId,
+    valid: () => giftAccount(lifeId) === giftOwner,
+    opened: giftOpened.get(lifeId),
+    onOpen: () => {
+      giftOpened.set(lifeId, Promise.resolve(true));
+      pepboy.release.rememberOpened(giftOwner);
+      backend.rpc('gry_pepboy_gift_open', { p_life_id: lifeId }).catch(() => {});
+      if (window.parent !== window) window.parent.postMessage({ type: 'pondos:pepboy-opened' }, location.origin);
+    },
+    launch: () => {
+      if (window.parent === window) location.assign('/pepboy/');
+      else window.parent.postMessage({ type: 'pondos:pepegochi-station' }, location.origin);
+    }
+  });
+}
 const game = new LiveGame({ rpc: (fn, args) => backend.rpc(fn, args) });
 
 
@@ -401,7 +439,9 @@ function renderScene(v) {
     opts = { mode: 'departed', letterSeen: v.departed.letterSeen, taken: v.departed.taken, ...at };
   } else { title.textContent = 'Your room'; opts = { mode: 'adopt' }; }
   const lifeId = v.mode === 'pet' ? game.last?.pet?.life_id : null;
-  const key = JSON.stringify([opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
+  // A Discord account with its own pet can unwrap the handheld in this room.
+  const giftOwner = giftAccount(lifeId);
+  const key = JSON.stringify([giftOwner, opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
     v.mode === 'pet' ? frogLook(opts).sprite : null]);
   const care = careDone; careDone = null;
   if (key !== sceneKey || !scene.firstChild) {
@@ -410,6 +450,7 @@ function renderScene(v) {
     sceneKey = key;
     const room = renderRoom(document, opts);
     scene.replaceChildren(room);
+    if (giftOwner) attachPepboy(room, giftOwner, lifeId);
     roomInteractions.attach(room, opts, { owned: placements !== null, lifeId, embedded: window.parent !== window });
     if (opts.rare === 'ufo' && !reduceMotion()) stopAnim = playRareVisitor(room);
     const stage = v.mode === 'pet' ? v.pet.stage : v.mode === 'adopt' ? 'egg' : null;
@@ -578,6 +619,8 @@ window.addEventListener('message', event => {
   render();
   try { backend = await getBackend(); } catch (e) { game.error = e.message; render(); return; }
   if (!backend.session || !backend.session() || backend.session().user.is_anonymous) { game.signin = true; render(); return; }
+  roomAccount = owner();
+  loadPepboy();
   await run(game.refresh());
   await loadLife(); render();
   loadMapNotes();

@@ -150,7 +150,7 @@
   var cache = {};
   // icons (desktop, Start menu, title bars, taskbar, folders, balloons) use small still copies in img/ico/,
   // made by scripts/make_meme_icons.py, instead of the full animated pictures
-  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '../pepstationbeta/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
+  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
   // Hall of Fame icon: the owner's art (gold cup + open Pepe passport) goes to img/ico/hall-of-fame.webp, then this
   // line becomes 'img/ico/hall-of-fame.webp'. Until then the LEADERS trophy stands in (no new art is made here).
   var HOF_ICON = 'img/ico/leaders.webp';
@@ -928,6 +928,21 @@
       A.body.querySelector('.notepad').textContent = ['LAN PARTY - HELP', ''].concat(HAZE_HOWTO, ['', 'More about Haze: the HazeWallet folder on the desktop, README.TXT.', 'Still stuck? Ask in the chat, frens help frens.']).join('\n');
     }, 460);
   }
+  var pepboyRefresh = function () {};   // set by the desktop below; shows the PEP Boy icon when it is due
+  // PEP Boy test link (owner, 2026-12-20): /meme/?pepboy=test shows the present in this browser's PepeGochi room,
+  // ?pepboy=all also the icon for everyone (as after Christmas Eve), ?pepboy=off turns both off again.
+  // The switches and dates are in docs/pepboy/present/release.mjs; the link is applied before the desktop reads them.
+  var pepboyRelease = (function () {
+    var m = /[?&]pepboy=(test|all|off)(?=&|$)/.exec(location.search);
+    if (m) try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])pepboy=[a-z]+(&|$)/, function (x, a, b) { return b ? a : ''; }) + location.hash); } catch (e) {}
+    return import('/pepboy/present/release.mjs').then(function (r) {
+      if (m) {
+        r.setTestMode(m[1]);
+        balloon('PEP Boy test', m[1] === 'off' ? 'Test mode is off in this browser.' : m[1] === 'all' ? 'Test mode: the present in PepeGochi and the icon for everyone.' : 'Test mode: open PEPEGOCHI.EXE and find the present under the tree.', 'pepstation');
+      }
+      return r;
+    });
+  })();
   var DESK_ACT = {};   // the desktop icon actions, also used by Find
   // ---------- desktop icons ----------
   // with a mouse: click selects, double-click opens, drag moves (remembered); on touch a tap opens
@@ -1030,7 +1045,7 @@
     var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     var iconPos = {}; try { iconPos = JSON.parse(localStorage.getItem('pondos-icons5') || '{}'); } catch (e) {}
     var openIcon = function (a) { var h = a.getAttribute('href'); if (ACT[h]) ACT[h](); else location.href = a.href; };
-    document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(function (a) {
+    var bindDeskIcon = function (a) {
       var id = a.getAttribute('data-id'), p = iconPos[id];
       if (p && (Math.abs(p[0]) > 300 || Math.abs(p[1]) > 1200)) { delete iconPos[id]; p = null; }
       if (p && FINE && window.innerWidth > 1100) a.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
@@ -1073,7 +1088,43 @@
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
       });
-    });
+    };
+    document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(bindDeskIcon);
+    // PEP Boy 98 (owner, 2026-12-20): the icon comes after the present under the PepeGochi tree is opened by the Discord
+    // account signed in here (on any device), and for everyone, guests too, from ICON_ALL_AT. Both switches live in
+    // docs/pepboy/present/release.mjs. Adding the icon never refreshes the page or interrupts a game in a window.
+    var pbRel = null, pbAsked = '', stationAlarm;
+    var pbAsk = function () {   // once per account and page: was the present opened on another device?
+      var s = sbSession();
+      if (!s || !s.discord || !s.userId || pbAsked === s.userId || !pbRel.giftOn()) return;
+      pbAsked = s.userId;
+      rpc('gry_pepboy_gift_state', {}).then(function (r) { if (r && r.any) { pbRel.rememberOpened(s.userId); showStation(); } }, function () {});
+    };
+    var showStation = function () {
+      clearTimeout(stationAlarm);
+      if (!pbRel) return;
+      var s = sbSession();
+      if (!pbRel.iconForAll() && !(s && pbRel.openedBy(s.userId))) {
+        var wait = Date.parse(pbRel.ICON_ALL_AT) - Date.now();
+        if (wait > 0) stationAlarm = setTimeout(showStation, Math.min(wait, 2147483647));
+        pbAsk();
+        return;
+      }
+      var list = desk.querySelector('.g-top .icons');
+      if (!list || list.querySelector('[data-id="PEP Boy"]')) return;
+      var li = el('li'), a = el('a', { href: '/pepboy/', 'data-id': 'PEP Boy', title: 'PEP Boy 98 · PEPmas Edition' });
+      a.appendChild(el('img', { src: ico('pepstation'), alt: '', width: '40', height: '40' }));
+      a.appendChild(el('span', {}, 'PEP Boy'));
+      li.appendChild(a); list.appendChild(li);
+      ACT['/pepboy/'] = pepstationApp;
+      bindDeskIcon(a);
+      window.removeEventListener('pageshow', showStation);
+      document.removeEventListener('visibilitychange', showStation);
+    };
+    pepboyRefresh = showStation;
+    window.addEventListener('pageshow', showStation);
+    document.addEventListener('visibilitychange', showStation);
+    pepboyRelease.then(function (m) { pbRel = m; showStation(); }, function () {});
     document.addEventListener('click', function (e) { if (!e.target.closest('.desk, .desk-corner')) document.querySelectorAll('.desk .sel, .desk-corner .sel').forEach(function (x) { x.classList.remove('sel'); }); });
   }
 
@@ -1459,7 +1510,7 @@
     var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
     if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
-    if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // test link only
+    if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
@@ -2277,11 +2328,10 @@
     var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     return A;
   }
-  // PEPSTATION 98 (pepstationbeta/): test only (owner 2026-12-20). No desktop icon, no menu entry: it opens only
-  // from the link #pepstation, in the same kind of window it will have once it is released.
+  // The gift, desktop shortcut and legacy hash reuse the same window and resize logic.
   function pepstationApp() {
-    return openApp('pepstation', 'PEPSTATION 98.EXE', 'pepstation', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame pst-frame" src="' + BASE + 'pepstationbeta/" title="PEPStation 98" allow="clipboard-write; web-share"></iframe>';
+    return openApp('pepstation', 'PEP Boy 98', 'pepstation', function (A) {
+      A.body.innerHTML = '<iframe class="app-frame pst-frame" src="/pepboy/" title="PEP Boy 98" allow="clipboard-write; web-share"></iframe>';
       var f = A.body.querySelector('iframe');
       // owner 2026-12-20: no green band above and below the console. The window is only as tall as the console
       // (the page draws it 0.727 as wide as tall, with 6 px at the sides and 14 px above and below), and the
@@ -2306,6 +2356,7 @@
         try { var d = f.contentDocument; d.documentElement.style.background = 'transparent'; d.body.style.background = 'transparent'; } catch (e) {}
       });
       window.addEventListener('resize', fit);
+      A.stop = function () { window.removeEventListener('resize', fit); };
       setTimeout(fit, 0);
     }, 520);
   }
@@ -2806,11 +2857,15 @@
   // PEPEGOCHI.EXE: your frog on the server (one per Discord account)
   function pepegochiApp() {
     var A = openApp('pepegochi', 'PEPEGOCHI.EXE', 'pep-logo', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1" title="PEPEGOCHI.EXE"></iframe>';
+      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220pepboy" title="PEPEGOCHI.EXE"></iframe>';
       var roomFrame = A.body.querySelector('iframe');
       A._roomTV = function (e) {
         if (GOCHI && e.origin === location.origin && e.source === roomFrame.contentWindow && roomFrame.isConnected &&
-            !A.host.classList.contains('is-min') && e.data && e.data.type === 'pondos:pepegochi-room-tv') pondTV();
+            !A.host.classList.contains('is-min') && e.data) {
+          if (e.data.type === 'pondos:pepegochi-room-tv') pondTV();
+          if (e.data.type === 'pondos:pepegochi-station') pepstationApp();
+          if (e.data.type === 'pondos:pepboy-opened') pepboyRefresh();
+        }
       };
       window.addEventListener('message', A._roomTV);
     }, 760);
