@@ -78,14 +78,14 @@ export function createHazeCoins({node,doc,win,rpc,invoke,ensureWallet,frameReque
             try{await rpc('gry_coin_unlink',{p_asset:a.asset});await refresh();afterChange?.();}catch(error){view.status.textContent=error.message;}}},'Unlink '+a.asset));
       }else{
         const go=node('button',{type:'button',class:'haze-tip-secondary'},'Link '+a.asset+' in Haze');
-        go.onclick=()=>void link(a.asset,view,go,afterChange);
+        go.onclick=()=>void linkCoin(a.asset,view,go,afterChange);
         row.append(node('span',{},a.name+' '),go);
       }
       box.append(row);
     }
     return box;
   }
-  async function link(asset,view,button,afterChange){
+  async function linkCoin(asset,view,button,afterChange){
     const user=currentUser();if(!user)return;
     button.disabled=true;view.status.textContent='Preparing the '+asset+' wallet link…';
     try{

@@ -53,3 +53,31 @@ test('a submission counts only from the Haze frame, for this intent, coin and ne
   for(const patch of [{version:1},{asset:'LTC'},{network:'litecoin'},{id:'00000000-0000-4000-8000-000000000000'},{txid:'xyz'}])
     assert.equal(coinSubmissionMatches(event({...v.reply,...patch}),flight,'https://hazewallet.com'),false);
 });
+
+for(const asset of ['DOGE','LTC'])test(asset+' link button starts a coin-link and registers the proof once',async()=>{
+  const calls=[],proof={address:'example',publicKey:'fixture',signature:'fixture'};
+  const challenge={asset,nonce:'mock-nonce'},frame={};
+  const win={...fakeWin('?haze=coins'),addEventListener(){},removeEventListener(){}};
+  const doc={addEventListener(){},removeEventListener(){}};
+  const node=(tag,attrs,...children)=>({tag,children,append(...el){children.push(...el);}});
+  const status={};
+  const coins=createHazeCoins({node,win,doc,currentUser:()=>'tester',ensureWallet:async()=>frame,
+    capabilities:()=>({coinTips:2,coinAssets:['DOGE','LTC']}),
+    rpc:async(name,args)=>{
+      if(name==='gry_coin_status')return {assets:[{asset,name:asset}],links:{}};
+      calls.push([name,args]);return challenge;
+    },
+    frameRequest:async(f,method,args)=>{calls.push([f,method,args]);return proof;},
+    invoke:async data=>{calls.push(data);return proof;}});
+  try{
+    await coins.refresh();
+    const section=coins.linkSection({status,active:()=>true});
+    const button=section.children[1].children.find(child=>child.tag==='button');
+    button.onclick();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(calls,[['gry_coin_link_begin',{p_asset:asset}],[frame,'coin-link',{challenge}],
+      {action:'coin-link',proof:{asset,nonce:challenge.nonce,...proof}}]);
+    assert.equal(button.disabled,false);
+    assert.match(status.textContent,/linked/);
+  }finally{coins.destroy();}
+});
