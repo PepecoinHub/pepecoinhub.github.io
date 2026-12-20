@@ -2303,6 +2303,8 @@ footer.foot a { color: #edf3e3; }
 .lan-drop.pepmas > * { position: relative; }
 .lan-drop.pepmas a { color: #f0d27a; }
 .lan-drop.pepmas .drop-in { color: #9fe07c; }
+.drop-join { color: #b3261e; }
+.lan-drop.pepmas .drop-join { color: #ffb4a8; }
 .lan-drop.pepmas .drop-foot { color: #b9cfae; }
 .lan-drop.pepmas .bad, .lan-drop.pepmas .drop-msg.bad { color: #ff9b9b; }
 .lan-drop.pepmas code { color: #f3e6c0; }
