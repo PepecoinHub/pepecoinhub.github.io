@@ -6902,10 +6902,11 @@
       var d = st.drop, l = st.last, h = '';
       var xmas = !!(pm && Number(pm.total) > 0 && pm.days && pm.days.length);
       box.classList.toggle('pepmas', xmas);
-      // fold the card to one line once you are in (owner, 2026-12-05): more room for the chat. Remembered per
-      // drop, so a new drop opens big again; never folded while the Join form is showing
+      // fold the card to one line (owner, 2026-12-05): more room for the chat. Remembered per drop, so a new
+      // drop opens big again. Open to everyone, also before joining (owner, 20 Dec 2026); the folded bar then
+      // says "Join" so nobody misses the drop, and joining changes the key, so the card opens big to show "You are in"
       var miniKey = d ? 'd' + d.id + (d.mine ? 'in' : '') : l ? 'l' + (l.id || '') + l.phase : 'none';
-      var canMini = !(d && !d.mine && !st.is_host), mini = false;
+      var canMini = true, mini = false;
       try { mini = canMini && localStorage.getItem(DROP_MINI) === miniKey; } catch (e) {}
       box.classList.toggle('drop-mini', mini);
       var setMini = function (on) { try { localStorage.setItem(DROP_MINI, on ? miniKey : ''); } catch (e) {} paint(); };
@@ -6913,9 +6914,9 @@
         var dn = 0; if (xmas) pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) dn = i + 1; });
         box.innerHTML = '<button type="button" class="drop-unfold" aria-expanded="false" title="Show the drop">' +
           '<span>' + (xmas ? '🎄 Pepmas' + (dn ? ' day ' + dn : '') : '🪂 PEP Drop') + '</span>' +
-          (d ? '<span>' + (d.mine ? '<b class="drop-in">✓ You are in</b> · ' : '') + d.entries + ' frens · <b class="drop-clock"></b></span>'
+          (d ? '<span>' + (d.mine ? '<b class="drop-in">✓ You are in</b> · ' : '<b class="drop-join">Not in yet</b> · ') + d.entries + ' frens · <b class="drop-clock"></b></span>'
             : l ? '<span>' + (l.phase === 'paid' ? 'Paid ✓' : 'Payout on its way') + '</span>' : '<span>No drop right now</span>') +
-          '<span class="drop-unfold-i">▾ Show</span></button>';
+          '<span class="drop-unfold-i">' + (d && !d.mine ? '▾ Join' : '▾ Show') + '</span></button>';
         paintClock();
         box.querySelector('.drop-unfold').addEventListener('click', function () { setMini(false); });
         return;
