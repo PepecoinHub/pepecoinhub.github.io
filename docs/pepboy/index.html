@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-k2DVfWiUnP0jb9T+otFPexqlfbsLSDDJCfplKLWa2Ok='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PEPmas Edition · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-VXHdhJalCrCw/1Vz3RBgXw1UbwX6fwWW4oMSmrbTCMA='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PEPmas Edition · PondOS</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#295454a6,#0b2029aa),repeating-linear-gradient(45deg,#24474c 0 2px,#163138 2px 6px);font:700 14px Arial,sans-serif;color:#32323e;overflow:hidden}
@@ -343,7 +343,7 @@ function play(n){
    q.pads.push(p);
    x+=w+rand(18,m===3?46:37);y=clamp(y+rand(-27,27),115,197)
   }
-  q.end=q.pads.at(-1).x+51;q.y=182;
+  q.end=q.pads[q.pads.length-1].x+51;q.y=182;
   tick=(d,k,a,b)=>{
    let dx=+!!k.right- +!!k.left;
    if(dx)q.face=dx;
@@ -367,7 +367,7 @@ function play(n){
    }
    if(q.y>242){hit(true);let p=q.pads[q.last];q.x=p.x+8;q.y=p.y-8;q.vy=0;q.jumps=2}
    q.cam=clamp(q.x-103,0,q.end-269);
-   if(q.x>=q.end-8&&q.y+8>=q.pads.at(-1).y-40&&q.y<=q.pads.at(-1).y)win()
+   if(q.x>=q.end-8&&q.y+8>=q.pads[q.pads.length-1].y-40&&q.y<=q.pads[q.pads.length-1].y)win()
   }
  }else if(kind===1){
   q.x=152;q.y=216;q.dx=0;q.dy=-1;q.bullets=[];q.enemies=[];q.walls=[];q.fire=0;q.bomb=2;
@@ -454,7 +454,7 @@ function play(n){
     while(blocked.length<(m===2?3:i<4?1:2))blocked.push(lanes.splice(rand(0,lanes.length-1),1)[0]);
     q.gates.push({d:190+i*118,blocked,safe,coin:!i||r()<.86})
   }
-  q.finish=q.gates.at(-1).d+123;
+  q.finish=q.gates[q.gates.length-1].d+123;
   q.time=m===4?39:31;
   let key=0,repeat=0;
   tick=(d,k,a,b)=>{
@@ -643,7 +643,7 @@ function traceGame(num){
   if(run.result)return;
   let bits=(a?64:0)|(b?128:0);
   for(let i=0;i<6;i++)if(k[inputNames[i]])bits|=1<<i;
-  const last=log.at(-1);
+  const last=log[log.length-1];
   if(dt&&last&&last[0]>0&&last[1]===bits)last[0]++;
   else log.push([dt?1:0,bits]);
   step(dt,k,a,b)
@@ -1575,7 +1575,7 @@ function gameplay(){
    if(p.gem)gem(x+w/2,y-24+Math.sin(t*5+x)*2);
    if(p.bug)drone(p.bx??x+w/2,y-6)
   }
-  let fy=q.pads.at(-1).y;box(q.end,fy-51,3,51,cream);box(q.end+3,fy-51,17,11,peach);star(c,q.end+9,fy-47,1,cream);
+  let fy=q.pads[q.pads.length-1].y;box(q.end,fy-51,3,51,cream);box(q.end+3,fy-51,17,11,peach);star(c,q.end+9,fy-47,1,cream);
   if(show)actor(c,x,y-2,1.19,q.face);c.restore();
  }else if(kind===1){
   box(0,0,320,240,'#163043');
