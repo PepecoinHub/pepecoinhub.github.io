@@ -1,0 +1,10 @@
+body{margin:0;min-height:100dvh;background:repeating-linear-gradient(45deg,#165c57 0 2px,#165852 2px 6px);display:grid;place-items:center;color:#16182b;font:15px Tahoma,Arial,sans-serif}
+#ps-demo{width:min(700px,97vw);box-sizing:border-box;padding:5px;border:3px outset #f6f7e9;box-shadow:4px 5px #0e2230;background:#d3d2c6}
+#ps-demo header{display:flex;justify-content:space-between;background:linear-gradient(90deg,#003d36,#187364);padding:8px;color:white;font:bold 14px monospace}
+#ps-demo strong{color:#ffdc76}
+#ps-demo h1{font:bold clamp(20px,4vw,27px) Tahoma,Arial,sans-serif;color:#07554b;text-align:center;margin:20px auto 8px}
+#ps-demo p#status{max-width:480px;line-height:1.45;text-align:center;margin:8px auto 18px;padding:0 12px}
+#ps-demo nav{display:flex;justify-content:center;gap:8px;margin:12px auto}
+#ps-demo nav>*{border:3px outset #fcfbe6;background:#d7d6c9;text-decoration:none;padding:10px;font:bold 14px Tahoma,Arial,sans-serif;cursor:pointer;color:#142332}
+#ps-demo nav a{background:#096457;color:#fff;border-color:#76cfac}
+#ps-demo footer{font-size:12px;text-align:center;line-height:1.4;margin:14px auto 10px}

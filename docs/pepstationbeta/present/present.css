@@ -1,0 +1,38 @@
+/* Left of the lemon tree. Keep the lamp, diary and frog hit areas free. */
+.pgr .ps-tree {position:absolute;z-index:53;left:1%;bottom:19.2%;width:14.5%;aspect-ratio:3/4;background:url(spruce.svg) center/contain no-repeat;pointer-events:none}
+.ps-tree::after{content:"";position:absolute;top:10%;left:47%;width:5%;aspect-ratio:1;background:#fff9cb;box-shadow:0 0 1.8cqw .8cqw #fff47a,-2cqw 6cqw .8cqw #ffe77b,4cqw 10cqw .8cqw #7bffff,-4cqw 14cqw .8cqw #ffe548;animation:psGlow 1.4s steps(3) infinite alternate}
+.pgr .ps-present{position:absolute;left:5.2%;bottom:14.5%;width:15%;min-width:40px;aspect-ratio:1;z-index:82;cursor:pointer;background:none;padding:0;border:0;box-shadow:none;isolation:isolate;touch-action:manipulation}
+.pgr .ps-present:hover,.pgr .ps-present:focus-visible{outline:2px dashed #fff8ac;background:#ffec7422}
+.ps-box{position:absolute;bottom:7%;left:17%;width:66%;height:50%;border:solid #361831 max(2px,.038em);box-sizing:border-box;background:linear-gradient(90deg,#ff6854 0 9%,#d22244 9% 40%,#ffd048 40% 60%,#d22244 60% 83%,#972140 83%);box-shadow:inset 0 .11em #701d4777,0 .05em #34173788}
+.ps-lid{position:absolute;top:-30%;width:120%;left:-10%;height:41%;box-sizing:border-box;border:inherit;background:linear-gradient(90deg,#fe4963 40%,#ffe25a 40% 60%,#fe4963 60%);box-shadow:inset 0 .035em #ff9375}
+.ps-lid::before,.ps-lid::after{content:"";position:absolute;box-sizing:border-box;background:#ec8b28;border:solid #ffdf51 max(2px,.054em);width:35%;height:170%;bottom:115%;box-shadow:0 0 0 max(1px,.025em) #331c36}
+.ps-lid::before{left:18%;transform:rotate(15deg);border-radius:55% 60% 0 50%}
+.ps-lid::after{right:18%;transform:rotate(-15deg);border-radius:60% 55% 50% 0}
+.ps-present .ps-box{font-size:11cqw;animation:psKnock 2.4s infinite;transform-origin:50% 100%}
+.ps-present::after{position:absolute;content:"";background:#fff69e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);top:14%;right:4%;width:20%;aspect-ratio:1;animation:psGlow .8s infinite alternate}
+.ps-present.ps-open{background:url(station.svg) center bottom / 80% no-repeat;transform:rotate(9deg)}
+.ps-open .ps-box{display:none}
+.ps-unpack{width:min(90vw,366px);max-width:96vw;max-height:93dvh;padding:5px;border:3px outset #f1eee2;background:#c9c9c2;font:700 14px Tahoma,Arial,sans-serif;color:#142332;box-sizing:border-box;box-shadow:4px 5px #0e112f80;overflow:auto;text-align:center}
+.ps-unpack::backdrop{background:#0d0e25b3}
+.ps-unpack .ps-bar{background:linear-gradient(90deg,#004136,#177360);display:flex;justify-content:space-between;align-items:center;color:white;padding:3px 4px 3px 9px}
+.ps-unpack button,.ps-unpack a{box-sizing:border-box;font:700 14px Tahoma,Arial,sans-serif;text-decoration:none;background:#d7d6c9;color:#1c2334;border:3px outset #efefdb;padding:8px;cursor:pointer}
+.ps-unpack .ps-close{width:32px;height:30px;font-size:18px;line-height:1;padding:0}
+.ps-unpack button:active,.ps-unpack a:active{border-style:inset}
+.ps-unpack .ps-stage{isolation:isolate;position:relative;overflow:hidden;height:min(205px,33dvh);min-height:110px;margin:6px 0;border:2px inset #fff9db;background:radial-gradient(ellipse at 50% 58%,#84505a,#2e2043 56%,#131536)}
+.ps-stage::before{content:"";position:absolute;inset:-60% -30%;background:repeating-conic-gradient(#ffce5c30 0deg 12deg,transparent 12deg 24deg);animation:psRays 1.5s ease-out both}
+.ps-stage .ps-box{bottom:3%;left:40%;width:20%;height:22%;font-size:70px;animation:psKnock .54s both}
+.ps-stage .ps-lid{animation:psLid .74s .54s cubic-bezier(.15,.55,.44,.98) forwards}
+.ps-prize{background:url(station.svg) center/contain no-repeat;position:absolute;top:5%;left:12%;width:76%;height:70%;animation:psRise .88s .54s both;filter:drop-shadow(3px 4px #181433)}
+.ps-stage i{position:absolute;left:50%;top:68%;width:7px;height:7px;background:#ffe069;animation:psConfetti 1.3s .6s ease-out both}
+.ps-unpack h2{color:#054c3b;font:900 23px Tahoma,Arial,sans-serif;margin:12px auto 4px;animation:psReveal .25s .95s both}
+.ps-unpack p{margin:4px 0 14px;font:700 14px/1.35 Tahoma,Arial,sans-serif}
+.ps-unpack .ps-play{display:block;width:100%;color:white;background:#066455;border-color:#79d3ac;font-size:16px;margin:6px auto;min-height:42px}
+.ps-unpack .ps-replay{min-height:39px;width:100%}
+@keyframes psKnock{0%,30%,100%{transform:rotate(0)}6%,19%{transform:rotate(-8deg)}12%,24%{transform:rotate(8deg)}}
+@keyframes psGlow{to{opacity:.42;transform:scale(.6)}}
+@keyframes psRise{0%{transform:translateY(60%) scale(.12);opacity:0}20%{opacity:1}63%{transform:translateY(-3%) rotate(-12deg) scale(1.09)}100%{transform:rotate(6deg)}}
+@keyframes psLid{40%{transform:translate(-120%,-480%) rotate(-45deg)}100%{transform:translate(-142%,85%) rotate(-96deg)}}
+@keyframes psConfetti{from{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(330deg);opacity:0}}
+@keyframes psRays{from{opacity:0;transform:rotate(-35deg)}40%{opacity:0}to{opacity:1;transform:rotate(12deg)}}
+@keyframes psReveal{from{opacity:0}}
+@media(prefers-reduced-motion: reduce){.ps-stage *,.ps-stage::before,.ps-unpack h2,.ps-present *,.ps-present::after,.ps-tree::after{animation:none!important}.ps-stage .ps-lid,.ps-stage i{display:none}}

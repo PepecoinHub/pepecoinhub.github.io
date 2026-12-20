@@ -1,0 +1,49 @@
+// The present grants no account privileges. It is an animated shortcut to the same unlisted game.
+const remembered=new Set();
+export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>true}={}){
+ const room=frame.querySelector('.pgr');
+ if(!room||!owner||!lifeId||room.querySelector('.ps-present'))return;
+ const key='pond98.pepmas26.'+owner+'.'+lifeId;
+ const tree=document.createElement('div');tree.className='ps-tree';tree.setAttribute('aria-hidden','true');
+ const prize=document.createElement('button');prize.className='ps-present';prize.type='button';
+ prize.innerHTML='<span class="ps-box"><span class="ps-lid"></span></span>';
+ function opened(){
+  prize.classList.add('ps-open');prize.title='Play PEPStation 98';prize.setAttribute('aria-label',prize.title)
+ }
+ prize.title='Open your Pepmas present';prize.setAttribute('aria-label',prize.title);
+ if(!preview){
+  try{if(localStorage.getItem(key)==='yes')remembered.add(key)}catch{}
+  if(remembered.has(key))opened()
+ }
+ room.append(tree,prize);
+ const play=()=>{if(!valid())return;if(launch)launch();else location.assign('/pepstationbeta/')};
+ prize.addEventListener('click',()=>{
+  if(!valid())return;
+  if(prize.classList.contains('ps-open')&&!preview){play();return}
+  if(!preview){
+   remembered.add(key);
+   try{localStorage.setItem(key,'yes')}catch{}
+   opened()
+  }
+  const dialog=document.createElement('dialog');dialog.className='ps-unpack';
+  dialog.setAttribute('aria-label','A Pepmas present for your frog');
+  dialog.innerHTML='<div class="ps-bar">PEPMAS.EXE<button type="button" class="ps-close" aria-label="Close">×</button></div>'+
+   '<div class="ps-stage" aria-hidden="true"><div class="ps-prize"></div><div class="ps-box"><div class="ps-lid"></div></div></div>'+
+   '<h2>A PEPStation 98!</h2><p>“Just one game, fren.”<br>Famous last words.</p>'+
+   '<button class="ps-play" type="button">PLAY NOW</button><button type="button" class="ps-replay">OPEN AGAIN</button>';
+  const stage=dialog.querySelector('.ps-stage');
+  for(let i=0;i<24;i++){
+   const dot=document.createElement('i'),a=i*2.4;
+   dot.style.setProperty('--x',Math.round(Math.cos(a)*143)+'px');
+   dot.style.setProperty('--y',Math.round(-39+Math.sin(a)*106)+'px');
+   dot.style.backgroundColor=['#ffda65','#a2ff78','#83efff','#ff677b'][i%4];
+   stage.append(dot)
+  }
+  dialog.querySelector('.ps-close').onclick=()=>dialog.close();
+  dialog.querySelector('.ps-play').onclick=()=>{dialog.close();play()};
+  dialog.querySelector('.ps-replay').onclick=()=>{const scene=dialog.querySelector('.ps-stage');scene.replaceWith(scene.cloneNode(true))};
+  dialog.onclose=()=>{dialog.remove();if(prize.isConnected)prize.focus()};
+  frame.append(dialog);dialog.showModal()
+ });
+ return prize
+}
