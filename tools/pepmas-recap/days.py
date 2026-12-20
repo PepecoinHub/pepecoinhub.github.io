@@ -31,12 +31,12 @@ def csp_block():
 
 
 def page(day, csp):
-    pool = f'{day * ad.STEP:,}'
+    pool = f'{ad.POOLS[day]:,}'
     date = f'{day + 1} December'
     title = f'Pepmas day {day} of 30: {pool} PEP today'
     desc = (f'Happy Pepmas! {pool} PEP in today\'s free drop ({date}), split equally between every fren who joins. '
             'Paste your PEP address, press Join. Never type a seed phrase.')
-    alt = (f'PEPMAS DROPS, day {day} of 30: today\'s pool is {pool} PEP, part of a 1,000,000 PEP Pepecoin airdrop, '
+    alt = (f'PEPMAS DROPS, day {day} of 30: today\'s pool is {pool} PEP, part of a {ad.TOTAL:,} PEP Pepecoin airdrop, '
            'free every day from 2 to 31 December. Join at pepecoinhub.com/pepmas.')
     img = f'https://pepecoinhub.com/assets/og-pepmas-day-{day}.jpg'
     return f'''<!doctype html>
