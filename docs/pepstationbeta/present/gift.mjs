@@ -1,3 +1,4 @@
+import {paintBox,paintTree} from './parcel.mjs';
 // The present grants no account privileges. It is an animated shortcut to the same unlisted game.
 const remembered=new Set();
 export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>true}={}){
@@ -5,8 +6,10 @@ export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>tr
  if(!room||!owner||!lifeId||room.querySelector('.ps-present'))return;
  const key='pond98.pepmas26.'+owner+'.'+lifeId;
  const tree=document.createElement('div');tree.className='ps-tree';tree.setAttribute('aria-hidden','true');
+ paintTree(tree);
  const prize=document.createElement('button');prize.className='ps-present';prize.type='button';
- prize.innerHTML='<span class="ps-box"><span class="ps-lid"></span></span>';
+ prize.innerHTML='<span class="ps-box"></span>';
+ paintBox(prize.firstElementChild);
  function opened(){
   prize.classList.add('ps-open');prize.title='Play PEPStation 98';prize.setAttribute('aria-label',prize.title)
  }
@@ -28,10 +31,11 @@ export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>tr
   const dialog=document.createElement('dialog');dialog.className='ps-unpack';
   dialog.setAttribute('aria-label','A Pepmas present for your frog');
   dialog.innerHTML='<div class="ps-bar">PEPMAS.EXE<button type="button" class="ps-close" aria-label="Close">×</button></div>'+
-   '<div class="ps-stage" aria-hidden="true"><div class="ps-prize"></div><div class="ps-box"><div class="ps-lid"></div></div></div>'+
+   '<div class="ps-stage" aria-hidden="true"><div class="ps-prize"></div><div class="ps-box"></div></div>'+
    '<h2>A PEPStation 98!</h2><p>“Just one game, fren.”<br>Famous last words.</p>'+
    '<button class="ps-play" type="button">PLAY NOW</button><button type="button" class="ps-replay">OPEN AGAIN</button>';
   const stage=dialog.querySelector('.ps-stage');
+  paintBox(stage.querySelector('.ps-box'));
   for(let i=0;i<24;i++){
    const dot=document.createElement('i'),a=i*2.4;
    dot.style.setProperty('--x',Math.round(Math.cos(a)*143)+'px');
@@ -41,7 +45,7 @@ export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>tr
   }
   dialog.querySelector('.ps-close').onclick=()=>dialog.close();
   dialog.querySelector('.ps-play').onclick=()=>{dialog.close();play()};
-  dialog.querySelector('.ps-replay').onclick=()=>{const scene=dialog.querySelector('.ps-stage');scene.replaceWith(scene.cloneNode(true))};
+  dialog.querySelector('.ps-replay').onclick=()=>{const scene=dialog.querySelector('.ps-stage');const next=scene.cloneNode(true);paintBox(next.querySelector('.ps-box'));scene.replaceWith(next)};
   dialog.onclose=()=>{dialog.remove();if(prize.isConnected)prize.focus()};
   frame.append(dialog);dialog.showModal()
  });

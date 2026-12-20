@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C97t4mm4i5jshL+TVLZn0NRGBWeIYsLvXc/WfR0axdU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEPStation 98 · PondOS Arcade Beta</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co; script-src 'self' 'sha256-jlCq109h+ZKoxEYZQFkZ5UuZERnQqJOO39brh1n4t/Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEPStation 98 · PondOS Arcade Beta</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#295454a6,#0b2029aa),repeating-linear-gradient(45deg,#24474c 0 2px,#163138 2px 6px);font:700 14px Arial,sans-serif;color:#32323e;overflow:hidden}
@@ -145,6 +145,21 @@ header .util{padding:1.75cqw 1.25cqw;font-size:2.48cqw}
 #cam #portraits canvas{width:min(14vw,8dvh,68px);height:min(14vw,8dvh,68px)}
 @media(max-height:460px){#cam[open]{display:block}#cam #portraits{overflow:visible;margin:6px 0}}
 @media(max-height:700px){#board{padding:9px 12px}#board .mini{width:50px;height:50px}#board h2{margin-bottom:4px}#board p{font-size:12px;margin:5px auto}#board h3{margin:8px 0 2px}#board #ranks{margin:4px 0}#board #ranks li{padding:4px}#board #dayName{padding:4px}#board #dayMeta{padding-bottom:4px}#board button{margin-top:5px;min-height:40px}}
+#chatTitle:focus,#shareTitle:focus{outline:none}
+#share [hidden],#chat [hidden]{display:none}
+footer #openChat{font:bold 2.5cqw monospace;background:#166358;color:#fff4d5;padding:1.2cqw 2cqw;border-radius:.9cqw;box-shadow:0 .45cqw #103c37,inset 0 .35cqw #50a681;min-height:6.4cqw}
+footer #openChat:disabled{visibility:hidden}
+#yourScore,#feed{color:#fff3d4;border:2px solid #625488;background:#0d0e25;padding:11px;margin:9px auto 13px}
+#nick,#roomText{width:100%;margin:5px auto 12px;color:#14132d;font:700 16px monospace;background:#fff3d4;padding:8px;touch-action:auto;user-select:text;-webkit-user-select:text}
+#roomText{height:80px;margin-bottom:0}
+#destination,#roomStatus{font-size:13px;color:#83f5dc}
+#post:disabled{opacity:.6;cursor:default}
+#postNote:empty{display:none}
+#feed{max-height:42dvh;overflow:auto;overscroll-behavior:contain;color:#fff4d5;font:14px/1.35 Arial,sans-serif;text-align:left;margin-bottom:2px}
+#feed article+article{border-top:1px dashed #8478a4;margin-top:12px;padding-top:12px}
+#feed article div{font:bold 14px monospace;color:#ffda65;margin:5px auto 0}
+#feed button{font:bold 14px monospace;background:#affe60}
+.shareTools{display:flex;gap:7px}.shareTools #copy{width:165%}.shareTools button{padding:9px 5px}
 </style>
 <main><div class="case"><header><div class="brand"><i></i>PEPStation <b>98</b></div><button id="music" class="util">MUSIC OFF</button><button id="crt" class="util">CRT ON</button><button id="audio" class="util">SOUND ON</button><button class="util" id="home">MENU</button></header>
 <div id="frame"><div id="screen" class="crt"><canvas width="320" height="240" id="tv" aria-label="Cartridge menu"></canvas><button id="openCam" aria-label="Open Pepe Cam to preview reactions"></button></div><div id="hint"></div></div>
@@ -152,7 +167,7 @@ header .util{padding:1.75cqw 1.25cqw;font-size:2.48cqw}
 <div id="control"><button id="steerL" class="steer" aria-label="Move one lane left"><span>◀</span> LEFT</button><button id="steerR" class="steer" aria-label="Move one lane right">RIGHT <span>▶</span></button><div id="dpad"><div></div><button data-k="up" style="top:0;left:31.5%" aria-label="Up">▲</button><button data-k="down" style="bottom:0;left:31.5%" aria-label="Down">▼</button><button data-k="left" style="top:31.5%;left:0" aria-label="Left">◀</button><button data-k="right" style="top:31.5%;right:0" aria-label="Right">▶</button></div>
 <div class="row" id="center"><button class="mid" data-k="start">START</button></div>
 <button class="ab" id="B" data-k="b">B</button><button class="ab" id="A" data-k="a">A</button></div>
-<footer>PONDOS &nbsp; / &nbsp; 8-BIT CARTRIDGE SYSTEM</footer></div></main>
+<footer>PONDOS &nbsp; / &nbsp; 8-BIT <button id="openChat">TEST CHAT</button></footer></div></main>
 <dialog id="cam" class="frenbox" aria-labelledby="camTitle">
  <div class="row"><h2 id="camTitle">PEPE CAM</h2><span id="moodCount"></span><button id="closeCam" autofocus>BACK</button></div>
  <div id="preview"><canvas width="128" height="128" id="closeUp" aria-hidden="true"></canvas><div aria-live="polite"><strong id="moodName"></strong><p id="moodLine"></p></div></div>
@@ -162,7 +177,22 @@ header .util{padding:1.75cqw 1.25cqw;font-size:2.48cqw}
 <p>Enter a cartridge number or paste a challenge from your fren.</p><p id="badCode" hidden>Check the cartridge number or code.</p>
 <button class="main" type="submit">LOAD</button><button type="button" id="cancel">BACK</button></form></dialog>
 <dialog id="board" class="frenbox" aria-labelledby="dailyTitle"><canvas id="dayFace" width="128" height="128" class="mini" aria-hidden="true"></canvas><h2 id="dailyTitle">PONDOS CHALLENGE</h2><p id="dayIntro">One game. Same stage for the whole pond.</p><div id="dayName"></div><p id="dayMeta"></p><p id="dayTip"></p><h3>TOP 5 ON THIS DEVICE</h3><ol id="ranks"></ol><p id="dailyNote"></p><p>Next game at midnight in Warsaw.</p><button class="main" id="playDay">PLAY CHALLENGE</button><button id="invite">COPY INVITE LINK</button><button id="closeBoard" type="button">BACK</button></dialog>
-<dialog id="share" class="frenbox" aria-labelledby="shareTitle"><img id="sender" class="mini" alt=""><h2 id="shareTitle">CHALLENGE A FREN</h2><textarea readonly id="msg" aria-label="Challenge message"></textarea><p>Paste this in chat. Your fren can open the link or paste the message into CODE / #.</p><button class="main" id="copy">COPY CHALLENGE</button><button id="closeShare" type="button">BACK</button></dialog>
+<dialog id="share" class="frenbox" aria-labelledby="shareTitle">
+ <img id="sender" class="mini" alt=""><h2 id="shareTitle" tabindex="-1" autofocus>CHALLENGE A FREN</h2>
+ <div id="proposal"><div id="yourScore"></div><label for="nick">Test nickname</label><input id="nick" autocomplete="off" maxlength="20" spellcheck="false">
+ <div id="destination"></div><p id="postNote" role="status"></p><button class="main" id="post">CHALLENGE THIS ROOM</button>
+ <button id="seeChat">OPEN TEST CHAT</button></div>
+ <textarea hidden readonly id="msg" aria-label="Challenge link"></textarea>
+ <div class="shareTools"><button type="button" id="copy">COPY DUEL LINK</button><button id="closeShare" type="button">BACK</button></div>
+</dialog>
+<dialog id="chat" class="frenbox" aria-labelledby="chatTitle">
+ <h2 id="chatTitle" tabindex="-1" autofocus>PEPStation · TEST CHAT</h2><div id="roomStatus" role="status"></div>
+ <p id="chatHelp"></p><div id="feed" aria-live="polite"></div>
+ <button id="retryRoom" hidden>RECONNECT</button><button id="roomInvite">COPY ROOM LINK</button>
+ <textarea id="roomText" hidden readonly aria-label="Room link"></textarea>
+ <button id="closeChat" type="button">BACK</button>
+</dialog>
+
 <dialog id="exit" aria-labelledby="exitTitle"><img id="leaving" alt=""><strong id="exitTitle">LEAVE THIS RUN?</strong><p>Pepe packed his bags.<br>Your run will end.</p><button id="stay" autofocus>KEEP PLAYING</button><button id="leave">EXIT TO MENU</button></dialog>
 <script>'use strict';
 const $=id=>document.getElementById(id),clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),pad=(v,n=2)=>(''+v).padStart(n,'0');
@@ -855,6 +885,141 @@ function pepeFrame(key,seconds){
 }
 
 ;
+// Invitations use a random URL fragment. Never use the production lobby or its session.
+const testerChat=(()=>{
+ const site=['https://pepecoinhub.com','https://www.pepecoinhub.com'].includes(location.origin);
+ const hash=new URLSearchParams(location.hash.slice(1)),validKey=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
+ const randomKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ const incoming=hash.get('room'),saved=read('testRoom','');
+ const room=validKey(incoming)?incoming:validKey(saved)?saved:randomKey();
+ const roomURL=challengeUrl+'#room='+room,key='beta.1.'+room,posted=new WeakSet(),runIds=new WeakMap();
+ let client,channel,connecting=false,live=false,busy=false,items=[],unread=0,lastSync=0;
+ const validName=s=>typeof s==='string'&&/^[\p{L}\p{N}_. -]{2,20}$/u.test(s)&&s.trim()===s;
+ const nick=read('testName','');
+ $('nick').value=validName(nick)?nick:'Fren'+Math.floor(1000+Math.random()*9000);
+ function valid(d){
+  return d&&validKey(d.id)&&validName(d.nick)&&inCatalog(d.cart)&&Number.isSafeInteger(d.score)&&d.score>=0&&d.score<=999999&&
+   Number.isSafeInteger(d.time)&&d.time>Date.now()-86400000&&d.time<Date.now()+300000
+ }
+ function merge(data,notify=false){
+  if(!Array.isArray(data))return;
+  let added=0;
+  for(const d of data.slice(0,12)){
+   if(!valid(d)||items.some(x=>x.id===d.id))continue;
+   const {id,nick,cart,score,time}=d;
+   items.push({id,nick,cart,score,time});added++
+  }
+  if(!added)return;
+  items.sort((a,b)=>b.time-a.time);items.length=Math.min(12,items.length);
+  write(key,items);
+  if(notify&&!$('chat').open){unread+=added;$('openChat').textContent='TEST CHAT ('+unread+')'}
+  if($('chat').open)render()
+ }
+ function render(){
+  items=items.filter(valid);
+  const feed=$('feed');feed.replaceChildren();
+  if(!items.length){feed.textContent='No challenges yet. Finish a game and challenge a fren.';return}
+  for(const m of items){
+   const el=document.createElement('article'),title=document.createElement('strong'),score=document.createElement('div'),action=document.createElement('button');
+   title.textContent=m.nick+' challenged the room!';
+   score.textContent=cart(m.cart).name+' #'+pad(m.cart,4)+' · '+m.score+' pts';
+   action.textContent='TAKE THE CHALLENGE';
+   action.onclick=()=>{if(scene==='play'||scene==='paused')return;$('chat').close();load(m.cart,m.score)};
+   el.append(title,score,action);feed.append(el)
+  }
+ }
+ function update(){
+  const sent=q&&posted.has(q);
+  $('post').disabled=!!sent||busy||site&&!live;
+  $('post').textContent=sent?'CHALLENGE SENT':busy?'SENDING…':site?'CHALLENGE THIS ROOM':'POST TO LOCAL CHAT';
+  const label=site?(live?'LIVE':connecting?'CONNECTING…':'OFFLINE')+' · TEST ROOM '+room.slice(0,5).toUpperCase():'LOCAL TEST · THIS BROWSER ONLY';
+  for(const id of ['destination','roomStatus'])$(id).textContent=label;
+  $('retryRoom').hidden=!site||live||connecting;
+  $('roomInvite').hidden=!site;
+  $('chatHelp').textContent=site?'Anyone with the room link can join. Stay online together to receive challenges.':'Local preview. Open the beta online to play with other testers.'
+ }
+ function script(src){
+  return new Promise((ok,fail)=>{
+   const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=fail;document.head.append(el)
+  })
+ }
+ async function connect(){
+  if(!site||connecting||live)return;
+  connecting=true;update();
+  try{
+   write('testRoom',room);
+   if(!client){
+    if(!window.PEP_GRY)await script('/games/js/config.js');
+    if(!window.supabase)await script('/games/vendor/supabase-2.117.3.js');
+    const config=window.PEP_GRY;
+    client=window.supabase.createClient(config.supabaseUrl,config.supabaseKey,{auth:{storageKey:'p98-test',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
+   }
+   if(channel){const old=channel;channel=null;await client.removeChannel(old)}
+   const c=channel=client.channel('p98-beta-'+room,{config:{broadcast:{ack:true,self:false}}});
+   const broadcast=(event,payload)=>c.send({type:'broadcast',event,payload}).catch(()=>{});
+   c.on('broadcast',{event:'challenge'},({payload})=>merge([payload],true));
+   c.on('broadcast',{event:'recent'},({payload})=>merge(payload,true));
+   c.on('broadcast',{event:'hello'},()=>{
+    if(!items.length||Date.now()-lastSync<1000)return;
+    lastSync=Date.now();broadcast('recent',items)
+   });
+   c.subscribe(status=>{
+    if(c!==channel)return;
+    live=status==='SUBSCRIBED';connecting=false;update();
+    if(live)broadcast('hello',{})
+   })
+  }catch{connecting=false;live=false;update()}
+ }
+ function showChat(){
+  if(scene==='play'||scene==='paused')return;
+  unread=0;$('openChat').textContent='TEST CHAT';$('roomInvite').textContent='COPY ROOM LINK';
+  $('roomText').hidden=true;render();update();$('chat').showModal();connect()
+ }
+ function offer(run){
+  $('proposal').hidden=!run;$('msg').hidden=!!run;
+  $('sender').src=faces[run&&run.result!=='won'?'moody':'idle'].src;
+  $('shareTitle').textContent=run?'CHALLENGE A FREN':'PONDOS CHALLENGE';
+  $('postNote').textContent=run&&posted.has(run)?'Already posted. Open test chat to see it.':'';
+  $('copy').textContent=run?'COPY DUEL LINK':'COPY INVITE';
+  if(run){
+   $('yourScore').textContent=cart(n).name+' #'+pad(n,4)+' · '+run.score+' pts';
+   $('msg').value=challengeUrl+'?duel=PEP-'+pad(n,4)+'-'+run.score;
+   update();connect()
+  }
+  $('share').showModal();
+  if(!run){$('msg').focus();$('msg').select()}
+ }
+ async function post(){
+  const run=q,num=n,name=$('nick').value.trim(),note=$('postNote');
+  if(busy||!run||scene!=='result'||posted.has(run)||site&&!live)return;
+  if(!validName(name)){note.textContent='Use 2–20 letters, digits, spaces, dots, _ or -.';$('nick').focus();return}
+  busy=true;update();note.textContent='';
+  try{
+   const checked=replayScore(num,run.tape);
+   if(checked.score!==run.score||checked.ms!==Math.round(run.t*1000)||checked.result!==run.result)throw Error('replay');
+   if(!runIds.has(run))runIds.set(run,randomKey());
+   const card={id:runIds.get(run),nick:name,cart:num,score:checked.score,time:Date.now()};
+   if(!valid(card))throw Error('replay');
+   if(site&&await channel.send({type:'broadcast',event:'challenge',payload:card})!=='ok')throw Error('network');
+   posted.add(run);write('testName',name);merge([card]);
+   if(q===run&&$('share').open){$('share').close();showChat()}
+  }catch(e){
+   if(q===run)note.textContent=e.message==='replay'?'Could not verify this run. Try another round.':'Send not confirmed. Check test chat and retry.'
+  }finally{busy=false;update()}
+ }
+ $('openChat').onclick=showChat;$('closeChat').onclick=()=>$('chat').close();
+ $('seeChat').onclick=()=>{$('share').close();showChat()};
+ $('roomInvite').onclick=async()=>{
+  try{await navigator.clipboard.writeText(roomURL);$('roomInvite').textContent='ROOM LINK COPIED'}
+  catch{const input=$('roomText');input.value=roomURL;input.hidden=false;input.focus();input.select()}
+ };
+ $('post').onclick=post;$('retryRoom').onclick=connect;
+ addEventListener('storage',e=>{if(e.key==='pond98.'+key)merge(read(key,[]),true)});
+ merge(read(key,[]));
+ return {offer,joinInvite(){if(validKey(incoming)){if(scene==='menu')showChat();else connect()}}}
+})();
+
+;
 const tv=$('tv'),c=tv.getContext('2d'),cream='#fff4d5',honey='#ffda65',green='#affe60',ice='#7fecfc',peach='#ff7786';
 const box=(...a)=>rect(c,...a),txt=(t,x,y,s=1,col=cream,align='center',thick=0)=>pix(c,t,x,y,s,col,align,thick);
 let n=1,scene='menu',q=null,clock=0,keys={},tapped={},best=0,delay=0,repeat=0,lastHeld='',scan=read('scan',true);
@@ -934,7 +1099,7 @@ function actor(c,x,y,s,dir=1){
 function sync(){
  const id=cart(n),menu=scene==='menu',inGame=scene==='play'||scene==='paused';
  const racing=inGame&&id.game===3;
- $('openCam').hidden=!menu;
+ $('openCam').hidden=!menu;$('openChat').disabled=inGame;
  $('control').classList.toggle('race',racing);
  $('control').classList.toggle('swim',inGame&&[2,4].includes(id.game));
  $('A').textContent=racing?'TURBO  A':'A';$('B').textContent=racing?'B  BRAKE':'B';
@@ -1043,7 +1208,7 @@ $('daily').onclick=dailyPanel;
 $('invite').onclick=async()=>{
  const day=pondDay(),s=dayMessage(day,dailyCart(day));
  try{await navigator.clipboard.writeText(s);$('invite').textContent='INVITE COPIED!'}
- catch{$('board').close();$('msg').value=s;$('sender').src=faces.idle.src;$('copy').textContent='COPY INVITE';$('share').showModal();$('msg').focus();$('msg').select()}
+ catch{$('board').close();$('msg').value=s;testerChat.offer(null)}
 };
 $('closeBoard').onclick=()=>$('board').close();
 $('playDay').onclick=()=>{$('board').close();load(today())};
@@ -1053,16 +1218,13 @@ $('form').onsubmit=e=>{
  if(!d){$('badCode').hidden=false;$('num').select();return}
  $('dialog').close();load(d.cart,d.target)
 };
-$('send').onclick=()=>{
- $('msg').value=n===dailyCart(runDay)?dayMessage(runDay,n,q.score):duelMessage(n,q.score)+' '+challengeUrl+'?duel=PEP-'+pad(n,4)+'-'+q.score;$('sender').src=faces[q.result==='won'?'idle':'moody'].src;
- $('copy').textContent='COPY CHALLENGE';$('share').showModal()
-};
+$('send').onclick=()=>testerChat.offer(q);
 $('closeShare').onclick=()=>$('share').close();
 $('copy').onclick=async()=>{
  const input=$('msg'),s=input.value;
  let ok=false;
  try{await navigator.clipboard.writeText(s);ok=true}catch{
-  input.focus();input.select();try{ok=document.execCommand('copy')}catch{}
+  input.hidden=false;input.focus();input.select();try{ok=document.execCommand('copy')}catch{}
  }
  if(input.value===s)$('copy').textContent=ok?'COPIED!':'SELECT TEXT AND COPY'
 };
@@ -1459,5 +1621,5 @@ function openInvite(){
  if(d){n=d.cart;rival=d.target;setMode('info')}
  else sync()
 }
-openInvite();requestAnimationFrame(loop)
+openInvite();testerChat.joinInvite();requestAnimationFrame(loop)
 </script></html>
