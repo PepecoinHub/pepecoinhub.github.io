@@ -146,6 +146,25 @@ header .util{padding:1.6cqw 1.1cqw;font-size:max(2.75cqw,10px)}
 @media(max-height:460px){#cam[open]{display:block}#cam #portraits{overflow:visible;margin:6px 0}}
 @media(max-height:700px){#board{padding:9px 12px}#board .mini{width:50px;height:50px}#board h2{margin-bottom:4px}#board p{font-size:12px;margin:5px auto}#board h3{margin:8px 0 2px}#board #ranks{margin:4px 0}#board #ranks li{padding:4px}#board #dayName{padding:4px}#board #dayMeta{padding-bottom:4px}#board button{margin-top:5px;min-height:40px}}
 #shareTitle:focus{outline:none}
+/* Phones (owner, 2026-12-21): a taller console with bigger pad and buttons, easier to hit with a thumb */
+@media (pointer:coarse) and (max-width:620px){
+ #control{height:47cqw;margin-top:4.5cqw}
+ #dpad{width:43cqw;height:43cqw;top:2cqw}
+ #dpad button{font-size:5.4cqw}
+ .ab{width:20.5cqw;font-size:8.4cqw}
+ #A{right:0;top:2%}#B{right:23.5%;top:42%}
+ main{width:min(calc(100vw - 12px),calc((100dvh - 16px)*.58),660px)}
+ #center{left:48%;width:10.5%;top:4%}
+ #center .mid{font-size:2.9cqw}.mid:before{height:6cqw}
+ #control.race{height:47cqw}
+ #control.race .steer{font-size:5cqw}
+ #control.swim #dpad{width:50%;height:28cqw;top:12%}
+ #control.swim #A,#control.swim #B{width:21cqw}
+ #control.swim #A{right:0;top:2%}#control.swim #B{right:25%;top:42%}
+ #control.swim #center{left:51%;width:12%;top:-4%}
+ #shortcuts .util{min-height:9.5cqw}#shortcuts #daily{min-height:10.5cqw}
+ header .util{padding:2.2cqw 1.2cqw}
+}
 .framed body{background:none!important}.framed body::before,.framed body::after{display:none}
 #keys [hidden]{display:none!important}
 #keys .keyrow{display:flex;gap:6px}#keys .keyrow button{flex:1;margin-top:6px}

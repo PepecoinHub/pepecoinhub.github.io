@@ -2341,10 +2341,20 @@
       function fit() {
         if (!f.isConnected) { window.removeEventListener('resize', fit); return; }
         var host = A.host, phone = window.innerWidth <= 760;
+        if (phone && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
         var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight, side = host.offsetWidth - f.clientWidth;
         var room = Math.max(260, phone ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130 - bar);
         var w = Math.min(660, (room - 28) * 0.727, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
-        f.style.height = Math.floor(w / 0.727 + 28) + 'px';
+        var h = Math.floor(w / 0.727 + 28);
+        // phones: the page draws a taller console with bigger buttons; the window takes its real height
+        if (phone) {
+          f.style.height = room + 'px';
+          // as tall as the console when the screen width limits it; a short screen keeps all the height (the console
+          // then sizes itself to it), so the two never chase each other
+          h = room;
+          try { var m = f.contentDocument.querySelector('main'), mb = m && m.getBoundingClientRect(); if (mb && mb.height && mb.width >= f.clientWidth - 20) h = Math.min(room, Math.ceil(mb.height) + 16); } catch (e) {}
+        }
+        f.style.height = h + 'px';
         if (!phone) {
           host.style.width = Math.ceil(w + 12 + side) + 'px';
           if (!A.moved) host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2) + 'px';
@@ -2356,7 +2366,7 @@
       A.host.addEventListener('pointerup', function (e) { if (!e.target.closest('.win-ctl')) keysToGame(); });
       f.addEventListener('load', function () {
         try { var d = f.contentDocument; d.documentElement.style.background = 'transparent'; d.body.style.background = 'transparent'; } catch (e) {}
-        keysToGame();
+        keysToGame(); fit();
       });
       window.addEventListener('resize', fit);
       A.stop = function () { window.removeEventListener('resize', fit); };
