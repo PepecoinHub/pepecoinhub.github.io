@@ -3593,3 +3593,6 @@ footer.foot a { color: #edf3e3; }
 @keyframes pe-ho { 0%, 100% { transform: none; } 30% { transform: rotate(-12deg) scale(1.1); } 60% { transform: rotate(10deg) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .pe-goal.is-done .pe-ic { animation: none; } }
 @media (max-width: 420px) { .pe-goal { flex-wrap: wrap; } .pe-goal .pe-btn { width: 100%; text-align: center; } }
+
+/* PEPSTATION 98 test window (#pepstation): the console page sizes itself to the frame */
+.app-win .pst-frame { background: #163138; }
