@@ -241,14 +241,17 @@
   var markWall = function () {}, sky = null;
   // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
-  // Pepmas (owner 2026-12-20): the northern lights over the fjord, Pepe in a Santa hat, are everyone's default;
-  // the living sky stays one click away. A saved 'aurora' after Pepmas falls back to the clock (boot.js agrees).
-  var WALL_DEFAULT = SEASON === 'pepmas' ? 'aurora' : 'auto';
-  if (SEASON === 'pepmas') WALL_MODES.unshift(['aurora', 'Northern lights', 'the Pepmas wallpaper']);
-  var WALL_NAMES = { aurora: 'northern lights', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
+  // Festive wallpapers (owner 2026-12-20): Pepmas has the northern lights over the fjord (Pepe in a Santa hat),
+  // Frog Year's Eve the fireworks (Pepe in a party hat); each is everyone's default in its season and the living
+  // sky stays one click away. A saved festive one from another season falls back to the default (boot.js agrees).
+  var FEST_WALL = { pepmas: ['aurora', 'Northern lights', 'the Pepmas wallpaper'], nye: ['fireworks', 'Fireworks', "the Frog Year's Eve wallpaper"] }[SEASON];
+  var FEST = FEST_WALL ? FEST_WALL[0] : '';
+  var WALL_DEFAULT = FEST || 'auto';
+  if (FEST_WALL) WALL_MODES.unshift(FEST_WALL);
+  var WALL_NAMES = { aurora: 'northern lights', fireworks: 'fireworks', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
   function wallMode() {
     var m = ''; try { m = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
-    if (!m || (m === 'aurora' && SEASON !== 'pepmas')) m = WALL_DEFAULT;
+    if (!m || ((m === 'aurora' || m === 'fireworks') && m !== FEST)) m = WALL_DEFAULT;
     return m;
   }
   function saveWallMode(m) { try { if (m === WALL_DEFAULT) localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
@@ -257,11 +260,11 @@
     else {
       saveWallMode(m);
       var rt = document.documentElement;
-      rt.classList.toggle('sky-aurora', m === 'aurora');
-      if (m === 'aurora') { rt.classList.add('sky-night'); rt.classList.remove('sky-day'); }
+      rt.classList.toggle('sky-festive', !!FEST && m === FEST);
+      if (FEST && m === FEST) { rt.classList.add('sky-night'); rt.classList.remove('sky-day'); }
     }
     markWall();
-    balloon('Wallpaper', ({ aurora: 'Northern lights over the fjord. Happy Pepmas!', auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
+    balloon('Wallpaper', ({ aurora: 'Northern lights over the fjord. Happy Pepmas!', fireworks: 'Fireworks over the fjord. Happy Frog Year!', auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
       night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.' })[m], 'pep-logo');
   }
   if (top) {
@@ -8239,12 +8242,12 @@
     function paint() {
       var m = minuteNow(), v = skyAt(m);
       var statusBar = document.querySelector('meta[name="theme-color"]');
-      var aurora = mode === 'aurora' && demo === null;
-      var statusColor = aurora ? '#0b1a33' : v[2] >= 0.5 ? '#263451' : '#526e99';
+      var festive = !!FEST && mode === FEST && demo === null;
+      var statusColor = festive ? '#0b1a33' : v[2] >= 0.5 ? '#263451' : '#526e99';
       if (statusBar && statusBar.content !== statusColor) statusBar.content = statusColor;
-      // Northern lights (Pepmas): one still picture under the sky, a night one, so the desktop reads as night
-      root.classList.toggle('sky-aurora', aurora);
-      if (aurora) {
+      // festive wallpaper (northern lights / fireworks): one still night picture, so the desktop reads as night
+      root.classList.toggle('sky-festive', festive);
+      if (festive) {
         box.hidden = true; lastM = null;
         root.classList.add('sky-night'); root.classList.remove('sky-day');
         return;

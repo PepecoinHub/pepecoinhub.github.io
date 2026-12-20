@@ -16,18 +16,20 @@
     var ss = sessionStorage.getItem('pondos-season'); if (ss) season = ss === 'none' ? '' : ss;
   } catch (e) {}
   if (season) r.classList.add('season-' + season, 'season-winter');
-  // Pepmas (owner 2026-12-20): the northern lights over the fjord are everyone's wallpaper unless they pick
-  // another one; outside Pepmas a saved 'aurora' falls back to the clock. Same rule as wallMode() in meme.js.
+  // Festive wallpapers (owner 2026-12-20): Pepmas gets the northern lights over the fjord, Frog Year's Eve the
+  // fireworks; each is everyone's wallpaper in its season unless they pick another one. A saved festive one from
+  // another season falls back to that season's default. Same rule as wallMode() in meme.js.
+  var FEST = { pepmas: 'aurora', nye: 'fireworks' }, fest = FEST[season] || '';
   var mode = '';
   try { mode = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
-  if (!mode) mode = season === 'pepmas' ? 'aurora' : 'auto';
-  if (mode === 'aurora' && season !== 'pepmas') mode = 'auto';
+  if (!mode || ((mode === 'aurora' || mode === 'fireworks') && mode !== fest)) mode = fest || 'auto';
   var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
   // night from the middle of the evening fade (19:45) to the middle of the morning one (06:20); same as meme.js SKY
-  var night = mode === 'aurora' || mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
+  var festive = !!fest && mode === fest;
+  var night = festive || mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
   r.classList.add(night ? 'sky-night' : 'sky-day');
-  if (mode === 'aurora') r.classList.add('sky-aurora');
+  if (festive) r.classList.add('sky-festive');
   var statusBar = document.querySelector('meta[name="theme-color"]');
-  if (statusBar) statusBar.content = mode === 'aurora' ? '#0b1a33' : night ? '#263451' : '#526e99';
+  if (statusBar) statusBar.content = festive ? '#0b1a33' : night ? '#263451' : '#526e99';
   setTimeout(function () { r.classList.remove('pond-boot'); }, 4000);
 })();

@@ -3406,9 +3406,14 @@ footer.foot a { color: #edf3e3; }
 :root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
 :root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-hat.webp"); }
 :root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
-/* Pepmas default (owner 2026-12-20): northern lights over the fjord, Pepe in a Santa hat up on the right */
-:root.pondos.season-pepmas.sky-night.sky-aurora { --wall: url("img/wall-aurora.webp"); --wall-pos: 80% 30%; }
-@media (max-width: 760px) { :root.pondos.season-pepmas.sky-night.sky-aurora { --wall-pos: 96% 20%; } }
+/* festive defaults (owner 2026-12-20): Pepmas the northern lights over the fjord (Santa-hat Pepe up right),
+   Frog Year's Eve the fireworks over the fjord (party-hat Pepe up right) */
+:root.pondos.season-pepmas.sky-night.sky-festive { --wall: url("img/wall-aurora.webp"); --wall-pos: 80% 30%; }
+:root.pondos.season-nye.sky-night.sky-festive { --wall: url("img/wall-fireworks.webp"); --wall-pos: 70% 30%; }
+@media (max-width: 760px) {
+  :root.pondos.season-pepmas.sky-night.sky-festive { --wall-pos: 96% 20%; }
+  :root.pondos.season-nye.sky-night.sky-festive { --wall-pos: 90% 20%; }
+}
 .season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
 .season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
 /* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
