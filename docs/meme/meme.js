@@ -7603,11 +7603,16 @@
         if (canMod) foot += ' · <button type="button" class="lan-ppin">' + (p.pinned ? 'Unpin' : '📌 Pin on top') + '</button>';
         return html + '<p class="lan-pfoot">' + foot + '</p><p class="lan-perr" hidden></p>';
       };
+      // the Pepmas Eve poll after 100 votes (owner, 2026-12-20): it has done its job and only invited to the PEP-TV ad,
+      // so it leaves the chat, both the pinned bar and its line. The ad and the lines elsewhere (drop window, PEPMAS.EXE,
+      // /pepmas) stay; the server's pin still tells them that Santa has come.
+      var peGone = function (p) { return !!(p && p.id === PE_POLL && p.goal && (p.voters || 0) >= p.goal); };
       var paintPoll = function (p) {
         if (!p || !p.options) return;
         polls[p.chat_id] = p;
         if (pinned && pinned.chat_id === p.chat_id) { pinned = p; paintPin(); }
         var row = seen[p.chat_id]; if (!row) return;
+        if (peGone(p)) { row.hidden = true; return; }
         var box = row.querySelector('.lan-poll');
         if (!box) { box = el('div', { class: 'lan-poll', 'aria-live': 'polite' }); row.appendChild(box); }
         box.setAttribute('data-cid', p.chat_id);
@@ -7663,7 +7668,7 @@
       loadNight();
       var nightI = setInterval(function () { if (!alive) { clearInterval(nightI); return; } if (!document.hidden) loadNight(); }, 300000);
       var paintPin = function () {
-        if (!pinned || !pinned.options) { pinBar.hidden = true; pinBar.innerHTML = ''; syncTops(); return; }
+        if (!pinned || !pinned.options || peGone(pinned)) { pinBar.hidden = true; pinBar.innerHTML = ''; syncTops(); return; }
         var p = pinned, open = pinOpen == null ? !!p.can_vote : pinOpen, votes = p.voters || 0;
         var meta = (p.goal ? '🎁 ' + fmt.int(Math.min(votes, p.goal)) + '/' + fmt.int(p.goal) : fmt.int(votes) + (votes === 1 ? ' vote' : ' votes')) + (p.open ? (pollLeft(p.closes_at) ? ' · ' + pollLeft(p.closes_at) + ' left' : '') : ' · closed');
         pinBar.hidden = false; syncTops();
