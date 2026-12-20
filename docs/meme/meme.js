@@ -2282,6 +2282,31 @@
   function pepstationApp() {
     return openApp('pepstation', 'PEPSTATION 98.EXE', 'pepstation', function (A) {
       A.body.innerHTML = '<iframe class="app-frame pst-frame" src="' + BASE + 'pepstationbeta/" title="PEPStation 98" allow="clipboard-write; web-share"></iframe>';
+      var f = A.body.querySelector('iframe');
+      // owner 2026-12-20: no green band above and below the console. The window is only as tall as the console
+      // (the page draws it 0.727 as wide as tall, with 6 px at the sides and 14 px above and below), and the
+      // page's own patterned background is hidden, so the window's grey shows in the little gap that is left.
+      function fit() {
+        if (!f.isConnected) { window.removeEventListener('resize', fit); return; }
+        var host = A.host;
+        if (host.classList.contains('is-max') || host.classList.contains('is-sized')) { f.style.height = ''; return; }
+        var h = Math.ceil(Math.min(f.clientWidth - 12, 660) / 0.727 + 28);
+        var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight;
+        var room = window.innerWidth <= 760 ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130;
+        f.style.height = Math.max(260, Math.min(h, room)) + 'px';
+        // a short screen (laptop): the console gets narrower, so the window does too (no grey at the sides)
+        if (window.innerWidth > 760 && h > room && !A.moved) {
+          var side = host.offsetWidth - f.clientWidth;
+          host.style.width = Math.ceil((Math.max(260, room) - 28) * 0.727 + 12 + side) + 'px';
+          host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2) + 'px';
+        }
+        if (window.innerWidth > 760) fitAboveTaskbar(f);
+      }
+      f.addEventListener('load', function () {
+        try { var d = f.contentDocument; d.documentElement.style.background = 'transparent'; d.body.style.background = 'transparent'; } catch (e) {}
+      });
+      window.addEventListener('resize', fit);
+      setTimeout(fit, 0);
     }, 520);
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
