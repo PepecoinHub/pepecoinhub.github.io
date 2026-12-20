@@ -3401,14 +3401,11 @@ footer.foot a { color: #edf3e3; }
 
 /* ================================================================ seasons (owner 2026-12-12)
    boot.js puts .season-winter plus .season-pepmas (1-26 Dec) or .season-nye (27 Dec - 1 Jan) on <html>;
-   ?season=pepmas|nye|none previews. The living sky stays, only wintry: snow on the hill, frost on the forest,
+   ?season=pepmas|nye|none previews. The living sky stays, only wintry: the green hill by day (owner 2026-12-20: no snow), frost on the forest,
    and until 26 December both Pepes wear Santa hats (their pictures are taller: the hat sits above the old top). */
-:root.pondos.season-winter.sky-day { --wall: url("img/wall-day-snow.webp"); }
 :root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
-:root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-winter.webp"); }
+:root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-hat.webp"); }
 :root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
-/* the sunset tint is meant for green grass: on snow it reads as a desert, so it is softer in winter */
-.season-winter .sky-tint { opacity: calc(var(--tint, 0) * 0.55); }
 .season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
 .season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
 /* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */

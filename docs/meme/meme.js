@@ -8182,10 +8182,12 @@
         var left = imgs.length;
         imgs.forEach(function (im, i) {
           im.onload = function () { if (--left === 0) { s.classList.add('ready'); if (s.onready) s.onready(); } };
-          // winter (owner 2026-12-12): Pepmas and Frog Year's Eve use the snowy hill, the frosted forest and,
-          // until 26 December, the Pepes in Santa hats (taller pictures: meme.css moves them to match)
-          var f = files[i], dir = SEASON ? 'img/sky/winter/' : 'img/sky/';
-          im.src = dir + name + '-' + f + (SEASON === 'pepmas' && f === 'pepe' ? '-hat' : '') + '.webp';
+          // winter (owner 2026-12-12): Pepmas and Frog Year's Eve use the frosted forest at night and, until
+          // 26 December, the Pepes in Santa hats (taller pictures: meme.css moves them to match). The day keeps
+          // the green hill (owner 2026-12-20: no snowy day), only Pepe wears the hat.
+          var f = files[i], hat = SEASON === 'pepmas' && f === 'pepe';
+          var dir = hat || (SEASON && name === 'night' && f !== 'pepe') ? 'img/sky/winter/' : 'img/sky/';
+          im.src = dir + name + '-' + f + (hat ? '-hat' : '') + '.webp';
         });
       };
       return s;
