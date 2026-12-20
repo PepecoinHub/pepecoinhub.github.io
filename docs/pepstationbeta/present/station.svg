@@ -17,4 +17,8 @@
 <path fill="#711843" d="M32 43h7v7h-7zm9-4h7v7h-7z"/>
 <path fill="#e1445c" d="M32 42h6v6h-6zm9-4h6v6h-6z"/>
 <path fill="#ffb693" d="M33 43h3v1h-3zm9-4h3v1h-3z"/>
+<path fill="#123d36" d="M15 35h9v2h-9zm12 0h8v2h-8z"/>
+<path fill="#721d34" d="M39 4h6V2h6v2h3v3h3v7h-5V9h-3v2H35V7h4z"/>
+<path fill="#e23045" d="M40 5h5V3h5v2h3v3h2v3h-2V8h-5v1H38V7h2z"/>
+<path fill="#fffddb" d="M35 9h15v3H35zm17 3h6v5h-6z"/>
 </svg>

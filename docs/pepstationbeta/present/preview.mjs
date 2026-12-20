@@ -1,7 +1,7 @@
 import {userHasDiscord} from '/games/js/backend.js?v=20261206nick';
 import {LiveGame} from '/games/js/pepegochi-live-view.mjs?v=20261130shelf';
 import {renderRoom} from '/games/js/pepegochi-room.mjs?v=20261205notes';
-import {attachGift} from './gift.mjs?v=26pixel';
+import {attachGift} from './gift.mjs?v=26pepboy';
 import {getPreview} from './eligibility.mjs';
 const note=document.getElementById('status'),box=document.getElementById('room');
 let revision=0,current=null;

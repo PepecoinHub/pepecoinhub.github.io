@@ -11,7 +11,7 @@ export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>tr
  prize.innerHTML='<span class="ps-box"></span>';
  paintBox(prize.firstElementChild);
  function opened(){
-  prize.classList.add('ps-open');prize.title='Play PEPStation 98';prize.setAttribute('aria-label',prize.title)
+  prize.classList.add('ps-open');prize.title='Play PEP Boy 98';prize.setAttribute('aria-label',prize.title)
  }
  prize.title='Open your Pepmas present';prize.setAttribute('aria-label',prize.title);
  if(!preview){
@@ -32,7 +32,7 @@ export function attachGift(frame,{owner,lifeId,preview=false,launch,valid=()=>tr
   dialog.setAttribute('aria-label','A Pepmas present for your frog');
   dialog.innerHTML='<div class="ps-bar">PEPMAS.EXE<button type="button" class="ps-close" aria-label="Close">×</button></div>'+
    '<div class="ps-stage" aria-hidden="true"><div class="ps-prize"></div><div class="ps-box"></div></div>'+
-   '<h2>A PEPStation 98!</h2><p>“Just one game, fren.”<br>Famous last words.</p>'+
+   '<h2>A PEP Boy 98!</h2><p>PEPmas Edition<br>“Batteries included. Sleep sold separately.”</p>'+
    '<button class="ps-play" type="button">PLAY NOW</button><button type="button" class="ps-replay">OPEN AGAIN</button>';
   const stage=dialog.querySelector('.ps-stage');
   paintBox(stage.querySelector('.ps-box'));
