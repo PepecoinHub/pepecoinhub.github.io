@@ -1,5 +1,6 @@
 // A13: local room interaction, with care delegated to the existing validated actions.
-import { roomScene, PROP_BOUNDS, SPRITE_BOUNDS, ROOM_W, ROOM_H, FROG_PX, ROOM_LAMP, ROOM_HORSE } from './pepegochi-room.mjs?v=20261205notes';
+import { LOOK_BELOW, roomScene, PROP_BOUNDS, SPRITE_BOUNDS, ROOM_W, ROOM_H, FROG_PX, ROOM_LAMP, ROOM_HORSE } from './pepegochi-room.mjs?v=20261205notes';
+import { mountGestures, reactionFor, TRICK_LINES } from './pepegochi-room-gestures.mjs?v=20261220tricks';
 import { mountRoomEffects } from './pepegochi-room-fx.mjs?v=20261121chrom';
 
 const PROPS = {
@@ -105,7 +106,7 @@ export function roomResponse(id, view, { lampOn = true, busy = false, embedded =
     if (p.status === 'neglected') return { text: 'A little care would go a long way right now.' };
     if (p.status === 'recovering') return { text: 'Thanks for staying with me, fren.' };
     const low = [...(p.needs || [])].sort((a,b) => a.value - b.value)[0];
-    if (low && low.value < 75) return { text: `I could use some ${low.label.toLowerCase()} care first.` };
+    if (low && low.value < LOOK_BELOW) return { text: `I could use some ${low.label.toLowerCase()} care first.` };
     if (patBurst >= 3) return { text: 'Okay fren, personal pond space, please.' };
     if (patIndex % 5 === 4 && p.stage !== 'tadpole') return { text: POND_WHISPERS[Math.floor(patIndex / 5) % POND_WHISPERS.length], effect: 'pet' };
     const lines = PAT_LINES[p.stage] || PAT_LINES.adult;
@@ -147,11 +148,12 @@ export const AWAY_LINES = { bed: 'The bed is made. Your Fren is away on a trip.'
 // onProp(id, say, frame) runs after a prop's own line (A12: watering the lemon tree, the TV at 3 AM); returning true
 // means it took over (the TV does not open Pond TV then). isAway() tells whether the frog is on a trip.
 export function createRoomInteractions({ getView, isBusy, care, openTV, openPainting = () => {}, reduced = () => false, now = Date.now, onProp = () => false, isAway = () => false } = {}) {
+  let trickIndex = 0, idleIndex = 0;
   let life = null, lampOn = true, dispose = () => {}, lastClick = -Infinity, pats = [], patIndex = 0, propIndices = {}, lastSpeech = null;
   return {
     attach(frame, opts, { owned, lifeId, embedded } = {}) {
       dispose();
-      if (life !== lifeId) { life = lifeId; lampOn = true; lastClick = -Infinity; pats=[]; patIndex=0; propIndices={}; lastSpeech=null; }
+      if (life !== lifeId) { trickIndex = idleIndex = 0; life = lifeId; lampOn = true; lastClick = -Infinity; pats=[]; patIndex=0; propIndices={}; lastSpeech=null; }
       const doc = frame.ownerDocument, stage = frame.querySelector('.pgr');
       const targets = roomTargets(opts, owned);
       if (!targets.length) return;
@@ -185,6 +187,13 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
       }
       paintLamp();
       const buttons = [], effects=mountRoomEffects(stage,{reduced});
+      const pet = frame.querySelector('.pgr-pet');
+      const happy = () => {
+        const v = getView();
+        return v?.mode === 'pet' && v.pet.status === 'healthy' && !isAway() && !isBusy() &&
+          v.pet.stage !== 'egg' && !v.pet.needs?.some(n => n.value < LOOK_BELOW);
+      };
+      const gestures = mountGestures(pet, () => happy() && !reduced());
       const shortcuts = doc.createElement('details'); shortcuts.className = 'pgr-shortcuts';
       const summary = doc.createElement('summary'); summary.textContent = 'Explore room'; shortcuts.append(summary);
       const list = doc.createElement('div'); shortcuts.append(list); toolbar.append(shortcuts);
@@ -196,6 +205,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
         Object.assign(btn.style, {left: t.x+'%', top: t.y+'%', width: t.w+'%', height: t.h+'%', zIndex: String(t.z)});
         const activate = () => {
           if (!frame.isConnected || now() - lastClick < 300 || isBusy()) return;
+          gestures.stop();
           const at=now(); pats=pats.filter(p=>at-p<3500);
           if (isAway() && Object.hasOwn(AWAY_LINES, t.id)) { lastClick = at; feedback.textContent = AWAY_LINES[t.id]; return; }
           if (t.unlockDay) {
@@ -208,7 +218,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
           }
           const result = roomResponse(t.id, getView(), { lampOn, busy: isBusy(), embedded, patIndex, patBurst:pats.length, propIndex:propIndices[t.id]||0 });
           if (!result) return;
-          stage.classList.remove('pgr-idle-look');
+          const count = t.id === 'frog' ? patIndex : propIndices[t.id] || 0;
           lastClick = at; feedback.textContent = result.text; propIndices[t.id]=(propIndices[t.id]||0)+1;
           lastSpeech=result.speech ? {...result.speech,text:result.text,until:at+3500} : null;
           showSpeech();
@@ -217,6 +227,10 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
           effects.clear();
           if (result.effect) effects.play(result.effect,t,t.id==='frog'?frame.querySelector('.pgr-pet'):getItem(t.id));
           if (result.care) care(result.care);
+          else if (t.id !== 'frog' || result.effect === 'pet' || pats.length > 3) {
+            const side = t.x + t.w/2 < 50 ? 'left' : 'right';
+            gestures.play(t.id === 'frog' && pats.length > 3 ? 'no' : reactionFor(t.id, count, lampOn, side));
+          }
           const handled = onProp(t.id, text => { feedback.textContent = text; }, frame) === true;
           if (result.tv && !handled) openTV();
           // the Golden Foot: the Pond Map window opens only if the server says this player may see it
@@ -232,19 +246,31 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
         const shortcut = doc.createElement('button'); shortcut.type = 'button'; shortcut.className = 'pgr-shortcut';
         shortcut.textContent = label; shortcut.addEventListener('click', activate); list.append(shortcut);
       }
-      // Small idle gestures make the room feel occupied without changing care or interrupting a player action.
-      let idleTimer = null, idleReset = null;
+      if (pet?.dataset.sprite === 'adult_idle' && opts.rare !== 'tinfoil' && happy()) {
+        const trick = doc.createElement('button');
+        trick.type = 'button'; trick.className = 'pgr-quick-action';
+        trick.textContent = 'Do a trick';
+        trick.addEventListener('click', () => {
+          if (!frame.isConnected || !happy() || now()-lastClick < 300) return;
+          lastClick = now(); lastSpeech = null; clearSpeech(); effects.clear();
+          const [name, line] = TRICK_LINES[trickIndex++ % TRICK_LINES.length];
+          feedback.textContent = line;
+          gestures.play(name);
+        });
+        quick.append(trick);
+      }
+      const idleMoves = opts.stage === 'adult' ? ['curious','wink','shy','jig'] : ['bounce','curious'];
+      let idleTimer;
       const idle = () => {
-        const v = getView();
-        if (frame.isConnected && v?.pet?.status === 'healthy' && v.pet.stage !== 'egg' &&
-            !isBusy() && !reduced() && doc.visibilityState !== 'hidden' && now() - lastClick > 9000) {
-          stage.classList.add('pgr-idle-look');
-          idleReset = setTimeout(() => { stage.classList.remove('pgr-idle-look'); idleReset = null; }, 1500);
-        }
+        if (!frame.isConnected) return;
+        if (now()-lastClick > 9000 && gestures.play(lampOn ? idleMoves[idleIndex % idleMoves.length] : 'drowsy')) idleIndex++;
         idleTimer = setTimeout(idle, 18000);
       };
-      idleTimer = setTimeout(idle, 18000);
-      dispose = () => { clearTimeout(idleTimer); clearTimeout(idleReset); stage.classList.remove('pgr-idle-look'); clearSpeech(); effects.dispose(); buttons.forEach(b => b.remove()); toolbar.remove(); };
+      if (pet) idleTimer = setTimeout(idle, 18000);
+      dispose = () => {
+        clearTimeout(idleTimer); gestures.dispose(); clearSpeech(); effects.dispose();
+        buttons.forEach(b => b.remove()); toolbar.remove();
+      };
     },
     dispose() { dispose(); life = null; lampOn = true; lastClick = -Infinity; pats=[]; patIndex=0; propIndices={}; lastSpeech=null; },
   };

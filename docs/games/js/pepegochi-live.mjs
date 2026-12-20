@@ -4,7 +4,7 @@
 import { getBackend, userHasDiscord } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
-import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261206trip';
+import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261220tricks';
 import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261219wave';
 import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room

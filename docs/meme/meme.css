@@ -2553,6 +2553,19 @@ footer.foot a { color: #edf3e3; }
 .pg-fact-a:disabled { cursor: default; color: #4b4b4b; background: #e8e8e8; border-color: #aaa; box-shadow: none; }
 .pg-fact-a.is-right { background: #c8f0c0; color: #143c16; border-color: #31723a; font-weight: 700; }
 .pg-fact-a.is-wrong { background: #f4c4c0; color: #6e1616; border-color: #9d3c3c; text-decoration: line-through; }
+/* A short accent to the right of the 48px pose. Nothing here takes a click. */
+.pondos .pg-companion-button[data-accent]::after {
+  content:""; position:absolute; pointer-events:none; z-index:4; left:41px; bottom:calc(100% + var(--pg-lift,3px) + 32px);
+  width:12px; height:12px; background:#fff192;
+  clip-path:polygon(40% 0,60% 0,60% 30%,100% 40%,100% 60%,60% 70%,60% 100%,40% 100%,40% 70%,0 60%,0 40%,40% 30%);
+}
+.pondos .pg-companion-button[data-accent="glint"]::after { left:31px; background:white; }
+.pondos .pg-companion-button[data-accent="note"]::after { left:0; background:#ffdf75;
+  clip-path:polygon(35% 0,100% 0,100% 36%,60% 22%,60% 85%,45% 100%,10% 100%,0 85%,0 65%,35% 55%); }
+.pondos .pg-companion-button[data-accent="heart"]::after { background:#ff6283;
+  clip-path:polygon(0 16%,16% 16%,16% 0,38% 0,38% 16%,62% 16%,62% 0,84% 0,84% 16%,100% 16%,100% 50%,50% 100%,0 50%);
+  animation:pg-kiss 640ms steps(6,end) both; }
+@keyframes pg-kiss { from { translate:-5px 12px; } to { translate:10px -2px; } }
 /* Sims-inspired conversation fan: individual bubbles, not another large Win98 window. */
 .pg-conversation { width:min(340px,calc(100vw - 16px)); box-sizing:border-box; background:transparent; border:0; box-shadow:none; padding:4px 5px 15px; scrollbar-color:#777 #e5e5df; scrollbar-width:auto; }
 .pg-conversation [hidden] { display:none!important; }
@@ -2574,6 +2587,10 @@ footer.foot a { color: #edf3e3; }
 .pg-menu-play { grid-column:5/9; grid-row:1; }
 .pg-menu-room { grid-column:9/12; grid-row:1; }
 .pg-menu-more { grid-column:10/13; grid-row:2; }
+.pg-menu-root .pg-menu-tricks { grid-column:4/10; grid-row:2; margin:0 6px; background:#ffe5a9; border-color:#67451b; color:#4c3314; }
+.pg-menu-root .pg-menu-tricks:not(:disabled):hover { background:#ffda80; }
+.pg-menu-root .pg-menu-tricks::before { content:""; display:inline-block; margin-right:7px; width:12px; height:12px; background:#925216; clip-path:polygon(40% 0,60% 0,60% 20%,80% 20%,80% 40%,100% 40%,100% 60%,80% 60%,80% 80%,60% 80%,60% 100%,40% 100%,40% 80%,20% 80%,20% 60%,0 60%,0 40%,20% 40%,20% 20%,40% 20%); }
+.pg-conversation .pg-menu-tricks-group .is-selected { background:#ffe5a9; border-color:#67451b; }
 .pg-menu-root .pg-menu-needs-care { background:#f8e59c; border-color:#92601e; animation:pg-menu-care-pulse 850ms steps(2,end) 3; }
 @keyframes pg-menu-care-pulse { 50% { box-shadow:0 0 0 3px #f9d35a,2px 3px #132c2688; } }
 .pg-menu-nav { display:flex; align-items:center; gap:9px; margin:0 4px 8px; }
@@ -2581,7 +2598,7 @@ footer.foot a { color: #edf3e3; }
 .pg-menu-heading { background:#f6f0d8; color:#263927; padding:5px 11px; border:1px solid #233a27; border-radius:5px; box-shadow:2px 2px #132c2688; font:700 14px var(--f-chrome); }
 .pg-conversation .pg-fact-q { position:relative; background:#fffbe0; border:2px solid #263825; color:#182b1b; padding:10px 12px; margin:6px 4px 3px; border-radius:10px; box-shadow:2px 3px #132c2688; }
 .pg-conversation .pg-fact-q::after { content:""; position:absolute; bottom:-10px; left:clamp(12px,calc(var(--pg-anchor,50%) - 14px),calc(100% - 24px)); width:14px; height:14px; background:#fffbe0; border-right:2px solid #263825; border-bottom:2px solid #263825; transform:rotate(45deg); }
-/* Touch layout keeps all five choices reachable on 320px and avoids a dense radial target. */
+/* Touch layout keeps all choices reachable on 320px and avoids a dense radial target. */
 @media (max-width:600px), (pointer:coarse) {
   .pg-conversation { width:min(360px,calc(100vw - 16px)); background:#d0dcc9; border:2px solid #263825; border-radius:12px; box-shadow:3px 3px #14282088; }
   .pg-menu-root { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(48px,auto)); gap:7px; }
@@ -2592,6 +2609,8 @@ footer.foot a { color: #edf3e3; }
   .pg-menu-play { grid-column:1; grid-row:2; }
   .pg-menu-more { grid-column:2; grid-row:2; }
   .pg-menu-room { grid-column:1/-1; grid-row:3; }
+  .pg-menu-root:has(.pg-menu-tricks) .pg-menu-room { grid-column:2; }
+  .pg-menu-root .pg-menu-tricks { grid-column:1; grid-row:3; margin:0; }
   .pg-conversation .pg-fact-a { min-height:48px; }
 }
 @media (prefers-reduced-motion:reduce) { .pg-menu-root .pg-menu-needs-care { animation:none; } }
