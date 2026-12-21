@@ -51,9 +51,10 @@ test('PondOS desktop: the PEP Boy icon after the present, once, and for everyone
   };
   const before = Date.parse('2026-12-21T12:00:00Z'), eve = Date.parse('2026-12-24T17:00:00Z');
   const discord = { userId: 'u1', discord: true };
-  // before Christmas Eve, nothing opened, not in test mode: no icon, no server question, an alarm for 18:00
+  // before Christmas Eve, nothing opened, not in test mode: no icon, an alarm for 18:00; the server is asked only once the present is public
+  const giftPublic = release.GIFT_PUBLIC_AT !== null && before >= Date.parse(release.GIFT_PUBLIC_AT);
   let r = run({ now: before, session: discord });
-  assert.equal(r.icons.length, 0); assert.equal(r.calls.length, 0); assert.equal(r.timers[0], eve - before);
+  assert.equal(r.icons.length, 0); assert.equal(r.calls.length, giftPublic ? 1 : 0); assert.equal(r.timers[0], eve - before);
   // test mode, opened on another device: the server says so and the icon appears
   r = run({ now: before, session: discord, test: 'test', serverAny: true });
   assert.equal(r.icons.length, 1); assert.equal(JSON.stringify(r.calls), '[["gry_pepboy_gift_state",{}]]'); assert.equal(store.get('pondos-pepboy-gift'), 'u1');

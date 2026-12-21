@@ -3,7 +3,7 @@
 
 // From this moment every frog owner (an egg too) sees the tree and the present in the PepeGochi room.
 // null = only browsers that opened the test link https://pepecoinhub.com/meme/?pepboy=test
-export const GIFT_PUBLIC_AT = null;
+export const GIFT_PUBLIC_AT = '2026-12-21T01:00:00+01:00';   // owner, 2026-12-21: Santa came early
 
 // From this moment the PEP Boy icon is on every PondOS desktop, guests included (Christmas Eve, 18:00 in Warsaw).
 // Before it, the icon appears only after the present was opened by the Discord account signed in here.
