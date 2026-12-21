@@ -1,3 +1,4 @@
+import { ROUTINES, tricksReady } from './pepegochi-tricks.mjs?v=20261220tricks';
 import { TOYS } from './pepegochi-personality.mjs?v=20261118dialog1';
 import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // PepeGochi taskbar companion for PondOS. The server remains the only source of pet state and validates every care action.
@@ -6,7 +7,7 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // and the hop out of the PEPEGOCHI.EXE window.
 import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261205notes';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
-import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261219wave';
+import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261220tricks';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
 import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
@@ -259,7 +260,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   checkUnder();
   let lastCurious = -Infinity;
   button.addEventListener('pointerenter', () => {
-    if (desktop?.active) return;
+    if (desktop?.active || ROUTINES[movement]) return;
     if (!act && !EXPRESSIONS[movement] && now() - lastCurious > 12000 && expressionFor(shownView, 'hover')) {
       lastCurious = now(); if (animateExpression('hover')) return;
     }
@@ -286,6 +287,8 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   let frameTimer = null;
   function cancelMotion() {
     expressionTicket++;
+    delete button.dataset.accent;
+    img.style.removeProperty('translate');
     clearToy();
     if (motionTimer) clearTimeout(motionTimer);
     if (restoreTimer) clearTimeout(restoreTimer);
@@ -301,18 +304,25 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   function playMotion(name, after = queueMotion) {
     if (movement) button.classList.remove('pg-motion-' + movement);
     movement = name;
-    const a = ANIMS[name] || EXPRESSIONS[name];
+    const routine = ROUTINES[name];
+    const a = routine ? { base: 'tb_adult_sit' } : ANIMS[name] || EXPRESSIONS[name];
     if (name === 'welcome') button.classList.add('pg-motion-welcome');
     if (a && showing(a.base)) {
       // the drawn frames, then the state pose again
-      const frames = EXPRESSIONS[name] ? expressionFrames(name) : animFrames(name);
+      const frames = framesOf(name);
       let i = 0;
       const step = () => {
         if (reduced.matches || document.visibilityState !== 'visible' || !slot.isConnected || !showing(a.base)) { cancelMotion(); return; }
         // the froglet's hop: the drawn frames bend the legs, a small lift in the middle frames makes it a real hop
         if (name === 'froglet_hop') img.classList.toggle('pg-hop-up', i === 1 || i === 2);
         touchToy(name, i);
-        if (i < frames.length) { img.setAttribute('src', img_base + frames[i++] + '?v=' + POSE_VERSION); frameTimer = setTimeout(step, a.ms); }
+        const cel = routine?.[i];
+        if (routine) {
+          if (cel?.accent) button.dataset.accent = cel.accent;
+          else delete button.dataset.accent;
+          img.style.translate = cel ? cel.x + 'px ' + cel.y + 'px' : '';
+        }
+        if (i < frames.length) { img.setAttribute('src', img_base + frames[i++] + '?v=' + POSE_VERSION); frameTimer = setTimeout(step, cel?.ms ?? a.ms); }
         else { frameTimer = null; img.classList.remove('pg-hop-up'); paint(shownView); restoreTimer = setTimeout(after, 140); }
       };
       step();
@@ -361,13 +371,18 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     for (const f of (EXPRESSIONS[name] ? expressionFrames(name) : animFrames(name))) { const i = new Image(); i.src = img_base + f + '?v=' + POSE_VERSION; }
   }
   let expressionTicket = 0;
-  const framesOf = name => EXPRESSIONS[name] ? expressionFrames(name) : animFrames(name);
+  const framesOf = name => ROUTINES[name] ? ROUTINES[name].map(c => c.file) : EXPRESSIONS[name] ? expressionFrames(name) : animFrames(name);
   const animFor = (view, action) => {
     const own = ACTION_ANIM[action];
     if (own && view?.hasPet && view.adult && !view.warning && view.sprite === pose(ANIMS[own].base)) return own;
     return expressionFor(view, action);
   };
   const activityFor = (view, action) => {
+    if (tricksReady(view) && Object.hasOwn(ROUTINES, action)) return [action];
+    if (view?.playReady && ['hello', 'pet', 'how', 'joke'].includes(action)) {
+      if (view.motion === 'tadpole') return ['tadpole_swim'];
+      if (view.motion === 'froglet') return ['froglet_hop'];
+    }
     const story = ACTION_SEQUENCES[action];
     if (story && view?.motion === 'froglet' && !view.warning) return ['froglet_hop'];
     if (story && view?.adult && !view.warning && view.sprite === pose('tb_adult_sit')) return story;
@@ -375,6 +390,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     return single ? [single] : [];
   };
   function animateExpression(action) {
+    if (action === 'hover' && ROUTINES[movement]) return false;
     const names = activityFor(shownView, action);
     if (!names.length || reduced.matches || document.visibilityState !== 'visible' || !slot.isConnected) return false;
     cancelMotion(); setAct(null);

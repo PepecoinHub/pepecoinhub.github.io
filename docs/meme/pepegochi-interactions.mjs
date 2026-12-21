@@ -1,5 +1,6 @@
 import { TOYS, healthyCompanion, playableCompanion } from './pepegochi-personality.mjs?v=20261118dialog1';
 import { HABIT_LINES } from './pepegochi-habits.mjs?v=20261121a12';
+import { TRICKS, tricksReady } from './pepegochi-tricks.mjs?v=20261220tricks';
 // Cosmetic conversations; actual needs and care history come from the server view.
 const lines = {
   stamp: ["New stamp! Your Passport is becoming dangerously official.", "Another stamp, fren. I supervised from the taskbar."],
@@ -112,6 +113,10 @@ export function companionReply(view, action = 'hello', n = 0, context = {}) {
     else if (['play','toyFavourite','toyOkay'].includes(action) && !playableCompanion(view)) message = youngNeeds[view.needAttention] ? youngNeeds[view.needAttention] + ' We can play after care.' : 'I need to grow a little more before I can play with desk toys.';
     else message = small + pick(youngLines[action] || lines[action] || youngLines.hello, n);
     return { text: message, pose: null, openRoom: false };
+  }
+  if (Object.hasOwn(TRICKS, action)) {
+    const { replies, pose } = TRICKS[action];
+    return { text: pick(replies, n), pose: 'tb_adult_' + pose, openRoom: false };
   }
   if (action === 'how') return { text: "Feeling pretty good, fren. Thanks for asking.", pose: 'tb_adult_talk', openRoom: false };
   if (action === 'market') return { text: pick(marketLines[pepMood(context.quote,context.time)],n), pose:'tb_adult_think', openRoom:false };
@@ -300,7 +305,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       reply.setAttribute('aria-live', 'polite');
       const root = el('div', 'pg-menu-root');
       root.setAttribute('role','group'); root.setAttribute('aria-label','PepeGochi interactions');
-      const groups = Object.fromEntries(['care','talk','play','more'].map(id=>{
+      const groups = Object.fromEntries(['care','talk','play','tricks','more'].map(id=>{
         const group=el('div','pg-fact-answers pg-menu-group pg-menu-'+id+'-group');
         group.hidden=true; group.setAttribute('role','group'); group.setAttribute('aria-label',id+' interactions');
         return [id,group];
@@ -314,7 +319,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       function navigate(id,focus=true) {
         careTicket++; clearRumors();
         root.hidden=!!id; nav.hidden=!id; back.hidden=!id; category.hidden=!id;
-        category.textContent=id ? ({care:'Care',talk:'Talk',play:'Play',more:'More'}[id]) : '';
+        category.textContent=id ? ({care:'Care',talk:'Talk',play:'Play',tricks:'Tricks',more:'More'}[id]) : '';
         for(const [name,group] of Object.entries(groups)) group.hidden=name!==id;
         for(const [name,b] of Object.entries(categoryButtons)) if(name!=='room') b.setAttribute('aria-expanded',String(name===id));
         if(panel) { panel.scrollTop=0; reposition(); }
@@ -336,6 +341,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       }
       menu('talk','Talk…'); menu('play','Play…');
       const roomMenu=menu('room','My room',visit); roomMenu.setAttribute('aria-label','Go to your room');
+      if (tricksReady(getView())) menu('tricks','Tricks…');
       menu('more','More…');
       const buttons = [];
       function add(label, fn, parent = groups.talk) { const b = el('button', 'pg-fact-a', label); b.type = 'button'; b.addEventListener('click', () => {
@@ -371,6 +377,12 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       }
       if (readRumors) {
         add('Secret Journal', () => showRumors(true),groups.more);
+      }
+      for (const [id, trick] of Object.entries(TRICKS)) {
+        add(trick.label, () => {
+          if (tricksReady(getView())) say(id);
+          else say('how');
+        }, groups.tricks);
       }
       add('Our memories', () => say('memories'));
       if (bond && (getView()?.adult || getView()?.motion === 'froglet' || String(getView()?.sprite||'').includes('froglet'))) {

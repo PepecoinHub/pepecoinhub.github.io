@@ -111,10 +111,18 @@ const server = http.createServer((req, res) => {
   await page.setViewportSize({width,height:720});await frog.focus();await page.keyboard.press('Enter');
   const box=await page.locator('.pg-conversation').boundingBox();assert.ok(box.x>=0 && box.x+box.width<=width && box.y>=0);
   const room=await page.getByRole('button',{name:'Go to your room',exact:true}).boundingBox();assert.ok(room.y>=box.y && room.y+room.height<=box.y+box.height,'room shortcut visible without scrolling');
+  await selectMenu(page,'tricks');
+  const before=await page.evaluate(()=>t.calls.length);
+  for (const [label,pose] of [['High five','greet'],['Dance with me','dance'],['Peekaboo','curious'],['Act cool','shades'],['Tickle','caught'],['Blow a kiss','nuzzle']]) {
+    await page.getByRole('button',{name:label,exact:true}).click();
+    await frame(pose);
+  }
+  assert.equal(await page.evaluate(()=>t.calls.length),before);
+  await page.getByRole('button',{name:'Back to interactions',exact:true}).click();
   const bubbles=await page.locator('.pg-menu-root button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
-  assert.equal(bubbles.length,5);assert.ok(bubbles.every(b=>b.x>=0&&b.x+b.w<=width&&b.h>=44));
+  assert.equal(bubbles.length,6);assert.ok(bubbles.every(b=>b.x>=0&&b.x+b.w<=width&&b.h>=44));
   for(let i=0;i<bubbles.length;i++)for(let j=i+1;j<bubbles.length;j++){const a=bubbles[i],b=bubbles[j];assert.ok(a.x+a.w<=b.x+.1||b.x+b.w<=a.x+.1||a.y+a.h<=b.y+.1||b.y+b.h<=a.y+.1,'no overlapping touch targets');}
-  if(width<=390){assert.ok(bubbles.every(b=>b.h>=48));assert.ok(room.width>240);}
+  if(width<=390){assert.ok(bubbles.every(b=>b.h>=48));assert.ok(room.width>110);}
   else{assert.ok(bubbles[0].y>bubbles[1].y,'desktop care bubble sits on the lower arc');}
   if(width===320){const panel=page.locator('.pg-conversation');await panel.evaluate(e=>e.scrollTop=e.scrollHeight);const bar=await panel.locator('.pg-fact-bar').boundingBox();assert.ok(bar.y>=box.y && bar.y+bar.height<=box.y+box.height,'close button stays visible');await panel.evaluate(e=>e.scrollTop=0);}
   await capture(page,`dialog-${width}`);
@@ -159,7 +167,7 @@ const server = http.createServer((req, res) => {
  await touch.goto(base);await touch.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  await touch.locator('.pg-companion-button').tap();await touch.waitForSelector('.pg-conversation');
  assert.equal(await touch.evaluate(()=>document.documentElement.clientWidth),390);
- assert.ok((await touch.locator('.pg-menu-room').boundingBox()).width>240);
+ assert.ok((await touch.locator('.pg-menu-room').boundingBox()).width>110);
  await menuAction(touch,'Pet me','tap');
  assert.match(await touch.locator('.pg-conversation .pg-fact-q').textContent(),/Hehe|acceptable|useful mouse/);
  await touch.close();
