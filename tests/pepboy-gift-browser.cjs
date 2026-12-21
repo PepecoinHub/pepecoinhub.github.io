@@ -55,10 +55,18 @@ const server = http.createServer((req, res) => {
     const ready = () => frame.locator('[data-room-action="frog"]').waitFor();
     const roomFrame = () => page.frames().find(f => f.url().includes('pepegochi-live.html'));
 
-    // 1. no test link: no tree, no present, no question to the server
-    await page.goto(base + '/'); await ready(); await page.waitForTimeout(400);
-    assert.equal(await present.count(), 0); assert.equal(await frame.locator('.ps-tree').count(), 0);
-    assert.deepEqual(await roomFrame().evaluate(() => window.fixtureCalls.filter(c => c[0].startsWith('gry_pepboy')).length), 0);
+    // 1. no test link: before GIFT_PUBLIC_AT no tree, no present, no question to the server; after it, tree and present for every owner
+    const publicAt = (/GIFT_PUBLIC_AT = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'pepboy/present/release.mjs'), 'utf8')) || [])[1];
+    const giftPublic = !!publicAt && Date.now() >= Date.parse(publicAt);
+    await page.goto(base + '/'); await ready();
+    if (giftPublic) {
+      await present.waitFor();
+      assert.equal(await frame.locator('.ps-tree').count(), 1); assert.equal(await frame.locator('.ps-present.ps-open').count(), 0);
+    } else {
+      await page.waitForTimeout(400);
+      assert.equal(await present.count(), 0); assert.equal(await frame.locator('.ps-tree').count(), 0);
+      assert.deepEqual(await roomFrame().evaluate(() => window.fixtureCalls.filter(c => c[0].startsWith('gry_pepboy')).length), 0);
+    }
 
     // 2. the test link turned on in this browser: tree and a closed present for the owner
     await page.evaluate(() => localStorage.setItem('pondos-pepboy-test', 'test'));
