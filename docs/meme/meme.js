@@ -1270,6 +1270,16 @@
     } catch (e) {}
   }
   countOpen(PAGE === 'index' ? 'desktop' : 'page-' + PAGE);   // the visit itself: the desktop, or a meme page like price.html
+  // Where visitors come from: a shared link carries ?ref=<source> (wp = a Pepe Guesser result, tv = a PEP-TV ad).
+  // It is counted once as 'ref-<source>' through the same anonymous counter, then dropped from the address bar,
+  // so a reload or a copied address does not count twice. Games add 'ref-<source>-start' when that visitor plays.
+  var REF = (function () {
+    var m = /[?&]ref=([a-z0-9-]{1,16})(?=&|$)/i.exec(location.search);
+    if (!m) return '';
+    try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])ref=[^&]*(&|$)/, function (x, a, b) { return b ? a : ''; }).replace(/[?&]$/, '') + location.hash); } catch (e) {}
+    return m[1].toLowerCase();
+  })();
+  if (REF) countOpen('ref-' + REF);
   function openApp(id, title, icon, build, width) {
     if (apps[id]) { if (apps[id].host.classList.contains('is-min')) apps[id].restore(); else focusApp(apps[id]); return apps[id]; }
     countOpen(id);
@@ -1501,6 +1511,8 @@
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
+    var wph = /^#wp(?:=([0-9]{1,6})-([0-9]{1,4}))?$/.exec(location.hash);   // Pepe Guesser, or a fren's dare: #wp=<photo no.>-<points>
+    if (wph) setTimeout(function () { wheresPepe(wph[1] ? { num: +wph[1], pts: Math.min(5000, +wph[2]) } : null); }, 0);
     var fg = /^#frog=([A-HJ-NP-Z2-9]{6,8})$/i.exec(location.hash);   // a FROGAGEDDON online invite: #frog=<room code>
     if (fg) setTimeout(function () { pondWarsApp(fg[1].toUpperCase()); }, 0);
     var lh = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared challenge: #lilies=<id>
@@ -4846,22 +4858,37 @@
   }
   function flagOf(cc) { return /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : ''; }
   function fmtKm(k) { return k == null ? '–' : k < 10 ? k.toFixed(1) + ' km' : Math.round(k).toLocaleString('en-US') + ' km'; }
-  function wheresPepe() {
+  // dare: { num, pts } from a fren's shared result (#wp=<num>-<points>). It is only a friendly banner: the
+  // number comes from the link, nobody checks it and nothing is paid for it.
+  function wheresPepe(dare) {
+    if (!dare || typeof dare.num !== 'number' || typeof dare.pts !== 'number' || !(dare.num > 0)) dare = null;   // click handlers pass an event
     var A = openApp('wp', "Pepe Guesser", 'wheres-pepe', function (A) {
       A.body.innerHTML = '<div class="wp"><div class="wp-top"><b class="wp-title">Pepe Guesser</b><span class="wp-streak" hidden></span><span class="grow"></span><span class="wp-clock" aria-live="polite"></span></div>' +
-        '<div class="wp-main"><p class="bin-tip">Packing the backpack…</p></div><p class="wp-msg" role="status" aria-live="polite"></p></div>';
+        '<p class="wp-dare" hidden></p><div class="wp-main"><p class="bin-tip">Packing the backpack…</p></div><p class="wp-msg" role="status" aria-live="polite"></p></div>';
       var main = A.body.querySelector('.wp-main'), msg = A.body.querySelector('.wp-msg'), clock = A.body.querySelector('.wp-clock'), streakEl = A.body.querySelector('.wp-streak');
       var T = null, play = null, map = null, pin = null, tick = 0, offset = 0, hintAt = {}, leaveT = 0, warned = false, alive = true, sending = false;
       var say = function (t, bad) { msg.textContent = t || ''; msg.classList.toggle('bad', !!bad); };
       var nextIn = function () { if (!T) return ''; var ms = Date.parse(T.next_at) - (Date.now() + offset); if (ms < 0) ms = 0; var h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return h + ':' + ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2); };
       var stopTick = function () { clearInterval(tick); tick = 0; };
       var countdownOnly = function () { stopTick(); clock.textContent = 'Next Pepe in ' + nextIn(); tick = setInterval(function () { clock.textContent = 'Next Pepe in ' + nextIn(); }, 1000); };
+      var dareEl = A.body.querySelector('.wp-dare');
+      var paintDare = function (mine) {
+        if (!dare || !T) return;
+        var n = function (x) { return (x || 0).toLocaleString('en-US'); };
+        var s = '🐸 A fren scored <b>' + n(dare.pts) + '/5000</b> on Pepe Guesser #' + dare.num + '.';
+        if (dare.num === T.num && mine && mine.num === dare.num) {
+          var d = (mine.points || 0) - dare.pts;
+          s += d > 0 ? ' You beat them by <b>' + n(d) + '</b> points! 🏆 Send it back.' : d === 0 ? ' A perfect tie. Spooky.' : ' They win this one by ' + n(-d) + '. Revenge tomorrow.';
+        } else if (dare.num === T.num) s += ' Same photo, your turn. Beat it!';
+        else s += ' That photo is gone, but #' + T.num + ' is waiting. Set a score they have to beat.';
+        dareEl.innerHTML = s; dareEl.hidden = false;
+      };
       var paintStreak = function () { if (T && T.streak > 0) { streakEl.hidden = false; streakEl.textContent = '🔥 Streak: ' + T.streak + (T.streak === 1 ? ' day' : ' days'); } else streakEl.hidden = true; };
 
       var load = function () {
         say('');
         return wpRpc('gry_wp_today').then(function (t) {
-          T = t; offset = Date.parse(t.now) - Date.now(); paintStreak();
+          T = t; offset = Date.parse(t.now) - Date.now(); paintStreak(); paintDare(null);
           if (!t.live) return closed();
           if (t.mine && t.mine.done) return result(t.mine);
           if (t.mine && !t.mine.done) return start();      // came back to a running guess: the clock kept going
@@ -4893,6 +4920,7 @@
       };
       var start = function () {
         say('Opening the photo…');
+        if (REF) countOpen('ref-' + REF + '-start');
         var myNick = function () { try { return localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) { return ''; } };
         var nick = myNick();
         freshSession().then(function (sess) {
@@ -4997,10 +5025,10 @@
         // the last line says, without the word "faucet", that good guesses pay a little PEP
         var pts = r.points || 0;
         return "🐸 Pepe Guesser #" + r.num + '\n' + (r.g_lat == null ? '📍 no guess' : '📍 ' + fmtKm(r.km)) + ' · ' + pts.toLocaleString('en-US') + '/5000' +
-          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, earn a little $PEP. Real Pepecoin, in your pocket\nhttps://pepecoinhub.com/meme/';
+          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, earn a little $PEP. Real Pepecoin, in your pocket\nBeat me: https://pepecoinhub.com/meme/?ref=wp#wp=' + r.num + '-' + pts;
       };
       var result = function (r) {
-        countdownOnly();
+        countdownOnly(); paintDare(r);
         var a = r.answer || {};
         var img = r.image ? '<div class="wp-photo"><img alt="" src="' + r.image + '"></div>' : '';
         main.innerHTML = '<div class="wp-play wp-done">' + (img || '<div class="wp-photo wp-nophoto"></div>') +
@@ -6313,7 +6341,7 @@
       '<p class="ad-kick">Live from the pond: the telethon nobody asked for</p><h3 class="ad-big">This pond costs you<br><em>0 PEP.</em></h3><p class="ad-sub">No ads. No token. No seed phrase. One fren builds it at night, after work, for you.</p>',
       '<div class="ad-tote"><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span><span>0</span></div><p class="ad-kick">Frens who shared tonight</p><h3 class="ad-big">Help us break<br><em>ZERO!</em></h3><p class="ad-sub">Finished today\'s Pepe Guesser? Hit share and post your score on X, Reddit or Discord. Brag. Whine. Both work.</p>',
       '<div class="ad-row">' + adStamp('share_fren', 'ad-stamp-xl') + '<div><p class="ad-kick">Your thank-you gift</p><h3 class="ad-big">A secret<br><em>stamp!</em></h3><p class="ad-sub">Copy or share a finished Pepe Guesser result and Share Fren lands in your Fren Passport (Discord players).</p></div></div>',
-      '<p class="ad-kick ad-blink">☎ Our lines are open</p><h3 class="ad-big">Tell a<br><em>fren!</em></h3><p class="ad-sub">Every share brings one more frog to the pond. More frogs, fiercer weeks, a Hall of Fame worth bragging about.</p><p class="ad-fine">Not a charity. Nobody collects money here and nobody ever will ask for it in a chat. The tip jar in About me is optional, forever.</p><a class="ad-cta" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent('Playing Pepe Guesser on PondOS: a new photo every day, find Pepe on the map. First Frog of the Week title this week. 🐸 #Pepecoin $PEP\nhttps://pepecoinhub.com/meme/') + '">Share on X →</a>'
+      '<p class="ad-kick ad-blink">☎ Our lines are open</p><h3 class="ad-big">Tell a<br><em>fren!</em></h3><p class="ad-sub">Every share brings one more frog to the pond. More frogs, fiercer weeks, a Hall of Fame worth bragging about.</p><p class="ad-fine">Not a charity. Nobody collects money here and nobody ever will ask for it in a chat. The tip jar in About me is optional, forever.</p><a class="ad-cta" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent('Playing Pepe Guesser on PondOS: a new photo every day, find Pepe on the map. First Frog of the Week title this week. 🐸 #Pepecoin $PEP\nhttps://pepecoinhub.com/meme/?ref=tv#wp') + '">Share on X →</a>'
     ] },
     { file: 'madame_froggo.mpg', added: '2026-11-16', from: '2026-11-16T00:00:00Z', look: 'psychic', kitsch: true, ms: 4800, title: 'Madame Froggo Sees All', ch: 'CH 900 · MADAME FROGGO\'S PSYCHIC HOTLINE', icon: 'ad-psychic', scenes: [
       adGlitter() + '<span class="ad-ball" aria-hidden="true">🔮</span><p class="ad-kick">Madame Froggo sees all…</p><h3 class="ad-big">Call<br><em>NOW!!</em></h3>' + adPhone('☎ 1-900-FROGGO · $0.00/min') + '<p class="ad-sub">The cards are open, fren. The crystal ball is warm.</p>' + adBurst('FIRST 3 MIN<br>FREE!*', 'b-br', 'b-pink'),

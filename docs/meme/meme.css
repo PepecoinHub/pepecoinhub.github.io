@@ -1552,6 +1552,8 @@ footer.foot a { color: #edf3e3; }
 .wp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .wp-title { font-size: 15px; }
 .wp-streak { padding: 2px 8px; background: #fff1d6; color: #7a4100; border: 1px solid #c98a2b; font-weight: 700; }
+.wp-dare { margin: 6px 0 0; padding: 5px 10px; background: #fff1d6; color: #4a2800; border: 1px solid #c98a2b; }
+.wp-dare b { color: #7a4100; }
 .wp-clock { font: 400 24px/1 "VT323", ui-monospace, monospace; padding: 2px 8px; background: #0b0f0b; color: #39ff6a; min-width: 6ch; text-align: center; }
 .wp-clock.low { color: #ff4b3e; animation: wpblink 1s steps(2) infinite; }
 @keyframes wpblink { 50% { opacity: .55; } }
