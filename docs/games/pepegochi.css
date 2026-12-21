@@ -246,7 +246,10 @@ html.embed .pgb-care-tile .is-low { color:#861b14; }
 .pgr-quick-action { min-height:36px; padding:4px 9px; color:#123621; background:#e5eed5; border:2px outset #e5eed5; font:700 13px Tahoma,sans-serif; cursor:pointer; }
 .pgr-quick-action:hover { background:#d0e8b7; }
 .pgr-quick-action:focus-visible { outline:2px solid #174f30; outline-offset:1px; }
-@media (max-width:480px) { .pgr-quick-action { flex:1; min-height:44px; } }
+@media (max-width:480px) {
+  .pgr-quick-action { flex:1; min-height:44px; }
+  .pgr-quick:has(:nth-child(4)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media (prefers-reduced-motion:reduce) { .pgr-idle-look .pgr-pet { animation:none; } }
 .pgb .pgr-toolbar .pgr-response { margin:0; padding:5px 6px; min-height:0; display:flex; align-items:center; border:0; color:#333; font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
 .pgr-toolbar .pgr-shortcuts { border:0; padding:0 4px; }

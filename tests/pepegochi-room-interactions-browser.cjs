@@ -58,6 +58,7 @@ const server=http.createServer((req,res)=>{
   await frame.locator('[data-item="crt_tv"]').evaluate(i=>i.decode());
   assert.equal(await frame.locator('[data-item="crt_tv"]').evaluate(i=>i.naturalWidth),256);
   await frame.locator('[data-room-action="frog"]').click();assert.match(await frame.locator('.pgr-response').textContent(),/Pat accepted/);
+  assert.equal(await frame.locator('.pgr-expression').count(),0);
   await page.waitForTimeout(310);await button('lava_lamp').click();assert.equal(await frame.locator('.pgr-lamp-off').count(),1);
   await page.waitForTimeout(310);await button('lava_lamp').focus();await page.keyboard.press('Enter');assert.equal(await frame.locator('.pgr-lamp-off').count(),0);
   await page.waitForTimeout(310);await button('pepe_table_lamp').click();assert.match(await frame.locator('.pgr-joke-bubble').textContent(),/Leave my lamp alone/);
@@ -69,6 +70,12 @@ const server=http.createServer((req,res)=>{
   assert.equal(await frame.locator('.pgr-fx-drop').count(),4);assert.equal(await frame.locator('.pgr-fx-lemon').count(),3);
   if(process.env.PEPEGOCHI_QA_SCREENSHOTS) { await page.waitForTimeout(1250); await frame.locator('.pgr-frame').screenshot({path:path.join(process.env.PEPEGOCHI_QA_SCREENSHOTS,'room-joke-lemons.png')}); }
   await frame.locator('.pgr-fx-layer').waitFor({state:'detached'});
+  for (const name of ['wink','jig','stars','bounce']) {
+    await frame.getByRole('button',{name:'Do a trick'}).click();
+    await frame.locator('.pgr-expression[data-gesture="'+name+'"]').waitFor();
+    await page.waitForTimeout(330);
+    if(process.env.PEPEGOCHI_QA_SCREENSHOTS) await frame.locator('.pgr-frame').screenshot({path:path.join(process.env.PEPEGOCHI_QA_SCREENSHOTS,'room-'+name+'.png')});
+  }
   await button('chrome_rocking_horse').click();
   assert.match(await frame.locator('.pgr-joke-bubble').textContent(),/One horsepower/);
   assert.equal(await frame.locator('.pgr-fixed-horse.pgr-horse-rock').count(),1);
@@ -77,6 +84,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(310);await button('frog').click();assert.equal(await frame.locator('.pgr-fx-heart').count(),3);
   await page.waitForTimeout(310);await button('mug').click();assert.equal(await frame.locator('.pgr-fx-heart').count(),0);assert.equal(await frame.locator('.pgr-fx-steam').count(),2);
   await frame.locator('.pgr-fx-layer').waitFor({state:'detached'});await page.emulateMedia({reducedMotion:'reduce'});
+  await frame.locator('.pgr-expression').waitFor({state:'detached'});
   const f=page.frames().find(f=>f.url().includes('pepegochi-live.html'));
   const actions=()=>f.evaluate(()=>window.fixtureCalls.filter(c=>c[0]==='gry_pepegochi_action').map(c=>c[1].p_action));
   assert.deepEqual(await actions(),[]);

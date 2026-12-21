@@ -2870,7 +2870,7 @@
   // PEPEGOCHI.EXE: your frog on the server (one per Discord account)
   function pepegochiApp() {
     var A = openApp('pepegochi', 'PEPEGOCHI.EXE', 'pep-logo', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220pepboy2" title="PEPEGOCHI.EXE"></iframe>';
+      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220tricks" title="PEPEGOCHI.EXE"></iframe>';
       var roomFrame = A.body.querySelector('iframe');
       A._roomTV = function (e) {
         if (GOCHI && e.origin === location.origin && e.source === roomFrame.contentWindow && roomFrame.isConnected &&
@@ -2903,7 +2903,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261219wave').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261220tricks').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
