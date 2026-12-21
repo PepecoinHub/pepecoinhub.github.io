@@ -39,6 +39,47 @@ code { font: 700 0.92em/1.3 var(--f-mono); background: var(--paper); border: 1.5
 .cmp tbody th[scope="row"] { white-space: normal; width: 120px; }
 @media (max-width: 560px) { .cmp tbody th[scope="row"] { width: 86px; min-width: 86px; font-size: 0.66rem; padding-inline: 8px; } .cmp thead th:first-child { width: 86px; min-width: 86px; padding-inline: 8px; } }
 @media (max-width: 760px) { .addr, .freeze { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr; } .facts dt { padding-bottom: 0; border-bottom: 0; } .facts dd { padding-top: 4px; } }
+/* Why PEP? (owner, 2026-12-22) */
+.why { display: grid; gap: 52px; }
+.why > div { min-width: 0; }
+.why h2.why-name { font: 700 0.8rem/1.3 var(--f-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--frog-deep); }
+.why-h { margin-top: 6px; font: 800 clamp(2.1rem, 5.4vw, 3.6rem)/1.04 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.why h3 { font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.15; margin-bottom: 14px; }
+.why h4 { margin: 4px 0 8px; font: 800 1.45rem/1.2 var(--f-display); letter-spacing: -0.01em; }
+.why p + p { margin-top: 12px; }
+.why .src { margin-top: 12px; }
+.why img { display: block; width: 100%; height: auto; }
+.why .why-cap { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+.why-top .lede { margin: 14px 0 22px; }
+.why-duo, .why-who { display: flex; flex-wrap: wrap; gap: 14px; }
+.why-who { gap: 28px; }
+.why-duo > div { flex: 1 1 260px; min-width: 0; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); background: var(--card); }
+.why-duo > .pepx { background: #1f7a40; color: #fff; }
+.why-duo b { display: block; }
+.why-duo .big { font: 800 clamp(3.2rem, 8vw, 4.4rem)/1.05 var(--f-display); }
+.why-duo p { margin-top: 8px; }
+.why-duo + p { margin-top: 16px; }
+.why-who > div { flex: 1 1 300px; min-width: 0; }
+.why-vid { display: grid; gap: 12px; align-content: start; }
+main .why-vid a.vid:not(.btn):not(.ex):not(.chip) { display: flex; align-items: center; gap: 14px; padding: 16px 18px; color: var(--ink); text-decoration: none; background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+main .why-vid a.vid.main:not(.btn):not(.ex):not(.chip) { min-height: 150px; background: #1f7a40; color: #fff; }
+.vid svg { flex: none; }
+.vid b, .vid small { display: block; } .vid.main b { font-size: 1.3rem; line-height: 1.2; } .vid small { margin-top: 3px; font-size: 0.88rem; }
+.why-ev { display: grid; gap: 14px; }
+.why-ev article { display: flex; flex-wrap: wrap; align-items: center; background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+.why-ev figure { flex: 1 1 260px; min-width: 0; margin: 0; }
+.why-ev figure.wide { flex-basis: 360px; }
+.why-ev article > div { flex: 1 1 280px; min-width: 0; padding: 22px 24px; }
+.why-ev .when { font-size: 0.88rem; font-weight: 700; color: var(--frog-deep); }
+.why-shirt { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.why-shirt img { flex: none; width: 120px; }
+.why-ev .rio { align-items: stretch; }
+.why-ev .rio > div { flex: 999 1 340px; padding: 0; }
+.why-ev .rio > div > div { padding: 20px 24px 22px; }
+.why-ev .rio > figure { flex: 1 1 200px; }
+.why-ev .rio > figure img { height: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: right center; }
+.why-end { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.why-end .note { flex: 1 1 100%; margin: 0; }
 </style>
 <script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -94,6 +135,74 @@ code { font: 700 0.92em/1.3 var(--f-mono); background: var(--paper); border: 1.5
       </table>
     </div>
     <p class="note" style="margin-top:14px">Allocation bars share one scale, 0 to 10%.</p>
+  </section>
+
+  <section class="block in why" id="why-pep" aria-labelledby="why-name">
+    <div class="why-top">
+      <h2 class="why-name" id="why-name">Why PEP?</h2>
+      <p class="why-h">Nobody got a head start.</p>
+      <p class="lede">Three frogs share one name. This is the one where every coin was mined, the makers can be found, and the community shows up in person. Check it all yourself.</p>
+      <img src="img/why/rio-banner.webp" alt="A long green Pepecoin banner with the frog, laid out on the grass before the Rio flight" width="1080" height="450" loading="lazy" decoding="async">
+      <p class="why-cap">The Rio banner, ready to fly.</p>
+    </div>
+
+    <div>
+      <h3>Who got coins before you?</h3>
+      <div class="why-duo">
+        <div class="pepx"><b>Pepecoin (PEP)</b><span class="big">0%</span><p>No premine, no ICO, no private round. The company behind it states that it keeps no PEP.</p></div>
+        <div><b>Pepe (PEPE)</b><span class="big">6.9%</span><p>Went to a team wallet. In August 2023 about $15 million of it was sent to exchanges and sold. The project blamed three former team members.</p></div>
+      </div>
+      <p>PEP never had a launch wallet like that. New coins come one way only: miners find a block.</p>
+      <p class="src">Receipts: <a href="https://pepecoin.com/mica-whitepaper.xhtml" target="_blank" rel="noopener">PEP whitepaper, D.9 and G.5</a> · <a href="https://www.theblock.co/post/247576/pepe-team-members-stole-15-million-from-multisig" target="_blank" rel="noopener">The Block, Aug 26, 2023</a> · <a href="https://www.coindesk.com/tech/2023/08/28/pepecoin-says-bad-actors-on-team-stole-15m-pepe/" target="_blank" rel="noopener">CoinDesk</a></p>
+    </div>
+
+    <div class="why-who">
+      <div>
+        <h3>You can find the people who made it</h3>
+        <p>Zordiak and Karzo are two brothers and old-school Dogecoin shibes. Their legal names are in the whitepaper Pepecoin LLC published for the EU.</p>
+        <p>Zordiak talks on camera, sits on panels and answers people on Reddit and Discord. If something breaks, you know who to ask.</p>
+        <p class="src">Receipts: <a href="https://pepecoin.com/faq.php" target="_blank" rel="noopener">Pepecoin FAQ</a> · <a href="https://pepecoin.com/mica-whitepaper.xhtml" target="_blank" rel="noopener">PEP whitepaper, A.12</a> · <a href="https://www.youtube.com/watch?v=gXlM1ND6GoA" target="_blank" rel="noopener">Tangem podcast</a></p>
+      </div>
+      <div class="why-vid">
+        <a class="vid main" href="https://www.youtube.com/watch?v=ojKWt9geW9k" target="_blank" rel="noopener"><svg width="50" height="50" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#fff"/><path d="M18 14l16 9-16 9z" fill="#1f7a40"/></svg><span><b>The Litecoin Summit interview</b><small>Pepecoin co-founder with Randi Hipper, Amsterdam 2026</small></span></a>
+        <a class="vid" href="https://www.youtube.com/watch?v=gXlM1ND6GoA" target="_blank" rel="noopener"><svg width="50" height="50" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#1f7a40"/><path d="M18 14l16 9-16 9z" fill="#fff"/></svg><span><b>Zordiak on the Tangem Podcast</b><small>Episode 2, on YouTube</small></span></a>
+      </div>
+    </div>
+
+    <div>
+      <h3>The frog goes places</h3>
+      <div class="why-ev">
+      <article>
+        <figure class="wide"><img src="img/why/las-vegas.webp" alt="Pepecoin.org billboard at night in Las Vegas, with the green MGM Grand behind it" width="1000" height="750" loading="lazy" decoding="async"></figure>
+        <div><p class="when">2025</p><h4>Bright lights, big frog</h4><p>A PEP billboard in Las Vegas, with the MGM Grand glowing green right behind it. Perfect match.</p></div>
+      </article>
+      <article>
+        <figure><img src="img/why/cheyenne.webp" alt="Billboard: got pepecoin? Below it a fren with a Pepe head raises both hands" width="760" height="1139" loading="lazy" decoding="async"></figure>
+        <div><p class="when">2025, Cheyenne, Wyoming</p><h4>got pepecoin?</h4><p>Kraken moved its headquarters to Cheyenne. So the frog moved in too. In August 2025 it looked down on the exchange for a whole month.</p><p class="src">Receipts: <a href="https://x.com/PepecoinNetwork/highlights" target="_blank" rel="noopener">PEP on X</a> · <a href="https://www.sltrib.com/news/2025/07/14/crypto-giant-kraken-moved-cheyenne/" target="_blank" rel="noopener">Kraken in Cheyenne</a></p></div>
+      </article>
+      <article class="rio">
+        <div><img src="img/why/rio-sky.webp" alt="Pepecoin banner with the frog flying in a clear blue sky" width="1029" height="580" loading="lazy" decoding="async">
+          <div><p class="when">January 11, 2026</p><h4>PEP in Rio</h4><p>A plane pulled the frog along the beaches of Rio de Janeiro. Peak season, full beach, blue sky.</p><p class="src">Receipts: <a href="https://pepin-rio.vercel.app/en" target="_blank" rel="noopener">PEPinRio</a> · <a href="https://x.com/PepecoinNetwork/status/2008970596412215424" target="_blank" rel="noopener">PEP on X, Jan 7</a></p></div></div>
+        <figure><img src="img/why/rio-beach.webp" alt="The same banner over the sea at Barra da Tijuca, photo stamped January 11, 2026, 14:29" width="620" height="1102" loading="lazy" decoding="async"></figure>
+      </article>
+      <article>
+        <figure><img src="img/why/frog-suit.webp" alt="Seen from behind: someone in a green frog suit and a Pepecoin.com T-shirt walks past casino slot machines" width="720" height="1022" loading="lazy" decoding="async"></figure>
+        <div><p class="when">Spring 2026</p><h4>A frog walks into Bitcoin 2026</h4><p>Kraken asked people what is in their crypto portfolio. One of us answered in a full frog suit, and Kraken posted it on its own X account.</p><p class="src">Receipts: <a href="https://x.com/krakenfx" target="_blank" rel="noopener">@krakenfx on X</a> · <a href="https://pepecoin.news/news/2026-05-02-bitcoin-2026-wrapup/" target="_blank" rel="noopener">Pepecoin News</a></p><div class="why-shirt"><img src="img/why/frog-shirt.webp" alt="Black T-shirt: I went to BTC 2026 and all I got was this frog shirt" width="350" height="490" loading="lazy" decoding="async"><p>The shirts were gone by the end. All of them.</p></div></div>
+      </article>
+      <article>
+        <figure class="wide"><img src="img/why/litecoin-summit.webp" alt="Pepecoin booth with a mural of the frog and the words PEP now on Kraken" width="1000" height="561" loading="lazy" decoding="async"></figure>
+        <div><p class="when">June 2026</p><h4>Litecoin Summit, Amsterdam</h4><p>A booth of our own, and a PEP co-founder on the merge mining panel, at the event hosted by the Litecoin Foundation.</p><p class="src">Receipts: <a href="https://news.bitcoin.com/pepecoin-co-founder-david-eichel-to-speak-on-merge-mining-panel-at-litecoin-summit-2026/" target="_blank" rel="noopener">Bitcoin.com</a> · <a href="https://www.youtube.com/watch?v=ojKWt9geW9k" target="_blank" rel="noopener">Interview</a></p></div>
+      </article>
+      </div>
+      <p style="margin-top:20px"><b>And Kraken?</b> PEP appeared on its asset listings page in November 2025. Trading opened on February 11, 2026.</p>
+      <p class="src">Receipts: <a href="https://x.com/PepecoinNetwork/status/1986262963419025665" target="_blank" rel="noopener">PEP on X, Nov 5, 2025</a> · <a href="https://blog.kraken.com/product/asset-listings/pep-is-available-for-trading" target="_blank" rel="noopener">Kraken blog</a></p>
+    </div>
+
+    <div class="why-end">
+      <a class="btn go" href="buy.html">How to buy the right frog</a>
+      <a class="btn" href="./#lan">Ask the frens in LAN Party</a>
+      <p class="note">Made by the community, not by the Pepecoin team. The author holds PEP. A fair start is not a price promise.</p>
+    </div>
   </section>
 
   <section class="block in" aria-labelledby="freeze">
