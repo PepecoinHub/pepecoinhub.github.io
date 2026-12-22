@@ -29,7 +29,7 @@
     get FREN_ID() { return FREN_ID; }, get FREN_TEST() { return FREN_TEST; }, get GAME_NAME() { return GAME_NAME; }, get GOCHI() { return GOCHI; },
     get GZ13_KS() { return GZ13_KS; }, get HELP_STARTER() { return HELP_STARTER; }, get HELP_VOTES() { return HELP_VOTES; },
     get HOF_CATS() { return HOF_CATS; }, get PP_ART() { return PP_ART; }, get PP_ART_V() { return PP_ART_V; }, get PP_FRONT() { return PP_FRONT; },
-    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SPOT_SRC() { return SPOT_SRC; },
+    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SB_KEY() { return SB_KEY; }, get SB_URL() { return SB_URL; }, get SPOT_SRC() { return SPOT_SRC; },
     get WP_PAYOUT_TEMPLATE() { return WP_PAYOUT_TEMPLATE; }, get activeApp() { return activeApp; }, get addrVerdict() { return addrVerdict; },
     get anySession() { return anySession; }, get apps() { return apps; }, get avHow() { return avHow; }, get avatarFit() { return avatarFit; },
     get avatarLook() { return avatarLook; }, get avatarMaker() { return avatarMaker; }, get avatarOptions() { return avatarOptions; },
