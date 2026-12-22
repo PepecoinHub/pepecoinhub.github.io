@@ -16,6 +16,11 @@
     var ss = sessionStorage.getItem('pondos-season'); if (ss) season = ss === 'none' ? '' : ss;
   } catch (e) {}
   if (season) r.classList.add('season-' + season, 'season-winter');
+  // Frog Year's Eve: the Pepmas windows change from red and green to violet and gold (made by scripts/build_nye_css.py)
+  if (season === 'nye') {
+    var nyeCss = document.createElement('link'); nyeCss.rel = 'stylesheet'; nyeCss.href = 'nye.css?v=20261222newyear';
+    document.head.appendChild(nyeCss);
+  }
   // Festive wallpapers (owner 2026-12-20): Pepmas gets the northern lights over the fjord, Frog Year's Eve the
   // fireworks; each is everyone's wallpaper in its season unless they pick another one. A saved festive one from
   // another season falls back to that season's default. Same rule as wallMode() in meme.js.

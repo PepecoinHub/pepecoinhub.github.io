@@ -8,6 +8,18 @@
   var SB_URL = 'https://azbwciqfbsdpwubznncg.supabase.co', SB_KEY = 'sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX';
   var ROOT = '/', DAYS = 30, STEP = 2150;
   var PAPER = [['#d62b2b', '#ffd54a'], ['#1f7a3a', '#ff5a4f'], ['#e9b521', '#c62828'], ['#2a62c9', '#e8eef7'], ['#f4f1ea', '#d62b2b'], ['#7b2fbf', '#ffd54a']];
+  // From 27 December (the visitor's calendar, like PondOS) the scene is Frog Year's Eve: party hat, confetti, violet and
+  // gold. PondOS has the class from boot.js; on /pepmas this file sets it. The drops, the pools and the days do not change.
+  var root = document.documentElement;
+  if (!root.classList.contains('pondos')) {
+    var t0 = new Date(), sz = t0.getMonth() === 11 && t0.getDate() >= 27 || t0.getMonth() === 0 && t0.getDate() === 1 ? 'nye' : '';
+    try { sz = (/[?&]season=(pepmas|nye|none)\b/.exec(location.search) || [])[1] || sessionStorage.getItem('pondos-season') || sz; } catch (e) {}
+    if (sz === 'nye') {
+      root.classList.add('season-nye');
+      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261222newyear'; document.head.appendChild(ny);
+    }
+  }
+  var NYE = root.classList.contains('season-nye'), PAPERS = ['#ffd54a', '#ff7ab8', '#8ff0c0', '#6dd9ff', '#c29bff'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function rpc(name) {
     return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: '{}' })
@@ -27,13 +39,15 @@
     var cx = cv.getContext('2d'), fl = [], raf = 0, W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
     function size() { W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size();
-    for (var i = 0; i < (still ? Math.round(n / 3) : n); i++) { var z = Math.random(); fl.push({ x: Math.random() * W, y: Math.random() * H, r: .6 + z * 2.4, v: .25 + z * 1.1, p: Math.random() * 6.28, z: z }); }
+    for (var i = 0; i < (still ? Math.round(n / 3) : n); i++) { var z = Math.random(); fl.push({ x: Math.random() * W, y: Math.random() * H, r: .6 + z * 2.4, v: .25 + z * 1.1, p: Math.random() * 6.28, z: z, c: PAPERS[i % 5] }); }
     function frame() {
       cx.clearRect(0, 0, W, H); cx.fillStyle = '#fff';
       for (var i = 0; i < fl.length; i++) {
         var k = fl[i];
         if (!still) { k.y += k.v; k.p += .012; k.x += Math.sin(k.p) * .35 + .15; if (k.y > H + 4) { k.y = -4; k.x = Math.random() * W; } if (k.x > W + 4) k.x = -4; }
-        cx.globalAlpha = .4 + k.z * .6; cx.beginPath(); cx.arc(k.x, k.y, k.r, 0, 6.283); cx.fill();
+        cx.globalAlpha = .4 + k.z * .6; 
+        if (NYE) { cx.fillStyle = k.c; cx.fillRect(k.x, k.y, 2 + k.r * 1.6, 1 + Math.abs(Math.sin(k.p * 3)) * k.r * 1.8); }   // confetti, turning as it falls
+        else { cx.beginPath(); cx.arc(k.x, k.y, k.r, 0, 6.283); cx.fill(); }
       }
       if (!still && !document.hidden) raf = requestAnimationFrame(frame); else if (!still) raf = setTimeout(function () { raf = requestAnimationFrame(frame); }, 500);
     }
@@ -56,14 +70,14 @@
     }
     host.innerHTML = '<div class="pms">' +
       '<div class="pms-scene"><canvas class="pms-snow" aria-hidden="true"></canvas><div class="pms-lights" aria-hidden="true">' + bulbs + '</div>' +
-        '<img class="pms-santa" src="' + ROOT + 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">' +
-        '<div class="pms-main"><p class="pms-kick">✦ ' + (opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>Happy</em><span>PEPMAS</span></h2>' +
+        '<img class="pms-santa" src="' + ROOT + (NYE ? 'meme/avatar-assets/layers/special_party.webp" alt="Pepe in a party hat with a balloon' : 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa') + '" width="360" height="351">' +
+        '<div class="pms-main"><p class="pms-kick">✦ ' + (opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>Happy</em><span>' + (NYE ? '2027' : 'PEPMAS') + '</span></h2>' +
           '<p class="pms-sub"><b>1,000,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.</p>' +
           '<div class="pms-stage">' + (day >= 1 && day <= DAYS
             ? '<button type="button" class="pms-gift" aria-label="Open your Pepmas gift"><span class="pms-lid"></span><span class="pms-box"></span><span class="pms-bow"></span></button><p class="pms-hint">Psst, fren. This one has your name on it. <b>Click the gift.</b></p>'
             : '<p class="pms-hint">' + (day < 1 ? 'The first drop opens on 2 December at midnight (Warsaw time).' : 'Pepmas is over. Thank you, frens! 💚') + '</p>') + '</div>' +
         '</div><div class="pms-burst" aria-hidden="true"></div></div>' +
-      '<div class="pms-cal"><div class="pms-cal-h"><b>🎄 Pepmas calendar</b><span>' + (day >= 1 && day <= DAYS ? 'day ' + day + ' of 30 · ' : '') + 'every gift a bit bigger than the last</span></div>' +
+      '<div class="pms-cal"><div class="pms-cal-h"><b>' + (NYE ? '🎆' : '🎄') + ' Pepmas calendar</b><span>' + (day >= 1 && day <= DAYS ? 'day ' + day + ' of 30 · ' : '') + 'every gift a bit bigger than the last</span></div>' +
         '<ol class="pms-gifts">' + gifts + '</ol><p class="pms-cal-info" aria-live="polite">Tap a gift to peek inside.</p></div></div>';
     var scene = host.querySelector('.pms-scene');
     stops.push(snow(host.querySelector('.pms-snow'), scene, 110));
@@ -111,7 +125,7 @@
     if (gift) gift.addEventListener('click', function () {
       if (gift.classList.contains('open')) return;
       gift.classList.add('open'); burst();
-      host.querySelector('.pms-hint').textContent = '✨ Ho ho hop! ✨';
+      host.querySelector('.pms-hint').textContent = NYE ? '✨ Pop pop hop! ✨' : '✨ Ho ho hop! ✨';
       setTimeout(reveal, still ? 0 : 900);
     });
     return {

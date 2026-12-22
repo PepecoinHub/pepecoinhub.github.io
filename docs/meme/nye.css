@@ -1,0 +1,108 @@
+/* Made by scripts/build_nye_css.py. Do not edit by hand. Frog Year's Eve colours of the Pepmas pieces, 27 Dec - 1 Jan. */
+@keyframes nye-pm-glow { 50% { box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px var(--pm-gold), 0 0 16px rgba(255,213,74,.75); } }
+.season-nye .lan-drop.pepmas { border-top: 4px solid #6a35c9; background: #1a1747; color: #e8e4ff; }
+.season-nye .lan-drop.pepmas .drop-in { color: #8ff0c0; }
+.season-nye .lan-drop.pepmas .drop-foot { color: #c3bce8; }
+.season-nye .lan-drop.pepmas .drop-form .app-btn, .season-nye .drop-duel .app-btn.go { background: #6a35c9; }
+.season-nye .lan-drop .pm-sub { color: #c3bce8; }
+.season-nye .lan-drop.pepmas .drop-pm-bar { background: #100e30; }
+.season-nye .lan-drop.pepmas .drop-pm-bar i { background: repeating-linear-gradient(135deg, #6a35c9 0 6px, #f3e6c0 6px 12px); }
+.season-nye.pm-home { --pm-pine: #14123a; --pm-pine-2: #1e1b52; }
+.season-nye.pm-home .pm-hero-win .win-bar, .season-nye.pm-home .win-host:has(.win-body.hero) .win-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c) !important; }
+.season-nye.pondos.pm-home body[data-page="index"] .win-host .win-body.hero { background:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%) 0 0 / 120px 110px,
+    radial-gradient(1.5px 1.5px at 70px 80px, rgba(255,255,255,.85) 50%, transparent 51%) 0 0 / 150px 140px,
+    radial-gradient(2.5px 2.5px at 100px 20px, rgba(255,255,255,.7) 50%, transparent 51%) 0 0 / 190px 170px,
+    radial-gradient(120% 60% at 80% 0%, #2c5d8a 0%, transparent 60%),
+    linear-gradient(180deg, var(--pm-night) 0%, #10284a 45%, #231a55 100%); }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .ctas .btn { box-shadow: inset 1px 1px 0 #6f66cf, inset -1px -1px 0 #07061c, 0 0 0 1px var(--pm-gold); }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .ctas .btn:hover, .season-nye.pondos.pm-home body[data-page="index"] .hero .ctas .btn:focus-visible { background: #2d2873; }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .ctas .pm-cta { text-shadow: 0 1px 0 #22104f; background: repeating-linear-gradient(135deg, #7a45d6 0 14px, #5527a8 14px 28px); box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px var(--pm-gold); animation: nye-pm-glow 1.6s ease-in-out infinite; }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .ctas .pm-cta:hover { background: repeating-linear-gradient(135deg, #8a55e6 0 14px, #6a35c9 14px 28px); }
+.season-nye .pm-card { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)); }
+.season-nye .pm-card-lights { border-top: 2px solid #2a2550; }
+.season-nye .pm-card-lights i:nth-child(4n+1) { --c: #ff7ab8; }
+.season-nye .pm-card-lights i:nth-child(4n+3) { --c: #c29bff; }
+.season-nye .pm-card-live { color: #e4e0ff; }
+.season-nye.pondos .pm-card .pm-grab { text-shadow: 0 1px 0 #22104f; background: repeating-linear-gradient(135deg, #7a45d6 0 14px, #5527a8 14px 28px); box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px var(--pm-gold, #ffd54a); }
+.season-nye.pondos .pm-card .pm-grab:hover { background: repeating-linear-gradient(135deg, #8a55e6 0 14px, #6a35c9 14px 28px); }
+.season-nye .pm-also { color: #d5d0f2; }
+.season-nye.pondos.pm-home body[data-page="index"] .pond-do > p { background: linear-gradient(90deg, #3b1a78, #6a35c9 45%, #1f3f8f 80%, #16265c); }
+.season-nye.pondos.pm-home body[data-page="index"] .pd-door { box-shadow: inset 1px 1px 0 #4a43a3, inset -1px -1px 0 #07061c, inset 0 0 0 1px rgba(255,213,74,.18); }
+.season-nye.pondos.pm-home body[data-page="index"] .pd-door small { color: #d5d0f2; }
+.season-nye.pondos.pm-home body[data-page="index"] .pd-door img { background: #0e0c2b; }
+.season-nye.pondos.pm-home body[data-page="index"] .pd-door:hover, .season-nye.pondos.pm-home body[data-page="index"] .pd-door:focus-visible { background: #2d2873; }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .win-launch .btn:hover { background: #2d2873; }
+.season-nye.pondos.pm-home body[data-page="index"] .glance h2 { background: linear-gradient(90deg, #3b1a78, #6a35c9 45%, #1f3f8f 80%, #16265c); }
+.season-nye .pmd-scene { background: radial-gradient(120% 70% at 80% 0%, #2c5d8a 0%, transparent 60%), linear-gradient(180deg, #0b1a3a 0%, #10284a 55%, #231a55 100%); }
+.season-nye .pmd-scene::after { background: #2b2166; box-shadow: 0 -6px 20px rgba(150,120,255,.4); }
+.season-nye .pmd-t { text-shadow: 0 0 12px rgba(255,213,74,.5), 3px 3px 0 #3b1a78; }
+.season-nye .pmd-clock { background: #0a0820; border: 2px solid #4a43a3; }
+.season-nye .pmd-clock small { color: #b9a8ff; }
+.season-nye .pmd-clock b { color: #ff8ac2; text-shadow: 0 0 10px rgba(255,138,194,.8); }
+.season-nye .pmd-grab { text-shadow: 0 1px 0 #22104f; background: repeating-linear-gradient(135deg, #7a45d6 0 14px, #5527a8 14px 28px); box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px #ffd54a, 0 0 16px rgba(255,213,74,.55); }
+.season-nye .pmd-grab:hover, .season-nye .pmd-grab:focus-visible { background: repeating-linear-gradient(135deg, #8a55e6 0 14px, #6a35c9 14px 28px); }
+.season-nye .pmd-box { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)); }
+.season-nye.pondos .pmd .pmd-h { background: linear-gradient(90deg, #3b1a78, #6a35c9 45%, #1f3f8f 80%, #16265c); }
+.season-nye .pmd-game { background: #1e1b52; box-shadow: inset 1px 1px 0 #4a43a3, inset -1px -1px 0 #07061c, inset 0 0 0 1px rgba(255,213,74,.18); }
+.season-nye .pmd-game small { color: #d5d0f2; }
+.season-nye .pmd-game:hover, .season-nye .pmd-game:focus-visible { background: #2d2873; }
+.season-nye .pmd-msgs { background: #0e0c2b; }
+.season-nye .pmd-msgs time { color: #857fb8; }
+.season-nye .pmd-msgs b { color: #b9a8ff; }
+.season-nye .pmd-wait { color: #a9a4d6; }
+.season-nye .pmd-bulbs span { color: #a9a4d6; }
+.season-nye .pmd-bulbs i { background: #2b2856; }
+.season-nye .pmd-bulbs .past i { background: #c29bff; box-shadow: 0 0 6px #c29bff; }
+.season-nye .pmd-bulbs .past { color: #d5d0f2; }
+.season-nye .pmd-lily #pepmas { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye .pmd-lily #pepmas .pm-go { background: #6a35c9; }
+.season-nye .pmd-how p { color: #d5d0f2; }
+.season-nye .drop-pm-bar i { background: repeating-linear-gradient(135deg, #6a35c9 0 6px, #fff 6px 12px); }
+.season-nye .strip a.pepmas:hover .pm-go, .season-nye .strip a.pepmas:focus-visible .pm-go { background: #383291; }
+.season-nye.pondos body[data-page="index"] .hero .strip .pepmas .pm-go { box-shadow: inset -1px -1px 0 #22104f, inset 1px 1px 0 #e66; }
+.season-nye .pmx-win .win.active > .win-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c); }
+.season-nye .pmx-win .app-body { background: #14123a; }
+.season-nye .pmx-load { background: linear-gradient(180deg, #0b1a3a, #231a55); }
+.season-nye .pmx-foot { background: #14123a; }
+.season-nye.pondos .sm-item.sm-pepmas { background: linear-gradient(90deg, #3b1a78, #5527a8 55%, #16265c); }
+.season-nye.pondos .sm-item.sm-pepmas:hover, .season-nye.pondos .sm-item.sm-pepmas:focus-visible { background: linear-gradient(90deg, #4a2494, #6a35c9 55%, #1f3f8f); }
+.season-nye .pmx-logon { background: #1e1b52; }
+.season-nye .pm-clock small { color: #c3bce8; }
+.season-nye .pm-book-tag { background: #6a35c9; }
+.season-nye .lan-drop.pepmas .drop-kick { color: #c3bce8; }
+.season-nye .lan-drop.pepmas .drop-youin > b { color: #8ff0c0; }
+.season-nye .lan-drop.pepmas .drop-duel-h { color: #c3bce8; }
+@keyframes nye-pms-glow { 50% { box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px var(--gold), 0 0 18px rgba(255,213,74,.8); } }
+.season-nye .pms { --pine: #14123a; --pine-2: #1e1b52; --holly: #6a35c9; }
+.season-nye .pms-scene { background: radial-gradient(120% 70% at 75% 0%, #2c5d8a 0%, transparent 60%), radial-gradient(80% 50% at 10% 10%, rgba(120,255,180,.2), transparent 70%), linear-gradient(180deg, #0b1a3a 0%, #10284a 55%, #231a55 100%); }
+.season-nye .pms-scene::after { background: #2b2166; box-shadow: 0 -6px 20px rgba(150,120,255,.4); }
+.season-nye .pms-lights { border-top: 2px solid #2a2550; }
+.season-nye .pms-lights::before { background: radial-gradient(50% 14px at 50% -4px, transparent 92%, #2a2550 93%, #2a2550 100%, transparent 101%) 0 0 / 50px 30px repeat-x; }
+.season-nye .pms-lights i:nth-child(4n+1) { --c: #ff7ab8; }
+.season-nye .pms-lights i:nth-child(4n+3) { --c: #c29bff; }
+.season-nye .pms-title em { text-shadow: 0 0 12px rgba(255,138,194,.95), 3px 3px 0 #b5121b; }
+.season-nye .pms-title span { filter: drop-shadow(0 0 10px rgba(255,213,74,.55)) drop-shadow(3px 3px 0 #3b1a78); }
+.season-nye .pms-box, .season-nye .pms-lid { background: linear-gradient(90deg, transparent 42%, #ffd54a 42%, #ffe58a 50%, #e0a800 58%, transparent 58%), linear-gradient(160deg, #8a55e6, #4a1f99); }
+.season-nye .pms-box { box-shadow: inset 0 -8px 0 rgba(0,0,0,.18), 0 3px 0 #22104f; }
+.season-nye .pms-btn { background: linear-gradient(#2d2873, #1e1b52); box-shadow: inset 1px 1px 0 #6f66cf, inset -1px -1px 0 #07061c, inset 2px 2px 0 rgba(255,255,255,.08), 0 0 0 1px var(--gold); }
+.season-nye .pms-btn:hover { background: linear-gradient(#383291, #262262); }
+.season-nye .pms-btn:active { box-shadow: inset 1px 1px 0 #07061c, inset -1px -1px 0 #6f66cf, 0 0 0 1px var(--gold); }
+.season-nye .pms-btn.go { background: repeating-linear-gradient(135deg, #7a45d6 0 14px, #5527a8 14px 28px); box-shadow: inset 1px 1px 0 #b794ff, inset -1px -1px 0 #22104f, 0 0 0 2px var(--gold); text-shadow: 0 1px 0 #22104f; animation: nye-pms-glow 1.4s ease-in-out infinite; }
+.season-nye .pms-cal { background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.05) 0 1px, transparent 2px) 0 0 / 26px 26px, radial-gradient(circle at 70% 80%, rgba(255,255,255,.06) 0 1.5px, transparent 2.5px) 0 0 / 34px 34px,
+    repeating-linear-gradient(45deg, rgba(122,69,214,.07) 0 6px, transparent 6px 24px), repeating-linear-gradient(-45deg, rgba(255,213,74,.04) 0 6px, transparent 6px 24px), var(--pine); }
+.season-nye .pms-gifts { background: linear-gradient(transparent calc(100% - 20px), #3a2f78 calc(100% - 20px)); }
+.season-nye .pms-gifts li > b { color: #e8e4ff; }
+.season-nye .pd-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c); }
+.season-nye .pd-body { background: #14123a; }
+.season-nye .pd-count { background: radial-gradient(70% 120% at 50% 0%, rgba(255,213,74,.14), transparent 70%), #14123a; }
+.season-nye .pd-big > b { text-shadow: 0 0 18px rgba(255,213,74,.5), 3px 3px 0 #3b1a78; }
+.season-nye .pd-cane { box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #6f66cf; }
+.season-nye .pd-cane i { background: repeating-linear-gradient(135deg, #7a45d6 0 10px, #fff 10px 20px); }
+.season-nye .pd-stats li { background: #1e1b52; box-shadow: inset 1px 1px 0 #6f66cf, inset -1px -1px 0 #07061c, 0 0 0 1px rgba(255,213,74,.4); }
+.season-nye .pd-panel { background: repeating-linear-gradient(45deg, rgba(122,69,214,.06) 0 6px, transparent 6px 24px), repeating-linear-gradient(-45deg, rgba(255,213,74,.035) 0 6px, transparent 6px 24px), #14123a; }
+.season-nye .pd-steps li > i { background: radial-gradient(circle at 35% 35%, #b794ff, #6a35c9 55%, #3b1a78); box-shadow: 0 0 10px rgba(255,138,194,.6); }
+.season-nye .pd-tablewrap { box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #6f66cf; }
+.season-nye .pd-log tr.now td { background: rgba(122,69,214,.25); }
+.season-nye .pd-lily { background: #1e1b52; }
+.season-nye .pd-more a { background: #1e1b52; box-shadow: inset 1px 1px 0 #6f66cf, inset -1px -1px 0 #07061c; }
