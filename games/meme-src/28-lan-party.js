@@ -1,6 +1,5 @@
   // A Haze group payout prepared elsewhere (Pepe Guesser host tools) opens its review in the LAN Party chat.
   var lanHaze = null, lanPendingReview = null;
-  function lanReviewGroup(id) { if (lanHaze) lanHaze.reviewGroup(id); else lanPendingReview = id; lanParty(); }
   function lanParty() {
     var A = openApp('lan', 'LAN Party - #pond chat', 'gif-085-still', function (A) {
       var listPref = null; try { listPref = localStorage.getItem(LAN_LIST); } catch (e) {}

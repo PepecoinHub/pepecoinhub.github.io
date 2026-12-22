@@ -8,6 +8,7 @@
 Browsers still load the one meme.js. All parts share one function scope, exactly as before, so a part can use a function
 from any other part. build and sync refuse to run when they would throw away an edit made on the other side.
 """
+import hashlib
 import pathlib
 import subprocess
 import sys
@@ -48,6 +49,12 @@ def committed(path):
     return git('show', 'HEAD:' + path.relative_to(ROOT).as_posix())
 
 
+def last_build():
+    """A note inside .git: the hash of the meme.js this computer built last, so building twice before a commit is fine."""
+    p = git('rev-parse', '--git-path', 'meme-last-build')
+    return ROOT / p.decode().strip() if p else None
+
+
 def syntax(files):
     """Each part alone, as a function body (the first opens the shared function, the last closes it)."""
     bad = []
@@ -70,13 +77,18 @@ def main(cmd):
         if old != new:
             before = [committed(f) for f in files]
             known = b''.join(b for b in before if b is not None)
-            if old != known:
+            note = last_build()
+            ours = note and note.exists() and note.read_text() == hashlib.sha256(old).hexdigest()
+            if old != known and not ours:
                 raise SystemExit('build: meme.js has edits that are not in games/meme-src/. Run "sync" first '
                                  '(or copy them by hand), otherwise they would be lost.')
         bad = syntax(files)
         if bad:
             raise SystemExit('build: syntax error, meme.js was not touched\n' + '\n'.join(bad))
         OUT.write_bytes(new)
+        note = last_build()
+        if note:
+            note.write_text(hashlib.sha256(new).hexdigest())
         print('meme.js built from', len(files), 'parts')
     elif cmd == 'sync':
         text = OUT.read_bytes()

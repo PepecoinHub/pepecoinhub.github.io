@@ -65,9 +65,6 @@
   }
   // payout lines for a Discord tip bot, e.g. "send 12.5 PEPE to P..." for Filippy
   var WP_PAYOUT_TEMPLATE = 'send {amount} PEPE to {address}';   // Filippy's word for PEP
-  // Start of the Pepe Guesser reward week (Monday 00:00 UTC), as on the server.
-  function wpWeekStart(t) { var d = new Date(t == null ? Date.now() : t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - (d.getUTCDay() + 6) % 7); }
-  function wpTpl() { var t = ''; try { t = localStorage.getItem('wp-payout-template') || ''; } catch (e) {} return t || WP_PAYOUT_TEMPLATE; }
   function wpPayoutLines(sum, tpl) {
     tpl = tpl && tpl.indexOf('{address}') >= 0 && tpl.indexOf('{amount}') >= 0 ? tpl : WP_PAYOUT_TEMPLATE;
     return Object.keys(sum).map(function (a) {
@@ -77,14 +74,3 @@
   }
   function wpRpc(name, args) { return freshSession().then(function () { return chatRpc(name, args || {}); }); }
   var leafletReady = null;
-  function loadLeaflet() {
-    if (window.L && window.L.map) return Promise.resolve();
-    if (!leafletReady) leafletReady = new Promise(function (res, rej) {
-      var dir = BASE + 'games/vendor/leaflet-1.9.4/';
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = dir + 'leaflet.css'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = dir + 'leaflet.js'; sc.onload = res; sc.onerror = function () { leafletReady = null; rej(new Error('The map could not be loaded')); }; document.head.appendChild(sc);
-    });
-    return leafletReady;
-  }
-  function flagOf(cc) { return /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : ''; }
-  function fmtKm(k) { return k == null ? '–' : k < 10 ? k.toFixed(1) + ' km' : Math.round(k).toLocaleString('en-US') + ' km'; }

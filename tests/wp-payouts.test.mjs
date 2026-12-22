@@ -1,9 +1,10 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 // the host panel's payout lines for a Discord tip bot (docs/meme/meme.js)
-const src = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+const src = pondosSource();
 const start = src.indexOf("var WP_PAYOUT_TEMPLATE");
 const end = src.indexOf("function wpRpc(", start);
 const localStorage = { getItem: () => null };

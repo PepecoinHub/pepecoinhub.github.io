@@ -110,26 +110,6 @@
       }, function () {});
     }, 1200);
   }
-  // Share Fren is a small secret, not a stamp or proof of posting on X.
-  // The server checks the player's own finished Pepe Guesser round.
-  function passportShare() {
-    if (!FREN) return;
-    var session = sbSession();
-    if (!session || !session.discord || !session.userId) return;
-    var k = 'pondos-passport-share-v2:' + session.userId;
-    try { if (localStorage.getItem(k) === '1') return; } catch (e) {}
-    frenRpc('gry_passport_share', {}).then(function (r) {
-      if (!r || !r.found) return;
-      try { localStorage.setItem(k, '1'); } catch (e) {}
-      if (passportCache && passportCache.userId === session.userId) passportCache = null;
-      if (!r['new']) return;
-      notifyGochiSecret(session.userId);
-      rewardNotice({ bar: 'Fren Passport - Secret Found', title: 'Secret discovered: Share Fren',
-        text: 'You found a little PondOS secret by sharing a Pepe Guesser result. It is in your collection now.',
-        img: ico('gif-045-still'), go: 'Open Fren Passport', open: frenPassport });
-      if (r['new'] === true && !r.beta) notifyGochi('secret', session.userId, ['share_fren']);
-    }, function () { /* the migration may not be installed yet */ });
-  }
 
   function logOn() {
     openApp('logon', 'Log On to the Pond', 'pep-logo', function (A) {
