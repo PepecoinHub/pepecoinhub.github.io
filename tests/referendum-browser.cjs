@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => {
   if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.setHeader('Content-Type', TYPES[path.extname(f)] || 'application/octet-stream'); res.end(fs.readFileSync(f));
 });
-const pic = fs.readFileSync(path.join(root, 'assets/og-image.png')), DAY = 864e5, iso = d => new Date(Date.now() + d * DAY).toISOString();
+const PICS = ['beach-break', 'fren-bus', 'dream', 'pepe-doge', 'empty-pool', 'popcorn-watch', 'born-to-fren', 'laptop'].map(n => fs.readFileSync(path.join(root, 'meme/img/' + n + '.webp'))), DAY = 864e5, iso = d => new Date(Date.now() + d * DAY).toISOString();
 const ref = (more = {}) => ({ id: 3, question: 'What do we play every day from January?', body: 'Pepmas ends on 31 December and the daily drop goes with it.\n\nPick the game you would come back for.', options: [{ id: 'a', label: 'Price Call: guess the PEP price at midnight' }, { id: 'b', label: 'Last Frog: the lowest number nobody else picked' }, { id: 'c', label: 'Drawing of the day' }],
   only_discord: false, opens_at: iso(-1), closes_at: iso(2), open: true, over: false, known_before: iso(-1), guest_drops: 5, discord_n: 31, guest_n: 11, mine: null, can: 'discord', ...more });
 const over = (more = {}) => ref({ id: 2, question: 'Should the Gazette come out twice a week?', opens_at: iso(-5), closes_at: iso(-2), open: false, over: true, can: 'over', mine: 'a', discord_n: 40, guest_n: 10, options: [{ id: 'a', label: 'Yes', discord: 30, guests: 4 }, { id: 'b', label: 'No, once is fine', discord: 10, guests: 6 }], ...more });
@@ -40,7 +40,7 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
         if (n === 'gry_ca_list') return r.fulfill({ json: state.arcade || null });
         if (n === 'gry_ca_vote') return r.fulfill({ json: { voted: a.p_on } });
         return r.fulfill({ json: n === 'gry_lobby_chat' ? { online: 3, messages: [] } : null }); }
-      if (u.includes('/storage/v1/object/public/gazette/')) return r.fulfill({ body: pic, contentType: 'image/png' });
+      if (u.includes('/storage/v1/object/public/gazette/')) return r.fulfill({ body: PICS[+/arcade-(\d+)/.exec(u)[1] % PICS.length], contentType: 'image/webp' });
       return u.startsWith(origin) ? r.continue() : r.fulfill({ json: null });
     });
     await page.goto(origin + '/meme/' + hash); await page.keyboard.press('Shift'); await page.waitForTimeout(700);
@@ -61,28 +61,36 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
       await p.locator('.gz-odo').click(); await p.locator('.gz-arch button').first().click(); await p.getByText('Ribbit.').waitFor(); await p.locator('[data-v=votes]').click(); await p.locator('.rf-more button', { hasText: 'twice a week' }).click(); await p.getByText('Guests · 10 votes').waitFor(); await snap(p, 'result-1200');
       await p.reload(); await p.waitForTimeout(3400); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); assert.deepEqual(p.errors, []); await p.context().close(); }
     for (const [width, dark] of [[390, false], [390, true], [360, false], [1200, true]]) {
-      const p = await open({ items: [ref(), over()] }, { width, dark, hash: '#referendum=3' }); await p.locator('.rf-ballot').waitFor(); await p.waitForTimeout(300);
+      const p = await open({ items: [ref(), over()] }, { width, dark, hash: '#pondvote=3' }); await p.locator('.rf-ballot').waitFor(); await p.waitForTimeout(300);
       const b = await p.locator('.app-win:has(.mail)').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= width + 1, 'fits at ' + width);
       assert.equal(await p.evaluate(() => { const x = document.querySelector('.rf'); return x.scrollWidth <= x.clientWidth + 1; }), true, 'no sideways scroll at ' + width); await snap(p, 'ballot-' + width + (dark ? '-dark' : '')); assert.deepEqual(p.errors, []); await p.context().close();
     }
     { // who may not vote reads why, once
-      const p = await open({ items: [ref({ can: 'guest_new', only_discord: true })] }, { width: 390, hash: '#referendum' }); await p.getByText('Guests can vote after 5 PEP Drops').waitFor(); assert.equal(await p.locator('.rf-ballot .go').count(), 0); assert.equal(await p.locator('.rf-o input:disabled').count(), 3);
+      const p = await open({ items: [ref({ can: 'guest_new', only_discord: true })] }, { width: 390, hash: '#pondvote' }); await p.getByText('Guests can vote after 5 PEP Drops').waitFor(); assert.equal(await p.locator('.rf-ballot .go').count(), 0); assert.equal(await p.locator('.rf-o input:disabled').count(), 3);
       await p.waitForTimeout(2600); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); await snap(p, 'guest-new-390'); await p.context().close();
-      const g = await open({ items: [ref({ can: 'guest' })], refuse: 'A guest from your network has already voted. Log on with Discord to vote too.' }, { hash: '#referendum' }); await g.locator('.rf-o').first().click(); await g.locator('.rf-ballot .go').click(); await g.getByText('has already voted').waitFor(); assert.equal(await g.locator('.rf-ballot .go').isDisabled(), false); await g.context().close(); }
+      const g = await open({ items: [ref({ can: 'guest' })], refuse: 'A guest from your network has already voted. Log on with Discord to vote too.' }, { hash: '#pondvote' }); await g.locator('.rf-o').first().click(); await g.locator('.rf-ballot .go').click(); await g.getByText('has already voted').waitFor(); assert.equal(await g.locator('.rf-ballot .go').isDisabled(), false); await g.context().close(); }
     { // the result rings once for a fren who had the letter, never for a newcomer
       const p = await open({ items: [over()] }, { notes: { r2: 'v' } }); await p.locator('.tray-mail[data-votes="1"]').first().waitFor({ timeout: 6000 }); await p.locator('.tray-mail').first().click(); await p.getByText('Discord frens · 40 votes').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); await p.context().close();
       const n = await open({ items: [over()] }); await n.waitForTimeout(3200); assert.equal(await n.locator('.tray-mail[data-votes]').count(), 0); await n.context().close(); }
     { // the host: writes a letter, two clicks to send
-      const p = await open({ items: [ref({ discord_n: 0, guest_n: 0, shared_net: 2 })], owner: true }, { hash: '#referendum' }); await p.getByText('2 Discord votes share a network').waitFor(); assert.equal(await p.getByText('Tear it up').count(), 1); await p.getByText('New referendum').click(); await p.locator('.rf-form').waitFor(); await snap(p, 'host-1200');
+      const p = await open({ items: [ref({ discord_n: 0, guest_n: 0, shared_net: 2 })], owner: true }, { hash: '#pondvote' }); await p.getByText('2 Discord votes share a network').waitFor(); assert.equal(await p.getByText('Tear it up').count(), 1); await p.getByText('New Pond Vote').click(); await p.locator('.rf-form').waitFor(); await snap(p, 'host-1200');
       await p.fill('[name=question]', 'A new question?'); await p.locator('[name=o]').nth(0).fill('Yes'); await p.locator('[name=o]').nth(1).fill('No'); await p.check('[name=pep]'); await p.locator('.rf-form .go').click(); assert.equal(p.calls.filter(c => c[0] === 'gry_referendum_host').length, 0); await p.locator('.rf-form .go').click(); await p.waitForTimeout(300);
       const sent = p.calls.find(c => c[0] === 'gry_referendum_host')[1]; assert.deepEqual([sent.p.days, sent.p.only_discord, sent.p.options.filter(Boolean)], [3, true, ['Yes', 'No']]); assert.deepEqual(p.errors, []); await p.context().close(); }
-    for (const width of [1200, 390]) { // the contest ballot: the games are the answers
-      const A = { phase: 'vote', vote_from: iso(-1), vote_to: iso(2), can: 'discord', discord: true, items: [game(1), game(2, { voted: false }), game(3, { mine: true, title: '<img src=x onerror=alert(1)>' })], mine: [], queue: [], jury: [] };
+    const NAMES = ['Lily Jump', 'Frog Kart', 'Pond Invaders', 'Pepe Pinball Deluxe: Midnight Edition', 'Swamp Runner', 'Ribbit Tower', 'Fly Catcher 98', 'Toad Racer'];
+    const contest = (n, more = {}) => ({ phase: 'vote', vote_from: iso(-1), vote_to: iso(2), can: 'discord', discord: true, items: Array.from({ length: n }, (_, i) => game(i + 1, { title: NAMES[i % 8] + (i > 7 ? ' ' + (i + 1) : ''), played: i % 3 === 0, mine: i === 1 })), mine: [], queue: [], jury: [], ...more });
+    for (const width of [1200, 390]) for (const n of [3, 14, 60]) { // the contest ballot: the games are the answers, with pictures, for few and for very many
+      const A = contest(n); if (n === 3 && width === 390) A.items[2].title = '<img src=x onerror=alert(1)>';
       const p = await open({ items: [], arcade: A }, { width }); await p.locator('.tray-mail[data-votes="1"]').first().waitFor({ timeout: 6000 }); await p.locator('.tray-mail').first().click(); await p.locator('.rf-games').waitFor();
-      assert.equal(await p.locator('.rf-games .app-btn', { hasText: 'Like' }).count(), 2, 'not your own game'); assert.equal(await p.locator('.rf-games b img').count(), 0); await snap(p, 'arcade-' + width);
-      await p.locator('.rf-games .app-btn', { hasText: 'Like' }).first().click(); await p.getByText('✓ You like it').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); assert.deepEqual(p.errors, []); await p.context().close(); }
-    { const A = { phase: 'done', vote_from: iso(-4), vote_to: iso(-1), can: 'logon', items: [game(1, { votes: 3, guest_votes: 9 }), game(2, { votes: 31, guest_votes: 12, award: 'community' })], mine: [], queue: [], jury: [] };
-      const p = await open({ items: [], arcade: A }, { dark: true, signed: false, hash: '#referendum=arcade' }); await p.locator('.rf-games').waitFor(); assert.match(await p.locator('.rf-games li').first().textContent(), /👍 31 · guests 👍 12 · 💚 Community Choice/); await snap(p, 'arcade-done'); await p.context().close(); }
+      assert.equal(await p.locator('.rf-games li').count(), Math.min(n, 24)); assert.equal(await p.locator('.rf-games b img').count(), 0); assert.equal(await p.locator('.rf-bar').count(), n > 6 ? 1 : 0, 'filters only when they help');
+      assert.equal(await p.evaluate(() => { const x = document.querySelector('.rf'); return x.scrollWidth <= x.clientWidth + 1; }), true, 'no sideways scroll'); await snap(p, 'games-' + n + '-' + width);
+      const order = () => p.locator('.rf-games b').allTextContents(), first = await order();
+      if (n === 60) { await p.getByText('Show 24 more of 36').click(); assert.equal(await p.locator('.rf-games li').count(), 48); await p.getByText('Show 12 more of 12').click(); assert.equal(await p.locator('.rf-games li').count(), 60); assert.deepEqual((await order()).slice(0, 24), first, 'the order stays'); }
+      if (n < 25) assert.equal(await p.locator('.rf-games .app-btn').count(), n - 1, 'no like for your own game');
+      await p.locator('.rf-games .app-btn', { hasText: '👍 Like' }).first().click(); await p.locator('.rf-games').getByText('✓ You like it').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); assert.equal(p.calls.filter(c => c[0] === 'gry_ca_vote').length, 1);
+      if (n === 14) { await p.locator('[data-f=liked]').click(); assert.equal(await p.locator('.rf-games li').count(), 1); await p.locator('[data-f=new]').click(); assert.equal(await p.locator('.rf-games li').count(), 8); assert.match(await p.locator('.rf-count').textContent(), /You played 5 of 13 and like 1/); }
+      await p.locator('.rf-pic').first().click(); await p.locator('.app-win:has(.ca-pane)').waitFor(); assert.deepEqual(p.errors, []); await p.context().close(); }
+    { const A = contest(9, { phase: 'done', vote_from: iso(-4), vote_to: iso(-1), can: 'logon' }); A.items.forEach((g, i) => { g.votes = 30 - i * 3; g.guest_votes = 9 + i; }); A.items[2].award = 'jury'; A.items[0].award = 'community';
+      const p = await open({ items: [], arcade: A }, { dark: true, signed: false, hash: '#pondvote=arcade' }); await p.locator('.rf-games').waitFor(); assert.match(await p.locator('.rf-games li').first().textContent(), /Community Choice.*👍 30 · guests 9/); assert.match(await p.locator('.rf-games li').nth(1).textContent(), /Jury Pick/); await snap(p, 'games-done'); await p.context().close(); }
     console.log('referendum: ok');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

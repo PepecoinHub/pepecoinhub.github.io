@@ -1582,7 +1582,7 @@
     if (adh) setTimeout(function () { var i = adByFile(adh[1]); if (i >= 0) adPlayer(i); else adsFolder(); }, 0);
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
     if (gzh) setTimeout(function () { frogMail(gzh[1] ? 'gz' + gzh[1] : 'gz'); }, 0);
-    var rfh = /^#referendum(?:=([0-9]{1,6}|arcade))?$/.exec(location.hash);   // a ballot in Frog Mail: #referendum=3
+    var rfh = /^#pondvote(?:=([0-9]{1,6}|arcade))?$/.exec(location.hash);   // a ballot in Frog Mail: #pondvote=3
     if (rfh) setTimeout(function () { frogMail('votes' + (rfh[1] ? '=' + rfh[1] : '')); }, 0);
     setTimeout(function () {
       var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
@@ -3511,7 +3511,7 @@
   function ballotsReload(force) { return gzLoadIndex(force !== false); }
   function paintMail() {
     var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, bl = ballotsNew(), n = gz + lt + bl;
-    var t = bl ? 'Frog Mail: a referendum is waiting for you' : lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
+    var t = bl ? 'Frog Mail: a Pond Vote is waiting for you' : lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
     document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); if (bl) b.setAttribute('data-votes', bl); else b.removeAttribute('data-votes'); b.title = t; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('.mail-new').forEach(function (e) { e.hidden = !n; e.textContent = n + ' new'; });
     if (apps.mail && apps.mail.paintVotes) apps.mail.paintVotes();
@@ -3807,7 +3807,7 @@
         '<li><button type="button" data-v="write" title="Ideas, bugs, wishes, notices">✏️ Letter to the Editor</button></li>' +
         '<li class="ml-owner" hidden><button type="button" data-v="box" title="Editor\'s desk: only you can see these" aria-label="Editor\'s desk">📥 <span class="ml-n"></span></button></li>' +
         '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li>' +
-        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Referendums: big questions for the whole pond">🗳️ Referendum <span class="ml-n ml-vn"></span></button></li></ul>' +
+        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Pond Vote: big questions for the whole pond">🗳️ Pond Vote <span class="ml-n ml-vn"></span></button></li></ul>' +
         '<div class="gz-dial" role="group" aria-label="The Pond Gazette issues"><button type="button" class="gz-step gz-older" aria-label="Older issue" title="Older issue">◀</button>' +
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +
@@ -6611,7 +6611,7 @@
     var m;
     if (h === '#lan') lanParty();
     else if ((m = /^#gazette(?:=([0-9]{1,4}))?$/.exec(h))) frogMail(m[1] ? 'gz' + m[1] : 'gz');
-    else if ((m = /^#referendum(?:=([0-9]{1,6}|arcade))?$/.exec(h))) frogMail('votes' + (m[1] ? '=' + m[1] : ''));
+    else if ((m = /^#pondvote(?:=([0-9]{1,6}|arcade))?$/.exec(h))) frogMail('votes' + (m[1] ? '=' + m[1] : ''));
     else if ((m = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(h))) liliesApp(m[1]);
     else if ((m = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(h))) curlingApp(m[1]);
     else if ((m = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(h))) golfApp(m[1]);

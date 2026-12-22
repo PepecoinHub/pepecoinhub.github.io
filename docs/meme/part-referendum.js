@@ -37,19 +37,19 @@
     return ul;
   }
 
-  // the whole "Referendum" page of Frog Mail
+  // the whole "Pond Vote" page of Frog Mail
   function referendumPage(pane, want) {
     var D = null, open = null, alive = function () { return pane.isConnected && pane.dataset.v === 'votes'; };
-    pane.textContent = ''; var wait = paper('Pond referendum', '', 'Opening the ballot box…'); pane.appendChild(wait);
+    pane.textContent = ''; var wait = paper('Pond Vote', '', 'Opening the ballot box…'); pane.appendChild(wait);
     var load = function () {
       return OS.freshSession().then(function () { return OS.chatRpc('gry_referendums', {}); }).then(function (d) {
         if (!d || !Array.isArray(d.items)) throw new Error('no list'); D = d; return d;
       });
     };
-    var fail = function () { if (alive()) { pane.textContent = ''; pane.appendChild(paper('Pond referendum', '', 'The ballot box is stuck. Try again in a minute.')); } };
+    var fail = function () { if (alive()) { pane.textContent = ''; pane.appendChild(paper('Pond Vote', '', 'The ballot box is stuck. Try again in a minute.')); } };
 
     function letter(r) {
-      var a = paper(r.over ? 'The pond has spoken' : r.open ? 'Pond referendum' : 'Waiting for its day', r.over ? 'Closed ' + utc(r.closes_at) : r.open ? left(r.closes_at) : 'Opens ' + utc(r.opens_at), r.question);
+      var a = paper(r.over ? 'The pond has spoken' : r.open ? 'Pond Vote' : 'Waiting for its day', r.over ? 'Closed ' + utc(r.closes_at) : r.open ? left(r.closes_at) : 'Opens ' + utc(r.opens_at), r.question);
       r.body.split(/\n+/).forEach(function (t) { if (t.trim()) a.appendChild(text('p', 'rf-body', t)); });
       var say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
       if (r.over) {
@@ -93,7 +93,7 @@
 
     // the host writes a letter
     function desk() {
-      var a = paper('Only you see this', '', 'New referendum'), f = OS.el('form', { class: 'letter rf-form' });
+      var a = paper('Only you see this', '', 'New Pond Vote'), f = OS.el('form', { class: 'letter rf-form' });
       f.innerHTML = '<label>The question<input class="ac-in" name="question" maxlength="140" required placeholder="What should we do about…?"></label>' +
         '<label>The letter <i>(optional: why you ask, what each answer means)</i><textarea class="ac-in" name="body" rows="4" maxlength="900"></textarea></label>' +
         '<fieldset><legend>Answers, 2 to 6</legend></fieldset>' +
@@ -114,35 +114,64 @@
       a.appendChild(f); return a;
     }
 
-    // the game contest: the same letter, the games are the answers
+    // the game contest: the same letter, the games are the answers. Every game gets a picture of the same size; the order is
+    // another one for every fren and stays the same for that fren, so nobody wins by being first. From 7 games there are
+    // filters, and pictures come in 24 at a time, so 5 games and 100 games both work (owner, 22 Dec 2026).
+    var STEP = 24, shown = STEP, filter = 'all', seed = 0;
+    try { seed = +localStorage.getItem('pondos-vote-seed') || 0; if (!seed) localStorage.setItem('pondos-vote-seed', seed = 1 + Math.floor(Math.random() * 1e6)); } catch (e) { seed = seed || 1; }
+    function spot(id) { var x = Math.sin(id * 127.1 + seed * 0.0311) * 43758.5453; return x - Math.floor(x); }
     function arcade(A) {
       var vote = A.phase === 'vote', done = A.phase === 'done', may = A.can === 'discord' || A.can === 'guest', list = A.items.filter(function (g) { return g.contest; });
-      var a = paper(done ? 'The pond has spoken' : 'Community vote', vote ? left(A.vote_to) : '', done ? 'The best games made by frens' : 'Which game is the best?');
-      a.appendChild(text('p', 'rf-body', done ? 'Thank you for playing, voting and making games.' : 'Frens made these games. Play each one for a minute, then like the ones you want to win. You can like as many as you want.'));
-      if (done) list.sort(function (x, y) { return (y.votes || 0) - (x.votes || 0); });
-      var ul = OS.el('ul', { class: 'rf-games' }), say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
-      var play = function (g) { OS.communityArcade(String(g.id)); };
-      list.forEach(function (g) {
-        var li = OS.el('li'), im = OS.el('img', { alt: '', width: '96', height: '54', loading: 'lazy' }); if (g.pic_path) im.src = OS.SB_URL + '/storage/v1/object/public/gazette/' + g.pic_path;
-        li.appendChild(im); var t = OS.el('div'); t.appendChild(text('b', '', g.title)); t.appendChild(text('span', '', 'by ' + g.nick + (g.mine ? ' · your game' : '')));
-        if (done) t.appendChild(text('strong', '', '👍 ' + OS.fmt.int(g.votes || 0) + (g.guest_votes ? ' · guests 👍 ' + OS.fmt.int(g.guest_votes) : '') + (g.award ? ' · ' + ({ jury: '🏆 Jury Pick', community: '💚 Community Choice' }[g.award] || '🏆 💚 both prizes') : '')));
-        li.appendChild(t); var r = row(btn('▶ Play', '', function () { play(g); }));
-        if (vote && may && !g.mine) {
-          var v = btn(g.voted ? '✓ You like it' : '👍 Like', g.voted ? '' : 'go', function () {
-            v.disabled = true;
-            OS.chatRpc('gry_ca_vote', { p_id: g.id, p_on: !g.voted }).then(function (x) { g.voted = x.voted; if (x.voted) OS.ballotMark('arcade', 'v'); if (alive()) paint(); },
-              function (e) { v.disabled = false; if (/for a minute/.test(e.message)) { say.textContent = 'Play it for a minute first, then come back and like it.'; play(g); } else say.textContent = e.message; });
-          });
-          v.setAttribute('aria-pressed', String(!!g.voted)); r.appendChild(v);
+      var a = paper(done ? 'The pond has spoken' : 'Pond Vote · Community Choice', vote ? left(A.vote_to) : '', done ? 'The best games made by frens' : 'Which game is the best?');
+      a.appendChild(text('p', 'rf-body', done ? 'Thank you for playing, voting and making games.' : 'Frens made these games. Tap a picture to play. After a minute you can like the game. Like as many as you want, the most liked one wins.'));
+      var say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
+      if (done) list.sort(function (x, y) { return (y.award ? 1 : 0) - (x.award ? 1 : 0) || (y.votes || 0) - (x.votes || 0) || x.id - y.id; });
+      else list.sort(function (x, y) { return spot(x.id) - spot(y.id); });
+      var others = list.filter(function (g) { return !g.mine; }), count = function (k) { return others.filter(function (g) { return g[k]; }).length; };
+      var KINDS = { all: ['All', function () { return true; }], 'new': ['Not played yet', function (g) { return !g.played && !g.mine; }], liked: ['Liked', function (g) { return g.voted; }] };
+      var grid = OS.el('ul', { class: 'rf-games' + (done ? ' is-done' : list.length < 5 ? ' is-few' : '') }), more = OS.el('div', { class: 'app-row rf-moregames' }), bar = null;
+      var status = function () {
+        if (!bar) return;
+        bar.querySelector('.rf-count').textContent = 'You played ' + count('played') + ' of ' + others.length + ' and like ' + count('voted') + '.';
+        bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === filter)); });
+      };
+      var play = function (g) { g.played = true; OS.communityArcade(String(g.id)); status(); };
+      var card = function (g) {
+        var li = OS.el('li', { class: g.award ? 'is-winner' : '' }), p = OS.el('button', { type: 'button', class: 'rf-pic', 'aria-label': 'Play ' + g.title }), im = OS.el('img', { alt: '', width: '320', height: '180', loading: 'lazy', decoding: 'async' });
+        if (g.pic_path) im.src = OS.SB_URL + '/storage/v1/object/public/gazette/' + g.pic_path;
+        p.appendChild(im); var tag = text('span', '', g.played && vote ? '✓ Played' : '▶ Play'); p.appendChild(tag); p.addEventListener('click', function () { play(g); if (vote) tag.textContent = '✓ Played'; }); li.appendChild(p);
+        if (g.award) li.appendChild(text('em', '', { jury: '🏆 Jury Pick', community: '💚 Community Choice' }[g.award] || '🏆 Jury Pick + 💚 Community Choice'));
+        var t = text('b', '', g.title); t.title = g.title; li.appendChild(t); li.appendChild(text('small', '', 'by ' + g.nick));
+        if (done) li.appendChild(text('strong', '', '👍 ' + OS.fmt.int(g.votes || 0) + (g.guest_votes ? ' · guests ' + OS.fmt.int(g.guest_votes) : '')));
+        else if (g.mine) li.appendChild(text('i', '', 'Your game'));
+        else if (vote && may) {
+          var v = btn('', '', function () {
+            v.disabled = true; say.textContent = '';
+            OS.chatRpc('gry_ca_vote', { p_id: g.id, p_on: !g.voted }).then(function (x) { v.disabled = false; g.voted = x.voted; if (x.voted) OS.ballotMark('arcade', 'v'); face(); status(); },
+              function (e) { v.disabled = false; if (/for a minute/.test(e.message)) { say.textContent = 'Play ' + g.title + ' for a minute first, then come back and like it.'; play(g); } else say.textContent = e.message; });
+          }), face = function () { v.textContent = g.voted ? '✓ You like it' : '👍 Like'; v.setAttribute('aria-pressed', String(!!g.voted)); v.setAttribute('aria-label', (g.voted ? 'Take back your like for ' : 'Like ') + g.title); };
+          face(); li.appendChild(v);
         }
-        li.appendChild(r); ul.appendChild(li);
-      });
-      a.appendChild(ul); a.appendChild(say);
-      if (vote && A.can === 'guest') a.appendChild(text('p', 'rf-note', 'You vote as a guest: your likes are shown as an opinion. PEP is at stake, so only Discord votes decide.'));
+        return li;
+      };
+      var fill = function () {
+        var pick = list.filter(KINDS[filter][1]); grid.textContent = ''; more.textContent = '';
+        pick.slice(0, shown).forEach(function (g) { grid.appendChild(card(g)); });
+        if (!pick.length) grid.appendChild(text('li', 'rf-empty', filter === 'new' ? 'You played them all. Respect, fren!' : 'Nothing here yet.'));
+        if (pick.length > shown) more.appendChild(btn('Show ' + Math.min(STEP, pick.length - shown) + ' more of ' + (pick.length - shown), '', function () { shown += STEP; fill(); }));
+        status();
+      };
+      if (vote && list.length > 6) {
+        bar = OS.el('div', { class: 'rf-bar' }, '<p class="rf-count"></p>');
+        Object.keys(KINDS).forEach(function (k) { var b = btn(KINDS[k][0], '', function () { filter = k; shown = STEP; fill(); }); b.setAttribute('data-f', k); bar.appendChild(b); });
+        a.appendChild(bar);
+      }
       if (vote && !may) { a.appendChild(text('p', 'rf-note', A.can === 'host' ? 'The host and the jury do not vote here.' : A.can === 'new' ? 'Your Discord account is too new to vote in this contest.' : whyNot(A.can, 5))); if (/^(logon|guest_new|linked)$/.test(A.can)) a.appendChild(row(btn('Log on with Discord', 'go', function () { OS.logOn(); }))); }
-      if (vote) a.appendChild(text('p', 'gz-fine', 'The count stays secret until the results on 30 January. ' + 'Voting ends ' + utc(A.vote_to) + '.'));
+      if (vote && A.can === 'guest') a.appendChild(text('p', 'rf-note', 'You vote as a guest: your likes are shown as an opinion. PEP is at stake, so only Discord votes decide.'));
+      a.appendChild(say); a.appendChild(grid); a.appendChild(more); fill();
+      if (vote) a.appendChild(text('p', 'gz-fine', 'Everybody sees the games in a different order. The count stays secret until the results on 30 January. Voting ends ' + utc(A.vote_to) + '.'));
       if (done) a.appendChild(text('p', 'gz-fine', 'Discord votes decided. Guest votes are an opinion.'));
-      OS.ballotMark('arcade', done ? 'r' : list.some(function (g) { return g.voted; }) ? 'v' : may ? 'o' : 'x');
+      OS.ballotMark('arcade', done ? 'r' : count('voted') ? 'v' : may ? 'o' : 'x');
       return a;
     }
 
@@ -155,7 +184,7 @@
       pane.textContent = '';
       if (open === 'new') pane.appendChild(desk());
       else if (open === 'arcade') pane.appendChild(arcade(AR));
-      else if (open === 'none') { var e = paper('Pond referendum', '', 'No referendum right now.'); e.appendChild(text('p', 'rf-body', 'When the pond has something big to decide, the ballot lands here, in every mailbox.')); pane.appendChild(e); }
+      else if (open === 'none') { var e = paper('Pond Vote', '', 'No Pond Vote right now.'); e.appendChild(text('p', 'rf-body', 'When the pond has something big to decide, the ballot lands here, in every mailbox.')); pane.appendChild(e); }
       else pane.appendChild(letter(D.items.filter(function (r) { return r.id === open; })[0]));
       if (open === 'new') return;
       var more = D.items.filter(function (r) { return r.id !== open; }), art = pane.firstChild;
@@ -166,7 +195,7 @@
         more.forEach(function (r) { item(r.id, r.question, r.over ? 'Result' : r.open ? left(r.closes_at) : 'Opens ' + utc(r.opens_at)); });
         art.appendChild(box);
       }
-      if (D.owner) art.appendChild(row(btn('✏️ New referendum', '', function () { open = 'new'; paint(); })));
+      if (D.owner) art.appendChild(row(btn('✏️ New Pond Vote', '', function () { open = 'new'; paint(); })));
     }
     // the mailbox list says if the contest ballot is out; a link from a notification can be faster than that list
     load().then(function () { return OS.ballotsReload(want === 'arcade'); }).then(function () { return OS.ballots().some(function (b) { return b.id === 'arcade'; }) ? OS.chatRpc('gry_ca_list', {}).then(function (x) { if (x && (x.phase === 'vote' || x.phase === 'done')) AR = x; }, function () {}) : null; }).then(paint).catch(fail);

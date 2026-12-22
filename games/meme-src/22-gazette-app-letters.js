@@ -207,7 +207,7 @@
         '<li><button type="button" data-v="write" title="Ideas, bugs, wishes, notices">✏️ Letter to the Editor</button></li>' +
         '<li class="ml-owner" hidden><button type="button" data-v="box" title="Editor\'s desk: only you can see these" aria-label="Editor\'s desk">📥 <span class="ml-n"></span></button></li>' +
         '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li>' +
-        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Referendums: big questions for the whole pond">🗳️ Referendum <span class="ml-n ml-vn"></span></button></li></ul>' +
+        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Pond Vote: big questions for the whole pond">🗳️ Pond Vote <span class="ml-n ml-vn"></span></button></li></ul>' +
         '<div class="gz-dial" role="group" aria-label="The Pond Gazette issues"><button type="button" class="gz-step gz-older" aria-label="Older issue" title="Older issue">◀</button>' +
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +

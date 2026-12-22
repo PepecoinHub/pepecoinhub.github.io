@@ -44,7 +44,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     assert.throws(() => host(1, 'create', { ...L, options: ['One'] }), /at least 2/); assert.throws(() => host(1, 'create', { ...L, options: ['A', 'a '] }), /the same/); assert.throws(() => host(1, 'create', { ...L, options: 'abcdefg'.split('') }), /Up to 6/);
     assert.throws(() => host(1, 'create', { ...L, question: 'Hm' }), /5 to 140/); assert.throws(() => host(1, 'create', { ...L, days: 30 }), /1 to 14/);
     const r = host(1, 'create', L); R = r.id; assert.equal(Date.parse(r.closes_at) - Date.parse(r.opens_at), 3 * 864e5, 'three days unless told otherwise');
-    assert.deepEqual(sql('select kind,url from games.push_test'), 'gazette|/meme/#referendum=' + R); drops(12, 1, 'n12', 'P12', false, 5); sql(`update games.gdrop_entries set created_at=now() where user_id=${q(uid(12))} and drop_id=5`);
+    assert.deepEqual(sql('select kind,url from games.push_test'), 'gazette|/meme/#pondvote=' + R); drops(12, 1, 'n12', 'P12', false, 5); sql(`update games.gdrop_entries set created_at=now() where user_id=${q(uid(12))} and drop_id=5`);
 
     // everybody sees the letter, and everybody is told what they may do
     const can = n => top(n).can; assert.equal(top(0).question, L.question);

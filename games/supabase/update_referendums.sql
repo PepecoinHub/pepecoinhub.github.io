@@ -1,4 +1,4 @@
--- REFERENDUMS: a letter with a ballot in everybody's Frog Mail (owner, 22 Dec 2026).
+-- POND VOTE ("referendums" in the code): a letter with a ballot in everybody's Frog Mail (owner, 22 Dec 2026).
 -- For the big questions; quick ones stay in the chat polls. One letter for the whole pond (guests see it too), open for
 -- about 3 days, the split is secret until the end, then everybody sees it.
 -- Run in Supabase → SQL Editor (New query → paste everything → Run), AFTER update_push.sql, update_pepmas_drops.sql
@@ -104,15 +104,15 @@ begin
     t := (b->>'id') || case when (b->>'to')::timestamptz <= now() then '-end' else '' end;
     insert into games.ballot_rang (id) values (t) on conflict do nothing;
     if found then perform games.push_enqueue('gazette', null, null, case when t like '%-end' then '🏆 The contest results are in' else '🕹️ Vote for the best fren-made game' end,
-      case when t like '%-end' then 'See who won the Community Arcade contest.' else 'Three days, one ballot in your Frog Mail. Play them and like the best.' end, '/meme/#referendum=arcade', 'referendum'); end if;
+      case when t like '%-end' then 'See who won the Community Arcade contest.' else 'Three days, one ballot in your Frog Mail. Play them and like the best.' end, '/meme/#pondvote=arcade', 'referendum'); end if;
   end loop;
   for r in update games.referendums set rang_open = true where not rang_open and opens_at <= now() returning * loop
     if r.closes_at > now() then
-      perform games.push_enqueue('gazette', null, null, '🗳️ Pond referendum: your vote counts', r.question, '/meme/#referendum=' || r.id, 'referendum'); end if;
+      perform games.push_enqueue('gazette', null, null, '🗳️ Pond Vote: the pond needs you', r.question, '/meme/#pondvote=' || r.id, 'referendum'); end if;
   end loop;
   for r in update games.referendums set rang_end = true where not rang_end and closes_at <= now() returning * loop
     if r.closes_at > now() - interval '2 days' then
-      perform games.push_enqueue('gazette', null, null, '🗳️ The pond has spoken', r.question || ' See the result.', '/meme/#referendum=' || r.id, 'referendum'); end if;
+      perform games.push_enqueue('gazette', null, null, '🗳️ The pond has spoken', r.question || ' See the result.', '/meme/#pondvote=' || r.id, 'referendum'); end if;
   end loop;
   update games.referendum_votes v set ip_hash = null from games.referendums x
     where x.id = v.ref_id and v.ip_hash is not null and x.closes_at < now() - interval '7 days';
@@ -132,13 +132,13 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare u uuid := auth.uid(); r games.referendums; can text; ip text := games.client_ip_hash();
 begin
   select * into r from games.referendums where id = p_id and opens_at <= now();
-  if r.id is null then raise exception 'That referendum is not here.'; end if;
-  if now() >= r.closes_at then raise exception 'This referendum is closed.'; end if;
+  if r.id is null then raise exception 'That Pond Vote is not here.'; end if;
+  if now() >= r.closes_at then raise exception 'This Pond Vote is closed.'; end if;
   if p_choice is null or not exists (select 1 from jsonb_array_elements(r.options) o where o->>'id' = p_choice) then raise exception 'Pick one of the answers.'; end if;
   can := games.referendum_row(r, u)->>'can';
   if can = 'logon' then raise exception 'Log on first to vote.'; end if;
   if can = 'host' then raise exception 'The host does not vote when PEP is at stake.'; end if;
-  if can = 'new' then raise exception 'Your Discord account is newer than this referendum, so it cannot vote here.'; end if;
+  if can = 'new' then raise exception 'Your Discord account is newer than this letter, so it cannot vote here.'; end if;
   if can = 'guest_new' then raise exception 'Guests can vote after % PEP Drops from before this letter. Log on with Discord to vote.', r.guest_drops; end if;
   if can = 'linked' then raise exception 'Your PEP address belongs to a Discord fren. Log on with Discord to vote.'; end if;
   if can = 'guest' then
@@ -177,7 +177,7 @@ begin
   end loop;
   if i < 2 then raise exception 'Give at least 2 answers.'; end if;
   d := coalesce((p->>'days')::int, 3);
-  if d not between 1 and 14 then raise exception 'A referendum is open for 1 to 14 days.'; end if;
+  if d not between 1 and 14 then raise exception 'A Pond Vote is open for 1 to 14 days.'; end if;
   f := greatest(coalesce((p->>'opens_at')::timestamptz, now()), now());
   if f > now() + interval '90 days' then raise exception 'That start is too far away.'; end if;
   insert into games.referendums (question, body, options, only_discord, opens_at, closes_at, created_by)
