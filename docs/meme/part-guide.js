@@ -48,7 +48,7 @@
     { id: 'logon', n: 'Log On', i: 'pep-logo', c: 'start', s: 'Guest in one click, or Discord so the pond remembers you.', k: 'login sign in account register discord guest nickname logout zaloguj konto gosc',
       t: ['<b>As a guest</b> you play almost everything, chat, open tables and join the drops. Your things stay in this browser.',
         '<b>With Discord</b> the pond knows you on every device. You get a {passport|Fren Passport}, {stamps|stamps}, your own {avatar|avatar}, a {gochi|PepeGochi}, your name on the boards, and PEP tips from frens once your {hazelink|wallet is linked}.',
-        'Discord shares your username and email with the login service. The site does not show or use the email, and it cannot read or send your Discord messages. Want out? Open Log On again and press <b>Log off</b>.'],
+        'Want out? Open Log On again and press <b>Log off</b>.'],
       go: [['Log On', '#logon']], see: ['passport', 'safety'] },
     { id: 'freepep', n: 'Free PEP: where?', i: 'coin-spin', c: 'start', s: 'Every honest way to get a bit of PEP in the pond.', k: 'free pep faucet airdrop drop reward earn claim money giveaway win za darmo zarobic nagroda kran',
       t: ['<ul>' + (PEPMAS ? '<li>{pepmas|Pepmas Drops} in LAN Party: every day until 31 December, guests too.</li>' : '') + '<li>{guesser|Pepe Guesser}: when the yellow PEP Faucet box is open, good guesses pay a little PEP.</li><li>{groupdrops|Community drops}: frens hand out PEP in the chat (timed airdrops, trivia, say the word).</li><li>{tips|Tips}: be nice, be funny, find a good article for {spotted|PEP Spotted}. Frens tip.</li></ul>',
@@ -74,7 +74,7 @@
         '<ul><li>The green is fast, tall grass is slow, sand almost stops the ball.</li><li>Arrows are slopes. They push.</li><li>Water costs a stroke and puts you back.</li></ul>',
         'Your <b>first round of the day</b> is the ranked one. After that, practise as much as you like. Happy with it? Post it to {lan|LAN Party}: frens play against the ghost of your ball. The best round of the day wears a ⛳ for a day.'],
       f: [['Who', ANYONE], ['New holes', 'midnight in Warsaw (23:00 UTC in winter)'], ['Stakes', 'glory only']], go: [['Play Pond Golf', '#golf']], see: ['curling', 'bulletin', 'daily'] },
-    { id: 'curling', n: 'POND CURLING', i: 'curling', c: 'frens', s: 'Slide a frog, 3 rounds, 1 fren. No need to be online together.', k: 'curling slide frog lily pad spin duel async rounds match cup game gra',
+    { id: 'curling', n: 'POND CURLING', i: 'curling', c: 'frens', s: 'Slide a frog, 3 rounds, 1 fren. No need to be online together.', k: 'turn turns tura runda ruch curling slide frog lily pad spin duel async rounds match cup game gra',
       t: ['You and a fren each slide a frog at the lily pad, <b>at the same moment and in secret</b>. Pull back, set the spin, let go. Then you both watch what happened.',
         'Frogs from earlier rounds stay on the water: knock theirs out, guard yours. After round 3 the pink middle is worth 5, the inner ring 3, the rest of the lily 1, and the frog closest to the middle gets 2 more.',
         'Shoot, close the window, go to bed. When your fren has moved, you see both slides first and then take your next shot. Tap 🔔 in a match and the pond pings you.'],
@@ -84,7 +84,7 @@
         'As king, your three moves defend you while you are away. Change them often: whoever loses to you sees your pattern.',
         'Ten defences in one reign earn the King Fren avatar. Breaking a reign of 13 or more makes you a Crown Breaker.'],
       f: [['Who', ANYONE + ' (stamps with Discord)'], ['How often', 'one duel every 4 hours']], go: [['Challenge the king', '#king']], see: ['bulletin', 'stamps'] },
-    { id: 'frogageddon', n: 'FROGAGEDDON', i: 'pondwars', c: 'frens', s: 'Frog artillery. Online with a fren, two on one device, or against the CPU.', k: 'frogageddon frog artillery worms war weapons bazooka online battle turn based pondwars game gra wojna',
+    { id: 'frogageddon', n: 'FROGAGEDDON', i: 'pondwars', c: 'frens', s: 'Frog artillery. Online with a fren, two on one device, or against the CPU.', k: 'tura runda frogageddon frog artillery worms war weapons bazooka online battle turn based pondwars game gra wojna',
       t: ['Two teams of 2 to 4 frogs take turns blowing each other off the map. 30 seconds a turn: walk a little, pick a weapon, fire, run for cover. Blasts, falls and the pond itself all count.',
         'Bazookas and grenades never run out. The Golden Foot, the drill, the jetpack and the rest do. Nine maps, from Pond Island to the Moon.',
         'To play a fren: <b>Multiplayer → Online</b>, then send the link. On a phone, turn it sideways.'],
@@ -93,7 +93,7 @@
       t: ['One frog draws, everybody else types guesses. The faster you guess, the more points. The artist gets points for every fren who gets it. Letter hints appear as time runs out.',
         'Start a room and send the code, or jump into an open one with Quick join. Games with 3 or more frens count for the top of the week.'],
       f: [['Who', ANYONE + ' (log on first)'], ['Players', '2 to 12'], ['Best with', 'a voice chat and terrible drawings']], go: [['Open PEPaint', '#paint']], see: ['lan', 'boards'] },
-    { id: 'boards', n: 'Board Games', find: 'Board Games folder', i: 'pond-playground', c: 'frens', s: 'Chess, Checkers, Connect Four and Sea Battle, with a fren or the bot.', k: 'board games chess checkers connect four sea battle battleship table szachy warcaby statki plansza',
+    { id: 'boards', n: 'Board Games', find: 'Board Games folder', i: 'pond-playground', c: 'frens', s: 'Chess, Checkers, Connect Four and Sea Battle, with a fren or the bot.', k: 'turn turns tura ruch board games chess checkers connect four sea battle battleship table szachy warcaby statki plansza',
       t: ['<b>With a fren:</b> make a table. An <b>open</b> one shows up in the {bulletin|Pond Bulletin}, so anyone can sit down. A <b>private</b> one is only for the fren with your link. The table has its own chat, and others can watch.',
         '<b>With the bot:</b> easy, medium or hard. Starts at once, no account.', 'Chess has a few board styles to choose from, look for 🎨 at the table.'],
       f: [['Who', ANYONE + ' (log on for a table)']], go: [['Open the folder', '#boards']], see: ['bulletin', 'lan'] },
@@ -265,7 +265,7 @@
   var BY = {}; E.forEach(function (e) { BY[e.id] = e; });
   var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); };
   var plain = function (h) { return String(h).replace(/\{[#a-z0-9]+!?\|([^}]*)\}/g, '$1').replace(/<[^>]+>/g, ' '); };
-  E.forEach(function (e) { e.hay = norm(e.n + ' ' + e.s + ' ' + (e.k || '')); e.deep = norm(plain((e.t || []).join(' '))); });
+  E.forEach(function (e) { e.hay = norm(e.n + ' ' + e.s + ' ' + (e.k || '')); e.deep = norm(plain((e.t || []).concat((e.f || []).map(function (x) { return x.join(' '); })).join(' '))); });
   var pic = function (e) { return e.pic || OS.ico(e.i); };
   var links = function (h) { return h.replace(/\{(#[a-z]+|[a-z0-9]+!)\|([^}]*)\}/g, function (m, k, w) { return '<button type="button" class="pgd-link" data-go="' + k.replace('!', '') + '">' + w + '</button>'; }).replace(/\{([a-z0-9]+)\|([^}]*)\}/g, function (m, id, w) { return BY[id] ? '<button type="button" class="pgd-link" data-e="' + id + '">' + w + '</button>' : w; }); };
   // for Find: name (as Find knows it) -> its entry; entries Find does not know become results that open the guide

@@ -44,6 +44,8 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await page.locator('.pgd-art .pgd-link[data-e="lan"]').first().click(); assert.equal(await page.locator('.pgd-h h3').innerText(), 'LAN Party');
       await page.locator('[data-by="az"]').click(); assert.ok(await page.locator('.pgd-toc h4').count() > 12);
       await page.locator('.pgd-q').fill('tajemnice'); assert.equal(await page.locator('.pgd-toc button').first().innerText(), 'Secrets');
+      // a word: pages about it first, then every page that only mentions it in the text
+      await page.locator('.pgd-q').fill('golden foot'); assert.match(await page.locator('.pgd-toc').innerText(), /ALSO MENTIONED IN\s+FROGAGEDDON/i);
       await page.locator('.pgd-q').fill('zzzz'); assert.match(await page.locator('.pgd-toc').innerText(), /Nothing about that yet/);
       const wide = await page.evaluate(() => document.querySelector('.pgd').scrollWidth - document.querySelector('.pgd').clientWidth); assert.ok(wide <= 0, 'nothing sticks out sideways'); await shut();
 
