@@ -102,6 +102,7 @@
   var NAV = [
     ['Understand PEP', [
       ['which-pepecoin', 'Which frog is which?', 'PEP vs PEPE vs PEPECOIN', 'glasses'],
+      ['which-pepecoin#why-pep', 'Why PEP?', 'Fair start, real people, receipts', 'pep-logo', 'why pepecoin reason fair launch premine team founders zordiak karzo billboard vegas rio kraken proof'],
       ['compare', 'PEP & DOGE', 'Same rules, ten years apart', 'pepe-doge'],
       ['scrypt-family', 'Scrypt family', 'One miner, three coins', 'peaky'],
       ['mica', 'MiCA whitepaper', 'The EU paperwork', 'serious'],
@@ -134,8 +135,8 @@
     network: ['Network.exe', 'night-shift'], supply: ['Supply.exe', 'farmer']
   };
 
-  // '@page' is a page of the serious site, the rest are meme pages
-  var href = function (p) { return p.charAt(0) === '@' ? (p === '@' ? serious : p === '@games/' ? osPage('') : BASE + p.slice(1)) : p === 'index' ? './' : p + '.html'; };
+  // '@page' is a page of the serious site, the rest are meme pages ('page#part' opens it at that part)
+  var href = function (p) { return p.charAt(0) === '@' ? (p === '@' ? serious : p === '@games/' ? osPage('') : BASE + p.slice(1)) : p === 'index' ? './' : p.replace(/(#.*)?$/, '.html$1'); };
   var serious = BASE + (PAGE === 'index' ? '' : PAGE + '.html');
 
   function el(tag, attrs, html) {

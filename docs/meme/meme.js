@@ -102,6 +102,7 @@
   var NAV = [
     ['Understand PEP', [
       ['which-pepecoin', 'Which frog is which?', 'PEP vs PEPE vs PEPECOIN', 'glasses'],
+      ['which-pepecoin#why-pep', 'Why PEP?', 'Fair start, real people, receipts', 'pep-logo', 'why pepecoin reason fair launch premine team founders zordiak karzo billboard vegas rio kraken proof'],
       ['compare', 'PEP & DOGE', 'Same rules, ten years apart', 'pepe-doge'],
       ['scrypt-family', 'Scrypt family', 'One miner, three coins', 'peaky'],
       ['mica', 'MiCA whitepaper', 'The EU paperwork', 'serious'],
@@ -134,8 +135,8 @@
     network: ['Network.exe', 'night-shift'], supply: ['Supply.exe', 'farmer']
   };
 
-  // '@page' is a page of the serious site, the rest are meme pages
-  var href = function (p) { return p.charAt(0) === '@' ? (p === '@' ? serious : p === '@games/' ? osPage('') : BASE + p.slice(1)) : p === 'index' ? './' : p + '.html'; };
+  // '@page' is a page of the serious site, the rest are meme pages ('page#part' opens it at that part)
+  var href = function (p) { return p.charAt(0) === '@' ? (p === '@' ? serious : p === '@games/' ? osPage('') : BASE + p.slice(1)) : p === 'index' ? './' : p.replace(/(#.*)?$/, '.html$1'); };
   var serious = BASE + (PAGE === 'index' ? '' : PAGE + '.html');
 
   function el(tag, attrs, html) {
@@ -411,6 +412,7 @@
       g[1].forEach(function (p) {
         var a = el('a', { href: href(p[0]) }, '<img src="' + ico(p[3]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>');
         if (p[0] === PAGE) a.setAttribute('aria-current', 'page');
+        if (p[0].indexOf('#') > 0) a.addEventListener('click', function () { setOpen(false); });
         list.appendChild(a);
       });
       // AddressCheck.exe sits with the wallets: check a PEP address before you send to it
@@ -2519,7 +2521,7 @@
     ] : []).concat(GOCHI ? [
       ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
     ] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
-    NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@\/-]/g, ' '), go: page(p[0]) }); }); });
+    NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@#\/-]/g, ' ') + ' ' + (p[4] || ''), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
   }
