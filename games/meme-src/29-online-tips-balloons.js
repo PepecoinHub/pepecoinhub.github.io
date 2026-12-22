@@ -42,7 +42,7 @@
   var TIPS = [
     ['paint', '<b>PEPaint</b> is a drawing game for <b>up to 12 frens</b> at once. Host a room any time, send your frens the code and take turns drawing and guessing.', 'Open PEPaint', function () { drawGuess(); }],
     ['secrets', 'This page hides <b>secrets</b>. Some are in plain sight, some are not. Each one you find goes into your Fren Passport. How many can you collect?', 'My Passport', function () { frenPassport(); }],
-    ['phone', 'PondOS works like an app on your phone. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> browser menu → Install app. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
+    ['phone', 'You can install PondOS like an app, on a phone and on a computer. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> Chrome menu ⋮ → Add to Home screen → Install. <b>PC:</b> the install icon in Chrome’s address bar. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
     ['pitch', 'This whole pond started with <b>one email</b>: a pitch about Pepecoin for a journalist. It needed a page with the facts. Then a game. Then another one. It got a little out of hand.', '', null],
     ['yeet', 'In <b>YEET THE PEP</b> a frog can fly <b>6,000 m</b> at most. Hit the full 6,000 and a special stamp lands in your Passport.', 'Play YEET', function () { yeetApp(); }],
     ['discord', 'Guests can play almost everything. <b>Log on with Discord</b> and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi, ranks and the Hall of Fame.', 'Log On', function () { logOn(); }],
@@ -58,7 +58,7 @@
     ['tips', 'You can <b>tip a fren in PEP</b> right in the chat with Haze. A nice message is worth more with a few PEP attached.', 'Open LAN Party', function () { lanParty(); }],
     ['haze', '<b>HazeWallet</b>, the wallet behind every PEP tip in the pond, is built by <b>lewisbong</b>, a member of the team. Say hi to him in LAN Party.', 'Visit HazeWallet', function () { window.open('https://hazewallet.com/', '_blank', 'noopener'); }],
     ['boards', 'Chess, checkers, Connect Four and Sea Battle: open a <b>table</b>, invite a fren or wait for anyone who wants a game.', 'Board games', function () { boardsFolder(); }],
-    ['guide', 'Everything in the pond, explained in one book: what it is, how it works, when it resets. The <b>Pond Guide</b> is on the desktop and in the Start menu.', 'Open the guide', function () { guideApp(); }],
+    ['guide', '(Almost) everything in the pond is explained in one great book: what it is, how it works, when it resets. The <b>Pond Guide</b> is on the desktop and in the Start menu.', 'Open the guide', function () { guideApp(); }],
     ['find', 'Lost? <b>Start → Find…</b> searches the whole pond. Sometimes it finds more than you asked for.', 'Find…', function () { finder(); }],
     ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],

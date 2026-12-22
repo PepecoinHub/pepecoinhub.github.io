@@ -44,9 +44,9 @@
       var paint = function () {
         var own = W.of('own'), def = W.of(W.def);
         var rows = [['', 'Pond’s pick', def ? 'now: ' + def[1].toLowerCase() + '. Changes with the season' : 'now: the living sky. Changes with the season', '<span class="walls-pic" ' + bg(t(def ? W.def : 'day')) + '></span>'],
-          ['auto', OS.SKY_NAMES.auto[0], 'day and night by your clock', '<span class="walls-pic is-duo"><i ' + bg(t('day')) + '></i><i ' + bg(t('night')) + '></i></span>'],
           ['day', OS.SKY_NAMES.day[0], OS.SKY_NAMES.day[1], '<span class="walls-pic" ' + bg(t('day')) + '></span>'],
           ['night', OS.SKY_NAMES.night[0], OS.SKY_NAMES.night[1], '<span class="walls-pic" ' + bg(t('night')) + '></span>'],
+          ['auto', OS.SKY_NAMES.auto[0], 'day and night by your clock', '<span class="walls-pic is-duo"><i ' + bg(t('day')) + '></i><i ' + bg(t('night')) + '></i></span>'],
           ['still', OS.SKY_NAMES.still[0], OS.SKY_NAMES.still[1], '<span class="walls-pic is-duo"><i ' + bg(t('day')) + '></i><i ' + bg(t('night')) + '></i></span>']]
           .concat(W.list.map(function (w) { return [w[0], w[1], w[2], '<span class="walls-pic" ' + bg(t(w[0])) + '></span>']; }))
           .concat([['own', 'My picture', own ? 'only you can see it' : 'any picture from your device', own ? '<span class="walls-pic is-own"></span>' : '<span class="walls-pic">＋</span>']]);

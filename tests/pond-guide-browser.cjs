@@ -20,11 +20,13 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       assert.match(await wall(), /wall-(day|night)/, 'nothing picked: the living sky');
 
       // pick one: up at once, and still there after a visit to another page and back
-      await icon('#walls'); await page.locator('[data-w="moon"]').click();
-      assert.match(await wall(), /wall\/moon\.webp/); assert.equal(await page.locator('.sky').isHidden(), true);
-      assert.equal(await page.locator('[data-w="moon"]').getAttribute('aria-checked'), 'true');
-      await page.goto(base + '/meme/price.html', { waitUntil: 'load' }); assert.match(await wall(), /wall\/moon\.webp/, 'the other PondOS pages have it too');
-      await load('?season=pepmas'); assert.match(await wall(), /wall\/moon\.webp/, 'the season does not take it away');
+      await icon('#walls'); await page.locator('[data-w="aurora"]').click();
+      assert.match(await wall(), /wall-aurora\.webp/); assert.equal(await page.locator('.sky').isHidden(), true);
+      assert.equal(await page.locator('[data-w="aurora"]').getAttribute('aria-checked'), 'true');
+      await page.goto(base + '/meme/price.html', { waitUntil: 'load' }); assert.match(await wall(), /wall-aurora\.webp/, 'the other PondOS pages have it too');
+      await load('?season=pepmas'); assert.match(await wall(), /wall-aurora\.webp/, 'the season does not take it away');
+
+      await icon('#walls'); await page.locator('[data-w="day"]').click(); assert.match(await wall(), /wall-day\.webp/, 'Summer Pepe has no Santa hat in Pepmas'); assert.equal(await page.locator('.sky').isHidden(), true); await shut();
 
       // a picture of their own: made smaller, kept here, never sent
       await icon('#walls'); const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 3000, 2000); x.fillStyle = '#e33'; x.fillRect(0, 0, 900, 900); return c.toDataURL('image/png').split(',')[1]; });

@@ -53,7 +53,7 @@
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
-      ['Pond Guide', 'Everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
+      ['Pond Guide', '(Almost) everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
       ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [

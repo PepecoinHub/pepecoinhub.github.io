@@ -25,19 +25,13 @@
   // The Wallpapers folder on the desktop (part-walls.js) and the living sky in meme.js read this same list. What a fren
   // picks stays in this browser (localStorage 'pondos-sky') until they pick something else, also when the season changes.
   // Nothing saved = "Pond's pick": the season's wallpaper, else the living sky that follows the clock.
-  // A new one: put the picture in img/wall/ID.webp (1920x1080, under 150 KB), a small one in img/wall/t-ID.webp (320x180)
-  // and add a line: [id, name, note, picture, place on a computer, place on a phone, status bar colour, tone, first day].
+  // Only the owner's pictures, no drawn ones (owner, 22 Dec 2026). A new one: a picture up to 1920x1080 under 150 KB, a small
+  // one in img/wall/t-ID.webp (320x180), and a line here: [id, name, note, picture, place on a computer, place on a phone,
+  // status bar colour, tone, first day].
   var WALLS = [
     ['aurora', 'Northern lights', 'Pepmas over the fjord', 'img/wall-aurora.webp', '80% 30%', '96% 20%', '#0b1a33', 'night'],
-    ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', Date.UTC(2026, 11, 26, 23)],
-    ['lilypond', 'Lily pond', 'the pond from above', 'img/wall/lilypond.webp', '70% 50%', '72% 40%', '#0d4a52', 'day'],
-    ['sunset', 'Reeds at sunset', 'quiet water, warm sky', 'img/wall/sunset.webp', '60% 60%', '64% 50%', '#3a2a58', 'night'],
-    ['moon', 'Wen moon', 'tonight, apparently', 'img/wall/moon.webp', '60% 40%', '78% 40%', '#070e22', 'night'],
-    ['blocks', 'Block rain', 'a new one every minute', 'img/wall/blocks.webp', '60% 40%', '74% 40%', '#04120b', 'night'],
-    ['mine', 'Scrypt mine', 'one lamp, three coins', 'img/wall/mine.webp', '60% 50%', '62% 50%', '#140d09', 'night'],
-    ['tiles', 'PEP tiles', 'frogs, wall to wall', 'img/wall/tiles.webp', '50% 50%', '50% 50%', '#12402a', 'night'],
-    ['teal', 'Teal 98', 'like it is 1998', 'img/wall/teal.webp', '50% 50%', '50% 50%', '#0a7f7c', 'day'],
-    ['dark', 'Plain dark', 'easy on the eyes', 'img/wall/dark.webp', '50% 50%', '50% 50%', '#16231b', 'night']
+    // together with the New Year look and the New Year games of PEP Boy: 27 December by the visitor's calendar
+    ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', new Date(2026, 11, 27).getTime()]
   ].filter(function (w) { return !w[8] || Date.now() >= w[8] || season === 'nye'; });
   var SKIES = ['auto', 'day', 'night', 'still'], OWN = 'pondos-wall-own';
   var store = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
@@ -45,6 +39,9 @@
   function wallOf(id) {
     if (id === 'own') { var o = store(OWN); return o ? ['own', 'My picture', '', o, '50% 50%', '50% 50%', '#16231b', store(OWN + '-tone') || 'night'] : null; }
     for (var i = 0; i < WALLS.length; i++) if (WALLS[i][0] === id) return WALLS[i];
+    // Summer Pepe and Night Pepe never wear a season: while the living sky has its hats and snow on, they are the old pictures
+    if (season && id === 'day') return ['day', '', '', 'img/wall-day.webp', '28% 50%', '28% 50%', '#526e99', 'day'];
+    if (season && id === 'night') return ['night', '', '', 'img/wall-night.webp', '88% 30%', '96% 12%', '#263451', 'night'];
     return null;
   }
   // what the fren saved ('' = Pond's pick), and what that means today

@@ -36,7 +36,7 @@
     'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
     'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
     'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
-    'Lost? The Pond Guide on the desktop explains everything, and Start ▸ Find… finds it.',
+    'Lost? The Pond Guide on the desktop explains (almost) everything, and Start ▸ Find… finds it.',
     'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
     'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
     'Right-click the wallpaper. We will say no more.',
@@ -57,7 +57,7 @@
           (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
           '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
           '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
-          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>everything, explained</small></button>' +
+          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>(almost) everything, explained</small></button>' +
           '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
           '<button type="button" class="app-btn" data-w="x">Close</button>' +
         '</div></div>' +

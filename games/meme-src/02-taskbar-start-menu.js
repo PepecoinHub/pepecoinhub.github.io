@@ -12,7 +12,7 @@
   // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
   // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).
   var WALLS = window.POND_WALLS;
-  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Always day', 'the green hill'], night: ['Always night', 'the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
+  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Summer Pepe', 'the green hill, no hat'], night: ['Night Pepe', 'over the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
   function wallName(m) { var w = WALLS.of(m); return SKY_NAMES[m] ? SKY_NAMES[m][0] : w ? w[1] : ''; }
   // m: '' = Pond's pick, or a mode from boot.js. false when the browser could not keep it (private mode, full storage).
   function setWallMode(m) {
@@ -142,7 +142,7 @@
     setList.insertBefore(wpItem, setList.firstChild);
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
-    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>everything, explained</small></span>');
+    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
     guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
     smMain.appendChild(guideItem);
     smMain.appendChild(findItem);

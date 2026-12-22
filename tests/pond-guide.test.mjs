@@ -56,6 +56,12 @@ test('seasonal pages come and go by themselves, and secrets are not spoiled', ()
   assert.doesNotMatch(guide, /format c|magic word|notes\.txt|Golden Foot knows|type +wen|midnight fren|suitcase after/i);
 });
 
+test('new frens learn that PondOS can be installed, on a phone and on a computer', () => {
+  const { BY } = entries(DEC), t = BY.install.t.join(' ');
+  for (const w of ['Android', 'iPhone', 'Computer', 'Chrome']) assert.ok(t.includes(w), w);
+  assert.match(BY.new.t.join(' '), /\{install\|/); assert.match(BY.new.t.join(' '), /\(almost\) everything/); assert.doesNotMatch(guide, /nothing to install/i);
+});
+
 function boot({ saved = {}, now = Date.UTC(2026, 11, 22, 12) } = {}) {
   const store = { ...saved }, cls = new Set(), css = {}, meta = {};
   class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
@@ -68,10 +74,12 @@ function boot({ saved = {}, now = Date.UTC(2026, 11, 22, 12) } = {}) {
 
 test('a picked wallpaper is up before the page is drawn, on every visit and in every season', () => {
   const dates = [Date.UTC(2026, 11, 22, 12), Date.UTC(2026, 11, 28, 12), MAR];
-  for (const now of dates) for (const id of ['lilypond', 'aurora']) {
+  for (const now of dates) for (const id of ['aurora']) {
     const b = boot({ saved: { 'pondos-sky': id }, now });
     assert.equal(b.W.mode(), id); assert.ok(b.cls.has('sky-pic')); assert.match(b.css['--pic'], new RegExp('^url\\("https://pepecoinhub.com/meme/img/.*' + id));
   }
+  // Summer Pepe and Night Pepe: the old pictures without hats in a season, the living layers the rest of the year
+  for (const [id, pic] of [['day', 'wall-day'], ['night', 'wall-night']]) { for (const now of dates.slice(0, 2)) assert.match(boot({ saved: { 'pondos-sky': id }, now }).css['--pic'], new RegExp('/' + pic + '\\.webp')); const b = boot({ saved: { 'pondos-sky': id }, now: MAR }); assert.ok(!b.cls.has('sky-pic') && b.cls.has('sky-' + id)); }
   // nothing picked: the season decides
   assert.deepEqual(dates.map(now => boot({ now }).W.mode()), ['aurora', 'fireworks', 'auto']);
   assert.ok(!boot({ now: MAR }).cls.has('sky-pic'));
@@ -86,7 +94,7 @@ test('a picked wallpaper is up before the page is drawn, on every visit and in e
 
 test('the fireworks wait for their day, and every wallpaper has its picture and its thumbnail', () => {
   assert.ok(!boot().W.of('fireworks')); assert.ok(boot({ now: MAR }).W.of('fireworks'));
-  const L = boot({ now: MAR }).W.list; assert.ok(L.length >= 10);
+  const L = boot({ now: MAR }).W.list; assert.equal(L.map(w => w[0]).join(), 'aurora,fireworks', 'only the owner\'s pictures');
   for (const w of L) for (const f of [w[3], 'img/wall/t-' + w[0] + '.webp']) assert.ok(existsSync(new URL(f, dir)), f);
   for (const t of ['day', 'night']) assert.ok(existsSync(new URL('img/wall/t-' + t + '.webp', dir)));
 });

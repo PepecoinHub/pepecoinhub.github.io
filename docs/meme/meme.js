@@ -303,7 +303,7 @@
   // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
   // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).
   var WALLS = window.POND_WALLS;
-  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Always day', 'the green hill'], night: ['Always night', 'the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
+  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Summer Pepe', 'the green hill, no hat'], night: ['Night Pepe', 'over the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
   function wallName(m) { var w = WALLS.of(m); return SKY_NAMES[m] ? SKY_NAMES[m][0] : w ? w[1] : ''; }
   // m: '' = Pond's pick, or a mode from boot.js. false when the browser could not keep it (private mode, full storage).
   function setWallMode(m) {
@@ -433,7 +433,7 @@
     setList.insertBefore(wpItem, setList.firstChild);
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
-    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>everything, explained</small></span>');
+    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
     guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
     smMain.appendChild(guideItem);
     smMain.appendChild(findItem);
@@ -2513,7 +2513,7 @@
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
-      ['Pond Guide', 'Everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
+      ['Pond Guide', '(Almost) everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
       ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
@@ -4156,9 +4156,9 @@
     // browser, the guide's search. The makeover team is not.
     { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
       adBurst('NEW!!', 'b-br', 'b-pink') + '<p class="ad-kick ad-blink">Still staring at the same wall?</p><h3 class="ad-big ad-3d">Extreme Desktop<br><em>Makeover!</em></h3><p class="ad-sub">One frog. One folder. One click. The neighbours will talk.</p>',
-      '<img class="ad-pic" src="img/wall/t-lilypond.webp" alt="The lily pond wallpaper"><h3 class="ad-big ad-3d">Pick your <em>pond!</em></h3><p class="ad-sub">Lily pads. A sunset. A very large moon. Or a picture of your own: it stays on your device, nobody else sees it.</p>',
+      '<img class="ad-pic" src="img/wall/t-day.webp" alt="Pepe behind the green hill"><h3 class="ad-big ad-3d">Pick your <em>Pepe!</em></h3><p class="ad-sub">Summer Pepe. Night Pepe. Pepe with the northern lights. Or a picture of your own: it stays on your device, nobody else sees it.</p>',
       adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
-      adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Every game, tool and odd little icon, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
+      adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
       adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
@@ -6043,7 +6043,7 @@
   var TIPS = [
     ['paint', '<b>PEPaint</b> is a drawing game for <b>up to 12 frens</b> at once. Host a room any time, send your frens the code and take turns drawing and guessing.', 'Open PEPaint', function () { drawGuess(); }],
     ['secrets', 'This page hides <b>secrets</b>. Some are in plain sight, some are not. Each one you find goes into your Fren Passport. How many can you collect?', 'My Passport', function () { frenPassport(); }],
-    ['phone', 'PondOS works like an app on your phone. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> browser menu → Install app. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
+    ['phone', 'You can install PondOS like an app, on a phone and on a computer. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> Chrome menu ⋮ → Add to Home screen → Install. <b>PC:</b> the install icon in Chrome’s address bar. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
     ['pitch', 'This whole pond started with <b>one email</b>: a pitch about Pepecoin for a journalist. It needed a page with the facts. Then a game. Then another one. It got a little out of hand.', '', null],
     ['yeet', 'In <b>YEET THE PEP</b> a frog can fly <b>6,000 m</b> at most. Hit the full 6,000 and a special stamp lands in your Passport.', 'Play YEET', function () { yeetApp(); }],
     ['discord', 'Guests can play almost everything. <b>Log on with Discord</b> and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi, ranks and the Hall of Fame.', 'Log On', function () { logOn(); }],
@@ -6059,7 +6059,7 @@
     ['tips', 'You can <b>tip a fren in PEP</b> right in the chat with Haze. A nice message is worth more with a few PEP attached.', 'Open LAN Party', function () { lanParty(); }],
     ['haze', '<b>HazeWallet</b>, the wallet behind every PEP tip in the pond, is built by <b>lewisbong</b>, a member of the team. Say hi to him in LAN Party.', 'Visit HazeWallet', function () { window.open('https://hazewallet.com/', '_blank', 'noopener'); }],
     ['boards', 'Chess, checkers, Connect Four and Sea Battle: open a <b>table</b>, invite a fren or wait for anyone who wants a game.', 'Board games', function () { boardsFolder(); }],
-    ['guide', 'Everything in the pond, explained in one book: what it is, how it works, when it resets. The <b>Pond Guide</b> is on the desktop and in the Start menu.', 'Open the guide', function () { guideApp(); }],
+    ['guide', '(Almost) everything in the pond is explained in one great book: what it is, how it works, when it resets. The <b>Pond Guide</b> is on the desktop and in the Start menu.', 'Open the guide', function () { guideApp(); }],
     ['find', 'Lost? <b>Start → Find…</b> searches the whole pond. Sometimes it finds more than you asked for.', 'Find…', function () { finder(); }],
     ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
@@ -6427,7 +6427,7 @@
     'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
     'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
     'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
-    'Lost? The Pond Guide on the desktop explains everything, and Start ▸ Find… finds it.',
+    'Lost? The Pond Guide on the desktop explains (almost) everything, and Start ▸ Find… finds it.',
     'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
     'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
     'Right-click the wallpaper. We will say no more.',
@@ -6448,7 +6448,7 @@
           (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
           '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
           '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
-          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>everything, explained</small></button>' +
+          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>(almost) everything, explained</small></button>' +
           '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
           '<button type="button" class="app-btn" data-w="x">Close</button>' +
         '</div></div>' +
