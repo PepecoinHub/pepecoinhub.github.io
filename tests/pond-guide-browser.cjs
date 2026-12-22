@@ -28,20 +28,15 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
 
       await icon('#walls'); await page.locator('[data-w="day"]').click(); assert.match(await wall(), /wall-day\.webp/, 'Summer Pepe has no Santa hat in Pepmas'); assert.equal(await page.locator('.sky').isHidden(), true); await shut();
 
-      // a picture of their own: made smaller, kept here, never sent
-      await icon('#walls'); const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 3000, 2000); x.fillStyle = '#e33'; x.fillRect(0, 0, 900, 900); return c.toDataURL('image/png').split(',')[1]; });
-      const sent = []; page.on('request', r => { if (r.method() !== 'GET') sent.push(r.url()); });
-      await page.locator('.walls-file').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
-      await page.locator('[data-w="own"][aria-checked="true"]').waitFor(); assert.match(await wall(), /^url\("data:image\/(webp|jpeg)/); assert.deepEqual(sent.filter(u => !u.includes('/rpc/')), []);
-      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('sky-day')), true, 'a bright picture reads as day');
-      await page.locator('.walls-file').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') });
-      await page.locator('.walls-msg', { hasText: 'did not open as a picture' }).waitFor();
-      await load('?season=none'); assert.match(await wall(), /^url\("data:image/, 'also after coming back');
-      await icon('#walls'); await page.locator('.walls-del').click(); assert.match(await wall(), /wall-(day|night)/); assert.equal(await page.evaluate(() => localStorage.getItem('pondos-wall-own')), null);
+      await load('?season=none'); await icon('#walls'); assert.equal(await page.locator('.walls input').count(), 0, 'nothing to upload');
       await page.locator('[data-w="day"]').click(); assert.equal(await page.locator('.sky').isVisible(), true); await page.locator('[data-w=""]').click(); await shut();
 
       // a right click on the wallpaper opens the folder as well
       if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('.walls-list').waitFor(); await shut(); }
+
+      // the welcome opens things straight from the text, and without a server the king has no name
+      await icon('#guide'); assert.match(await page.locator('.pgd-art').evaluate(a => a.textContent), /First time here\?You are in the right place\.[\s\S]*beating the Pond King at rock, paper, scissors/);
+      if (phone) await page.locator('.pgd-toc [data-e="new"]').click(); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
       // the guide: contents, a page, its links, A-Z, search in Polish too
       await icon('#guide'); await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);

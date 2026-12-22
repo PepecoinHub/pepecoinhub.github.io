@@ -4152,11 +4152,11 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
-    // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, your own picture kept in your
-    // browser, the guide's search. The makeover team is not.
+    // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, the wallpaper kept in
+    // your browser, the guide's search. The makeover team is not.
     { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
       adBurst('NEW!!', 'b-br', 'b-pink') + '<p class="ad-kick ad-blink">Still staring at the same wall?</p><h3 class="ad-big ad-3d">Extreme Desktop<br><em>Makeover!</em></h3><p class="ad-sub">One frog. One folder. One click. The neighbours will talk.</p>',
-      '<img class="ad-pic" src="img/wall/t-day.webp" alt="Pepe behind the green hill"><h3 class="ad-big ad-3d">Pick your <em>Pepe!</em></h3><p class="ad-sub">Summer Pepe. Night Pepe. Pepe with the northern lights. Or a picture of your own: it stays on your device, nobody else sees it.</p>',
+      '<img class="ad-pic" src="img/wall/t-day.webp" alt="Pepe behind the green hill"><h3 class="ad-big ad-3d">Pick your <em>Pepe!</em></h3><p class="ad-sub">Summer Pepe. Night Pepe. Pepe with the northern lights. Click one and it is on your wall.</p>',
       adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
       adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
       adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
@@ -6064,7 +6064,7 @@
     ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
-    ['wallpaper', 'It is your desktop, so <b>pick your own wallpaper</b>: a ready one or a picture from your device. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
+    ['wallpaper', 'It is your desktop, so <b>pick your wallpaper</b>. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],

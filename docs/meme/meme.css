@@ -3704,7 +3704,7 @@ footer.foot a { color: #edf3e3; }
 .walls-list button { width: 100%; height: 100%; display: grid; align-content: start; gap: 3px; padding: 5px; border: 2px solid transparent; background: none; color: var(--ink); font: 400 11px/1.25 var(--f-chrome); text-align: left; cursor: pointer; }
 .walls-list b { font: 700 12px/1.25 var(--f-chrome); }
 .walls-list small { color: var(--muted); font-size: 11px; }
-.walls-pic { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #24382c center / cover; color: #fff; font: 400 26px/1 var(--f-chrome); border: 1px solid var(--chrome-dk); }
+.walls-pic { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #24382c center / cover; border: 1px solid var(--chrome-dk); }
 .walls-pic.is-duo { background: linear-gradient(100deg, transparent 50%, rgba(0,0,0,.001) 50%); position: relative; }
 .walls-pic.is-duo i { position: absolute; inset: 0; background: center / cover; }
 .walls-pic.is-duo i + i { clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }

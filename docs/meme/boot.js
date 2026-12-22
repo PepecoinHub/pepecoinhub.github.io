@@ -25,7 +25,7 @@
   // The Wallpapers folder on the desktop (part-walls.js) and the living sky in meme.js read this same list. What a fren
   // picks stays in this browser (localStorage 'pondos-sky') until they pick something else, also when the season changes.
   // Nothing saved = "Pond's pick": the season's wallpaper, else the living sky that follows the clock.
-  // Only the owner's pictures, no drawn ones (owner, 22 Dec 2026). A new one: a picture up to 1920x1080 under 150 KB, a small
+  // Only the owner's pictures: no drawn ones, and frens cannot add their own (owner, 22 Dec 2026). A new one: a picture up to 1920x1080 under 150 KB, a small
   // one in img/wall/t-ID.webp (320x180), and a line here: [id, name, note, picture, place on a computer, place on a phone,
   // status bar colour, tone, first day].
   var WALLS = [
@@ -33,11 +33,10 @@
     // together with the New Year look and the New Year games of PEP Boy: 27 December by the visitor's calendar
     ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', new Date(2026, 11, 27).getTime()]
   ].filter(function (w) { return !w[8] || Date.now() >= w[8] || season === 'nye'; });
-  var SKIES = ['auto', 'day', 'night', 'still'], OWN = 'pondos-wall-own';
+  var SKIES = ['auto', 'day', 'night', 'still'];
   var store = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var DEF = { pepmas: 'aurora', nye: 'fireworks' }[season] || 'auto';
   function wallOf(id) {
-    if (id === 'own') { var o = store(OWN); return o ? ['own', 'My picture', '', o, '50% 50%', '50% 50%', '#16231b', store(OWN + '-tone') || 'night'] : null; }
     for (var i = 0; i < WALLS.length; i++) if (WALLS[i][0] === id) return WALLS[i];
     // Summer Pepe and Night Pepe never wear a season: while the living sky has its hats and snow on, they are the old pictures
     if (season && id === 'day') return ['day', '', '', 'img/wall-day.webp', '28% 50%', '28% 50%', '#526e99', 'day'];
@@ -51,12 +50,11 @@
     var w = wallOf(id);
     r.classList.toggle('sky-pic', !!w);
     if (!w) return false;
-    var src = w[3].indexOf('data:') === 0 ? w[3] : new URL(w[3], document.baseURI).href;
-    r.style.setProperty('--pic', 'url("' + src + '")'); r.style.setProperty('--pic-pos', w[4]); r.style.setProperty('--pic-pos-m', w[5]);
+    r.style.setProperty('--pic', 'url("' + new URL(w[3], document.baseURI).href + '")'); r.style.setProperty('--pic-pos', w[4]); r.style.setProperty('--pic-pos-m', w[5]);
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }
-  window.POND_WALLS = { list: WALLS, skies: SKIES, def: DEF, own: OWN, of: wallOf, saved: saved, mode: function () { return saved() || DEF; }, show: show };
+  window.POND_WALLS = { list: WALLS, skies: SKIES, def: DEF, of: wallOf, saved: saved, mode: function () { return saved() || DEF; }, show: show };
   var mode = saved() || DEF, bar = show(mode);
   if (!bar) {
     var d = new Date(), m = d.getHours() * 60 + d.getMinutes();

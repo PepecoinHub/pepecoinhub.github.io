@@ -29,6 +29,7 @@ test('every link, button, picture and topic in the guide exists', () => {
       assert.ok(e.to ? BY[e.to] : TOPICS.some(t => t[0] === e.c) && e.t?.length, e.id + ' has a topic and a text');
       assert.ok(existsSync(file(e.pic || ico(e.i))), e.id + ': no picture ' + (e.pic || ico(e.i)));
       for (const [, id] of (e.t || []).join(' ').matchAll(/\{([a-z0-9]+)\|/g)) assert.ok(guide.includes("id: '" + id + "'"), e.id + ' links to ' + id);
+      for (const [, k] of (e.t || []).join(' ').matchAll(/\{(#[a-z]+|[a-z0-9]+!)\|/g)) assert.ok(openers.has(k.replace('!', '')) || desk.has(k), e.id + ': nothing opens ' + k);
       for (const id of e.see || []) assert.ok(guide.includes("id: '" + id + "'"), e.id + ' see also ' + id);
       for (const [, k] of e.go || []) {
         if (k.startsWith('url:')) continue;
@@ -59,7 +60,7 @@ test('seasonal pages come and go by themselves, and secrets are not spoiled', ()
 test('new frens learn that PondOS can be installed, on a phone and on a computer', () => {
   const { BY } = entries(DEC), t = BY.install.t.join(' ');
   for (const w of ['Android', 'iPhone', 'Computer', 'Chrome']) assert.ok(t.includes(w), w);
-  assert.match(BY.new.t.join(' '), /\{install\|/); assert.match(BY.new.t.join(' '), /\(almost\) everything/); assert.doesNotMatch(guide, /nothing to install/i);
+  assert.match(BY.new.t.join(' '), /\{install\|/); assert.match(BY.new.t.join(' '), /I read every one/); assert.doesNotMatch(guide, /nothing to install/i);
 });
 
 function boot({ saved = {}, now = Date.UTC(2026, 11, 22, 12) } = {}) {
@@ -86,10 +87,9 @@ test('a picked wallpaper is up before the page is drawn, on every visit and in e
   // the living sky picked in Pepmas stays the living sky; a wallpaper that is gone falls back
   assert.equal(boot({ saved: { 'pondos-sky': 'auto' } }).W.mode(), 'auto');
   assert.equal(boot({ saved: { 'pondos-sky': 'no-such-thing' }, now: MAR }).W.mode(), 'auto');
-  // a fren's own picture, and what happens when the browser lost it
-  const own = boot({ saved: { 'pondos-sky': 'own', 'pondos-wall-own': 'data:image/webp;base64,AAAA', 'pondos-wall-own-tone': 'day' } });
-  assert.equal(own.css['--pic'], 'url("data:image/webp;base64,AAAA")'); assert.ok(own.cls.has('sky-day'));
-  assert.equal(boot({ saved: { 'pondos-sky': 'own' }, now: MAR }).W.mode(), 'auto');
+  // no pictures from outside: nothing in this browser's storage can put one up, and there is no way to add one
+  const b = boot({ saved: { 'pondos-sky': 'own', 'pondos-wall-own': 'data:image/webp;base64,AAAA' }, now: MAR }); assert.equal(b.W.mode(), 'auto'); assert.ok(!b.cls.has('sky-pic'));
+  assert.doesNotMatch(read('part-walls.js') + read('boot.js'), /type="file"|FileReader|createObjectURL|toDataURL|data:image/);
 });
 
 test('the fireworks wait for their day, and every wallpaper has its picture and its thumbnail', () => {

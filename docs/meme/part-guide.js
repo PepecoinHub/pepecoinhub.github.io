@@ -5,7 +5,7 @@
    A new app or feature? Add an entry: { id, n: name, i: icon, c: topic, s: one good line, t: [paragraphs], f: [[fact, value]],
    k: 'more words people type', go: [[button, where]], see: [ids], on: show it only when this is true }.
    where = a desktop icon ('#golf'), a name from OPENERS in games/meme-src/13-find-tv-logon.js, 'page:price' or a web address.
-   {id|words} in a text links to another entry. No spoilers: secrets get a nudge, never an answer. */
+   {id|words} in a text links to another entry, {#icon|words} or {opener!|words} opens the thing itself. No spoilers: secrets get a nudge, never an answer. */
 (function () {
   'use strict';
   (window.PondParts = window.PondParts || {})['guide'] = function (OS) {
@@ -15,12 +15,13 @@
   var DISCORD = 'Log on with Discord', ANYONE = 'Everyone, guests too';
   var E = [
     // ------------------------------------------------------------------ start here
-    { id: 'new', n: 'New here? Start with this', i: 'gm-041-still', c: 'start', s: 'A retro desktop where Pepecoin frens play, chat and hang out. Free, no sign-up.', k: 'help welcome what is pondos how start begin tutorial first time newbie manual guide pomoc jak zaczac co to jest',
-      t: ['You are holding the <b>Great Book of Pond Awareness</b>. In here you will find an explanation for (almost) everything. The rest nobody understands, lol.',
-        '<b>PondOS</b> is a website dressed up as a computer from 1998. Every icon opens something: a game, a chat, a newspaper, the facts about Pepecoin. It is free and works right in your browser. Want it as an app? You can {install|install it} on your phone and on your computer.',
-        '<b>Your first ten minutes:</b><ol><li>Say gm in {lan|LAN Party}. That is the chat, and everybody is in there.</li><li>Play a round of {golf|Pond Golf} or guess today’s photo in {guesser|Pepe Guesser}.</li><li>Pick your {walls|wallpaper}. It is your desktop now.</li><li>Like it here? {logon|Log on with Discord} and the pond remembers you.</li></ol>',
-        'With a mouse, icons open with a double-click. On a phone, one tap. Lost? Type a word in {find|Find}, or look it up here.'],
-      go: [['Say gm', '#lan'], ['Today’s golf', '#golf']], see: ['daily', 'install', 'logon', 'whatpep', 'safety'] },
+    // the welcome, in the owner's words (22 Dec 2026)
+    { id: 'new', n: 'First time here?', i: 'gm-041-still', c: 'start', s: 'You are in the right place.', k: 'help welcome new here what is pondos how start begin tutorial newbie manual guide pomoc jak zaczac co to jest pierwszy raz',
+      t: ['I collected everything here: what you should know, what you may want to know, what you never thought you would want to know, and what you really should not know.',
+        '<b>PondOS</b> is simply a layer on top of today’s internet. A place for the community, and <b>you are the ones who make it</b>. By coming back. By dropping into {#lan|LAN Party} to say gm. By playing {guesser!|Pepe Guesser}, beating {#king|<span class="pgd-king">the Pond King</span>} at rock, paper, scissors, or sliding a frog in {#curling|Pond Curling}.',
+        'There is a lot more to do. Type what you want to know into the search box, or find it in the list of contents. You can also {install|install PondOS} on your phone and your computer, like an app.',
+        'And you can always {#mail|send me a letter}. I read every one.'],
+      go: [['💬 Say gm in LAN Party', '#lan'], ['✏️ Write me a letter', '#mail']], see: ['daily', 'logon', 'whatpep', 'safety'] },
     { id: 'daily', n: 'Every day in the pond', i: 'alarm-still', c: 'start', s: 'What is new each day, when it resets, and what is worth a visit.', k: 'daily today reset routine schedule time when midnight new every day streak codziennie kiedy',
       t: ['The short round, about ten minutes. Times are UTC.',
         '<table class="pgd-tab"><tr><th>{guesser|Pepe Guesser}</th><td>A new photo at 00:00. One guess a day.</td></tr><tr><th>{golf|Pond Golf}</th><td>3 new holes at midnight in Warsaw (23:00 in winter, 22:00 in summer). Your first round is the ranked one.</td></tr><tr><th>{quiz|Pond Quiz}</th><td>One new question from your frog.</td></tr><tr><th>{gochi|PepeGochi}</th><td>It gets hungry, dirty, bored and sleepy. Look in.</td></tr><tr><th>{king|Pond King}</th><td>One duel every 4 hours.</td></tr><tr><th>{curling|Pond Curling}</th><td>Your move? You have 48 hours a round.</td></tr><tr><th>{spotted|PEP Spotted}</th><td>Fresh raids, and the daily votes reset at 00:00.</td></tr>' + (PEPMAS ? '<tr><th>{pepmas|Pepmas Drop}</th><td>A new drop at 23:00, until 31 December.</td></tr>' : '') + '</table>',
@@ -190,8 +191,8 @@
     { id: 'internet', n: 'Internet', i: 'internet', c: 'pep', s: 'The big window: the Pepecoin page with today’s pond on top.', k: 'internet home page browser main strona glowna', t: ['Closed it by accident? Double-click Internet. Prefer it without the frogs? The <b>Serious | Meme</b> switch in the taskbar shows the same facts in a suit.'], go: [['Open Internet', '#home']], see: ['whatpep'] },
 
     // ------------------------------------------------------------------ desktop and settings
-    { id: 'walls', n: 'Wallpapers', i: 'walls-folder', c: 'desk', s: 'Pick one from the folder or use your own picture. It stays yours.', k: 'wallpaper background desktop picture theme image tapeta tapety tlo pulpit wlasne zdjecie',
-      t: ['Open the folder, click a picture, done. PondOS remembers it in this browser, for guests too, every time you come back.', '<b>Pond’s pick</b> changes with the season. The <b>living sky</b> follows your clock: Pepe sets at 18:00 and the moon frog rises at 20:00. <b>Summer Pepe</b> and <b>Night Pepe</b> stay the same all year, no hats. Your <b>own picture</b> stays on your device, nobody else sees it.', 'On a new phone or computer, pick again: the choice belongs to the browser.'], f: [['Who', ANYONE]], go: [['Open Wallpapers', '#walls']], see: ['dark'] },
+    { id: 'walls', n: 'Wallpapers', i: 'walls-folder', c: 'desk', s: 'Pick one from the folder. It stays up every time you come back.', k: 'wallpaper background desktop picture theme image tapeta tapety tlo pulpit',
+      t: ['Open the folder, click a picture, done. PondOS remembers it in this browser, for guests too, every time you come back.', '<b>Pond’s pick</b> changes with the season. The <b>living sky</b> follows your clock: Pepe sets at 18:00 and the moon frog rises at 20:00. <b>Summer Pepe</b> and <b>Night Pepe</b> stay the same all year, no hats.', 'On a new phone or computer, pick again: the choice belongs to the browser.'], f: [['Who', ANYONE]], go: [['Open Wallpapers', '#walls']], see: ['dark'] },
     { id: 'notify', n: 'Notifications', i: 'alarm-still', c: 'desk', s: 'A ping when it is your turn, even with PondOS closed.', k: 'notifications push alerts ping phone powiadomienia', t: ['You choose what is worth a ping: an @mention, your rival’s move, a new Gazette, a tip. Everything can be switched off in the same place.', 'On an iPhone, {install|install PondOS} first.'], go: [['Set them up', 'notify']], see: ['install'] },
     { id: 'install', n: 'Install PondOS (phone and PC)', i: 'phone', c: 'desk', s: 'Put it on your phone or computer. It opens like a real app.', k: 'install app download phone computer pc windows mac laptop iphone ios ipad android chrome edge safari pwa home screen mobile aplikacja telefon komputer zainstaluj instalacja pobierz',
       t: ['Same PondOS, with its own icon and its own window, no address bar in the way. It installs from the browser, no app store.',
@@ -200,7 +201,7 @@
       f: [['Who', ANYONE], ['Cost', 'free']], go: [['Notifications', 'notify']], see: ['notify'] },
     { id: 'dark', n: 'Light or dark windows', i: 'sleep', c: 'desk', s: 'Easier on the eyes at 3 AM.', k: 'dark mode light theme night ciemny jasny tryb', t: ['The 🌙 / ☀️ button in the taskbar, or Start → Settings. The wallpaper is a separate choice.'], go: [['Switch now', 'theme']], see: ['walls'] },
     { id: 'windows', n: 'Windows, icons, taskbar', i: 'laptop', c: 'desk', s: 'Drag, minimize, right-click. It works like 1998.', k: 'window taskbar start menu icons move minimize maximize right click screensaver desktop okno pasek ikony',
-      t: ['<ul><li>Drag a window by its title bar, double-click the bar for full screen.</li><li>Move the icons where you like them. Right-click → Line up icons puts them back.</li><li>Click the empty wallpaper and all windows step aside. So does the green bar at the very end of the taskbar.</li><li>The clock, the price and the 💡 in the corner can all be clicked.</li><li>Leave it alone for two minutes and the screensaver starts.</li></ul>'], see: ['walls', 'tipsbulb'] },
+      t: ['<ul><li>With a mouse, icons open with a double-click. On a phone, one tap.</li><li>Drag a window by its title bar, double-click the bar for full screen.</li><li>Move the icons where you like them. Right-click → Line up icons puts them back.</li><li>Click the empty wallpaper and all windows step aside. So does the green bar at the very end of the taskbar.</li><li>The clock, the price and the 💡 in the corner can all be clicked.</li><li>Leave it alone for two minutes and the screensaver starts.</li></ul>'], see: ['walls', 'tipsbulb'] },
     { id: 'tipsbulb', n: 'Did you know?', i: 'gif-071-still', c: 'desk', s: 'One small thing about the pond at a time.', k: 'tip of the day bulb hints did you know zarowka ciekawostki', t: ['The 💡 in the corner glows when there is a tip you have not read.'], go: [['Show me one', 'tipsapp']] },
     { id: 'bin', n: 'Recycle Bin', i: 'recycle-bin', c: 'desk', s: 'Paper hands and other rubbish. Mostly.', k: 'bin trash recycle paper hands kosz', t: ['Most frogs never look inside.'], go: [['Look inside', '#bin']] },
     { id: 'privacy', n: 'Cookies and privacy', i: 'serious', c: 'desk', s: 'No cookies, no trackers, no ad networks.', k: 'cookies privacy data tracking gdpr rodo prywatnosc ciasteczka', t: ['PondOS keeps small things like your wallpaper in your own browser. Games and the chat keep what they need to work, and the privacy page says exactly what.'], go: [['Read the privacy page', 'url:../games/privacy.html']] }
@@ -208,13 +209,19 @@
   E = E.filter(function (e) { return !e.on || e.on(); });
   var BY = {}; E.forEach(function (e) { BY[e.id] = e; });
   var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); };
-  var plain = function (h) { return String(h).replace(/\{[a-z0-9]+\|([^}]*)\}/g, '$1').replace(/<[^>]+>/g, ' '); };
+  var plain = function (h) { return String(h).replace(/\{[#a-z0-9]+!?\|([^}]*)\}/g, '$1').replace(/<[^>]+>/g, ' '); };
   E.forEach(function (e) { e.hay = norm(e.n + ' ' + e.s + ' ' + (e.k || '')); e.deep = norm(plain((e.t || []).join(' '))); });
   var pic = function (e) { return e.pic || OS.ico(e.i); };
-  var links = function (h) { return h.replace(/\{([a-z0-9]+)\|([^}]*)\}/g, function (m, id, w) { return BY[id] ? '<button type="button" class="pgd-link" data-e="' + id + '">' + w + '</button>' : w; }); };
+  var links = function (h) { return h.replace(/\{(#[a-z]+|[a-z0-9]+!)\|([^}]*)\}/g, function (m, k, w) { return '<button type="button" class="pgd-link" data-go="' + k.replace('!', '') + '">' + w + '</button>'; }).replace(/\{([a-z0-9]+)\|([^}]*)\}/g, function (m, id, w) { return BY[id] ? '<button type="button" class="pgd-link" data-e="' + id + '">' + w + '</button>' : w; }); };
   // for Find: name (as Find knows it) -> its entry; entries Find does not know become results that open the guide
   function guideEntries() { return E.map(function (e) { return { id: e.id, name: e.n, find: e.find || e.n, desc: e.s, kw: e.k || '', pic: pic(e), icon: e.i, to: e.to || e.id, go: (e.go || [])[0] }; }); }
 
+  // the frog on the throne right now, by name; without an answer it stays "the Pond King"
+  function nameKing(box) {
+    var spot = box.querySelector('.pgd-king'); if (!spot) return;
+    var tk = null; try { tk = localStorage.getItem('pk-token') || null; } catch (e) {}
+    OS.rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k && k.nick) spot.textContent = k.you ? 'every fren who wants your crown' : k.nick; }, function () {});
+  }
   function guideApp(id) {
     var A = OS.openApp('guide', 'Pond Guide - the Great Book of Pond Awareness', 'guide', function (A) {
       A.body.innerHTML = '<div class="pgd-top"><input type="search" class="ac-in pgd-q" placeholder="What are you looking for?" aria-label="Search the guide" autocomplete="off" spellcheck="false">' +
@@ -248,6 +255,7 @@
           (e.go ? '<div class="pgd-go">' + e.go.map(function (g, i) { return '<button type="button" class="app-btn' + (i ? '' : ' go') + '" data-go="' + OS.esc(g[1]) + '">' + OS.esc(g[0]) + '</button>'; }).join('') + '</div>' : '') +
           (e.see ? '<p class="pgd-see">See also: ' + e.see.filter(function (x) { return BY[x]; }).map(function (x) { return links('{' + x + '|' + OS.esc(BY[x].n) + '}'); }).join(', ') + '</p>' : '');
         art.scrollTop = 0;
+        nameKing(art);
         toc.querySelectorAll('[data-e]').forEach(function (b) { if (b.getAttribute('data-e') === cur) { b.setAttribute('aria-current', 'true'); if (!quiet) b.scrollIntoView({ block: 'nearest' }); } else b.removeAttribute('aria-current'); });
         box.classList.toggle('is-art', !quiet);   // a phone shows the contents or one page, not both
       };
