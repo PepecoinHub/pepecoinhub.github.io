@@ -54,9 +54,9 @@ const until = async (f, expr) => { for (let i = 0; i < 100; i++) { if (await f.e
     // an old PondOS tab (it does not know the request) and a chat that never answers: the button says so and works again
     for (const kind of ['old', 'silent']) {
       const p = await browser.newPage(); await p.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.request().url().includes('gry_lobby_say') ? undefined : r.abort());
+      if (kind === 'old') await p.addInitScript(() => window.addEventListener('message', e => { if (e.data && e.data.open === 'pepboy-post') e.stopImmediatePropagation(); }));   // registered first, so PondOS never hears it
       await p.goto(base + '/meme/?pepboy=all'); await p.locator('[data-id="PEP Boy"]').waitFor({ state: 'attached' });
-      await p.evaluate(k => { if (k === 'old') window.addEventListener('message', e => { if (e.data && e.data.open === 'pepboy-post') e.stopImmediatePropagation(); }, true);
-        const a = document.querySelector('[data-id="PEP Boy"]'); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })); }, kind);
+      await p.evaluate(() => { const a = document.querySelector('[data-id="PEP Boy"]'); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })); });
       await p.locator('iframe[src^="/pepboy/"]').waitFor({ state: 'attached' }); await p.waitForTimeout(800);
       const f = p.frames().find(f => f.url().includes('/pepboy/')); await f.evaluate('load(1);start();q.score=5;q.result="lost"'); await until(f, 'scene==="result"');
       await f.evaluate('document.getElementById("send").click();document.getElementById("post").click()'); await p.waitForTimeout(kind === 'old' ? 4600 : 16000);
