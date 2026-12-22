@@ -13,6 +13,12 @@ test('live Haze modules point to Haze Test only and never use the live storage n
   assert.match(tips,/from "blob:g"/);assert.match(tips,/from "blob:c"/);
   for(const name of ['haze-tips.mjs','haze-groups.mjs','haze-coins.mjs'])assert.doesNotMatch(testHaze(read('games/js/'+name),{origin,name,imports:name==='haze-tips.mjs'?{'haze-groups.mjs':'x','haze-coins.mjs':'y'}:{}}),/localStorage|import\.meta/);
 });
+test('the test copy has no live payment paths: paired frame only, no queue, coins or group tips',()=>{
+  const tips=testHaze(read('games/js/haze-tips.mjs'),{origin,name:'haze-tips.mjs',imports:{'haze-groups.mjs':'x','haze-coins.mjs':'y'}});
+  assert.doesNotMatch(tips,/walletFrame\.src=/);assert.match(tips,/function restoreQueue\(\)\{return;/);assert.match(tips,/checkFlight\(flight\) \{return;/);
+  assert.match(tips,/coins=null&&/);assert.match(tips,/\{enabled:false\}/);
+  const expect=tips.indexOf('__phHazeTest.expect(frame,intent)');assert.ok(expect>0&&expect<tips.indexOf("type:'haze:tip-prepared'"));
+});
 test('test storage keeps its own names and leaves live values alone',()=>{
   const real={'ph-haze-submitted-v1':'live','sb-x-auth-token':'s'};
   for(const [k,f]of Object.entries({getItem:k=>real[k]??null,setItem:(k,v)=>{real[k]=v;},removeItem:k=>{delete real[k];}}))Object.defineProperty(real,k,{value:f});
@@ -21,5 +27,5 @@ test('test storage keeps its own names and leaves live values alone',()=>{
 });
 test('a changed source stops the page',()=>assert.throws(()=>swap('abc','x','y'),/PondOS changed/));
 test('the page policy names the test project and Haze Test only',()=>{
-  const html=read('haze-test/pondos.html');assert.match(html,/noindex/);assert.doesNotMatch(html,/azbwciqfbsdpwubznncg|\/\/hazewallet\.com|goatcounter/);
+  const html=read('haze-test/pondos.html');assert.match(html,/noindex/);assert.match(html,/form-action https:\/\/test\.hazewallet\.com"/);assert.doesNotMatch(html,/azbwciqfbsdpwubznncg|\/\/hazewallet\.com|goatcounter/);
 });
