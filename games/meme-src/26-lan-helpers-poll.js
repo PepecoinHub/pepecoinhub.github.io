@@ -22,16 +22,6 @@
   // with no chat message needed. Same Haze review and the same on-chain confirmation as a chat tip; the fren's
   // PepeGochi then shows it as a parcel. Loaded on the first use only; no group tips, so no drop feed polling.
   var postTips = null;
-  function frogPost(userId, nick) {
-    if (!GOCHI) return;
-    (postTips || (postTips = import(BASE + 'games/js/haze-tips.mjs?v=20261220link').then(function (m) {
-      return m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, invoke: hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
-        notify: function (text) {
-          rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',
-            img: BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', go: 'Open LAN Party', open: lanParty });
-        } });
-    }, function () { postTips = null; return null; }))).then(function (t) { if (t) t.tipUser(userId, nick); });
-  }
   // gry_pepmas_stats is the same answer for everybody (cached on the server for 15 s): one call per minute per page,
   // shared by every window that shows it, instead of one per window (Supabase logs, 12 Dec 2026). A failed call is not kept.
   var pmStatsP = null, pmStatsAt = 0;

@@ -3,6 +3,7 @@
 // coverage never silently drifts: every such page carries a CSP, and every inline
 // <script> on it is allowlisted by a matching sha256 hash. The games/ pages keep
 // their own hand-written CSP and are out of scope here.
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -60,7 +61,7 @@ test('CSP is strict: no unsafe-inline/eval in script-src, object-src none, base-
 // it reads the shipped meme.js, extracts the external hosts each feature uses,
 // and asserts the published meme CSP allows them in the right directive. If the
 // code gains a new embed/fetch/tile host that the CSP doesn't cover, this fails.
-const meme = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+const meme = pondosSource();
 const memeCsp = (readFileSync(new URL('../docs/meme/index.html', import.meta.url), 'utf8')
   .match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
 const directive = name => (memeCsp.match(new RegExp(name + ' ([^;]*)')) || [])[1] || '';

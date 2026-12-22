@@ -1,5 +1,6 @@
 // Static checks for games/supabase/update_passport_awards.sql and its PondOS client.
 // tests/passport-awards-sql.test.mjs runs the SQL for real against PostgreSQL.
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +10,7 @@ const sql = file('games/supabase/update_passport_awards.sql');
 const yeetSql = file('games/supabase/update_yeet.sql');
 const catalog = JSON.parse(file('docs/meme/passport-catalog.json'));
 const manifest = JSON.parse(file('docs/meme/avatar-options.json'));
-const pond = file('docs/meme/meme.js');
+const pond = pondosSource();
 const fnBody = (src, name) => (src.split('create or replace function ' + name)[1] || '').split(/\n\$\$;|\nend \$\$;/)[0];
 
 test('every live stamp has a server award path, and only live stamps do', () => {

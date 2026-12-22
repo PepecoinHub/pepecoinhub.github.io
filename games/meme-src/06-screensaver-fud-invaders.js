@@ -166,29 +166,6 @@
     var t = Math.max(4, Math.round(lim - r.height));
     if (t < r.top) { host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px'); }
   }
-  // Arcade keys: letter keys are matched case-insensitively (Caps Lock used to break A/D and WASD),
-  // and e.code is preferred so layout-shifted letters still map to the physical WASD cluster.
-  function gameKeys(A, map) {
-    var CODE = { KeyA: 'a', KeyD: 'd', KeyW: 'w', KeyS: 's', Space: ' ', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' };
-    var resolve = function (e) { return CODE[e.code] || (e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key); };
-    var on = function (down) { return function (e) {
-      if (activeApp !== A) return;
-      var key = resolve(e);
-      if (!(key in map)) return;
-      if (e.target.closest && e.target.closest('input, textarea')) return;
-      e.preventDefault();
-      map[key](down);
-    }; };
-    var kd = on(true), ku = on(false);
-    window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-    return function () { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
-  }
-  function hiScore(key, v) { try { var o = +localStorage.getItem(key) || 0; if (v != null && v > o) { localStorage.setItem(key, v); return v; } return o; } catch (e) { return v || 0; } }
-  function drawCoin(c, x, y, r) {
-    c.fillStyle = '#2f9a4c'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-    c.strokeStyle = '#0d3b1c'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = '#fff'; c.font = 'bold ' + Math.round(r * 1.3) + 'px Tahoma, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P', x, y + 1);
-  }
 
   // ---------- FUD Invaders: receipts versus FUD ----------
   // an embedded game (Miner, YEET, Sweeper, POND WARS…) is told to pause; each one already listens for its own message

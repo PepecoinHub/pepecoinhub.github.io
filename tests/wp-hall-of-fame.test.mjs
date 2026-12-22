@@ -1,5 +1,6 @@
 // Static checks for the Pepe Guesser Hall of Fame (games/supabase/update_wheres_pepe_hall_of_fame.sql and PondOS).
 // tests/wp-hall-of-fame-sql.test.mjs runs the SQL for real against PostgreSQL.
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const file = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const sql = file('games/supabase/update_wheres_pepe_hall_of_fame.sql');
 const awards = file('games/supabase/update_passport_awards.sql');
-const pond = file('docs/meme/meme.js');
+const pond = pondosSource();
 const css = file('docs/meme/meme.css');
 const catalog = JSON.parse(file('docs/meme/passport-catalog.json'));
 const fnBody = (src, name) => (src.split('create or replace function ' + name)[1] || '').split(/\n\$\$;/)[0];

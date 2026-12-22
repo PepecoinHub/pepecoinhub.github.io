@@ -1,3 +1,4 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -49,7 +50,7 @@ test('healthy adult celebrates, secret is curious; warnings and young stages ret
   }
 });
 test('site bridge is private and beta/identity gated, not tied to the public reward test button', () => {
-  const shell = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+  const shell = pondosSource();
   assert.match(shell, /if \(!GOCHI \|\| FREN_TEST \|\| !gochiReceive/);
   assert.match(shell, /current\.userId !== owner/);
   assert.match(shell, /frenRpc\('gry_passport_checkin'/);

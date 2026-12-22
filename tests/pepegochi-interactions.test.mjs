@@ -1,3 +1,4 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -166,7 +167,7 @@ test('each desk toy requests its own long play story and visible prop', () => {
 });
 
 test('PondOS wires command buttons to its existing window functions', () => {
-  const shell = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+  const shell = pondosSource();
   assert.match(shell, /commands:\s*\{\s*games:\s*gamesFolder,\s*passport:\s*frenPassport,\s*news:\s*bulletinApp,\s*tv:\s*pondTV,/);
   // Frog Post and the morning note open these windows (pepegochi-post.mjs)
   assert.match(shell, /lan:\s*lanParty,\s*table:\s*gameTable,\s*lilies:\s*liliesApp,\s*guesser:\s*wheresPepe,\s*gazette:\s*function \(\) \{ frogMail\('gz'\); \},\s*spotted:\s*pepSpotted\s*\}/);
