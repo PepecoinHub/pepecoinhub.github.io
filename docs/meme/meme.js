@@ -241,6 +241,9 @@
   var markWall = function () {}, sky = null;
   // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
+  // the Pepmas pieces (home page, Start menu, the drop) change with it by themselves on 27 December (owner, 2026-12-22)
+  var NYE = SEASON === 'nye', PM_PIC = NYE ? 'avatar-assets/layers/special_party.webp' : 'img/pepmas-santa.webp';
+  var PM_ALT = NYE ? 'Pepe in a party hat with a balloon' : 'Pepe in a Santa hat with a hot cocoa', PM_ICON = NYE ? '\ud83c\udf86' : '\ud83c\udf84';
   // Festive wallpapers (owner 2026-12-20): Pepmas has the northern lights over the fjord (Pepe in a Santa hat),
   // Frog Year's Eve the fireworks (Pepe in a party hat); each is everyone's default in its season and the living
   // sky stays one click away. A saved festive one from another season falls back to the default (boot.js agrees).
@@ -304,7 +307,7 @@
     // December: the Welcome window is PEPMAS.EXE, so its Start entry is festive and sits near the top (owner, 2026-12-06)
     var PEPMAS_MENU = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
     var welItem = el('button', { type: 'button', class: 'sm-item' + (PEPMAS_MENU ? ' sm-pepmas' : '') },
-      PEPMAS_MENU ? '<img src="img/pepmas-santa.webp" alt="" width="28" height="28" loading="lazy"><span><b>Happy Pepmas</b> <small>free PEP every day</small></span>'
+      PEPMAS_MENU ? '<img src="' + PM_PIC + '" alt="" width="28" height="28" loading="lazy"><span><b>' + (NYE ? 'Happy New Year' : 'Happy Pepmas') + '</b> <small>free PEP every day</small></span>'
         : '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
     welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
     if (PEPMAS_MENU) smMain.appendChild(welItem);
@@ -1112,7 +1115,7 @@
       }
       var list = desk.querySelector('.g-top .icons');
       if (!list || list.querySelector('[data-id="PEP Boy"]')) return;
-      var li = el('li'), a = el('a', { href: '/pepboy/', 'data-id': 'PEP Boy', title: 'PEP Boy 98 · PEPmas Edition' });
+      var li = el('li'), a = el('a', { href: '/pepboy/', 'data-id': 'PEP Boy', title: 'PEP Boy 98' });
       a.appendChild(el('img', { src: ico('pepstation'), alt: '', width: '40', height: '40' }));
       a.appendChild(el('span', {}, 'PEP Boy'));
       li.appendChild(a); list.appendChild(li);
@@ -1433,7 +1436,7 @@
       var lights = ''; for (var li = 0; li < 18; li++) lights += '<i></i>';
       card = el('div', { class: 'pm-card', role: 'region', 'aria-label': 'Pepmas today' },
         '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>' +
-        '<img class="pm-card-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="104" height="101">' +
+        '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
         '<span class="pm-card-line">1,000,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
@@ -1557,15 +1560,15 @@
       var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
       var desk = el('div', { class: 'pmd' },
         '<div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
-          '<div class="pmd-right"><img class="pmd-santa" src="img/pepmas-santa.webp" alt="Pepe in a Santa hat with a hot cocoa" width="200" height="195">' +
-          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>PEPMAS</p>' +
+          '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
+          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
-            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">🎄 Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
+            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">' + PM_ICON + ' Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
           '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
             '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
             '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
@@ -1645,7 +1648,8 @@
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
           var cb = e.target.closest('.lan-curl'); if (!cb) return;
-          if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
+          if (cb.getAttribute('data-pep')) { var pl = cb.closest('li'), pb = pl && pl.querySelector('b'); pepDuelOpen(+cb.getAttribute('data-pep').split(':')[0], +cb.getAttribute('data-pep').split(':')[1], pb ? pb.textContent.replace(' ✓', '') : ''); }
+          else if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
           else if (cb.getAttribute('data-table')) gameTable('table', cb.getAttribute('data-table'));
           else if (cb.getAttribute('data-curl')) curlingApp(cb.getAttribute('data-curl'));
         });
@@ -2356,8 +2360,10 @@
         if (phone && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
         var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight, side = host.offsetWidth - f.clientWidth;
         var room = Math.max(260, phone ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130 - bar);
-        var w = Math.min(660, (room - 28) * 0.727, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
-        var h = Math.floor(w / 0.727 + 28);
+        // since 27 Dec the console has a row of tabs and is a little taller: the page says its proportions itself
+        var ratio = 0.727; try { ratio = parseFloat(f.contentDocument.documentElement.dataset.ratio) || ratio; } catch (e) {}
+        var w = Math.min(660, (room - 28) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
+        var h = Math.floor(w / ratio + 28);
         // phones: the page draws a taller console with bigger buttons; the window takes its real height
         if (phone) {
           f.style.height = room + 'px';
@@ -2384,6 +2390,37 @@
       A.stop = function () { window.removeEventListener('resize', fit); };
       setTimeout(fit, 0);
     }, 520);
+  }
+  // PEP Boy challenges in LAN Party (owner, 2026-12-22): one short line in the chat with a button; the button opens the
+  // same cartridge with the score to beat. The score comes from the player's own console, so it is for fun, never for PEP.
+  var pepDuel = null;   // { cart, target, nick, at }: the challenge you took last, to answer it by name
+  function pepCart(id) {
+    if (id >= 10000 && SEASON !== 'nye' && Date.now() < new Date(2026, 11, 27).getTime()) return '';   // a surprise until 27 December
+    return id >= 1 && id <= 9999 ? ['Lily Leap', 'Pond Tank', 'Fly Feast', 'Pond Rush', 'Pond Dive', 'Duck Duty'][(id - 1) % 6] + ' #' + ('000' + id).slice(-4)
+      : { 10000: 'Brick Party', 10001: 'Firework Fren', 10002: 'The Morning After' }[id] || '';
+  }
+  function pepDuelOpen(id, score, nick) {
+    if (!pepCart(id)) return;
+    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe');
+    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+  }
+  function pepPost(m, frame) {
+    var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
+    if (!name || !(score > 0 && score <= 999999)) return;
+    var d = pepDuel && pepDuel.cart === id && m.beat === pepDuel.target && Date.now() - pepDuel.at < 3600000 ? pepDuel : null;
+    try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+    var t = (d && d.nick ? '@' + d.nick + ' I beat your ' + d.target + ': ' : '\ud83c\udfae ') + score + ' pts in ' + name + '. ' + (d ? 'Your move, fren!' : 'Who beats that?') + ' [pep:' + id + ':' + score + ']';
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-posted' }, x), location.origin); } catch (e) {} };
+    chatRpc('gry_lobby_say', { p_text: t, p_nick: cn }).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      if (d) pepDuel = null;
+      say({ ok: true });
+    }).catch(function (e) {
+      var g = /nickname/i.test(e.message);
+      say({ error: g ? 'PICK A NICKNAME IN LAN PARTY FIRST' : e.message });
+      if (g) lanParty();
+    });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
@@ -2848,6 +2885,9 @@
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'golf') golfApp(m.id);
+    else if (m.open === 'pepboy-post') pepPost(m, e.source);
+    else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
+    else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
     else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});
     else if (m.open === 'curl-made' && /^[0-9a-f-]{36}$/i.test(m.id || '') && curlDuel && Date.now() - curlDuel.at < 1200000) {
       var cd = curlDuel; curlDuel = null;
@@ -6827,6 +6867,8 @@
       return '<button type="button" class="lan-curl" data-curl="' + id.toLowerCase() + '">🥌 Take the challenge</button>';
     }).replace(/\[golf:([0-9a-f-]{36})\]/gi, function (m, id) {   // a Pond Golf challenge: the same holes, their ball as a ghost (owner, 2026-12-07)
       return '<button type="button" class="lan-curl lan-golf" data-golf="' + id.toLowerCase() + '">⛳ Play the same holes</button>';
+    }).replace(/\[pep:(\d{1,5}):(\d{1,6})\]/g, function (m, id, score) {   // a PEP Boy challenge (owner, 2026-12-22)
+      return pepCart(+id) && +score ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':' + (+score) + '">🎮 Beat ' + (+score) + '</button>' : '';
     }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
       return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
@@ -6954,7 +6996,7 @@
       if (mini) {
         var dn = 0; if (xmas) pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) dn = i + 1; });
         box.innerHTML = '<button type="button" class="drop-unfold" aria-expanded="false" title="Show the drop">' +
-          '<span>' + (xmas ? '🎄 Pepmas' + (dn ? ' day ' + dn : '') : '🪂 PEP Drop') + '</span>' +
+          '<span>' + (xmas ? PM_ICON + ' Pepmas' + (dn ? ' day ' + dn : '') : '🪂 PEP Drop') + '</span>' +
           (d ? '<span>' + (d.mine ? '<b class="drop-in">✓ You are in</b> · ' : '<b class="drop-join">Not in yet</b> · ') + d.entries + ' frens · <b class="drop-clock"></b></span>'
             : l ? '<span>' + (l.phase === 'paid' ? 'Paid ✓' : 'Payout on its way') + '</span>' : '<span>No drop right now</span>') +
           '<span class="drop-unfold-i">' + (d && !d.mine ? '▾ Join' : '▾ Show') + '</span></button>';
@@ -6965,7 +7007,7 @@
       var top = '';
       if (xmas) {
         var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
-        top = '<div class="pm-top"><img class="pm-santa" src="img/pepmas-santa.webp" alt="" width="64" height="62"><div class="pm-tt"><p class="pm-title">Happy Pepmas</p>' +
+        top = '<div class="pm-top"><img class="pm-santa" src="' + PM_PIC + '" alt="" width="64" height="62"><div class="pm-tt"><p class="pm-title">' + (NYE ? 'Happy New Year' : 'Happy Pepmas') + '</p>' +
           '<p class="pm-sub">' + (di ? '<b>Day ' + di + ' of ' + pm.days.length + '</b> · ' : '') + 'a free PEP drop every day until New Year</p>' +
           (d ? '<div class="pm-clock" role="timer" aria-label="Today\u2019s drop closes in"><small>' + 'Drop closes in' + '</small><b class="pm-digits">--:--:--</b></div>' : '') + '</div>' +
           '<div class="pm-right">' + (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') +
@@ -6980,7 +7022,7 @@
       var pmH = '';
       if (pm && Number(pm.total) > 0) {
         var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
-        pmH = '<div class="drop-pm"><p class="drop-line">🎄 <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
+        pmH = '<div class="drop-pm"><p class="drop-line">' + PM_ICON + ' <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,000,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
           '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div>' +
           // wallet tip and "bring a fren" right by the totals and every payout (owner, 17 Dec 2026)
           '<div class="drop-pm-more"><p class="drop-line">👛 <b>No wallet yet?</b> <a href="https://hazewallet.com" target="_blank" rel="noopener">Haze Wallet ↗</a> is free and works with tips here. Or pick <a href="wallets.html#wl-h">another PEP wallet</a>.</p>' +
@@ -7523,6 +7565,7 @@
       log.addEventListener('click', function (e) {
         var stb = e.target.closest('.lan-st'); if (stb) { e.preventDefault(); e.stopPropagation(); note.textContent = stb.getAttribute('title'); return; }
         var cu = e.target.closest('.lan-curl'); if (cu && cu.getAttribute('data-golf')) { golfApp(cu.getAttribute('data-golf')); return; }
+        if (cu && cu.getAttribute('data-pep')) { var pr = cu.closest('.lan-msg'), pd = cu.getAttribute('data-pep').split(':'); pepDuelOpen(+pd[0], +pd[1], pr && pr._m ? pr._m.nick : ''); return; }
         if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
         var d = e.target.closest('.lan-del');
@@ -7964,7 +8007,7 @@
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' + stSlot(m.user_id) : '') + ': ' + chatBody(m.body));
             var golfB = row.querySelector('.lan-golf'), gses = golfB && anySession();
             if (golfB && gses && gses.user && gses.user.id === m.user_id) golfB.textContent = '⛳ My round';
-            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf)');
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf):not(.lan-pep)');
             if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
               var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
               if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }
@@ -8544,8 +8587,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261204hap'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261204hap'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261222newyear'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261222newyear'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
@@ -8571,7 +8614,7 @@
       };
       addEventListener('resize', fitPm);
       var meL = whoAmI(), guestL = !(meL && meL.discord);
-      A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">❄ Warming up the cocoa…</p></div>' +
+      A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">' + (NYE ? '🎆 Lighting the fuse…' : '❄ Warming up the cocoa…') + '</p></div>' +
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
         '<div class="pmx-pe"></div>' +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
