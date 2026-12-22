@@ -145,7 +145,7 @@
       ['FROGAGEDDON', 'pondwars', function () { pondWarsApp(); }], ['YEET THE PEP', 'yeet', function () { yeetApp(); }], ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'gif-008-still', invaders], ['PEP Snake', 'gif-027-still', snake], ['Pepe Miner', 'pickaxe', minerApp],
       ['Pepe Pictures', 'unclesam', pepePictures]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []),
-      'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop.');
+      'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop, the board games are in Start.');
   }
   // BOARD GAMES: with a fren (a link) or against the bot
   function boardsFolder() {
