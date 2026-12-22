@@ -1363,6 +1363,9 @@ footer.foot a { color: #edf3e3; }
 .look-gala .gala-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 26px; align-items: center; width: 100%; }
 .look-gala .gala-row > div { display: grid; gap: 12px; justify-items: start; }
 .ptv-steps { position: absolute; left: 34px; right: 34px; top: 24px; z-index: 2; display: flex; gap: 6px; }
+.look-gala .ptv-stage { cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ptv-edge { position: absolute; left: 6px; top: 50%; z-index: 2; transform: translateY(-50%); pointer-events: none; color: #f3d58a; font: 400 34px/1 var(--f-body); opacity: .6; text-shadow: 0 1px 6px #000; }
+.ptv-edge.is-next { left: auto; right: 6px; }
 .ptv-steps i { flex: 1; height: 3px; overflow: hidden; background: rgba(255,240,200,.28); }
 .ptv-steps b { display: block; height: 100%; background: #f3d58a; transform: scaleX(0); transform-origin: 0 50%; }
 .ptv-steps .done b { transform: none; }
