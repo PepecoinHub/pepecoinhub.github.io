@@ -1,10 +1,11 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createContext, runInContext, Script } from 'node:vm';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
-const source = read('docs/meme/meme.js');
+const source = pondosSource();
 const catalog = JSON.parse(read('docs/meme/passport-catalog.json'));
 const opts = JSON.parse(read('docs/meme/avatar-options.json'));
 
