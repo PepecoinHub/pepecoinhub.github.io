@@ -34,12 +34,15 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       // a right click on the wallpaper opens the folder as well
       if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('.walls-list').waitFor(); await shut(); }
 
-      // the welcome opens things straight from the text, and without a server the king has no name
-      await icon('#guide'); assert.match(await page.locator('.pgd-art').evaluate(a => a.textContent), /First time here\?You are in the right place\.[\s\S]*beating the Pond King at rock, paper, scissors/);
-      if (phone) await page.locator('.pgd-toc [data-e="new"]').click(); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
+      // the first page: the cover, the welcome (it opens things straight from the text), what is on, six doors. Phones start on it too
+      const toc = async () => { if (phone && await page.locator('.pgd-back').isVisible()) await page.locator('.pgd-back').click(); };
+      await icon('#guide'); assert.match(await page.locator('.pgd-art').evaluate(a => a.textContent), /First time here\?You are in the right place\.[\s\S]*beating the Pond King at rock, paper, scissors[\s\S]*Where to, fren\?/);
+      assert.equal(await page.locator('.pgd-cover').isVisible(), true); assert.ok(await page.locator('.pgd-card').count() >= 7);
+      await page.locator('.pgd-card[data-e="pepboy"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /PEP Boy 98[\s\S]*9999/); await shut();
+      await icon('#guide'); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
       // the guide: contents, a page, its links, A-Z, search in Polish too
-      await icon('#guide'); const bad = await page.locator('.pgd-toc img').evaluateAll(l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok ? '' : i.getAttribute('src')))).then(r => r.filter(Boolean))); assert.deepEqual(bad, [], 'every page has its picture');
+      await icon('#guide'); await toc(); const bad = await page.locator('.pgd-toc img').evaluateAll(l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok ? '' : i.getAttribute('src')))).then(r => r.filter(Boolean))); assert.deepEqual(bad, [], 'every page has its picture');
       await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);
       await page.locator('.pgd-art .pgd-link[data-e="lan"]').first().click(); assert.equal(await page.locator('.pgd-h h3').innerText(), 'LAN Party');
       await page.locator('[data-by="az"]').click(); assert.ok(await page.locator('.pgd-toc h4').count() > 12);

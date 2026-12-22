@@ -9,22 +9,27 @@
 (function () {
   'use strict';
   (window.PondParts = window.PondParts || {})['guide'] = function (OS) {
-  var TOPICS = [['start', 'Start here'], ['frens', 'Play with frens'], ['solo', 'Arcade (solo)'], ['you', 'You and your frog'], ['pond', 'Pond life'], ['pep', 'PEP: facts and tools'], ['desk', 'Desktop and settings']];
-  var PEPMAS = Date.now() < Date.UTC(2026, 11, 31, 23);
-  var pepboy = function () { return !!document.querySelector('[data-id="PEP Boy"]') || Date.now() >= Date.UTC(2026, 11, 23, 23); };   // the icon is on this desktop, or on everyone's
+  var TOPICS = [['start', 'Start here'], ['now', 'Events and holidays'], ['frens', 'Play with frens'], ['solo', 'Arcade (solo)'], ['you', 'You and your frog'], ['pond', 'Pond life'], ['pep', 'PEP: facts and tools'], ['desk', 'Desktop and settings']];
+  // What is on right now. Everything below comes and goes by itself; nobody has to switch anything on the day.
+  var NOW = new Date(), MD = NOW.getMonth() * 100 + NOW.getDate();
+  var PEPMAS = +NOW < Date.UTC(2026, 11, 31, 23), EVE = +NOW >= Date.UTC(2026, 11, 23, 23) && +NOW < Date.UTC(2026, 11, 24, 23);
+  var NYE = document.documentElement.classList.contains('season-nye') || MD >= 1127 || MD === 1;   // by the visitor's calendar, like the wallpaper
+  var NYCARTS = NYE || +NOW >= new Date(2026, 11, 27).getTime();   // the New Year cartridges come out on 27 December and stay
+  // PEP Boy is out (the present, 21 Dec); its icon stands on this desktop once the present is opened, on everyone's from Pepmas Eve
+  var BOYOUT = !!document.querySelector('[data-id="PEP Boy"]') || +NOW >= Date.UTC(2026, 11, 23, 23);
   var DISCORD = 'Log on with Discord', ANYONE = 'Everyone, guests too';
   var E = [
     // ------------------------------------------------------------------ start here
     // the welcome, in the owner's words (22 Dec 2026)
-    { id: 'new', n: 'First time here?', i: 'gm-041-still', c: 'start', s: 'You are in the right place.', k: 'help welcome new here what is pondos how start begin tutorial newbie manual guide pomoc jak zaczac co to jest pierwszy raz',
+    // the first page of the book: the owner's own welcome (22 Dec 2026), drawn by home() below
+    { id: 'new', n: 'First time here?', i: 'gm-041-still', c: 'start', home: true, s: 'You are in the right place.', k: 'help welcome new here what is pondos how start begin tutorial newbie manual guide pomoc jak zaczac co to jest pierwszy raz',
       t: ['I collected everything here: what you should know, what you may want to know, what you never thought you would want to know, and what you really should not know.',
         '<b>PondOS</b> is simply a layer on top of today’s internet. A place for the community, and <b>you are the ones who make it</b>. By coming back. By dropping into {#lan|LAN Party} to say gm. By playing {guesser!|Pepe Guesser}, beating {#king|<span class="pgd-king">the Pond King</span>} at rock, paper, scissors, or sliding a frog in {#curling|Pond Curling}.',
         'There is a lot more to do. Type what you want to know into the search box, or find it in the list of contents. You can also {install|install PondOS} on your phone and your computer, like an app.',
-        'And you can always {#mail|send me a letter}. I read every one.'],
-      go: [['💬 Say gm in LAN Party', '#lan'], ['✏️ Write me a letter', '#mail']], see: ['howto', 'daily', 'logon', 'whatpep', 'safety'] },
+        'And you can always send me a letter. I read every one.'] },
     { id: 'daily', n: 'Every day in the pond', i: 'alarm-still', c: 'start', s: 'What is new each day, when it resets, and what is worth a visit.', k: 'daily today reset routine schedule time when midnight new every day streak codziennie kiedy',
       t: ['The short round, about ten minutes. Times are UTC.',
-        '<table class="pgd-tab"><tr><th>{guesser|Pepe Guesser}</th><td>A new photo at 00:00. One guess a day.</td></tr><tr><th>{golf|Pond Golf}</th><td>3 new holes at midnight in Warsaw (23:00 in winter, 22:00 in summer). Your first round is the ranked one.</td></tr><tr><th>{quiz|Pond Quiz}</th><td>One new question from your frog.</td></tr><tr><th>{gochi|PepeGochi}</th><td>It gets hungry, dirty, bored and sleepy. Look in.</td></tr><tr><th>{king|Pond King}</th><td>One duel every 4 hours.</td></tr><tr><th>{curling|Pond Curling}</th><td>Your move? You have 48 hours a round.</td></tr><tr><th>{spotted|PEP Spotted}</th><td>Fresh raids, and the daily votes reset at 00:00.</td></tr>' + (PEPMAS ? '<tr><th>{pepmas|Pepmas Drop}</th><td>A new drop at 23:00, until 31 December.</td></tr>' : '') + '</table>',
+        '<table class="pgd-tab"><tr><th>{guesser|Pepe Guesser}</th><td>A new photo at 00:00. One guess a day.</td></tr><tr><th>{golf|Pond Golf}</th><td>3 new holes at midnight in Warsaw (23:00 in winter, 22:00 in summer). Your first round is the ranked one.</td></tr><tr><th>{quiz|Pond Quiz}</th><td>One new question from your frog.</td></tr><tr><th>{gochi|PepeGochi}</th><td>It gets hungry, dirty, bored and sleepy. Look in.</td></tr><tr><th>{king|Pond King}</th><td>One duel every 4 hours.</td></tr><tr><th>{curling|Pond Curling}</th><td>Your move? You have 48 hours a round.</td></tr>' + (BOYOUT ? '<tr><th>{pepboy|PEP Boy}</th><td>The PondOS challenge: one new game at midnight in Warsaw.</td></tr>' : '') + '<tr><th>{spotted|PEP Spotted}</th><td>Fresh raids, and the daily votes reset at 00:00.</td></tr>' + (PEPMAS ? '<tr><th>{drop|Pepmas Drop}</th><td>A new drop at 23:00, until 31 December.</td></tr>' : '') + '</table>',
         'With Discord, opening PondOS already counts as a visit: 14 and 30 days in a row each earn a {stamps|stamp}.'],
       go: [['See what is waiting', '#bulletin']], see: ['bulletin', 'notify', 'stamps'] },
     { id: 'howto', n: 'How do I…?', i: 'math', c: 'start', s: 'Quick answers. Two seconds each.', k: 'how do i how to faq question answer help jak zrobic jak ustawic jak pytania odpowiedzi',
@@ -51,7 +56,7 @@
         'Want out? Open Log On again and press <b>Log off</b>.'],
       go: [['Log On', '#logon']], see: ['passport', 'safety'] },
     { id: 'freepep', n: 'Free PEP: where?', i: 'coin-spin', c: 'start', s: 'Every honest way to get a bit of PEP in the pond.', k: 'free pep faucet airdrop drop reward earn claim money giveaway win za darmo zarobic nagroda kran',
-      t: ['<ul>' + (PEPMAS ? '<li>{pepmas|Pepmas Drops} in LAN Party: every day until 31 December, guests too.</li>' : '') + '<li>{guesser|Pepe Guesser}: when the yellow PEP Faucet box is open, good guesses pay a little PEP.</li><li>{groupdrops|Community drops}: frens hand out PEP in the chat (timed airdrops, trivia, say the word).</li><li>{tips|Tips}: be nice, be funny, find a good article for {spotted|PEP Spotted}. Frens tip.</li></ul>',
+      t: ['<ul>' + (PEPMAS ? '<li>{drop|Pepmas Drops} in LAN Party: every day until 31 December, guests too.</li>' : '') + '<li>{guesser|Pepe Guesser}: when the yellow PEP Faucet box is open, good guesses pay a little PEP.</li><li>{groupdrops|Community drops}: frens hand out PEP in the chat (timed airdrops, trivia, say the word).</li><li>{tips|Tips}: be nice, be funny, find a good article for {spotted|PEP Spotted}. Frens tip.</li></ul>',
         'You only ever give an <b>address</b> (it starts with P). Anyone who asks for a seed phrase, a password or “a small fee first” is a scammer. All of these are gifts, not income, and nothing here is a promise about the price.'],
       go: [['Open LAN Party', '#lan']], see: ['wallets', 'safety', 'tips'] },
     { id: 'safety', n: 'Stay safe, fren', i: 'zipper', c: 'start', s: 'PondOS only ever asks for a PEP address. Never a seed phrase.', k: 'safe safety scam scammer seed phrase private key security phishing dm password security center shield bezpieczenstwo oszust',
@@ -67,6 +72,32 @@
       f: [['Who', DISCORD + ' to keep them']], go: [['How many do I have?', 'passport']], see: ['gochi', 'passport'] },
     { id: 'find', n: 'Find', i: 'search', c: 'start', s: 'Type a word, get the game, page or tool.', k: 'search lookup szukaj wyszukiwarka',
       t: ['Type what you are after: <i>golf</i>, <i>wallet</i>, <i>whales</i>, <i>free pep</i>. The best match shows up on top with a picture and a short word about it. Enter opens it, <b>Read more</b> brings you here.', 'Find is on the desktop and in the Start menu. Now and then it finds more than you asked for.'], go: [['Open Find', '#find']] },
+
+    // ------------------------------------------------------------------ events and holidays
+    { id: 'pepmas', n: 'What is Pepmas?', i: 'coin-spin', pic: 'img/pepmas-santa.webp', c: 'now', on: function () { return PEPMAS; }, s: 'December in the pond: free PEP every day, presents and a lot of red hats.', k: 'pepmas christmas xmas december holiday santa event what is swieta boze narodzenie gwiazdka mikolaj wigilia',
+      t: ['Christmas, but for frogs. From 2 to 31 December the whole pond dresses up and there is something every day.',
+        '<table class="pgd-tab"><tr><th>Every day</th><td>{drop|Pepmas Drop}: a pool of free PEP, split between everyone who joins.</td></tr><tr><th>24 December</th><td><b>Pepmas Eve.</b> The biggest drop of all: 250,000 PEP. Bring a fren.</td></tr><tr><th>Under the tree</th><td>A present: {pepboy|PEP Boy 98}, a console with 9999 games.</td></tr><tr><th>Until 25 December</th><td>Lily’s <b>25 Days of Pepmas</b> on r/pepecoin: more free PEP, on Reddit.</td></tr></table>',
+        '<b>To keep:</b> log on with Discord by 31 December and the Pepmas 2026 {stamps|stamp} and the Santa Fren avatar are yours. Join 10 drops, then 20, for two more.',
+        'The northern lights on your desktop are part of it. Rather have summer? {walls|Pick another wallpaper}.'],
+      f: [['When', '2 to 31 December 2026'], ['Who', ANYONE + ' (stamps with Discord)']], go: [['Join today’s drop', '#lan'], ['The Pepmas page', 'url:../pepmas/']], see: ['drop', 'pepboy', 'calendar'] },
+    { id: 'drop', n: 'Pepmas Drops (airdrop)', i: 'gibup', pic: 'img/coin-spin.webp', c: 'now', on: function () { return PEPMAS; }, s: EVE ? 'Today: 250,000 PEP. Paste an address, press Join.' : 'Free PEP every day until 31 December. Paste an address, press Join.', k: 'pepmas drop drops airdrop free pep gift daily claim join payout when paid rozdanie darmowe airdropy wyplata kiedy',
+      t: ['<ol><li><b>Get a PEP address.</b> It starts with P. No wallet yet? {wallets|Pick one}, Haze Wallet works right in the browser.</li><li><b>Open {#lan|LAN Party}.</b> Today’s drop is on top. Paste the address, press Join.</li><li><b>Wait for 23:00 UTC.</b> The pool is split equally between everybody who joined. Then the next drop opens.</li></ol>',
+        '<b>How much do I get?</b> The day’s pool divided by the number of frens in it. The pool grows from day to day, and 24 December is the big one: 250,000 PEP. All of Pepmas: 1,250,000 PEP.',
+        '<b>When does it arrive?</b> Usually soon after 23:00 UTC, sometimes a few hours later. Every payout is on the blockchain and listed on the Pepmas page.',
+        '<b>Rules in short:</b> one join a day per fren, every day again. Extra accounts do not count. On a shared network a guest may be told to log on with Discord.',
+        'You paste an address, nothing else. Anybody who asks for a seed phrase or a fee is not us.'],
+      f: [['Who', ANYONE], ['Closes', 'every day at 23:00 UTC'], ['Last one', '31 December']], go: [['Join today’s drop', '#lan'], ['Every payout', 'url:../pepmas/']], see: ['pepmas', 'wallets', 'freepep', 'safety'] },
+    { id: 'nye', n: 'Frog Year’s Eve', i: 'fire-fren', pic: 'avatar-assets/layers/special_party.webp', c: 'now', on: function () { return NYE; }, s: 'Fireworks over the pond at midnight, your time.', k: 'new year eve nye fireworks midnight party countdown 2027 sylwester nowy rok fajerwerki polnoc odliczanie',
+      t: ['The last days of the year, 27 December to 1 January. The Santa hats come off, the party hats go on.',
+        '<ul><li><b>The countdown</b> ticks next to the clock.</li><li><b>At midnight</b>, by your own clock, fireworks go up over the desktop. Leave PondOS open and minimize the windows to see them.</li><li><b>New wallpaper:</b> fireworks over the fjord, with Pepe in a party hat. It is in the {walls|Wallpapers} folder.</li><li><b>New games</b> for {pepboy|PEP Boy}: Brick Party, Firework Fren and The Morning After.</li></ul>' ,
+        PEPMAS ? 'And {drop|the drops} go on until the very end: the last one closes on 31 December at 23:00 UTC.' : 'Happy new year, fren. It is good to have you here.'],
+      f: [['When', '27 December to 1 January'], ['Who', ANYONE]], go: [['Play PEP Boy', 'pepboy'], ['Say happy new year', '#lan']], see: ['pepboy', 'walls', 'calendar'] },
+    { id: 'book', n: 'Scrypt Family Giveaway', i: 'brain', pic: 'img/dogecoin-tricks.jpg', c: 'now', on: function () { return Date.now() < Date.UTC(2026, 11, 26, 4); }, s: 'Win the ebook Dogecoin Tricks. Free to enter.', k: 'scrypt giveaway book ebook dogecoin tricks chromatic win konkurs ksiazka',
+      t: ['16 free ebooks of <b>Dogecoin Tricks</b> by chromatic, 2 for every Scrypt community. Pick your coin, leave a contact, done.'], f: [['Who', ANYONE], ['Until', '26 December, 04:00 UTC']], go: [['Enter the draw', 'url:../scrypt/']] },
+    { id: 'calendar', n: 'Pond calendar', i: 'alarm-still', c: 'now', s: 'The days when the pond does something special.', k: 'calendar events holidays when birthday valentine thanksgiving special dates year kalendarz wydarzenia imprezy swieta urodziny kiedy',
+      t: ['Some days bring their own stamp and avatar. You only have to show up, logged on with Discord.',
+        '<table class="pgd-tab"><tr><th>30 January</th><td><b>Pepecoin’s birthday.</b> The first block was mined on 30 January 2024.</td></tr><tr><th>14 February</th><td>Valentine’s Day. Cupid Fren.</td></tr><tr><th>End of November</th><td>Thanksgiving weekend, Thursday to Sunday.</td></tr><tr><th>December</th><td>' + (PEPMAS ? '{pepmas|Pepmas}' : 'Pepmas') + ': drops, presents, red hats.</td></tr><tr><th>27 Dec to 1 Jan</th><td>' + (NYE ? '{nye|Frog Year’s Eve}' : 'Frog Year’s Eve') + '. Keep your eyes on the sky.</td></tr></table>',
+        'Something new coming up? {gazette|The Pond Gazette} tells you first.'], go: [['Read the Gazette', 'gazette']], see: ['stamps', 'daily'] },
 
     // ------------------------------------------------------------------ play with frens
     { id: 'golf', n: 'POND GOLF', i: 'golf', c: 'frens', s: '3 new holes every day. Post your score and challenge the chat.', k: 'golf mini minigolf putt hole course par ghost daily challenge game gra',
@@ -133,16 +164,20 @@
       t: ['Click the frog coin, buy a laptop, then rigs, then farms. How close can you get to the real Pepecoin network?', 'The mine is saved in your browser. With Discord there is a cloud save too, and a place on {leaders|LEADERS}. Game PEP are points, not coins.'], go: [['Start mining', 'miner']], see: ['mining', 'goldhook'] },
     { id: 'goldhook', n: 'Pepe Gold Hook', i: 'goldhook', c: 'solo', s: '20 levels, a swinging hook and a shop.', k: 'gold hook claw miner nugget dynamite shop levels zloto hak',
       t: ['The hook swings, you drop it, it brings up the first thing it hits. Reach the goal before the clock runs out. What you dig up above the goal is yours to spend on upgrades for the next level.', 'Bad catch? Dynamite. Each level is shorter, heavier and full of rocks.'], f: [['Keys', 'Space or tap: hook. D: dynamite']], go: [['Dig for gold', 'goldhook']], see: ['leaders'] },
-    { id: 'pepboy', n: 'PEP Boy 98', i: 'pepstation', c: 'solo', on: pepboy, s: 'One cartridge, 9999 games in 1.', k: 'pep boy console handheld gameboy cartridge 9999 pepboy konsola',
-      t: ['A little console with one very full cartridge. Type a number, load a game. Like one? Send the number to a fren and see who does better.', 'The <b>PondOS challenge</b> is one game a day, the same for the whole pond. Post your score in {lan|LAN Party} and it lands on the {bulletin|Pond Bulletin} too.'], f: [['Who', ANYONE]], go: [['Switch it on', 'pepboy']], see: ['bulletin'] },
+    { id: 'pepboy', n: 'PEP Boy 98', i: 'pepstation', pic: 'img/pepboy-98.webp', c: 'solo', s: 'A little console with one very full cartridge: 9999 games in 1.', k: 'pep boy pepboy console handheld gameboy cartridge 9999 present tree konsola prezent gra',
+      t: [BOYOUT ? 'Press Start, pick a number, play. Every number from 1 to 9999 is a game of its own: Lily Leap, Pond Tank, Fly Feast, Pond Rush, Pond Dive and Duck Duty, each with its own twists.'
+          : '<b>Yours is still wrapped.</b> There is a present under the tree in your {gochi!|PepeGochi} room. Open it, and PEP Boy moves in on your desktop. Inside: every number from 1 to 9999 is a game of its own.',
+        '<b>Found a good one?</b> Send the number to a fren, or challenge the whole chat with your score. Open challenges hang on the {bulletin|Pond Bulletin}.',
+        '<b>PondOS challenge:</b> one game a day, the same for everybody. A new one at midnight in Warsaw.'].concat(NYCARTS ? ['<b>New Year cartridges:</b> Brick Party, Firework Fren and The Morning After. They are on the shelf, next to the classic one.'] : []),
+      f: [['Who', BOYOUT ? ANYONE : DISCORD + ' and a PepeGochi'], ['Keys', 'arrows, X and Z. Or the buttons on the screen'], ['Prizes', 'none, just bragging rights']], go: [BOYOUT ? ['Switch it on', 'pepboy'] : ['Find the present', 'gochi']], see: ['bulletin', 'challenge', 'gochi'] },
     { id: 'arcade', n: 'Arcade', find: 'Arcade folder', i: 'games-folder', c: 'solo', s: 'The folder with games for one. No fren needed.', k: 'arcade solo single player folder gry',
-      t: ['{yeet|YEET THE PEP}, {sweeper|PEPE SWEEPER}, {fud|FUD Invaders}, {snake|PEP Snake}, {miner|Pepe Miner}, {goldhook|Pepe Gold Hook} and more. The games with frens sit right on the desktop.'], go: [['Open the Arcade', '#games']] },
+      t: ['{yeet|YEET THE PEP}, {sweeper|PEPE SWEEPER}, {fud|FUD Invaders}, {snake|PEP Snake}, {miner|Pepe Miner}, {goldhook|Pepe Gold Hook} and more. {pepboy|PEP Boy 98} has 9999 on its own. The games with frens sit right on the desktop.'], go: [['Open the Arcade', '#games']] },
 
     // ------------------------------------------------------------------ you and your frog
     { id: 'passport', n: 'Fren Passport', i: 'passport', c: 'you', s: 'Your page in the pond: your Fren, your stamps, your secrets.', k: 'passport profile achievements badges account level paszport profil osiagniecia',
       t: ['Everything you did here, in one little book: your avatar, your {stamps|stamps}, the {secrets|secrets} you found, your best YEET.', 'Tap a fren’s name in {lan|LAN Party} or on a board to look into theirs. Yes, they can look into yours.'], f: [['Who', DISCORD]], go: [['Open my Passport', 'passport']], see: ['stamps', 'avatar', 'logon'] },
     { id: 'stamps', n: 'Stamps', i: 'stamp-new', c: 'you', s: 'More than 80 to collect. The server checks every one.', k: 'stamps achievements badges collect rewards unlock stemple pieczatki odznaki',
-      t: ['Win a match, keep a streak, get a letter printed, fly to the Moon: a stamp lands in your {passport|Passport}. Many of them unlock a hat, a background or a whole new avatar.', 'You cannot buy them and you cannot fake them. Some days bring their own: <b>30 January</b> is Pepecoin’s birthday, be here.'], f: [['Who', DISCORD]], go: [['My stamps', 'passport']], see: ['avatar', 'secrets'] },
+      t: ['Win a match, keep a streak, get a letter printed, fly to the Moon: a stamp lands in your {passport|Passport}. Many of them unlock a hat, a background or a whole new avatar.', 'You cannot buy them and you cannot fake them. Some days of the year {calendar|bring their own}.'], f: [['Who', DISCORD]], go: [['My stamps', 'passport']], see: ['avatar', 'secrets'] },
     { id: 'avatar', n: 'Create Your Fren', i: 'fresh-fren', c: 'you', s: 'Build your own frog face. The good parts have to be earned.', k: 'avatar maker face hat glasses outfit profile picture look awatar wyglad kreator',
       t: ['Pick eyes, a mouth, clothes, a hat. You start plain on purpose: better parts and special avatars come with {stamps|stamps} and {secrets|secrets}.', 'Your Fren shows up in the chat, in your Passport and in the Hall of Fame.'], f: [['Who', DISCORD]], go: [['Open the Avatar Maker', 'avatar']], see: ['stamps'] },
     { id: 'gochi', n: 'PEPEGOCHI.EXE', i: 'pep-logo', pic: '../games/img/pepegochi/pepegochi_adult_idle.png', c: 'you', s: 'A frog of your own. Feed it, clean it, play with it, let it sleep.', k: 'pepegochi tamagotchi pet frog care egg hatch room zwierzak zabka jajko',
@@ -169,12 +204,6 @@
       t: ['Every name with a ✓ is a fren logged on with Discord. Tap it and a small card opens: since when they are here, their {passport|Fren Passport}, <b>@ Mention</b>, <b>💚 Tip</b> and <b>⚔ Challenge</b>.', 'No tip button to press? Then that fren has not linked a wallet yet.', 'The little signs next to a name (🏆 🥌 👑 🔎 ⛳) are for {midnight|yesterday’s winners}.'], go: [['Open LAN Party', '#lan']], see: ['tips', 'challenge'] },
     { id: 'midnight', n: 'Midnight in the Pond', i: 'night-shift', c: 'pond', s: 'What happened yesterday, on one line over the chat.', k: 'midnight recap yesterday winners status champion of the day podsumowanie dnia',
       t: ['The 🌙 line on top of {lan|LAN Party}. Tap it for the whole card: the curling champ, the Pond King, the best guesser, the best golf round, the drop and how many new frogs came.', 'Yesterday’s winners wear a sign next to their name until midnight.'], go: [['Open LAN Party', '#lan']], see: ['leaders'] },
-    { id: 'book', n: 'Scrypt Family Giveaway', i: 'brain', pic: 'img/dogecoin-tricks.jpg', c: 'pond', on: function () { return Date.now() < Date.UTC(2026, 11, 26, 4); }, s: 'Win the ebook Dogecoin Tricks. Free to enter.', k: 'scrypt giveaway book ebook dogecoin tricks chromatic win konkurs ksiazka',
-      t: ['16 free ebooks of <b>Dogecoin Tricks</b> by chromatic, 2 for every Scrypt community. Pick your coin, leave a contact, done.'], f: [['Who', ANYONE], ['Until', '26 December, 04:00 UTC']], go: [['Enter the draw', 'url:../scrypt/']] },
-    { id: 'pepmas', n: 'Pepmas Drops', i: 'santa-pepe', pic: 'img/pepmas-santa.webp', c: 'pond', on: function () { return PEPMAS; }, s: 'Free PEP every day until 31 December. Paste an address, press Join.', k: 'pepmas drop airdrop christmas free gift december daily swieta prezent rozdanie',
-      t: ['<ol><li>Get a PEP wallet and copy your address. It starts with P.</li><li>Open {lan|LAN Party}, paste it into today’s drop, press Join.</li><li>At 23:00 UTC the day’s pool is split equally between everyone who joined, and sent. Sometimes at once, sometimes a few hours later.</li></ol>',
-        'One join a day, every day. All payouts are on the blockchain and listed on the Pepmas page.'],
-      f: [['Who', ANYONE], ['Until', '31 December, 23:00 UTC']], go: [['Join today’s drop', '#lan'], ['Every payout', 'url:../pepmas/']], see: ['wallets', 'freepep'] },
     { id: 'tips', n: 'Tip a fren in PEP', i: 'haze', c: 'pond', s: 'Send PEP to a fren right from the chat, with Haze Wallet.', k: 'tip tips tipping send pep pay haze thank napiwek wyslij',
       t: ['Tap a fren’s name and press 💚 Tip, or type <b>/tip name amount pepe</b>. Haze opens, you check it, you confirm. The PEP goes from your wallet straight to theirs. PondOS never holds it.', 'To <b>receive</b> tips, {hazelink|link your Haze wallet} once. A green ◇ next to a name means that fren can be tipped.'],
       f: [['Who', DISCORD + ' and a Haze wallet']], go: [['How to link Haze', 'hazehowto'], ['Open LAN Party', '#lan']], see: ['hazelink', 'groupdrops'] },
@@ -277,6 +306,23 @@
     var tk = null; try { tk = localStorage.getItem('pk-token') || null; } catch (e) {}
     OS.rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k && k.nick) spot.textContent = k.you ? 'every fren who wants your crown' : k.nick; }, function () {});
   }
+  // the first page: a cover with the picture of the season, the welcome, what is on right now, and six doors into the book
+  function home(e) {
+    var sky = NYE ? ['img/wall-fireworks.webp', 'is-right'] : PEPMAS ? ['img/wall-aurora.webp', 'is-right'] : ['img/wall-day.webp', 'is-left'];
+    var card = function (id, t, d) { var x = BY[id]; return x ? '<button type="button" class="pgd-card" data-e="' + id + '"><img src="' + pic(x) + '" alt=""><span><b>' + t + '</b><small>' + d + '</small></span></button>' : ''; };
+    var now = [card('drop', 'Pepmas Drop', EVE ? 'Today: 250,000 PEP' : 'Free PEP, every day'), card('nye', 'Frog Year’s Eve', 'Fireworks at midnight'), card('pepmas', 'What is Pepmas?', 'December in the pond'),
+      card('pepboy', 'PEP Boy 98', BOYOUT ? '9999 games in 1' : 'A present for you'), card('book', 'Free ebooks', 'Until 26 December')].filter(Boolean).slice(0, 4);
+    // a quiet week: today's games stand in
+    if (now.length < 3) now.push(card('guesser', 'Pepe Guesser', 'Today’s photo is up'), card('golf', 'Pond Golf', '3 fresh holes'));
+    now = now.join('');
+    return '<div class="pgd-cover ' + sky[1] + '" style="background-image:url(' + sky[0] + ')"><div><small>The Great Book of Pond Awareness</small><h3>' + e.n + '</h3><p>' + e.s + '</p></div></div>' +
+      '<div class="pgd-hi"><p class="pgd-lead">' + links(e.t[0]) + '</p><p>' + links(e.t[1]) + '</p><p>' + links(e.t[2]) + '</p></div>' +
+      '<h4 class="pgd-sec">On right now</h4><div class="pgd-cards">' + now + '</div>' +
+      '<h4 class="pgd-sec">Where to, fren?</h4><div class="pgd-cards">' +
+        card('howto', 'How do I…?', 'Quick answers') + card('daily', 'Every day', 'What is new and when') + card('challenge', 'Play with frens', 'Pick a fren, pick a game') +
+        card('gochi', 'Your own frog', 'Feed it. It remembers') + card('freepep', 'Free PEP', 'Every honest way') + card('secrets', 'Secrets', 'Shhh') + '</div>' +
+      '<div class="pgd-letter"><img src="' + OS.ico('frog-mail') + '" alt=""><p>' + e.t[3] + '</p><button type="button" class="app-btn" data-go="#mail">✏️ Write to me</button><button type="button" class="app-btn go" data-go="#lan">💬 Say gm</button></div>';
+  }
   function guideApp(id) {
     var A = OS.openApp('guide', 'Pond Guide - the Great Book of Pond Awareness', 'guide', function (A) {
       A.body.innerHTML = '<div class="pgd-top"><input type="search" class="ac-in pgd-q" placeholder="What are you looking for?" aria-label="Search the guide" autocomplete="off" spellcheck="false">' +
@@ -301,18 +347,19 @@
         A.body.querySelectorAll('[data-by]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-by') === by)); });
         return book;
       };
-      A.show = function (id, quiet) {
+      A.show = function (id) {
         var e = BY[id] && BY[id].to ? BY[BY[id].to] : BY[id]; if (!e) return;
         cur = e.id;
-        art.innerHTML = '<button type="button" class="app-btn pgd-back">◀ Contents</button><div class="pgd-h"><img src="' + pic(e) + '" alt=""><div><h3>' + OS.esc(e.n) + '</h3><p>' + OS.esc(e.s) + '</p></div></div>' +
+        art.classList.toggle('is-home', !!e.home);
+        art.innerHTML = e.home ? '<button type="button" class="app-btn pgd-back">☰ Contents</button>' + home(e) : '<button type="button" class="app-btn pgd-back">☰ Contents</button><div class="pgd-h"><img src="' + pic(e) + '" alt=""><div><h3>' + OS.esc(e.n) + '</h3><p>' + OS.esc(e.s) + '</p></div></div>' +
           e.t.map(function (p) { p = links(p); return /^<(ul|ol|table)/.test(p) ? p : /<(ul|ol)>/.test(p) ? '<p>' + p.replace(/<(ul|ol)>/, '</p><$1>') : '<p>' + p + '</p>'; }).join('') +
           (e.f ? '<dl class="pgd-facts">' + e.f.map(function (x) { return '<dt>' + OS.esc(x[0]) + '</dt><dd>' + OS.esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
           (e.go ? '<div class="pgd-go">' + e.go.map(function (g, i) { return '<button type="button" class="app-btn' + (i ? '' : ' go') + '" data-go="' + OS.esc(g[1]) + '">' + OS.esc(g[0]) + '</button>'; }).join('') + '</div>' : '') +
           (e.see ? '<p class="pgd-see">See also: ' + e.see.filter(function (x) { return BY[x]; }).map(function (x) { return links('{' + x + '|' + OS.esc(BY[x].n) + '}'); }).join(', ') + '</p>' : '');
         art.scrollTop = 0;
         nameKing(art);
-        toc.querySelectorAll('[data-e]').forEach(function (b) { if (b.getAttribute('data-e') === cur) { b.setAttribute('aria-current', 'true'); if (!quiet) b.scrollIntoView({ block: 'nearest' }); } else b.removeAttribute('aria-current'); });
-        box.classList.toggle('is-art', !quiet);   // a phone shows the contents or one page, not both
+        toc.querySelectorAll('[data-e]').forEach(function (b) { if (b.getAttribute('data-e') === cur) { b.setAttribute('aria-current', 'true'); b.scrollIntoView({ block: 'nearest' }); } else b.removeAttribute('aria-current'); });
+        box.classList.add('is-art');   // a phone shows the contents or one page, not both
       };
       A.body.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-e], [data-go], .pgd-back, [data-by]'); if (!b || !A.body.contains(b)) return;
@@ -322,8 +369,8 @@
       });
       q.addEventListener('input', function () { box.classList.remove('is-art'); contents(); });
       q.addEventListener('keydown', function (ev) { if (ev.key !== 'Enter') return; ev.preventDefault(); var h = contents(); if (q.value.trim() && h.length) A.show(h[0].id); });
-      contents(); A.show('new', true);
-    }, 820);
+      contents(); A.show('new');
+    }, 900);
     if (typeof id === 'string' && id) A.show(id);
     return A;
   }
