@@ -1,3 +1,4 @@
+        if (await verification.readGenesis(budget) !== verification.PEP_GENESIS) throw Error("The payment reader is not Pepecoin mainnet.");
         const readTx = (txid) => verification.readTx(txid, budget);
         const checked = await (group ? verification.verifyGroupTransaction : verification.verifyTipTransaction)(pending, await readTx(input.txid), readTx);
         if (checked.state === "pending") return json(200, { id: input.intent, txid: input.txid, ...checked });
@@ -106,7 +107,4 @@ function authMessage(challenge2, address) {
     `Network: ${AUTH_NETWORK}`,
     `Nonce: ${value.nonce}`,
     `Issued at: ${value.issuedAt}`,
-    `Expires at: ${value.expiresAt}`,
-    `Version: ${AUTH_VERSION}`,
-    "",
 // ==== END OF PART 3 OF 5 — next: paste part 04 at the very end ====

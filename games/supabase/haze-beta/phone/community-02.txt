@@ -30,6 +30,7 @@
       if (body.action === "rpc") {
         if (!only(body, ["version", "action", "method", "args"]) || !Object.hasOwn(RPC_FIELDS, body.method) || !only(body.args || {}, RPC_FIELDS[body.method])) return json(403, { error: "Method or arguments are outside community-v1." });
         if (body.method === "gry_haze_chat" && (!Array.isArray(body.args?.p_messages) || body.args.p_messages.length > 120 || body.args.p_messages.some((id) => !Number.isSafeInteger(id) || id < 0))) return json(400, { error: "Invalid message batch." });
+        if (body.method === "gry_haze_tip_cancel" && !UUID.test(body.args?.p_intent || "")) return json(400, { error: "Invalid tip." });
         const method = body.method === "gry_haze_mentions" ? "community_v1_mentions" : "community_v1_rpc";
         const result = await rpc(method, { origin, access_hash: accessHash, method: body.method, args: body.args || {} });
         const failure2 = result?.__community_error || result?.error;
@@ -51,5 +52,4 @@
         if (!only(input, ["action", "intent", "txid"]) || !["check", "group-check"].includes(input.action) || !UUID.test(input.intent || "") || !HASH.test(input.txid || "")) return json(400, { error: "Invalid fixed tip verification request." });
         const group = input.action === "group-check", pending = await call(group ? "haze_group_context" : "haze_tip_context", { p_intent: input.intent, p_txid: input.txid });
         if (pending.confirmed) return json(200, { id: input.intent, state: "confirmed", txid: input.txid });
-        if (await verification.readGenesis(budget) !== verification.PEP_GENESIS) throw Error("The payment reader is not Pepecoin mainnet.");
 // ==== END OF PART 2 OF 5 — next: paste part 03 at the very end ====
