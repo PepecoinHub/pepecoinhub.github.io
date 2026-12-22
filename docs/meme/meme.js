@@ -3124,6 +3124,9 @@
           '</div></div>' +
           '<div class="app-row">' + (me && me.discord ? '' : '<a class="app-btn logon-discord" href="' + signInHref() + '">' + (me ? 'Log in with Discord' : 'Log in with Discord or as a guest') + '</a>') +
           (me ? '<button type="button" class="app-btn logon-out">Log off</button>' : '') + '</div>' +
+          // the community server (owner, 23 Dec 2026): logging in here does not make you a member there, so ask everyone
+          '<div class="logon-join"><p><b>In the Pepecoin Discord yet?</b> That is where the frens are, and pond news lands there in #PepecoinHub.' + (me && me.discord ? ' Logging in here does not add you to the server.' : '') + '</p>' +
+          '<a class="app-btn go" target="_blank" rel="noopener noreferrer" href="https://discord.gg/pepecoin">Join the Pepecoin Discord ↗</a></div>' +
           '<p class="hs-note">You sign in on the PEP Games page and come straight back here. Discord shares your username and email with our login service (Supabase); the site does not show or use the email. PondOS never asks for a seed phrase or a password.</p>';
         var out = A.body.querySelector('.logon-out');
         if (out) out.addEventListener('click', function () {

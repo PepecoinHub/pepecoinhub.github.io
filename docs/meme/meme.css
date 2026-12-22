@@ -3836,3 +3836,6 @@ footer.foot a { color: #edf3e3; }
 .ad-laurels span { display: grid; place-content: center; width: 124px; height: 92px; border: 3px double #e2b65a; border-radius: 50%; color: #e9c877; font: 500 13px/1.3 var(--f-body); text-align: center; }
 .ad-laurels b { color: #fff8e6; font-size: 14px; }
 @media (max-width: 560px) { .look-book .ptv-scene { padding: 28px 22px; } .ad-shelf { gap: 3px; padding: 0 4px; } .ad-shelf span { padding: 10px 4px; } .ad-shelf b { font-size: 11px; } .look-book .ad-tome { width: 84px; height: 84px; } .ad-laurels { flex-wrap: nowrap; gap: 6px; } .ad-laurels span { width: 33%; height: 78px; font-size: 11px; } .ad-laurels b { font-size: 12px; } .look-book .ad-testi-q { font-size: 17px; } }
+/* Log On: the way to the community server */
+.logon-join { margin: 12px 0; padding: 10px 12px; border-left: 4px solid #5865f2; background: color-mix(in srgb, #5865f2 14%, transparent); }
+.logon-join p { margin: 0 0 8px; }
