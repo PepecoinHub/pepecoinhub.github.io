@@ -1,3 +1,6 @@
+    `Expires at: ${value.expiresAt}`,
+    `Version: ${AUTH_VERSION}`,
+    "",
     "This signature only proves control of this address. It does not authorize a transaction."
   ].join("\n");
 }
