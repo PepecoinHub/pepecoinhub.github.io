@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-base="/">
+<head>
+<meta charset="utf-8">
+<!-- PH-HAZE-TEST: PondOS on the isolated test project, for the two Haze testers. The policy below has no production
+     database, no live Haze and no game frames, so this page cannot reach them even by mistake. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://jzkljrxhxxddkgchlhxs.supabase.co wss://jzkljrxhxxddkgchlhxs.supabase.co; frame-src https://test.hazewallet.com; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEST · PondOS × Haze Test</title>
+<base href="/meme/">
+<link rel="icon" href="/meme/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/haze-test/pondos.css?v=20261222">
+<script src="/games/js/frame-guard.js?v=20261210"></script>
+<script src="/haze-test/config.js?v=20261221"></script>
+<script src="/games/vendor/supabase-2.117.3.js"></script>
+</head>
+<body data-page="index">
+<div id="ht-bar" role="note"><b>TEST</b><span>Test database + Haze Test. Not the live pond.</span><button id="ht-out" type="button" hidden>Log out</button></div>
+<section id="ht-gate">
+  <h1>PondOS × Haze Test</h1>
+  <p id="ht-status" role="status">Loading…</p>
+  <button id="ht-login" type="button" hidden>Continue with Discord</button>
+</section>
+<script type="module" src="/haze-test/pondos.mjs?v=20261222"></script>
+</body>
+</html>
