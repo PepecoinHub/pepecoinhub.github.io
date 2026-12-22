@@ -191,7 +191,6 @@
       }, 0);
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
-      game('pond-playground', 'Board games', 'Chess, Checkers, Connect Four, Sea Battle', function () { boardsFolder(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
       var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
