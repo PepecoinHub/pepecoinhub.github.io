@@ -124,6 +124,7 @@
       g[1].forEach(function (p) {
         var a = el('a', { href: href(p[0]) }, '<img src="' + ico(p[3]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>');
         if (p[0] === PAGE) a.setAttribute('aria-current', 'page');
+        if (p[0].indexOf('#') > 0) a.addEventListener('click', function () { setOpen(false); });
         list.appendChild(a);
       });
       // AddressCheck.exe sits with the wallets: check a PEP address before you send to it
