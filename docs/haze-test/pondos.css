@@ -1,0 +1,9 @@
+/* PH-HAZE-TEST: the always-visible TEST bar and the sign-in gate around the real PondOS. */
+#ht-bar{position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:2147483000;display:flex;gap:8px;align-items:center;max-width:96vw;padding:3px 10px;background:#ffd98a;color:#2b1c00;font:12px/1.4 system-ui,sans-serif;border-radius:0 0 8px 8px;box-shadow:0 1px 6px #0006;white-space:nowrap}
+#ht-bar span{overflow:hidden;text-overflow:ellipsis}
+#ht-bar button{font:inherit;padding:1px 8px;border:1px solid #2b1c00;border-radius:5px;background:#fff3d6;color:#2b1c00;cursor:pointer}
+#ht-gate{position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#14192b;color:#f3f1ff;font:16px/1.5 system-ui,sans-serif;text-align:center}
+#ht-gate[hidden]{display:none}
+#ht-gate h1{margin:0;font-size:24px}
+#ht-gate p{margin:0;max-width:34em}
+#ht-gate button{font:600 16px system-ui,sans-serif;padding:12px 20px;border:0;border-radius:10px;background:#c4b5fd;color:#1b1630;cursor:pointer}
