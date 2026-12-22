@@ -1,0 +1,92 @@
+// The Pond Guide and the Wallpapers folder (owner, 22 Dec 2026): every link in the book leads somewhere, every picture is
+// there, no app is forgotten, and what a fren picked as a wallpaper is still up when they come back.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const dir = new URL('../docs/meme/', import.meta.url), read = f => readFileSync(new URL(f, dir), 'utf8');
+const meme = read('meme.js'), guide = read('part-guide.js');
+const ico = runInNewContext('var HOF_ICON="img/ico/leaders.webp";(' + /function ico\(n\) \{.*\}/.exec(meme)[0] + ')');
+const file = src => src.startsWith('/') ? new URL('..' + src, dir) : new URL(src, dir);
+
+function entries(now) {
+  class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const window = { PondParts: {} };
+  runInNewContext(guide.replace('return { guideApp: guideApp,', 'return { E: E, TOPICS: TOPICS, BY: BY, guideApp: guideApp,'), { window, document: { querySelector: () => null }, Date: D });
+  return window.PondParts.guide({ ico });
+}
+const DEC = Date.UTC(2026, 11, 22), MAR = Date.UTC(2027, 2, 1);
+
+test('every link, button, picture and topic in the guide exists', () => {
+  const list = name => new Set([...new RegExp('  var ' + name + ' = \\{([\\s\\S]*?)\\n?    \'#home\'').exec(meme)[1].matchAll(/(?:^|[\s,{])'?([#\w]+)'?: function/g)].map(m => m[1]));
+  const openers = list('OPENERS').add('#home');
+  const desk = new Set([...meme.matchAll(/'(#[a-z]+)': (?:function|\w+)/g)].map(m => m[1]).concat([...meme.matchAll(/ACT\['(#[a-z]+)'\] = /g)].map(m => m[1])));
+  for (const now of [DEC, MAR]) {
+    const { E, BY, TOPICS } = entries(now), ids = E.map(e => e.id);
+    assert.equal(new Set(ids).size, ids.length, 'an id is used twice');
+    for (const e of E) {
+      assert.ok(e.s.length <= 110, e.id + ': the one-line text is too long');
+      assert.ok(e.to ? BY[e.to] : TOPICS.some(t => t[0] === e.c) && e.t?.length, e.id + ' has a topic and a text');
+      assert.ok(existsSync(file(e.pic || ico(e.i))), e.id + ': no picture ' + (e.pic || ico(e.i)));
+      for (const [, id] of (e.t || []).join(' ').matchAll(/\{([a-z0-9]+)\|/g)) assert.ok(guide.includes("id: '" + id + "'"), e.id + ' links to ' + id);
+      for (const id of e.see || []) assert.ok(guide.includes("id: '" + id + "'"), e.id + ' see also ' + id);
+      for (const [, k] of e.go || []) {
+        if (k.startsWith('url:')) continue;
+        if (k.startsWith('page:')) { const p = k.slice(5).replace(/#.*/, ''); assert.ok(existsSync(p[0] === '@' ? new URL('../' + p.slice(1), dir) : new URL(p + '.html', dir)), e.id + ': no page ' + p); continue; }
+        assert.ok(openers.has(k) || desk.has(k), e.id + ': nothing opens ' + k);
+      }
+    }
+  }
+});
+
+test('every icon on the desktop has its own entry', () => {
+  const { E } = entries(DEC), opened = new Set(E.flatMap(e => (e.go || []).map(g => g[1])).concat('./', '#logon'));
+  const icons = [.../var DESKTOP = \[([\s\S]*?)\n    \];/.exec(meme)[1].matchAll(/\['([#.][^']*)', ['"]/g)].map(m => m[1]);
+  assert.ok(icons.length > 20);
+  for (const h of icons) assert.ok(opened.has(h) || h === '#guide' || h === '#wp' && opened.has('guesser'), 'no guide entry opens ' + h);
+});
+
+test('seasonal pages come and go by themselves, and secrets are not spoiled', () => {
+  const ids = now => entries(now).E.map(e => e.id);
+  assert.ok(ids(DEC).includes('pepmas') && !ids(MAR).includes('pepmas'));
+  assert.ok(!ids(DEC).includes('pepboy') && ids(Date.UTC(2026, 11, 24)).includes('pepboy'), 'PEP Boy stays a surprise until Pepmas Eve');
+  assert.doesNotMatch(entries(MAR).E.map(e => JSON.stringify(e)).join(''), /until 31 December/);
+  const s = entries(DEC).BY.secrets, all = s.s + s.t.join(' ');
+  assert.match(all, /at least 10/); assert.match(all, /PepeGochi/);
+  assert.doesNotMatch(guide, /format c|magic word|notes\.txt|Golden Foot knows|type +wen|midnight fren|suitcase after/i);
+});
+
+function boot({ saved = {}, now = Date.UTC(2026, 11, 22, 12) } = {}) {
+  const store = { ...saved }, cls = new Set(), css = {}, meta = {};
+  class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const window = {}, box = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const documentElement = { classList: { add: (...c) => c.forEach(x => cls.add(x)), remove: (...c) => c.forEach(x => cls.delete(x)), toggle: (c, on) => { on ? cls.add(c) : cls.delete(c); }, contains: c => cls.has(c) }, style: { setProperty: (k, v) => { css[k] = v; } } };
+  runInNewContext(read('boot.js'), { window, URL, Date: D, setTimeout() {}, location: { search: '' }, localStorage: box, sessionStorage: { getItem: () => null, setItem() {} },
+    document: { documentElement, baseURI: 'https://pepecoinhub.com/meme/', head: { appendChild() {} }, createElement: () => ({}), querySelector: () => meta } });
+  return { W: window.POND_WALLS, cls, css, meta };
+}
+
+test('a picked wallpaper is up before the page is drawn, on every visit and in every season', () => {
+  const dates = [Date.UTC(2026, 11, 22, 12), Date.UTC(2026, 11, 28, 12), MAR];
+  for (const now of dates) for (const id of ['lilypond', 'aurora']) {
+    const b = boot({ saved: { 'pondos-sky': id }, now });
+    assert.equal(b.W.mode(), id); assert.ok(b.cls.has('sky-pic')); assert.match(b.css['--pic'], new RegExp('^url\\("https://pepecoinhub.com/meme/img/.*' + id));
+  }
+  // nothing picked: the season decides
+  assert.deepEqual(dates.map(now => boot({ now }).W.mode()), ['aurora', 'fireworks', 'auto']);
+  assert.ok(!boot({ now: MAR }).cls.has('sky-pic'));
+  // the living sky picked in Pepmas stays the living sky; a wallpaper that is gone falls back
+  assert.equal(boot({ saved: { 'pondos-sky': 'auto' } }).W.mode(), 'auto');
+  assert.equal(boot({ saved: { 'pondos-sky': 'no-such-thing' }, now: MAR }).W.mode(), 'auto');
+  // a fren's own picture, and what happens when the browser lost it
+  const own = boot({ saved: { 'pondos-sky': 'own', 'pondos-wall-own': 'data:image/webp;base64,AAAA', 'pondos-wall-own-tone': 'day' } });
+  assert.equal(own.css['--pic'], 'url("data:image/webp;base64,AAAA")'); assert.ok(own.cls.has('sky-day'));
+  assert.equal(boot({ saved: { 'pondos-sky': 'own' }, now: MAR }).W.mode(), 'auto');
+});
+
+test('the fireworks wait for their day, and every wallpaper has its picture and its thumbnail', () => {
+  assert.ok(!boot().W.of('fireworks')); assert.ok(boot({ now: MAR }).W.of('fireworks'));
+  const L = boot({ now: MAR }).W.list; assert.ok(L.length >= 10);
+  for (const w of L) for (const f of [w[3], 'img/wall/t-' + w[0] + '.webp']) assert.ok(existsSync(new URL(f, dir)), f);
+  for (const t of ['day', 'night']) assert.ok(existsSync(new URL('img/wall/t-' + t + '.webp', dir)));
+});

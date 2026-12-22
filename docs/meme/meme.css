@@ -1720,7 +1720,7 @@ footer.foot a { color: #edf3e3; }
   .desk .icon-group, .desk .icon-group .icons { display: contents; }
 }
 /* phones (owner, 2026-12-03): the groups of a big screen, in rows of 4. Games first, then the community,
-   then Internet / Pond TV / NERDS ONLY / Find, and Write a letter + Recycle Bin at the right end of the last row.
+   then Internet / Pond TV / NERDS ONLY / Find, and Pond Guide / Wallpapers / Write a letter / Recycle Bin.
    With "Show desktop" the last two rows stand on the taskbar, like the corners of a big screen. */
 @media (max-width: 760px) {
   .desk .icon-groups { display: flex; flex-direction: column; gap: 10px; }
@@ -1728,7 +1728,6 @@ footer.foot a { color: #edf3e3; }
   .desk .icon-group .icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   .desk .g-top { order: 1; } .desk .g-mid { order: 2; } .desk .g-low { order: 3; } .desk .g-corner { order: 4; margin-top: -8px; }
   .desk .g-mid .icons { padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.28); }
-  .desk .g-corner .icons li:first-child { grid-column: 3; }
   .pondos.desk-view body .desk { min-height: calc(100dvh - 120px); display: flex !important; flex-direction: column; }
   .pondos.desk-view body .desk .icon-groups { flex: 1; }
   .pondos.desk-view body .desk .g-low { margin-top: auto; }
@@ -1836,7 +1835,7 @@ footer.foot a { color: #edf3e3; }
 /* Find window */
 .find-form { align-items: center; }
 .find-form .find-in { flex: 1; min-width: 0; font-size: 15px; padding: 6px 8px; }
-.find-list { list-style: none; margin: 0; padding: 4px; max-height: min(52vh, 420px); overflow: auto; background: #fff; color: #000; box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
+.find-list { list-style: none; margin: 0; padding: 4px; max-height: min(52vh, 420px); overflow: auto; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
 .find-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .find-list button:hover, .find-list button:focus-visible { background: var(--sel, #0c5a2c); color: #fff; outline: none; }
 .find-list img { flex: none; width: 28px; height: 28px; object-fit: contain; }
@@ -3505,14 +3504,10 @@ footer.foot a { color: #edf3e3; }
 :root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
 :root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-hat.webp"); }
 :root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
-/* festive defaults (owner 2026-12-20): Pepmas the northern lights over the fjord (Santa-hat Pepe up right),
-   Frog Year's Eve the fireworks over the fjord (party-hat Pepe up right) */
-:root.pondos.season-pepmas.sky-night.sky-festive { --wall: url("img/wall-aurora.webp"); --wall-pos: 80% 30%; }
-:root.pondos.season-nye.sky-night.sky-festive { --wall: url("img/wall-fireworks.webp"); --wall-pos: 70% 30%; }
-@media (max-width: 760px) {
-  :root.pondos.season-pepmas.sky-night.sky-festive { --wall-pos: 96% 20%; }
-  :root.pondos.season-nye.sky-night.sky-festive { --wall-pos: 90% 20%; }
-}
+/* a picture from the Wallpapers folder (owner, 22 Dec 2026), the festive ones too: boot.js POND_WALLS sets --pic and where
+   it stands on a computer and on a phone. The repeated class wins over every season's --wall above. */
+:root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall: var(--pic); --wall-pos: var(--pic-pos, center); }
+@media (max-width: 760px) { :root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall-pos: var(--pic-pos-m, center); } }
 .season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
 .season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
 /* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
@@ -3701,3 +3696,72 @@ footer.foot a { color: #edf3e3; }
 .app-win.pst-win .w-full { display: none; }
 .app-win.pst-win .app-body { padding: 0; gap: 0; background: var(--chrome); }
 .app-win .pst-frame { background: transparent; box-shadow: none; }
+
+/* ================================================================ Wallpapers folder + Pond Guide (owner, 22 Dec 2026)
+   Both follow the light / dark windows by themselves: --chrome is the window, --pane the panel, --ink the text. */
+.walls { display: grid; gap: 8px; }
+.walls-list { max-height: min(56vh, 470px); overflow: auto; list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.walls-list button { width: 100%; height: 100%; display: grid; align-content: start; gap: 3px; padding: 5px; border: 2px solid transparent; background: none; color: var(--ink); font: 400 11px/1.25 var(--f-chrome); text-align: left; cursor: pointer; }
+.walls-list b { font: 700 12px/1.25 var(--f-chrome); }
+.walls-list small { color: var(--muted); font-size: 11px; }
+.walls-pic { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #24382c center / cover; color: #fff; font: 400 26px/1 var(--f-chrome); border: 1px solid var(--chrome-dk); }
+.walls-pic.is-duo { background: linear-gradient(100deg, transparent 50%, rgba(0,0,0,.001) 50%); position: relative; }
+.walls-pic.is-duo i { position: absolute; inset: 0; background: center / cover; }
+.walls-pic.is-duo i + i { clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.walls-list button:hover, .walls-list button:focus-visible { border-color: var(--muted); outline: none; }
+.walls-list button[aria-checked="true"] { border-color: #2e8a3a; background: color-mix(in srgb, #2e8a3a 16%, transparent); }
+.walls-list button[aria-checked="true"] b::before { content: "✓ "; color: color-mix(in srgb, #2e8a3a 60%, var(--ink)); }
+.walls-msg { min-height: 2.6em; margin: 0; }
+@media (max-width: 480px) { .walls-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px; } }
+
+.pgd-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pgd-q { flex: 1 1 200px; min-width: 0; font-size: 14px; }
+.pgd-by { display: flex; }
+.pgd { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 8px; height: min(64vh, 540px); }
+.pgd-toc, .pgd-art { min-height: 0; overflow: auto; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.pgd-toc { padding: 6px; font: 400 12px/1.3 var(--f-chrome); }
+.pgd-toc h4 { margin: 10px 4px 3px; font: 700 11px/1.2 var(--f-chrome); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pgd-toc h4:first-child { margin-top: 2px; }
+.pgd-toc ul { list-style: none; margin: 0; padding: 0; }
+.pgd-toc button { width: 100%; display: flex; align-items: center; gap: 7px; padding: 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pgd-toc img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.pgd-toc button:hover { background: color-mix(in srgb, var(--sel) 22%, transparent); }
+.pgd-toc button[aria-current="true"], .pgd-toc button:focus-visible { background: var(--sel); color: #fff; outline: none; }
+.pgd-art { padding: 14px 16px 18px; font: 400 14px/1.5 var(--f-chrome); }
+.pgd-h { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.pgd-h img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.pgd-h h3 { margin: 0; font: 700 20px/1.2 var(--f-chrome); }
+.pgd-h p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+.pgd-art > p { margin: 0 0 9px; max-width: 62ch; }
+.pgd-art ul, .pgd-art ol { margin: 0 0 10px; padding-left: 20px; max-width: 62ch; }
+.pgd-art li { margin-bottom: 4px; }
+.pgd-art a, .pgd-link { padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--sel) 50%, var(--ink)); font: inherit; text-decoration: underline; cursor: pointer; }
+.pgd-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0 0 12px; padding: 8px 10px; max-width: 62ch; border: 1px solid var(--chrome-lo); font-size: 13px; }
+.pgd-facts dt { font-weight: 700; }
+.pgd-facts dd { margin: 0; }
+.pgd-art .pgd-tab { width: 100%; background: none !important; box-shadow: none !important; max-width: 62ch; border-collapse: collapse; margin: 0 0 12px; font-size: 13px; }
+.pgd-art .pgd-tab th, .pgd-art .pgd-tab td { padding: 6px 10px 6px 0; border: 0; border-bottom: 1px solid var(--chrome-lo); text-align: left; vertical-align: top; text-transform: none; letter-spacing: 0; font: inherit; color: inherit; background: none !important; box-shadow: none !important; white-space: normal; }
+.pgd-art .pgd-tab th { width: 1%; padding-right: 18px; font-family: inherit !important; font-weight: 700; white-space: nowrap; }
+.pgd-art .pgd-tab .pgd-link { font-weight: 700; }
+.pgd-go { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.pgd-see { font-size: 13px; color: var(--muted); }
+.pgd-none { padding: 8px 6px; }
+.pgd-back { display: none; }
+@media (max-width: 640px) {
+  .pgd { display: block; height: auto; }
+  .pgd-toc, .pgd-art { max-height: calc(100dvh - 225px); }
+  .pgd .pgd-art { display: none; } .pgd.is-art .pgd-art { display: block; } .pgd.is-art .pgd-toc { display: none; }
+  .pgd-back { display: inline-block; margin: 0 0 10px; }
+  .pgd-toc { font-size: 14px; } .pgd-toc button { padding: 8px 4px; } .pgd-toc img { width: 24px; height: 24px; }
+}
+/* Find: the first match shows its picture, one good line and what to do next */
+.find-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); font: 400 13px/1.4 var(--f-chrome); }
+.find-card[hidden] { display: none; }
+.find-card > img { width: 72px; height: 72px; object-fit: contain; grid-row: span 2; }
+.find-card b { font-size: 16px; }
+.find-card p { margin: 2px 0 0; }
+.find-card .app-row { margin-top: 4px; }
+/* dark windows: the box you type in is clearly lighter than the window around it (owner, 2026-11-14 rule) */
+@media (prefers-color-scheme: dark) { :root.pondos:not([data-theme="light"]) :is(.pgd-q, .find-in) { background: #59625a !important; color: #fff !important; caret-color: #fff; } :root.pondos:not([data-theme="light"]) :is(.pgd-q, .find-in)::placeholder { color: #d3dad0; opacity: 1; } }
+:root.pondos[data-theme="dark"] :is(.pgd-q, .find-in) { background: #59625a !important; color: #fff !important; caret-color: #fff; }
+:root.pondos[data-theme="dark"] :is(.pgd-q, .find-in)::placeholder { color: #d3dad0; opacity: 1; }

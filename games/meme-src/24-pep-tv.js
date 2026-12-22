@@ -30,6 +30,15 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, your own picture kept in your
+    // browser, the guide's search. The makeover team is not.
+    { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
+      adBurst('NEW!!', 'b-br', 'b-pink') + '<p class="ad-kick ad-blink">Still staring at the same wall?</p><h3 class="ad-big ad-3d">Extreme Desktop<br><em>Makeover!</em></h3><p class="ad-sub">One frog. One folder. One click. The neighbours will talk.</p>',
+      '<img class="ad-pic" src="img/wall/t-lilypond.webp" alt="The lily pond wallpaper"><h3 class="ad-big ad-3d">Pick your <em>pond!</em></h3><p class="ad-sub">Lily pads. A sunset. A very large moon. Or a picture of your own: it stays on your device, nobody else sees it.</p>',
+      adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
+      adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Every game, tool and odd little icon, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
+      adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
+    ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
     { file: 'free_book_for_frens.mpg', added: '2026-12-18', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
@@ -342,6 +351,7 @@
       var wb = A.body.querySelector('.ad-wpbtn'); if (wb) wb.addEventListener('click', function () { wheresPepe(); });
       var yb = A.body.querySelector('.ad-yeetbtn'); if (yb) yb.addEventListener('click', function () { yeetApp(); });
       var lnb = A.body.querySelector('.ad-lanbtn'); if (lnb) lnb.addEventListener('click', function () { lanParty(); });
+      A.body.querySelectorAll('[data-any]').forEach(function (b) { b.addEventListener('click', function () { openAny(b.getAttribute('data-any')); }); });
       var gcb = A.body.querySelector('.ad-gochibtn'); if (gcb) gcb.addEventListener('click', function () { pepegochiApp(); });
       var spb = A.body.querySelector('.ad-spotbtn'); if (spb) spb.addEventListener('click', function () { pepSpotted(); });
       var mlb = A.body.querySelector('.ad-mailbtn'); if (mlb) mlb.addEventListener('click', function () { frogMail('write'); });

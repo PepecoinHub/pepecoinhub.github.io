@@ -2,7 +2,7 @@
    layout) for a split second before meme.js turns it into the desktop. The wallpaper shows at once; the page
    itself stays hidden until meme.js has built the windows (it removes 'pond-boot'), at most 4 seconds.
    It also picks the day or the night wallpaper from the visitor's clock (sky-day / sky-night), so the first
-   picture already matches the living sky that meme.js lays over it. */
+   picture already matches the living sky that meme.js lays over it, or puts up the wallpaper the fren picked. */
 (function () {
   var r = document.documentElement;
   r.classList.add('pondos', 'pond-boot');
@@ -21,20 +21,54 @@
     var nyeCss = document.createElement('link'); nyeCss.rel = 'stylesheet'; nyeCss.href = 'nye.css?v=20261222newyear';
     document.head.appendChild(nyeCss);
   }
-  // Festive wallpapers (owner 2026-12-20): Pepmas gets the northern lights over the fjord, Frog Year's Eve the
-  // fireworks; each is everyone's wallpaper in its season unless they pick another one. A saved festive one from
-  // another season falls back to that season's default. Same rule as wallMode() in meme.js.
-  var FEST = { pepmas: 'aurora', nye: 'fireworks' }, fest = FEST[season] || '';
-  var mode = '';
-  try { mode = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
-  if (!mode || ((mode === 'aurora' || mode === 'fireworks') && mode !== fest)) mode = fest || 'auto';
-  var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
-  // night from the middle of the evening fade (19:45) to the middle of the morning one (06:20); same as meme.js SKY
-  var festive = !!fest && mode === fest;
-  var night = festive || mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
-  r.classList.add(night ? 'sky-night' : 'sky-day');
-  if (festive) r.classList.add('sky-festive');
+  // ---------- wallpapers (owner, 22 Dec 2026: every fren picks their own, Discord or guest) ----------
+  // The Wallpapers folder on the desktop (part-walls.js) and the living sky in meme.js read this same list. What a fren
+  // picks stays in this browser (localStorage 'pondos-sky') until they pick something else, also when the season changes.
+  // Nothing saved = "Pond's pick": the season's wallpaper, else the living sky that follows the clock.
+  // A new one: put the picture in img/wall/ID.webp (1920x1080, under 150 KB), a small one in img/wall/t-ID.webp (320x180)
+  // and add a line: [id, name, note, picture, place on a computer, place on a phone, status bar colour, tone, first day].
+  var WALLS = [
+    ['aurora', 'Northern lights', 'Pepmas over the fjord', 'img/wall-aurora.webp', '80% 30%', '96% 20%', '#0b1a33', 'night'],
+    ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', Date.UTC(2026, 11, 26, 23)],
+    ['lilypond', 'Lily pond', 'the pond from above', 'img/wall/lilypond.webp', '70% 50%', '72% 40%', '#0d4a52', 'day'],
+    ['sunset', 'Reeds at sunset', 'quiet water, warm sky', 'img/wall/sunset.webp', '60% 60%', '64% 50%', '#3a2a58', 'night'],
+    ['moon', 'Wen moon', 'tonight, apparently', 'img/wall/moon.webp', '60% 40%', '78% 40%', '#070e22', 'night'],
+    ['blocks', 'Block rain', 'a new one every minute', 'img/wall/blocks.webp', '60% 40%', '74% 40%', '#04120b', 'night'],
+    ['mine', 'Scrypt mine', 'one lamp, three coins', 'img/wall/mine.webp', '60% 50%', '62% 50%', '#140d09', 'night'],
+    ['tiles', 'PEP tiles', 'frogs, wall to wall', 'img/wall/tiles.webp', '50% 50%', '50% 50%', '#12402a', 'night'],
+    ['teal', 'Teal 98', 'like it is 1998', 'img/wall/teal.webp', '50% 50%', '50% 50%', '#0a7f7c', 'day'],
+    ['dark', 'Plain dark', 'easy on the eyes', 'img/wall/dark.webp', '50% 50%', '50% 50%', '#16231b', 'night']
+  ].filter(function (w) { return !w[8] || Date.now() >= w[8] || season === 'nye'; });
+  var SKIES = ['auto', 'day', 'night', 'still'], OWN = 'pondos-wall-own';
+  var store = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var DEF = { pepmas: 'aurora', nye: 'fireworks' }[season] || 'auto';
+  function wallOf(id) {
+    if (id === 'own') { var o = store(OWN); return o ? ['own', 'My picture', '', o, '50% 50%', '50% 50%', '#16231b', store(OWN + '-tone') || 'night'] : null; }
+    for (var i = 0; i < WALLS.length; i++) if (WALLS[i][0] === id) return WALLS[i];
+    return null;
+  }
+  // what the fren saved ('' = Pond's pick), and what that means today
+  function saved() { var m = store('pondos-sky'); return SKIES.indexOf(m) >= 0 || wallOf(m) ? m : ''; }
+  // a picture lies over the whole desktop (.sky-pic in meme.css); false = no picture, the living sky takes over
+  function show(id) {
+    var w = wallOf(id);
+    r.classList.toggle('sky-pic', !!w);
+    if (!w) return false;
+    var src = w[3].indexOf('data:') === 0 ? w[3] : new URL(w[3], document.baseURI).href;
+    r.style.setProperty('--pic', 'url("' + src + '")'); r.style.setProperty('--pic-pos', w[4]); r.style.setProperty('--pic-pos-m', w[5]);
+    r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
+    return w[6];
+  }
+  window.POND_WALLS = { list: WALLS, skies: SKIES, def: DEF, own: OWN, of: wallOf, saved: saved, mode: function () { return saved() || DEF; }, show: show };
+  var mode = saved() || DEF, bar = show(mode);
+  if (!bar) {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    // night from the middle of the evening fade (19:45) to the middle of the morning one (06:20); same as meme.js SKY
+    var night = mode === 'night' || (mode !== 'day' && (m >= 1185 || m < 380));
+    r.classList.add(night ? 'sky-night' : 'sky-day');
+    bar = night ? '#263451' : '#526e99';
+  }
   var statusBar = document.querySelector('meta[name="theme-color"]');
-  if (statusBar) statusBar.content = festive ? '#0b1a33' : night ? '#263451' : '#526e99';
+  if (statusBar) statusBar.content = bar;
   setTimeout(function () { r.classList.remove('pond-boot'); }, 4000);
 })();

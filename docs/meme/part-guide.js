@@ -1,0 +1,264 @@
+/* PondOS, loaded only when it is opened: the Pond Guide, everything in PondOS in one book (owner, 22 Dec 2026).
+   meme.js (games/meme-src/01-on-demand.js) loads this file; OS.name is something that lives in meme.js.
+   Find reads the same entries for its picture-and-one-line card, so a fact is written once, here.
+
+   A new app or feature? Add an entry: { id, n: name, i: icon, c: topic, s: one good line, t: [paragraphs], f: [[fact, value]],
+   k: 'more words people type', go: [[button, where]], see: [ids], on: show it only when this is true }.
+   where = a desktop icon ('#golf'), a name from OPENERS in games/meme-src/13-find-tv-logon.js, 'page:price' or a web address.
+   {id|words} in a text links to another entry. No spoilers: secrets get a nudge, never an answer. */
+(function () {
+  'use strict';
+  (window.PondParts = window.PondParts || {})['guide'] = function (OS) {
+  var TOPICS = [['start', 'Start here'], ['frens', 'Play with frens'], ['solo', 'Arcade (solo)'], ['you', 'You and your frog'], ['pond', 'Pond life'], ['pep', 'PEP: facts and tools'], ['desk', 'Desktop and settings']];
+  var PEPMAS = Date.now() < Date.UTC(2026, 11, 31, 23);
+  var pepboy = function () { return !!document.querySelector('[data-id="PEP Boy"]') || Date.now() >= Date.UTC(2026, 11, 23, 23); };   // the icon is on this desktop, or on everyone's
+  var DISCORD = 'Log on with Discord', ANYONE = 'Everyone, guests too';
+  var E = [
+    // ------------------------------------------------------------------ start here
+    { id: 'new', n: 'New here? Start with this', i: 'gm-041-still', c: 'start', s: 'A retro desktop where Pepecoin frens play, chat and hang out. Free, no sign-up.', k: 'help welcome what is pondos how start begin tutorial first time newbie manual guide pomoc jak zaczac co to jest',
+      t: ['<b>PondOS</b> is a website dressed up as a computer from 1998. Every icon opens something: a game, a chat, a newspaper, the facts about Pepecoin. Nothing to install, nothing to pay.',
+        '<b>Your first ten minutes:</b><ol><li>Say gm in {lan|LAN Party}. That is the chat, and everybody is in there.</li><li>Play a round of {golf|Pond Golf} or guess today’s photo in {guesser|Pepe Guesser}.</li><li>Pick your {walls|wallpaper}. It is your desktop now.</li><li>Like it here? {logon|Log on with Discord} and the pond remembers you.</li></ol>',
+        'With a mouse, icons open with a double-click. On a phone, one tap. Lost? Type a word in {find|Find}, or look it up here.'],
+      go: [['Say gm', '#lan'], ['Today’s golf', '#golf']], see: ['daily', 'logon', 'whatpep', 'safety'] },
+    { id: 'daily', n: 'Every day in the pond', i: 'alarm-still', c: 'start', s: 'What is new each day, when it resets, and what is worth a visit.', k: 'daily today reset routine schedule time when midnight new every day streak codziennie kiedy',
+      t: ['The short round, about ten minutes. Times are UTC.',
+        '<table class="pgd-tab"><tr><th>{guesser|Pepe Guesser}</th><td>A new photo at 00:00. One guess a day.</td></tr><tr><th>{golf|Pond Golf}</th><td>3 new holes at midnight in Warsaw (23:00 in winter, 22:00 in summer). Your first round is the ranked one.</td></tr><tr><th>{quiz|Pond Quiz}</th><td>One new question from your frog.</td></tr><tr><th>{gochi|PepeGochi}</th><td>It gets hungry, dirty, bored and sleepy. Look in.</td></tr><tr><th>{king|Pond King}</th><td>One duel every 4 hours.</td></tr><tr><th>{curling|Pond Curling}</th><td>Your move? You have 48 hours a round.</td></tr><tr><th>{spotted|PEP Spotted}</th><td>Fresh raids, and the daily votes reset at 00:00.</td></tr>' + (PEPMAS ? '<tr><th>{pepmas|Pepmas Drop}</th><td>A new drop at 23:00, until 31 December.</td></tr>' : '') + '</table>',
+        'With Discord, opening PondOS already counts as a visit: 14 and 30 days in a row each earn a {stamps|stamp}.'],
+      go: [['See what is waiting', '#bulletin']], see: ['bulletin', 'notify', 'stamps'] },
+    { id: 'logon', n: 'Log On', i: 'pep-logo', c: 'start', s: 'Guest in one click, or Discord so the pond remembers you.', k: 'login sign in account register discord guest nickname logout zaloguj konto gosc',
+      t: ['<b>As a guest</b> you play almost everything, chat, open tables and join the drops. Your things stay in this browser.',
+        '<b>With Discord</b> the pond knows you on every device. You get a {passport|Fren Passport}, {stamps|stamps}, your own {avatar|avatar}, a {gochi|PepeGochi}, your name on the boards, and PEP tips from frens once your {haze|wallet is linked}.',
+        'Discord only tells PondOS who you are. It cannot post or read your messages for you, and nobody here ever needs your password.'],
+      go: [['Log On', '#logon']], see: ['passport', 'safety'] },
+    { id: 'freepep', n: 'Free PEP: where?', i: 'coin-spin', c: 'start', s: 'Every honest way to get a bit of PEP in the pond.', k: 'free pep faucet airdrop drop reward earn claim money giveaway win za darmo zarobic nagroda kran',
+      t: ['<ul>' + (PEPMAS ? '<li>{pepmas|Pepmas Drops} in LAN Party: every day until 31 December, guests too.</li>' : '') + '<li>{guesser|Pepe Guesser}: when the yellow PEP Faucet box is open, good guesses pay a little PEP.</li><li>{groupdrops|Community drops}: frens hand out PEP in the chat (timed airdrops, trivia, say the word).</li><li>{tips|Tips}: be nice, be funny, find a good article for {spotted|PEP Spotted}. Frens tip.</li></ul>',
+        'You only ever give an <b>address</b> (it starts with P). Anyone who asks for a seed phrase, a password or “a small fee first” is a scammer. All of these are gifts, not income, and nothing here is a promise about the price.'],
+      go: [['Open LAN Party', '#lan']], see: ['wallets', 'safety', 'tips'] },
+    { id: 'safety', n: 'Stay safe, fren', i: 'zipper', c: 'start', s: 'PondOS only ever asks for a PEP address. Never a seed phrase.', k: 'safe safety scam scammer seed phrase private key security phishing dm password security center shield bezpieczenstwo oszust',
+      t: ['The golden rule: <b>an address is fine, a seed phrase never is</b>. Not here, not in a DM, not “for support”.',
+        '<ul><li>Nobody from PondOS writes to you first about your wallet.</li><li>PEP addresses start with <b>P</b>. Starts with 0x? Wrong frog.</li><li>Not sure about an address? {addr|AddressCheck.exe} tells you if it is a real PEP address.</li><li>Links in {spotted|PEP Spotted} and the chat come from frens. Look before you click, and never connect a wallet because a link says so.</li></ul>',
+        'The 🛡️ shield in the corner opens the Security Center.'],
+      go: [['AddressCheck.exe', '#addr'], ['Security Center', 'security']], see: ['wallets', 'which'] },
+    { id: 'secrets', n: 'Secrets', i: 'pepe-search', c: 'start', s: 'The pond hides things. Step one: find at least 10 of them.', k: 'secret secrets hidden easter egg mystery map treasure hunter puzzle riddle tajemnice sekrety sekret tajemnica zagadka ukryte',
+      t: ['Yes, there are secrets. No, this book will not tell you where.',
+        '<b>Step one: find at least 10.</b> Curious frogs do well here. Look twice at things everybody walks past.',
+        '<b>After that, the real fun begins.</b> Build a good relationship with your {gochi|PepeGochi}. It might come in handy.',
+        'Log on with Discord first: each secret you find goes into your {passport|Fren Passport}, and some unlock a special avatar.'],
+      f: [['Who', DISCORD + ' to keep them']], go: [['How many do I have?', 'passport']], see: ['gochi', 'passport'] },
+    { id: 'find', n: 'Find', i: 'search', c: 'start', s: 'Type a word, get the game, page or tool.', k: 'search lookup szukaj wyszukiwarka',
+      t: ['Type what you are after: <i>golf</i>, <i>wallet</i>, <i>whales</i>, <i>free pep</i>. The best match shows up on top with a picture and a short word about it. Enter opens it, <b>Read more</b> brings you here.', 'Find is on the desktop and in the Start menu. Now and then it finds more than you asked for.'], go: [['Open Find', '#find']] },
+
+    // ------------------------------------------------------------------ play with frens
+    { id: 'golf', n: 'POND GOLF', i: 'golf', c: 'frens', s: '3 new holes every day. Post your score and challenge the chat.', k: 'golf mini minigolf putt hole course par ghost daily challenge game gra',
+      t: ['Everyone plays the same three holes, par 4 each. Press anywhere on the course, pull back like a slingshot, let go. The longer the pull, the harder the putt.',
+        '<ul><li>The green is fast, tall grass is slow, sand almost stops the ball.</li><li>Arrows are slopes. They push.</li><li>Water costs a stroke and puts you back.</li></ul>',
+        'Your <b>first round of the day</b> is the ranked one. After that, practise as much as you like. Happy with it? Post it to {lan|LAN Party}: frens play against the ghost of your ball. The best round of the day wears a ⛳ for a day.'],
+      f: [['Who', ANYONE], ['New holes', 'midnight in Warsaw (23:00 UTC in winter)'], ['Stakes', 'glory only']], go: [['Play Pond Golf', '#golf']], see: ['curling', 'bulletin', 'daily'] },
+    { id: 'curling', n: 'POND CURLING', i: 'curling', c: 'frens', s: 'Slide a frog, 3 rounds, 1 fren. No need to be online together.', k: 'curling slide frog lily pad spin duel async rounds match cup game gra',
+      t: ['You and a fren each slide a frog at the lily pad, <b>at the same moment and in secret</b>. Pull back, set the spin, let go. Then you both watch what happened.',
+        'Frogs from earlier rounds stay on the water: knock theirs out, guard yours. After round 3 the pink middle is worth 5, the inner ring 3, the rest of the lily 1, and the frog closest to the middle gets 2 more.',
+        'Shoot, close the window, go to bed. When your fren has moved, you see both slides first and then take your next shot. Tap 🔔 in a match and the pond pings you.'],
+      f: [['Who', ANYONE + ' (log on first)'], ['Time', '48 hours a round, then it is a walkover'], ['Stakes', 'glory only']], go: [['Open Pond Curling', '#curling']], see: ['bulletin', 'notify'] },
+    { id: 'king', n: 'POND KING', i: 'pond-king', c: 'frens', s: 'Rock, paper, scissors for the throne.', k: 'king rock paper scissors rps throne crown duel reign papier kamien nozyce krol',
+      t: ['One frog sits on the throne with three secret moves. You pick three. They play in the order the king set them, so the trick is guessing the pattern. Win more rounds than the king and the crown is yours. A tie keeps the king.',
+        'As king, your three moves defend you while you are away. Change them often: whoever loses to you sees your pattern.',
+        'Ten defences in one reign earn the King Fren avatar. Breaking a reign of 13 or more makes you a Crown Breaker.'],
+      f: [['Who', ANYONE + ' (stamps with Discord)'], ['How often', 'one duel every 4 hours']], go: [['Challenge the king', '#king']], see: ['bulletin', 'stamps'] },
+    { id: 'frogageddon', n: 'FROGAGEDDON', i: 'pondwars', c: 'frens', s: 'Frog artillery. Online with a fren, two on one device, or against the CPU.', k: 'frogageddon frog artillery worms war weapons bazooka online battle turn based pondwars game gra wojna',
+      t: ['Two teams of 2 to 4 frogs take turns blowing each other off the map. 30 seconds a turn: walk a little, pick a weapon, fire, run for cover. Blasts, falls and the pond itself all count.',
+        'Bazookas and grenades never run out. The Golden Foot, the drill, the jetpack and the rest do. Nine maps, from Pond Island to the Moon.',
+        'To play a fren: <b>Multiplayer → Online</b>, then send the link. On a phone, turn it sideways.'],
+      f: [['Who', ANYONE + ' (log on for online)'], ['CPU', 'easy, normal, hard'], ['Keys', 'A/D move, W/S aim, Space jump, hold to fire']], go: [['Start the war', '#frog']], see: ['yeet', 'boards'] },
+    { id: 'pepaint', n: 'PEPaint', find: 'PEPaint.exe', i: 'pepaint', c: 'frens', s: 'The party room: draw a word, your frens guess it. Up to 12 at once.', k: 'draw guess paint party skribbl charades drawing rysowanie kalambury zgadywanie',
+      t: ['One frog draws, everybody else types guesses. The faster you guess, the more points. The artist gets points for every fren who gets it. Letter hints appear as time runs out.',
+        'Start a room and send the code, or jump into an open one with Quick join. Games with 3 or more frens count for the top of the week.'],
+      f: [['Who', ANYONE + ' (log on first)'], ['Players', '2 to 12'], ['Best with', 'a voice chat and terrible drawings']], go: [['Open PEPaint', '#paint']], see: ['lan', 'boards'] },
+    { id: 'boards', n: 'Board Games', find: 'Board Games folder', i: 'pond-playground', c: 'frens', s: 'Chess, Checkers, Connect Four and Sea Battle, with a fren or the bot.', k: 'board games chess checkers connect four sea battle battleship table szachy warcaby statki plansza',
+      t: ['<b>With a fren:</b> make a table. An <b>open</b> one shows up in the {bulletin|Pond Bulletin}, so anyone can sit down. A <b>private</b> one is only for the fren with your link. The table has its own chat, and others can watch.',
+        '<b>With the bot:</b> easy, medium or hard. Starts at once, no account.', 'Chess has a few board styles to choose from, look for 🎨 at the table.'],
+      f: [['Who', ANYONE + ' (log on for a table)']], go: [['Open the folder', '#boards']], see: ['bulletin', 'lan'] },
+    { id: 'chess', n: 'Chess', i: 'pond-playground', c: '', s: 'Against the bot, or with a fren at a table.', k: 'szachy checkmate', go: [['Play chess', 'chess']], to: 'boards' },
+    { id: 'checkers', n: 'Checkers', i: 'pond-playground', c: '', s: 'Against the bot, or with a fren at a table.', k: 'warcaby', go: [['Play checkers', 'checkers']], to: 'boards' },
+    { id: 'connect4', n: 'Connect Four', i: 'pond-playground', c: '', s: 'Four in a row wins. Bot or fren.', k: 'czworki', go: [['Play Connect Four', 'connect4']], to: 'boards' },
+    { id: 'battleship', n: 'Sea Battle', i: 'pond-playground', c: '', s: 'Hide your ships, find theirs. Bot or fren.', k: 'statki ships', go: [['Play Sea Battle', 'battleship']], to: 'boards' },
+    { id: 'bulletin', n: 'POND BULLETIN', i: 'bulletin', c: 'frens', s: 'Every open challenge in one place. Somebody is waiting for you.', k: 'bulletin board challenges open tables duels waiting results news tablica wyzwania',
+      t: ['The cork board of the pond. Who sits on the throne, which tables have a free chair, who is looking for a curling match, and the challenges posted from the games.',
+        'Bored? Open it, pick a challenge, play. Nobody around? Leave one yourself and come back later.'], go: [['Open the board', '#bulletin']], see: ['curling', 'golf', 'boards'] },
+    { id: 'pictures', n: 'Pepe Pictures', i: 'unclesam', c: 'frens', s: 'The quiz night is looking for a host. Maybe you?', k: 'quiz night host pictures trivia prowadzacy',
+      t: ['A picture quiz run live by a fren: the host picks the pictures, starts the rounds and keeps the chat friendly. It starts again as soon as somebody wants to run it.', 'Sounds like you? {letter|Write a letter} or say so in {lan|LAN Party}.'], go: [['What it is about', 'pictures']] },
+
+    // ------------------------------------------------------------------ arcade
+    { id: 'guesser', n: 'Pepe Guesser', i: 'wheres-pepe', c: 'solo', s: 'A new photo every day. Find Pepe on the world map in 2 minutes.', k: 'geo guess guesser geoguessr where map photo travel daily faucet hall of fame zdjecie mapa zgadnij',
+      t: ['Pepe travels the world and sends one photo a day. You have 2 minutes to put a pin where he is. Close and fast means more points.',
+        '<table class="pgd-tab"><tr><th>First minute</th><td>photo only, up to 5,000 points</td></tr><tr><th>Next 30 s</th><td>plus the continent, up to 4,000</td></tr><tr><th>Last 30 s</th><td>plus the country flag, up to 3,000</td></tr></table>',
+        'One guess a day, so think first. The clock keeps running if you close the window, and leaving the tab costs points after the first warning.',
+        'The best frog from Monday to Sunday is Frog of the Week and goes into the {hof|Hall of Fame}.'],
+      f: [['Who', ANYONE + ' (Hall of Fame with Discord)'], ['New photo', '00:00 UTC']], go: [['Today’s photo', 'guesser'], ['Hall of Fame', 'hof']], see: ['freepep', 'daily', 'leaders'] },
+    { id: 'hof', n: 'Hall of Fame', i: 'hall-of-fame', c: 'solo', s: 'The weekly champions of Pepe Guesser, written down for good.', k: 'hall of fame champion weekly legends frog of the week mistrz',
+      t: ['Weekly Champions, most days at number one, and the longest guessing streaks. Only Discord players count. A tie at the top of a week has no winner.'], go: [['Open the Hall of Fame', 'hof']], see: ['guesser', 'leaders'] },
+    { id: 'leaders', n: 'LEADERS', i: 'leaders', c: 'solo', s: 'Every top 10 in one place.', k: 'leaders leaderboard high score ranking best top 10 wyniki',
+      t: ['The best of FUD Invaders, PEP Snake, YEET, Pepe Guesser, Pepe Miner and Pepe Gold Hook. Bold with a frog means a Discord player, grey means a guest.', 'High score, or it did not happen.'], go: [['Open LEADERS', 'leaders']] },
+    { id: 'yeet', n: 'YEET THE PEP', i: 'yeet', c: 'solo', s: 'One frog, one catapult, three panic flaps.', k: 'yeet catapult launch fly distance moon jump lot katapulta',
+      t: ['Pick an angle, hold to charge, let go. In the air you have three flaps: save them for when you are low. Trampolines, fans, a skateboard and green candles help. Mud and sell walls do not.',
+        'The Moon is at <b>6,000 m</b>, and that is as far as it goes. Get there and a very rare {stamps|stamp} is yours.'], f: [['Keys', 'Space or tap: charge, launch, flap']], go: [['Launch a frog', 'yeet']], see: ['leaders'] },
+    { id: 'sweeper', n: 'PEPE SWEEPER', i: 'pepesweeper', c: 'solo', s: 'Minesweeper, but the mines are the wrong Pepe.', k: 'minesweeper saper flags lily pads mines',
+      t: ['A number tells you how many wrong Pepes sit around that pad. Flag them, open the rest. The first click is always safe.', 'Three sizes: Tadpole, Pond Regular, Diamond Hands. On a phone, switch between DIG and FLAG, or hold a pad to flag it.'], go: [['Play PEPE SWEEPER', 'sweeper']] },
+    { id: 'fud', n: 'FUD Invaders', i: 'gif-008-still', c: 'solo', s: 'Shoot receipts at the FUD.', k: 'invaders shooter space arcade strzelanka',
+      t: ['“SCAM”, “RUG” and “DM ME” come down from the sky in waves. You have three lives and unlimited receipts.'], f: [['Keys', 'arrows or A/D, Space to fire']], go: [['Defend the pond', '#fud']], see: ['leaders'] },
+    { id: 'snake', n: 'PEP Snake', i: 'gif-027-still', c: 'solo', s: 'Eat blocks, not your tail.', k: 'snake waz blocks', t: ['The one from your old phone, with PEP blocks. 40 blocks or more earns the Long Snake stamp.'], f: [['Keys', 'arrows, WASD or swipe']], go: [['Play PEP Snake', '#snake']], see: ['leaders'] },
+    { id: 'miner', n: 'Pepe Miner', i: 'pickaxe', c: 'solo', s: 'Click, mine, upgrade. Your rigs keep digging while you sleep.', k: 'miner idle clicker mine rig upgrade koparka klikanie',
+      t: ['Click the frog coin, buy a laptop, then rigs, then farms. How close can you get to the real Pepecoin network?', 'The mine is saved in your browser. With Discord there is a cloud save too, and a place on {leaders|LEADERS}. Game PEP are points, not coins.'], go: [['Start mining', 'miner']], see: ['mining', 'goldhook'] },
+    { id: 'goldhook', n: 'Pepe Gold Hook', i: 'goldhook', c: 'solo', s: '20 levels, a swinging hook and a shop.', k: 'gold hook claw miner nugget dynamite shop levels zloto hak',
+      t: ['The hook swings, you drop it, it brings up the first thing it hits. Reach the goal before the clock runs out. What you dig up above the goal is yours to spend on upgrades for the next level.', 'Bad catch? Dynamite. Each level is shorter, heavier and full of rocks.'], f: [['Keys', 'Space or tap: hook. D: dynamite']], go: [['Dig for gold', 'goldhook']], see: ['leaders'] },
+    { id: 'pepboy', n: 'PEP Boy 98', i: 'pepstation', c: 'solo', on: pepboy, s: 'One cartridge, 9999 games in 1.', k: 'pep boy console handheld gameboy cartridge 9999 pepboy konsola',
+      t: ['A little console with one very full cartridge. Type a number, load a game. Like one? Send the number to a fren and see who does better.', 'The <b>PondOS challenge</b> is one game a day, the same for the whole pond. Post your score in {lan|LAN Party} and it lands on the {bulletin|Pond Bulletin} too.'], f: [['Who', ANYONE]], go: [['Switch it on', 'pepboy']], see: ['bulletin'] },
+    { id: 'arcade', n: 'Arcade', find: 'Arcade folder', i: 'games-folder', c: 'solo', s: 'The folder with games for one. No fren needed.', k: 'arcade solo single player folder gry',
+      t: ['{yeet|YEET THE PEP}, {sweeper|PEPE SWEEPER}, {fud|FUD Invaders}, {snake|PEP Snake}, {miner|Pepe Miner}, {goldhook|Pepe Gold Hook} and more. The games with frens sit right on the desktop.'], go: [['Open the Arcade', '#games']] },
+
+    // ------------------------------------------------------------------ you and your frog
+    { id: 'passport', n: 'Fren Passport', i: 'passport', c: 'you', s: 'Your page in the pond: your Fren, your stamps, your secrets.', k: 'passport profile achievements badges account level paszport profil osiagniecia',
+      t: ['Everything you did here, in one little book: your avatar, your {stamps|stamps}, the {secrets|secrets} you found, your best YEET.', 'Tap a fren’s name in {lan|LAN Party} or on a board to look into theirs. Yes, they can look into yours.'], f: [['Who', DISCORD]], go: [['Open my Passport', 'passport']], see: ['stamps', 'avatar', 'logon'] },
+    { id: 'stamps', n: 'Stamps', i: 'stamp-new', c: 'you', s: 'More than 80 to collect. The server checks every one.', k: 'stamps achievements badges collect rewards unlock stemple pieczatki odznaki',
+      t: ['Win a match, keep a streak, get a letter printed, fly to the Moon: a stamp lands in your {passport|Passport}. Many of them unlock a hat, a background or a whole new avatar.', 'You cannot buy them and you cannot fake them. Some days bring their own: <b>30 January</b> is Pepecoin’s birthday, be here.'], f: [['Who', DISCORD]], go: [['My stamps', 'passport']], see: ['avatar', 'secrets'] },
+    { id: 'avatar', n: 'Create Your Fren', i: 'fresh-fren', c: 'you', s: 'Build your own frog face. The good parts have to be earned.', k: 'avatar maker face hat glasses outfit profile picture look awatar wyglad kreator',
+      t: ['Pick eyes, a mouth, clothes, a hat. You start plain on purpose: better parts and special avatars come with {stamps|stamps} and {secrets|secrets}.', 'Your Fren shows up in the chat, in your Passport and in the Hall of Fame.'], f: [['Who', DISCORD]], go: [['Open the Avatar Maker', 'avatar']], see: ['stamps'] },
+    { id: 'gochi', n: 'PEPEGOCHI.EXE', i: 'pep-logo', pic: '../games/img/pepegochi/pepegochi_adult_idle.png', c: 'you', s: 'A frog of your own. Feed it, clean it, play with it, let it sleep.', k: 'pepegochi tamagotchi pet frog care egg hatch room zwierzak zabka jajko',
+      t: ['It starts as an egg. Your first care hatches it, then it grows: tadpole, froglet, grown frog. It lives in its own room and follows you around on the taskbar.',
+        'It has a life of its own. It keeps a diary, goes on {trips|trips}, brings your {frogpost|post} and asks you a {quiz|question} a day. New things for the room unlock as it grows.',
+        'Look after it <b>regularly</b>. Leave it alone for too long and it packs a suitcase. How long is too long? Your frog knows. A frog that likes you is good to have around.'],
+      f: [['Who', DISCORD + ', one frog each'], ['Cost', 'free, nothing to buy']], go: [['Visit my frog', 'gochi']], see: ['trips', 'quiz', 'secrets'] },
+    { id: 'trips', n: 'PepeGochi trips', i: 'fren-bus', c: 'you', s: 'Pack a snack, send your frog out, get a postcard.', k: 'trip trips expedition postcard souvenir travel wycieczka wyprawa pamiatka pocztowka',
+      t: ['A healthy froglet or grown frog can travel: a short trip (4 hours), a long one (12 hours) or an expedition (24 hours, once every 3 days). Pack a snack, a map or a lantern. It changes where your frog is likely to end up.', 'It always comes back with a postcard and a diary page, and with luck a souvenir for the shelf. A few places are very hard to reach.'], f: [['Who', DISCORD + ' and a PepeGochi']], go: [['Open PepeGochi', 'gochi']], see: ['gochi', 'stamps'] },
+    { id: 'quiz', n: 'Pond Quiz', i: 'brain', c: 'you', s: 'One question a day from your frog. 99 in total.', k: 'quiz question trivia knowledge keeper pytanie wiedza',
+      t: ['Once your {gochi|PepeGochi} has hatched, the frog on your taskbar has a question for you every day. All of them are about Pepecoin and this site.', 'Right answers count for {stamps|stamps} and a ranking. All 99 and you are the Keeper of the Pond.'], f: [['Who', DISCORD + ' and a PepeGochi']], go: [['Open PepeGochi', 'gochi']] },
+    { id: 'frogpost', n: 'Frog Post', i: 'frog-mail', c: 'you', s: 'Got a tip? Your frog brings the parcel.', k: 'frog post parcel tip received morning note paczka',
+      t: ['When a PEP tip or a drop reaches your wallet, your {gochi|PepeGochi} stands on the taskbar with a small parcel. Click it to see who it is from. The PEP is already in your wallet, the frog only tells you.', 'Once a day it also has a short note: a move that waits for you, a new Gazette, today’s photo.'], f: [['Who', DISCORD + ', a PepeGochi and a linked wallet']], go: [['Open PepeGochi', 'gochi']], see: ['tips'] },
+
+    // ------------------------------------------------------------------ pond life
+    { id: 'lan', n: 'LAN Party', i: 'gif-085-still', c: 'pond', s: 'The chat. Say gm, somebody always answers.', k: 'chat talk lobby messages online gm community emotes gifs mention czat rozmowa',
+      t: ['Where the pond lives. The green number on the icon is how many frens are online.',
+        '<ul><li><b>@name</b> calls a fren (Discord players get a ping).</li><li>The frog button has Pepe emotes and GIFs.</li><li>⚔️ throws a challenge to the chat: Curling, Golf or Pond King.</li><li>📊 starts a {polls|poll}.</li><li>Tap a name for the fren card: Passport, tip, challenge.</li></ul>',
+        'Messages stay for 24 hours and hold up to 200 characters. Wallet addresses are blocked in the chat, to keep scammers out. Be kind: mods can mute.'],
+      f: [['Who', ANYONE + ', with a nickname']], go: [['Say gm', '#lan']], see: ['tips', 'groupdrops', 'polls'] },
+    { id: 'pepmas', n: 'Pepmas Drops', i: 'santa-pepe', pic: 'img/pepmas-santa.webp', c: 'pond', on: function () { return PEPMAS; }, s: 'Free PEP every day until 31 December. Paste an address, press Join.', k: 'pepmas drop airdrop christmas free gift december daily swieta prezent rozdanie',
+      t: ['<ol><li>Get a PEP wallet and copy your address. It starts with P.</li><li>Open {lan|LAN Party}, paste it into today’s drop, press Join.</li><li>At 23:00 UTC the day’s pool is split equally between everyone who joined, and sent. Sometimes at once, sometimes a few hours later.</li></ol>',
+        'One join a day, every day. All payouts are on the blockchain and listed on the Pepmas page.'],
+      f: [['Who', ANYONE], ['Until', '31 December, 23:00 UTC']], go: [['Join today’s drop', '#lan'], ['Every payout', 'url:../pepmas/']], see: ['wallets', 'freepep'] },
+    { id: 'tips', n: 'Tip a fren in PEP', i: 'haze', c: 'pond', s: 'Send PEP to a fren right from the chat, with Haze Wallet.', k: 'tip tips tipping send pep pay haze thank napiwek wyslij',
+      t: ['Tap a fren’s name and press 💚 Tip, or type <b>/tip name amount pepe</b>. Haze opens, you check it, you confirm. The PEP goes from your wallet straight to theirs. PondOS never holds it.', 'To <b>receive</b> tips, {haze|link your Haze wallet} once. A green ◇ next to a name means that fren can be tipped.'],
+      f: [['Who', DISCORD + ' and a Haze wallet']], go: [['How to link Haze', 'hazehowto'], ['Open LAN Party', '#lan']], see: ['haze', 'groupdrops'] },
+    { id: 'groupdrops', n: 'Community drops', i: 'gibup', c: 'pond', s: 'Frens handing out PEP in the chat: airdrops, trivia, say the word.', k: 'community drop airdrop trivia word group tips giveaway rozdanie',
+      t: ['Any fren with a linked wallet can start one:<ul><li><b>Timed airdrop</b>: press Join before the time is up.</li><li><b>Trivia</b>: answer the question with /answer.</li><li><b>Say the word</b>: be among the first to type it.</li></ul>',
+        'A 🎁 next to the chat title means one is live. The host pays from their own wallet when the round is over.'], f: [['Who', DISCORD + ' and a linked Haze wallet. Guests can watch']], go: [['Open LAN Party', '#lan']], see: ['tips'] },
+    { id: 'polls', n: 'Polls', i: 'math', c: 'pond', s: 'Ask the pond a question. Pizza or tacos?', k: 'poll vote voting question ankieta glosowanie',
+      t: ['In {lan|LAN Party} press 📊, write a question and two to four answers. {gazette|The Pond Gazette} has its own polls too.'], f: [['Who', DISCORD + ' to start one']], go: [['Open LAN Party', '#lan']] },
+    { id: 'spotted', n: 'PEP SPOTTED', i: 'mentioned', c: 'pond', s: 'Help the pond in 3 minutes: raids, daily votes, links worth a tip.', k: 'spotted raid mention x twitter reddit article vote votes coingecko coinmarketcap help promote link rajd glosuj',
+      t: ['<b>Raids:</b> somebody wrote about Pepecoin. Open the link, like it, say something <i>of your own</i>, then press I raided. A raid is up for 24 hours.', '<b>Daily votes:</b> a few clicks on Capitoday, CoinMarketCap, CoinGecko and Blockspot.', '<b>Seen PEP in the wild?</b> Pin the link. Frens tip the best finds. Links from guests go live after a quick check.'],
+      f: [['Who', ANYONE + ' (log on to pin)'], ['Votes reset', '00:00 UTC']], go: [['Help the pond', '#spotted']], see: ['tips', 'social'] },
+    { id: 'gazette', n: 'The Pond Gazette', find: 'Frog Mail', i: 'newspaper-still', c: 'pond', s: 'The pond’s own newspaper. About once a week in your Frog Mail.', k: 'gazette newspaper news frog mail newsletter issue archive gazeta poczta',
+      t: ['Pond news, champions, records, letters from frens. The mailbox in the corner lights up when a new one is out. Tap the issue number to open the archive.'], go: [['Read the latest', 'gazette']], see: ['letter', 'notify'] },
+    { id: 'letter', n: 'Write a letter', i: 'frog-mail', c: 'pond', s: 'An idea, a wish or a bug? It goes straight to the builder.', k: 'letter contact feedback bug report idea suggestion editor support kontakt blad pomysl list',
+      t: ['Half of what is here started as a fren’s idea. The best letters get printed in {gazette|The Pond Gazette}. Found a real bug? There is a stamp for that.', 'Never put a seed phrase or a password in a letter.'], go: [['Write', '#mail']], see: ['about'] },
+    { id: 'tv', n: 'Pond TV', i: 'pond-tv', c: 'pond', s: 'Videos from the Pepecoin channel on an old CRT.', k: 'tv video youtube film watch telewizja', t: ['Flip the channels with CH ▲ ▼. The last channel is {ads|PEP-TV Ads}.'], go: [['Switch it on', '#tv']], see: ['ads'] },
+    { id: 'ads', n: 'PEP-TV Ads', i: 'pep-tv-ads', c: 'pond', s: 'Fake late-night infomercials about real things in the pond.', k: 'ads commercials infomercial funny tape reklamy', t: ['The offers are jokes, the facts are not. A red dot means a tape you have not seen yet.'], go: [['Open the tapes', '#ads']] },
+    { id: 'social', n: 'Discord, Reddit, X', find: 'Discord', i: 'discord', c: 'pond', s: 'Where the rest of the Pepecoin community lives.', k: 'discord reddit twitter x social community official links r/pepecoin spolecznosc',
+      t: ['The Pepecoin Discord, r/pepecoin on Reddit and @PepecoinNetwork on X. Say PondOS sent you.'], go: [['Discord', '#discord'], ['Reddit', '#reddit'], ['X', '#twitter']], see: ['links'] },
+    { id: 'shop', n: 'Official Store', i: 'shop-bag', c: 'pond', s: 'The official Pepecoin store: merch and a cold wallet card.', k: 'shop store merch buy tangem sklep koszulka', t: ['Run by the Pepecoin project, not by PondOS. It opens in a new tab.'], go: [['Go to the store', '#shop']] },
+    { id: 'about', n: 'About me', i: 'night-shift', c: 'pond', s: 'Who builds this pond.', k: 'about byl author who made support donate autor', t: ['One anon, a lot of late nights, and frens with ideas. PondOS is a community site, not an official Pepecoin publication.'], go: [['Read it', '#tip']], see: ['letter'] },
+
+    // ------------------------------------------------------------------ PEP: facts and tools
+    { id: 'whatpep', n: 'What is Pepecoin (PEP)?', i: 'pep-logo', c: 'pep', s: 'A mined coin with its own blockchain. Not a token on Ethereum.', k: 'what is pepecoin pep coin blockchain explain basics co to jest moneta',
+      t: ['PEP is a proof-of-work coin, like Dogecoin or Litecoin, and it is mined together with them. It started on 30 January 2024 with no premine and no ICO: every PEP was mined.', 'It is <b>not</b> PEPE, the token on Ethereum. {which|Same frog family, very different thing.}'],
+      f: [['Block', '10,000 PEP, about once a minute'], ['Supply', 'no cap, so inflation falls every year'], ['Address', 'starts with P']], go: [['Why PEP?', 'page:which-pepecoin#why-pep']], see: ['which', 'buy', 'mining'] },
+    { id: 'which', n: 'Which frog is which?', i: 'glasses', c: 'pep', s: 'PEP, PEPE and PEPECOIN are three different things. Check before you buy.', k: 'pep pepe pepecoin difference wrong token erc20 kraken ticker roznica',
+      t: ['PEP has its own chain and addresses that start with P. PEPE and PEPECOIN are tokens on Ethereum, with addresses that start with 0x. Exchanges list all three, so look at the ticker.'], go: [['See them side by side', 'page:which-pepecoin'], ['Not PEP (0x)', '#notpep']], see: ['buy'] },
+    { id: 'buy', n: 'How to buy PEP', i: 'wrongpep', c: 'pep', s: 'Where PEP trades, step by step, without buying the wrong frog.', k: 'buy purchase exchange kraken mexc how gielda kupic jak kupic', t: ['The page lists the exchanges, the steps and the usual mistakes. Not financial advice, just directions.'], go: [['Open the guide', 'page:buy']], see: ['which', 'wallets'] },
+    { id: 'wallets', n: 'Wallets', i: 'zipper', c: 'pep', s: 'Where your PEP lives, from a browser wallet to a card in your pocket.', k: 'wallet store cold hardware tangem core coinomi address portfel adres', t: ['You need one to join a drop or get a tip. {haze|Haze Wallet} is the quickest, it runs in your browser. For bigger bags, look at a hardware card. Write your seed phrase on paper and show it to nobody.'], go: [['Compare wallets', 'page:wallets']], see: ['haze', 'addr', 'safety'] },
+    { id: 'haze', n: 'HazeWallet', i: 'haze-folder', c: 'pep', s: 'The wallet behind PEP tips in the pond. Link it once.', k: 'haze wallet link connect lewisbong tips portfel polacz',
+      t: ['<ol><li>Log On with Discord.</li><li>In {lan|LAN Party} press ◇ Haze, then Link Haze for tips.</li><li>Create, unlock or restore your wallet <b>in the Haze window that opens</b>, and approve.</li></ol>', 'It only shares your public address. Linking cannot spend your PEP, and PondOS never sees your keys.'], f: [['Who', DISCORD]], go: [['Step by step', 'hazehowto'], ['Haze folder', '#haze']], see: ['tips', 'wallets'] },
+    { id: 'addr', n: 'AddressCheck.exe', i: 'pepe-search', c: 'pep', s: 'Paste an address, see if it is a real PEP one.', k: 'address check verify valid checksum sprawdz adres', t: ['It checks the spelling of an address before you send, right in your browser. It cannot tell you <i>whose</i> address it is.'], go: [['Check an address', '#addr']], see: ['safety'] },
+    { id: 'mining', n: 'Mining', i: 'pickaxe', c: 'pep', s: 'One Scrypt machine, three coins: LTC, DOGE and PEP.', k: 'mining mine asic pool scrypt hashrate profit kopanie koparka merge', t: ['Which machines, which pools, where the payouts go, and a calculator for your own numbers.'], go: [['Mining guide', 'page:mining'], ['Scrypt family', 'page:scrypt-family']], see: ['miner'] },
+    { id: 'price', n: 'Price', i: 'charts', c: 'pep', s: 'The live chart, and what a ×N would really take.', k: 'price chart market cap usd value cena wykres kurs', t: ['The price in the taskbar comes from the same place. Click it for the story of the Legendary Laptop.', 'No predictions here. The frog does not know wen moon.'], go: [['Open the chart', 'page:price'], ['Legendary Laptop', 'laptop']], see: ['whatif'] },
+    { id: 'whatif', n: 'What-if machine', i: 'p-eyes-still', c: 'pep', s: 'Your PEP at Dogecoin’s size. Math, not a promise.', k: 'calculator what if market cap doge compare kalkulator', t: ['Type how much you hold and pick a coin. It does the arithmetic and shows its work.'], go: [['Run the numbers', 'page:calculator']] },
+    { id: 'whales', n: 'Whale watch', i: 'detective', c: 'pep', s: 'Who holds the PEP: the rich list, updated once a day.', k: 'whale whales rich list holders top addresses wieloryb bogaci lista', t: ['How much the top 10, 100 and 1,000 addresses hold, and how that changes. An address is not a person: exchanges keep coins for many.'], go: [['Peek at the whales', 'page:rich-list']], see: ['network'] },
+    { id: 'network', n: 'Network', i: 'night-shift', c: 'pep', s: 'Blocks, supply and addresses, day by day since the first one.', k: 'network blocks height supply addresses inflation siec bloki', t: ['A robot writes the numbers down every night. The Supply page explains why there is no cap and why inflation still falls.'], go: [['Read the logbook', 'page:network'], ['Supply', 'page:supply']] },
+    { id: 'compare', n: 'PEP & DOGE', i: 'pepe-doge', c: 'pep', s: 'Same rules, ten years apart.', k: 'doge dogecoin compare porownanie', t: ['Supply, hashrate and price of both coins, lined up by age.'], go: [['Meet the bros', 'page:compare']] },
+    { id: 'glossary', n: 'Glossary', i: 'brain', c: 'pep', s: 'Fren-to-English dictionary.', k: 'glossary words meaning wagmi dyor slownik', t: ['From AuxPoW to WAGMI, in plain words.'], go: [['Look it up', 'page:glossary']] },
+    { id: 'links', n: 'Links', i: 'fren-chain', c: 'pep', s: 'Official sites, explorers, wallets and exchanges in one list.', k: 'links official explorer website press media mica linki', t: ['Also handy: the MiCA whitepaper page and the facts for media.'], go: [['All links', 'page:@links.html'], ['MiCA whitepaper', 'page:mica'], ['For media', 'page:@press.html']] },
+    { id: 'nerds', n: 'NERDS ONLY', i: 'nerds-folder', c: 'pep', s: 'Charts, whales, math and receipts in one folder.', k: 'nerds folder tools data facts', t: ['Price, whales, the what-if machine, wallets, mining and AddressCheck. Glasses recommended.'], go: [['Open the folder', '#nerds']] },
+    { id: 'internet', n: 'Internet', i: 'internet', c: 'pep', s: 'The big window: the Pepecoin page with today’s pond on top.', k: 'internet home page browser main strona glowna', t: ['Closed it by accident? Double-click Internet. Prefer it without the frogs? The <b>Serious | Meme</b> switch in the taskbar shows the same facts in a suit.'], go: [['Open Internet', '#home']], see: ['whatpep'] },
+
+    // ------------------------------------------------------------------ desktop and settings
+    { id: 'walls', n: 'Wallpapers', i: 'walls-folder', c: 'desk', s: 'Pick one from the folder or use your own picture. It stays yours.', k: 'wallpaper background desktop picture theme image tapeta tapety tlo pulpit wlasne zdjecie',
+      t: ['Open the folder, click a picture, done. PondOS remembers it in this browser, for guests too, every time you come back.', '<b>Pond’s pick</b> changes with the season. The <b>living sky</b> follows your clock: Pepe sets at 18:00 and the moon frog rises at 20:00. Your <b>own picture</b> stays on your device, nobody else sees it.', 'On a new phone or computer, pick again: the choice belongs to the browser.'], f: [['Who', ANYONE]], go: [['Open Wallpapers', '#walls']], see: ['dark'] },
+    { id: 'notify', n: 'Notifications', i: 'alarm-still', c: 'desk', s: 'A ping when it is your turn, even with PondOS closed.', k: 'notifications push alerts ping phone powiadomienia', t: ['You choose what is worth a ping: an @mention, your rival’s move, a new Gazette, a tip. Everything can be switched off in the same place.', 'On an iPhone, {install|add PondOS to the Home Screen} first.'], go: [['Set them up', 'notify']], see: ['install'] },
+    { id: 'install', n: 'PondOS on your phone', i: 'phone', c: 'desk', s: 'Add it to the Home Screen and it opens like an app.', k: 'install app phone iphone android pwa home screen mobile aplikacja telefon zainstaluj', t: ['<b>iPhone:</b> Share → Add to Home Screen.<br><b>Android:</b> browser menu → Install app.', 'Nothing comes from an app store, and it takes no space worth mentioning.'], go: [['Notifications', 'notify']] },
+    { id: 'dark', n: 'Light or dark windows', i: 'sleep', c: 'desk', s: 'Easier on the eyes at 3 AM.', k: 'dark mode light theme night ciemny jasny tryb', t: ['The 🌙 / ☀️ button in the taskbar, or Start → Settings. The wallpaper is a separate choice.'], go: [['Switch now', 'theme']], see: ['walls'] },
+    { id: 'windows', n: 'Windows, icons, taskbar', i: 'laptop', c: 'desk', s: 'Drag, minimize, right-click. It works like 1998.', k: 'window taskbar start menu icons move minimize maximize right click screensaver desktop okno pasek ikony',
+      t: ['<ul><li>Drag a window by its title bar, double-click the bar for full screen.</li><li>Move the icons where you like them. Right-click → Line up icons puts them back.</li><li>Click the empty wallpaper and all windows step aside. So does the green bar at the very end of the taskbar.</li><li>The clock, the price and the 💡 in the corner can all be clicked.</li><li>Leave it alone for two minutes and the screensaver starts.</li></ul>'], see: ['walls', 'tipsbulb'] },
+    { id: 'tipsbulb', n: 'Did you know?', i: 'gif-071-still', c: 'desk', s: 'One small thing about the pond at a time.', k: 'tip of the day bulb hints did you know zarowka ciekawostki', t: ['The 💡 in the corner glows when there is a tip you have not read.'], go: [['Show me one', 'tipsapp']] },
+    { id: 'bin', n: 'Recycle Bin', i: 'recycle-bin', c: 'desk', s: 'Paper hands and other rubbish. Mostly.', k: 'bin trash recycle paper hands kosz', t: ['Most frogs never look inside.'], go: [['Look inside', '#bin']] },
+    { id: 'privacy', n: 'Cookies and privacy', i: 'serious', c: 'desk', s: 'No cookies, no trackers, no ad networks.', k: 'cookies privacy data tracking gdpr rodo prywatnosc ciasteczka', t: ['PondOS keeps small things like your wallpaper in your own browser. Games and the chat keep what they need to work, and the privacy page says exactly what.'], go: [['Read the privacy page', 'url:../games/privacy.html']] }
+  ];
+  E = E.filter(function (e) { return !e.on || e.on(); });
+  var BY = {}; E.forEach(function (e) { BY[e.id] = e; });
+  var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l'); };
+  var plain = function (h) { return String(h).replace(/\{[a-z0-9]+\|([^}]*)\}/g, '$1').replace(/<[^>]+>/g, ' '); };
+  E.forEach(function (e) { e.hay = norm(e.n + ' ' + e.s + ' ' + (e.k || '')); e.deep = norm(plain((e.t || []).join(' '))); });
+  var pic = function (e) { return e.pic || OS.ico(e.i); };
+  var links = function (h) { return h.replace(/\{([a-z0-9]+)\|([^}]*)\}/g, function (m, id, w) { return BY[id] ? '<button type="button" class="pgd-link" data-e="' + id + '">' + w + '</button>' : w; }); };
+  // for Find: name (as Find knows it) -> its entry; entries Find does not know become results that open the guide
+  function guideEntries() { return E.map(function (e) { return { id: e.id, name: e.n, find: e.find || e.n, desc: e.s, kw: e.k || '', pic: pic(e), icon: e.i, to: e.to || e.id, go: (e.go || [])[0] }; }); }
+
+  function guideApp(id) {
+    var A = OS.openApp('guide', 'Pond Guide - everything, explained', 'guide', function (A) {
+      A.body.innerHTML = '<div class="pgd-top"><input type="search" class="ac-in pgd-q" placeholder="What are you looking for?" aria-label="Search the guide" autocomplete="off" spellcheck="false">' +
+        '<div class="tabs98 pgd-by" role="tablist" aria-label="Sort the contents"><button type="button" role="tab" data-by="topic">By topic</button><button type="button" role="tab" data-by="az">A–Z</button></div></div>' +
+        '<div class="pgd"><nav class="pgd-toc" aria-label="Contents"></nav><article class="pgd-art" tabindex="-1" aria-live="polite"></article></div>';
+      var box = A.body.querySelector('.pgd'), toc = A.body.querySelector('.pgd-toc'), art = A.body.querySelector('.pgd-art'), q = A.body.querySelector('.pgd-q'), by = 'topic', cur = '';
+      try { by = localStorage.getItem('pondos-guide-by') === 'az' ? 'az' : 'topic'; } catch (e) {}
+      var book = E.filter(function (e) { return e.t; });
+      var item = function (e) { return '<li><button type="button" data-e="' + e.id + '"' + (e.id === cur ? ' aria-current="true"' : '') + '><img src="' + OS.ico(e.i) + '" alt="" loading="lazy"><span>' + OS.esc(e.n) + '</span></button></li>'; };
+      var contents = function () {
+        var w = norm(q.value).split(/\s+/).filter(Boolean), hit = book;
+        if (w.length) {
+          hit = book.filter(function (e) { return w.every(function (x) { return e.hay.indexOf(x) >= 0; }); });
+          var more = book.filter(function (e) { return hit.indexOf(e) < 0 && w.every(function (x) { return e.hay.indexOf(x) >= 0 || e.deep.indexOf(x) >= 0; }); });
+          toc.innerHTML = (hit.length ? '<ul>' + hit.map(item).join('') + '</ul>' : '') + (more.length ? '<h4>Also mentioned in</h4><ul>' + more.map(item).join('') + '</ul>' : '') +
+            (hit.length || more.length ? '' : '<p class="pgd-none">Nothing about that yet. Ask in <button type="button" class="pgd-link" data-go="#lan">LAN Party</button>, frens know everything.</p>');
+          return hit.concat(more);
+        }
+        var name = function (e) { return norm(e.n).replace(/^the /, ''); };
+        if (by === 'az') { var last = ''; toc.innerHTML = '<ul>' + book.slice().sort(function (a, b) { return name(a) < name(b) ? -1 : 1; }).map(function (e) { var l = name(e).charAt(0).toUpperCase(), h = l !== last ? '</ul><h4>' + l + '</h4><ul>' : ''; last = l; return h + item(e); }).join('') + '</ul>'; }
+        else toc.innerHTML = TOPICS.map(function (t) { return '<h4>' + t[1] + '</h4><ul>' + book.filter(function (e) { return e.c === t[0]; }).map(item).join('') + '</ul>'; }).join('');
+        A.body.querySelectorAll('[data-by]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-by') === by)); });
+        return book;
+      };
+      A.show = function (id, quiet) {
+        var e = BY[id] && BY[id].to ? BY[BY[id].to] : BY[id]; if (!e) return;
+        cur = e.id;
+        art.innerHTML = '<button type="button" class="app-btn pgd-back">◀ Contents</button><div class="pgd-h"><img src="' + pic(e) + '" alt=""><div><h3>' + OS.esc(e.n) + '</h3><p>' + OS.esc(e.s) + '</p></div></div>' +
+          e.t.map(function (p) { p = links(p); return /^<(ul|ol|table)/.test(p) ? p : /<(ul|ol)>/.test(p) ? '<p>' + p.replace(/<(ul|ol)>/, '</p><$1>') : '<p>' + p + '</p>'; }).join('') +
+          (e.f ? '<dl class="pgd-facts">' + e.f.map(function (x) { return '<dt>' + OS.esc(x[0]) + '</dt><dd>' + OS.esc(x[1]) + '</dd>'; }).join('') + '</dl>' : '') +
+          (e.go ? '<div class="pgd-go">' + e.go.map(function (g, i) { return '<button type="button" class="app-btn' + (i ? '' : ' go') + '" data-go="' + OS.esc(g[1]) + '">' + OS.esc(g[0]) + '</button>'; }).join('') + '</div>' : '') +
+          (e.see ? '<p class="pgd-see">See also: ' + e.see.filter(function (x) { return BY[x]; }).map(function (x) { return links('{' + x + '|' + OS.esc(BY[x].n) + '}'); }).join(', ') + '</p>' : '');
+        art.scrollTop = 0;
+        toc.querySelectorAll('[data-e]').forEach(function (b) { if (b.getAttribute('data-e') === cur) { b.setAttribute('aria-current', 'true'); if (!quiet) b.scrollIntoView({ block: 'nearest' }); } else b.removeAttribute('aria-current'); });
+        box.classList.toggle('is-art', !quiet);   // a phone shows the contents or one page, not both
+      };
+      A.body.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-e], [data-go], .pgd-back, [data-by]'); if (!b || !A.body.contains(b)) return;
+        if (b.classList.contains('pgd-back')) { box.classList.remove('is-art'); return; }
+        if (b.hasAttribute('data-by')) { by = b.getAttribute('data-by'); try { localStorage.setItem('pondos-guide-by', by); } catch (e) {} q.value = ''; box.classList.remove('is-art'); contents(); return; }
+        if (b.hasAttribute('data-go')) OS.openAny(b.getAttribute('data-go')); else A.show(b.getAttribute('data-e'));
+      });
+      q.addEventListener('input', function () { box.classList.remove('is-art'); contents(); });
+      q.addEventListener('keydown', function (ev) { if (ev.key !== 'Enter') return; ev.preventDefault(); var h = contents(); if (q.value.trim() && h.length) A.show(h[0].id); });
+      contents(); A.show('new', true);
+    }, 820);
+    if (typeof id === 'string' && id) A.show(id);
+    return A;
+  }
+    return { guideApp: guideApp, guideEntries: guideEntries };
+  };
+})();
