@@ -51,6 +51,18 @@ const until = async (f, expr) => { for (let i = 0; i < 100; i++) { if (await f.e
       assert.equal(said[1], '🎮 1234 pts in Lily Leap #0007. Who beats that? [pep:7:1234]'); assert.ok(said.every(t => t.length <= 200));
       assert.deepEqual(errors, []); await page.close();
     }
+    // an old PondOS tab (it does not know the request) and a chat that never answers: the button says so and works again
+    for (const kind of ['old', 'silent']) {
+      const p = await browser.newPage(); await p.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.request().url().includes('gry_lobby_say') ? undefined : r.abort());
+      await p.goto(base + '/meme/?pepboy=all'); await p.locator('[data-id="PEP Boy"]').waitFor({ state: 'attached' });
+      await p.evaluate(k => { if (k === 'old') window.addEventListener('message', e => { if (e.data && e.data.open === 'pepboy-post') e.stopImmediatePropagation(); }, true);
+        const a = document.querySelector('[data-id="PEP Boy"]'); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })); }, kind);
+      await p.locator('iframe[src^="/pepboy/"]').waitFor({ state: 'attached' }); await p.waitForTimeout(800);
+      const f = p.frames().find(f => f.url().includes('/pepboy/')); await f.evaluate('load(1);start();q.score=5;q.result="lost"'); await until(f, 'scene==="result"');
+      await f.evaluate('document.getElementById("send").click();document.getElementById("post").click()'); await p.waitForTimeout(kind === 'old' ? 4600 : 16000);
+      assert.match(await f.evaluate('document.getElementById("post").textContent'), kind === 'old' ? /OUT OF DATE/ : /NO ANSWER/, kind); assert.equal(await f.evaluate('document.getElementById("post").disabled'), false);
+      await p.close();
+    }
     // outside PondOS there is no chat to post to
     const p = await browser.newPage(); await p.goto(base + '/pepboy/'); await p.evaluate('load(1);start();q.score=5;q.result="lost"'); await until(p, 'scene==="result"');
     await p.evaluate('document.getElementById("send").click()'); assert.equal(await p.evaluate('document.getElementById("post").hidden'), true);

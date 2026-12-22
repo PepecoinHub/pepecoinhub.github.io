@@ -137,7 +137,10 @@
     try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
     var t = (d && d.nick ? '@' + d.nick + ' I beat your ' + d.target + ': ' : '\ud83c\udfae ') + score + ' pts in ' + name + '. ' + (d ? 'Your move, fren!' : 'Who beats that?') + ' [pep:' + id + ':' + score + ']';
     var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-posted' }, x), location.origin); } catch (e) {} };
-    chatRpc('gry_lobby_say', { p_text: t, p_nick: cn }).then(function (r) {
+    say({ got: true });   // the console waits for this: an older PondOS tab never answers
+    // a login that ran out is renewed first; a chat that does not answer in 15 s is an error, not a frozen button
+    Promise.race([freshSession().then(function () { return chatRpc('gry_lobby_say', { p_text: t, p_nick: cn }); }),
+      new Promise(function (x, no) { setTimeout(function () { no(new Error('NO ANSWER. CHECK THE CHAT')); }, 15000); })]).then(function (r) {
       if (r && r.error) throw new Error(r.error);
       if (d) pepDuel = null;
       say({ ok: true });
