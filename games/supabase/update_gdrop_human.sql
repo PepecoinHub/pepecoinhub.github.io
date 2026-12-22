@@ -53,10 +53,14 @@ end $$;
 revoke all on function public.gry_gdrop_human_set(text) from public, anon;
 grant execute on function public.gry_gdrop_human_set(text) to authenticated;
 
+-- One address = one player for 30 days, but older GUEST entries on the address do not block (copy of the live function, 2026-12-22):
+--  * a player logged on with Discord, from any network (2026-12-13);
+--  * a guest on the same network, or a guest whose own login already joined with this address, so a new IP after a
+--    router restart does not lock them out (2026-12-22). Addresses used by a Discord player stay protected.
 create or replace function public.gry_gdrop_join(p_address text, p_nick text default '') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); a text := btrim(coalesce(p_address, '')); g games.gdrops; ip text := games.client_ip_hash();
-  nk text; ver boolean; n int; same int;
+  nk text; ver boolean; n int; same int; prev_ver boolean;
 begin
   if u is null then raise exception 'Sign in first (as a guest or with Discord).'; end if;
   if games.is_host_user(u) then raise exception 'You are the host: you pay this drop, you do not join it.'; end if;
@@ -76,8 +80,13 @@ begin
   if same >= 3 then raise exception 'This network already has 3 entries in this drop.'; end if;
   if exists (select 1 from games.gdrop_entries e where e.drop_id = g.id and e.address = a) then
     raise exception 'That address is already in this drop.'; end if;
-  if exists (select 1 from games.gdrop_entries e where e.address = a and e.user_id <> u and e.created_at > now() - interval '30 days') then
-    raise exception 'That address joined earlier with another player. Use your own address.'; end if;
+  select bool_or(e.verified) into prev_ver from games.gdrop_entries e left join auth.users x on x.id = e.user_id
+      where e.address = a and e.user_id <> u and e.created_at > now() - interval '30 days'
+        and not (coalesce(x.is_anonymous, false) and (e.ip_hash = ip or ver or exists (select 1 from games.gdrop_entries o where o.address = a and o.user_id = u and o.created_at > now() - interval '30 days')));
+  if prev_ver then
+    raise exception 'This address is linked to a Discord account. Log in with Discord (the same account as before) to join.'; end if;
+  if prev_ver is not null then
+    raise exception 'This address joined an earlier drop from another guest login (different browser, device or network). Join from the same browser you used before, or ask in the LAN chat.'; end if;
   if exists (select 1 from games.haze_links h where h.address = a and games.is_host_user(h.user_id)) then
     raise exception 'That is the host''s address.'; end if;
   select count(*) into n from games.gdrop_entries e where e.drop_id = g.id;
@@ -85,7 +94,7 @@ begin
   nk := left(btrim(regexp_replace(coalesce(nullif((select p.nick from games.profiles p where p.user_id = u), ''), p_nick, ''), '[\r\n\t<>]', '', 'g')), 20);
   if nk = '' then nk := 'Guest'; end if;
   insert into games.gdrop_entries(drop_id, user_id, nick, address, verified, ip_hash) values (g.id, u, nk, a, ver, ip);
-  delete from games.human_passes where user_id = u;   -- one check, one entry
+  delete from games.human_passes where user_id = u;
   return jsonb_build_object('joined', true, 'entries', n + 1, 'closes_at', g.closes_at);
 end $$;
 
