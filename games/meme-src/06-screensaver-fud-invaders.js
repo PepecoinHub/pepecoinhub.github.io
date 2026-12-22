@@ -4,6 +4,8 @@
     if (saverEl || (!force && (REDUCE || document.hidden || maxW || document.querySelector('dialog[open]')))) return;
     // media playing (PEP-TV, Pond TV) keeps the screen awake
     if (!force && Array.prototype.some.call(document.querySelectorAll('video, audio'), function (m) { return !m.paused; })) { clearTimeout(idleT); idleT = setTimeout(saver, 120000); return; }
+    // a fren's game (Community Arcade) runs on another site: we cannot see its mouse and keys, so a clicked-in game counts as playing
+    if (!force && document.activeElement && document.activeElement.classList.contains('ca-frame')) { clearTimeout(idleT); idleT = setTimeout(saver, 120000); return; }
     // a random frog from the meme collection bounces around, like the old DVD logo
     var FROGS = ['big-eyes', 'believe', 'chonk', 'cowboy', 'detective', 'diamond', 'gibup', 'farmer', 'born-to-fren', 'brain', 'gif-034-still', 'gif-071-still', 'gif-045-still', 'gif-085-still',
       'chars/balloons', 'chars/juicebox', 'chars/brb', 'chars/chonky', 'chars/comfy', 'chars/explorer', 'chars/backpack'];
@@ -40,7 +42,7 @@
         Array.prototype.forEach.call(w.document.querySelectorAll('iframe'), watchFrame);
       } catch (e) {}
     };
-    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IFRAME') { e.target.contentWindow && (e.target.contentWindow.__pondPoke = false); watchFrame(e.target); } }, true);
+    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IFRAME') { try { e.target.contentWindow.__pondPoke = false; } catch (x) {} watchFrame(e.target); } }, true);
     poke();
   }
 

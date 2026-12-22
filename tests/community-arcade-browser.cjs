@@ -66,6 +66,11 @@ const HOSTILE = `<body style="background:#123;color:#fff;font:20px sans-serif"><
       assert.ok(p.calls.some(c => c[0] === 'gry_ca_open' && c[1].p_id === 1)); await snap(p, 'game-1200'); await p.context().close();
       const m = await open(base, { hash: '#frenarcade=1', width: 390 }); await m.locator('.ca-frame').waitFor(); await m.waitForTimeout(500); await snap(m, 'game-390'); await m.context().close();
     }
+    { // the screensaver never covers a fren's game that is being played, and still comes when nobody plays
+      const p = await open(base, { hash: '#frenarcade=1' }), thrown = []; p.on('pageerror', e => thrown.push(String(e))); await p.clock.install(); await p.reload(); await p.keyboard.press('Shift'); await p.clock.runFor(1500);
+      await p.locator('.ca-frame').waitFor(); await p.locator('.ca-frame').click(); await p.mouse.move(600, 400); await p.clock.runFor(130000); await p.clock.runFor(130000); assert.equal(await p.locator('.saver').count(), 0, 'no screensaver over a game');
+      await p.evaluate(() => document.activeElement.blur()); await p.clock.runFor(130000); assert.equal(await p.locator('.saver').count(), 1); assert.deepEqual(thrown.filter(x => /pondPoke/.test(x)), []); await p.context().close();
+    }
     { // voting: a minute first, then one click
       const p = await open({ ...base, phase: 'vote', items: [game(1, { played: true }), game(2), game(3, { mine: true })] }); await p.locator('.ca-card').first().waitFor(); await p.waitForTimeout(400); await snap(p, 'vote');
       assert.equal(await p.locator('.ca-card .app-btn', { hasText: '👍 Vote' }).count(), 2, 'no vote button on your own game');
