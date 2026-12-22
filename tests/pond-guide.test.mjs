@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { partFiles } from './pondos-source.mjs';
 const dir = new URL('../docs/meme/', import.meta.url), read = f => readFileSync(new URL(f, dir), 'utf8');
 const meme = read('meme.js'), guide = read('part-guide.js');
 const ico = runInNewContext('var HOF_ICON="img/ico/leaders.webp";(' + /function ico\(n\) \{.*\}/.exec(meme)[0] + ')');
@@ -15,6 +16,7 @@ function entries(now) {
   runInNewContext(guide.replace('return { guideApp: guideApp,', 'return { E: E, TOPICS: TOPICS, BY: BY, guideApp: guideApp,'), { window, document: { querySelector: () => null }, Date: D });
   return window.PondParts.guide({ ico });
 }
+const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E;
 const DEC = Date.UTC(2026, 11, 22), MAR = Date.UTC(2027, 2, 1);
 
 test('every link, button, picture and topic in the guide exists', () => {
@@ -45,6 +47,20 @@ test('every icon on the desktop has its own entry', () => {
   const icons = [.../var DESKTOP = \[([\s\S]*?)\n    \];/.exec(meme)[1].matchAll(/\['([#.][^']*)', ['"]/g)].map(m => m[1]);
   assert.ok(icons.length > 20);
   for (const h of icons) assert.ok(opened.has(h) || h === '#guide' || h === '#wp' && opened.has('guesser'), 'no guide entry opens ' + h);
+});
+
+// Every window PondOS can open has a page in the guide. A new window without one fails here, so the book stays complete.
+const PAGE_OF = { about: 'about', addr: 'addr', ads: 'ads', 'ads-arch': 'ads', avatar: 'avatar', bin: 'bin', bulletin: 'bulletin', curling: 'curling', dg: 'pepaint', droprules: 'pepmas', find: 'find', fud: 'fud', goldhook: 'goldhook', golf: 'golf',
+  haze: 'haze', hazehowto: 'hazelink', hazereadme: 'haze', hs: 'leaders', lan: 'lan', laptop: 'laptop', logon: 'logon', mail: 'gazette', miner: 'miner', nerds: 'nerds', notify: 'notify', pepegochi: 'gochi', pepesweeper: 'sweeper', pepstation: 'pepboy',
+  pkgadget: 'challenge', pondking: 'king', pondwars: 'frogageddon', snake: 'snake', spotted: 'spotted', tips: 'tipsbulb', tv: 'tv', walls: 'walls', welcome: 'startmenu', wp: 'guesser', 'wp-folder': 'guesser', 'wp-hof': 'hof', 'wp-readme': 'guesser', yeet: 'yeet' };
+const NOT_IN_BOOK = ['guide', 'lilies', 'newsroom', 'wp-host', 'notes', 'nerdreadme'];   // itself, a retired game, the owner's tools, and two that would spoil a secret
+test('no window, no Find result and no Settings row is missing from the guide', () => {
+  const ids = new Set(E_ALL().map(e => e.id)), src = partFiles.map(read).join('') + meme;
+  for (const [, id] of src.matchAll(/openApp\('([a-z-]+)', /g)) assert.ok(NOT_IN_BOOK.includes(id) || ids.has(PAGE_OF[id]), 'the window ' + id + ' has no page in the guide');
+  const known = new Set(E_ALL().map(e => (e.find || e.n).toLowerCase())), find = meme.slice(meme.indexOf('function findIndex()'), meme.indexOf('return L;'));
+  const names = [...find.matchAll(/^ {6}\[(?:"([^"]+)"|'([^']+)'), '/gm)].map(m => m[1] || m[2]).concat('Pepe Gold Hook', [...meme.slice(meme.indexOf('var NAV = ['), meme.indexOf('var APP = {')).matchAll(/^ {6}\['[^']+', '([^']+)'/gm)].map(m => m[1]));
+  assert.ok(names.length > 50); for (const n of names) assert.ok(n === 'Pond Guide' || known.has(n.toLowerCase()), 'Find knows "' + n + '", the guide does not');
+  for (const id of ['howto', 'startmenu', 'corner', 'walls', 'notify', 'hazelink', 'install', 'dark', 'frencard', 'challenge', 'bug']) assert.ok(ids.has(id), id);
 });
 
 test('seasonal pages come and go by themselves, and secrets are not spoiled', () => {

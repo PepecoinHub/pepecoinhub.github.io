@@ -39,7 +39,8 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       if (phone) await page.locator('.pgd-toc [data-e="new"]').click(); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
       // the guide: contents, a page, its links, A-Z, search in Polish too
-      await icon('#guide'); await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);
+      await icon('#guide'); const bad = await page.locator('.pgd-toc img').evaluateAll(l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok ? '' : i.getAttribute('src')))).then(r => r.filter(Boolean))); assert.deepEqual(bad, [], 'every page has its picture');
+      await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);
       await page.locator('.pgd-art .pgd-link[data-e="lan"]').first().click(); assert.equal(await page.locator('.pgd-h h3').innerText(), 'LAN Party');
       await page.locator('[data-by="az"]').click(); assert.ok(await page.locator('.pgd-toc h4').count() > 12);
       await page.locator('.pgd-q').fill('tajemnice'); assert.equal(await page.locator('.pgd-toc button').first().innerText(), 'Secrets');

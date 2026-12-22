@@ -3742,7 +3742,9 @@ footer.foot a { color: #edf3e3; }
 .pgd-art .pgd-tab { width: 100%; background: none !important; box-shadow: none !important; max-width: 62ch; border-collapse: collapse; margin: 0 0 12px; font-size: 13px; }
 .pgd-art .pgd-tab th, .pgd-art .pgd-tab td { padding: 6px 10px 6px 0; border: 0; border-bottom: 1px solid var(--chrome-lo); text-align: left; vertical-align: top; text-transform: none; letter-spacing: 0; font: inherit; color: inherit; background: none !important; box-shadow: none !important; white-space: normal; }
 .pgd-art .pgd-tab th { width: 1%; padding-right: 18px; font-family: inherit !important; font-weight: 700; white-space: nowrap; }
-.pgd-art .pgd-tab .pgd-link { font-weight: 700; }
+.pgd-art .pgd-tab th .pgd-link { font-weight: 700; }
+.pgd-art .pgd-how th { width: 38%; white-space: normal; }
+@media (max-width: 640px) { .pgd-art .pgd-tab th { white-space: normal; } }
 .pgd-go { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .pgd-see { font-size: 13px; color: var(--muted); }
 .pgd-none { padding: 8px 6px; }
