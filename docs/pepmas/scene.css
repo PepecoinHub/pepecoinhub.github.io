@@ -129,3 +129,16 @@
 @media (prefers-reduced-motion: reduce) { .pms *, .pms *::before { animation: none !important; } }
 .pms-gifts li:first-child .pmg-flag, .pms-gifts li:nth-child(16) .pmg-flag { left: -2px; transform: none; }
 .pms-gifts li:first-child .pmg-flag::after, .pms-gifts li:nth-child(16) .pmg-flag::after { left: 12px; }
+
+/* Pepmas Eve, 24 December only (scene.js adds .is-eve): northern lights, a golden gift and the number itself as the title */
+.is-eve .pms-scene { background: radial-gradient(60% 46% at 74% 16%, rgba(88,255,170,.38), transparent 70%), radial-gradient(50% 40% at 34% 8%, rgba(70,220,190,.3), transparent 70%), linear-gradient(#04140f, #0b3327 62%, #14503a); box-shadow: inset 0 0 0 2px #d9a441; }
+.is-eve .pms-kick { color: #ffe9ae; text-shadow: 0 0 10px rgba(255,205,96,.8); }
+.pms.is-eve .pms-title { letter-spacing: 1px; font-size: clamp(60px, 13vw, 104px); }
+.is-eve .pms-title em { font-size: .36em; margin-bottom: 0; transform: rotate(-2deg); }
+.is-eve .pms-gift { width: 116px; height: 112px; filter: drop-shadow(0 0 30px rgba(255,213,74,.95)); }
+.is-eve .pms-box, .is-eve .pms-lid { background: linear-gradient(90deg, transparent 42%, #c3202b 42%, #ff5a4f 50%, #a31515 58%, transparent 58%), linear-gradient(160deg, #fff0b0, #e0a522 60%, #b57a0c); }
+.is-eve .pms-box { width: 98px; height: 74px; box-shadow: inset 0 -8px 0 rgba(0,0,0,.14), 0 3px 0 #6d4a06; }
+.is-eve .pms-box::after { background: linear-gradient(#ff5a4f, #a31515); top: 28px; }
+.is-eve .pms-lid { width: 112px; height: 24px; bottom: 72px; }
+.is-eve .pms-bow { bottom: 94px; } .is-eve .pms-bow::before, .is-eve .pms-bow::after { border-color: #e23a34; }
+@media (max-width: 640px) { .pms.is-eve .pms-title { font-size: 62px; } }

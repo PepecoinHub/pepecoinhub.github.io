@@ -107,3 +107,11 @@ a { color: #9fe8a0; }
 @keyframes pe-ho { 0%, 100% { transform: none; } 30% { transform: rotate(-12deg) scale(1.1); } 60% { transform: rotate(10deg) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .pe-goal.is-done .pe-ic { animation: none; } }
 @media (max-width: 420px) { .pe-goal { flex-wrap: wrap; } .pe-goal .pe-btn { width: 100%; text-align: center; } }
+.pd-eve { border-color: #d9a441 !important; }
+.pd-eve-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pd-eve-list a { display: grid; gap: 4px; justify-items: center; text-align: center; color: inherit; text-decoration: none; }
+.pd-eve-list img { height: 132px; width: 100%; object-fit: contain; }
+.pd-eve-list li:first-child img { object-fit: cover; object-position: 88% 50%; border: 1px solid #d9a441; }
+.pd-eve-list b { color: #ffd76a; } .pd-eve-list span { font-size: 13px; opacity: .9; }
+.pd-eve-list a:hover b { text-decoration: underline; }
+@media (max-width: 640px) { .pd-eve-list img { height: 96px; } .pd-eve-list span { font-size: 12px; } }
