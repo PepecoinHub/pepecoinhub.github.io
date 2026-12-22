@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
 });
 const pic = fs.readFileSync(path.join(root, 'assets/og-image.png'));
 const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + id, url: 'https://fren' + id + '.github.io/game/', pitch: 'Jump from lily to lily before the pond freezes.', how_to: 'Arrow keys to move, space to jump. Reach the far bank.', mobile: id % 2 === 0, ai: id === 2, address: id === 1 ? 'P' + 'a'.repeat(33) : null, pic_path: 'arcade-' + id + '-abcd.jpg', status: 'live', contest: true, mine: false, played: false, voted: false, ...more });
-const base = { phase: 'open', submit_from: '2027-01-01T00:00:00Z', submit_to: '2027-01-28T00:00:00Z', vote_from: '2027-01-28T00:00:00Z', vote_to: '2027-01-30T00:00:00Z', discord: true, old_enough: true, owner: false, mod: false, juror: false, items: [game(1), game(2), game(3, { title: '<img src=x onerror=alert(1)>' })], mine: [], queue: [], jury: [] };
+const base = { phase: 'open', submit_from: '2027-01-01T00:00:00Z', submit_to: '2027-01-27T00:00:00Z', vote_from: '2027-01-27T00:00:00Z', vote_to: '2027-01-30T00:00:00Z', discord: true, can: 'discord', owner: false, mod: false, juror: false, items: [game(1), game(2), game(3, { title: '<img src=x onerror=alert(1)>' })], mine: [], queue: [], jury: [] };
 // a game that tries to break out: move the page, read its storage, open a window, ask for the clipboard
 const HOSTILE = `<body style="background:#123;color:#fff;font:20px sans-serif"><p>GAME</p><script>window.res={};try{top.location='https://evil.example/';res.nav='tried'}catch(e){res.nav='blocked'}
   try{res.store=parent.localStorage.length}catch(e){res.store='blocked'}try{res.pop=window.open('https://evil.example/')?'opened':'blocked'}catch(e){res.pop='blocked'}

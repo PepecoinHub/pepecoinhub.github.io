@@ -2,14 +2,17 @@
 -- Frens' own browser games, played in a PondOS window. The Hub hosts NO game: a game stays on its creator's
 -- server, PondOS only shows it in a sandboxed frame. Kept here: the title, a few words, a small picture, the link.
 -- Run ONCE in Supabase → SQL Editor (New query → paste everything → Run), AFTER update_push.sql,
--- update_chat_moderators.sql and update_gazette_newsroom.sql. Safe to run again, keeps all data.
+-- update_chat_moderators.sql, update_gazette_newsroom.sql and update_referendums.sql (who may vote, the letter in Frog Mail).
+-- Safe to run again, keeps all data.
 --
 --  • SEND A GAME: logged on with Discord, one game per person, while submissions are open. It always waits for review.
 --  • REVIEW: the owner approves, sends back with a note, or rejects. Chat moderators and jurors can play what waits,
 --    and moderators can switch a live game OFF at once (a broken or a bad game). Every switch goes to games.mod_log.
---  • VOTE: one 👍 per game and Discord account, only in the two voting days, never for your own game, only after the
+--  • VOTE: one 👍 per game and Discord account, only in the three voting days, never for your own game, only after the
 --    game was open for a minute. The Discord account must be older than ca_config.discord_before (its number says
 --    when it was made, so fresh accounts made for the contest do not count).
+--    Guests who were in 5 PEP Drops before that date can vote too, once per network, but PEP is at stake here: their 👍
+--    are counted apart and shown as an opinion next to the result. Everybody finds the ballot in Frog Mail.
 --    Votes stay secret until the owner publishes the results. Votes that share a network are only FLAGGED to the owner.
 --  • JURY: added by the owner by nick; each juror gives every game 1 to 10. Only the owner sees the scores before the results.
 --  • The dates live in games.ca_config, one row; the page follows them by itself.
@@ -18,10 +21,10 @@ begin;
 create table if not exists games.ca_config (
   id int primary key default 1 check (id = 1),
   submit_from timestamptz not null default '2027-01-01 00:00:00+00',
-  submit_to   timestamptz not null default '2027-01-28 00:00:00+00',   -- the whole of 27 January, UTC
-  vote_from   timestamptz not null default '2027-01-28 00:00:00+00',
-  vote_to     timestamptz not null default '2027-01-30 00:00:00+00',   -- 28 and 29 January, UTC
-  discord_before timestamptz not null default '2026-12-01 00:00:00+00',
+  submit_to   timestamptz not null default '2027-01-27 00:00:00+00',   -- the whole of 26 January, UTC
+  vote_from   timestamptz not null default '2027-01-27 00:00:00+00',
+  vote_to     timestamptz not null default '2027-01-30 00:00:00+00',   -- 27, 28 and 29 January, UTC
+  discord_before timestamptz not null default '2027-01-01 00:00:00+00',
   results_public boolean not null default false,
   check (submit_from < submit_to and submit_to <= vote_from and vote_from < vote_to)
 );
@@ -60,6 +63,7 @@ create table if not exists games.ca_plays (   -- who opened a game first and whe
 create table if not exists games.ca_votes (
   game_id bigint not null references games.ca_games(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
+  verified boolean not null default true,      -- Discord. false: a guest, counted apart
   ip_hash text,                                -- salted hash, wiped when the results are published
   at timestamptz not null default now(),
   primary key (game_id, user_id)
@@ -100,13 +104,6 @@ language sql stable security definer set search_path = '' as $$
   select u is not null and exists (select 1 from games.ca_jury j where j.user_id = u)
 $$;
 
--- when a Discord account was made: the first 42 bits of its id are milliseconds since 2015
-create or replace function games.ca_discord_born(u uuid) returns timestamptz
-language sql stable security definer set search_path = '' as $$
-  select case when d.id ~ '^[0-9]{15,20}$' then to_timestamp((floor(d.id::numeric / 4194304) + 1420070400000) / 1000) end
-  from (select games.discord_identity(u)->>'id' as id) d
-$$;
-
 -- one game as the page sees it. Votes and scores: the owner always, everybody once the results are out.
 create or replace function games.ca_row(g games.ca_games, me uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -117,9 +114,10 @@ language sql stable security definer set search_path = '' as $$
       'voted', me is not null and exists (select 1 from games.ca_votes v where v.game_id = g.id and v.user_id = me))
     || case when g.user_id = me or a.own then jsonb_build_object('note', g.note) else '{}'::jsonb end
     || case when a.pub or a.own then jsonb_build_object('award', g.award) else '{}'::jsonb end
-    || case when a.pub or a.own then jsonb_build_object('votes', (select count(*) from games.ca_votes v where v.game_id = g.id)) else '{}'::jsonb end
+    || case when a.pub or a.own then jsonb_build_object('votes', (select count(*) from games.ca_votes v where v.game_id = g.id and v.verified),
+         'guest_votes', (select count(*) from games.ca_votes v where v.game_id = g.id and not v.verified)) else '{}'::jsonb end
     || case when a.own then jsonb_build_object('opens', g.opens,
-         'same_net', (select count(*) - count(distinct v.ip_hash) from games.ca_votes v where v.game_id = g.id and v.ip_hash is not null),
+         'same_net', (select count(*) - count(distinct v.ip_hash) from games.ca_votes v where v.game_id = g.id and v.verified and v.ip_hash is not null),
          'reports', coalesce((select jsonb_agg(r.reason order by r.at) from games.ca_reports r where r.game_id = g.id), '[]'::jsonb),
          'jury_n', (select count(*) from games.ca_scores s where s.game_id = g.id),
          'jury_avg', (select round(avg(s.score), 1) from games.ca_scores s where s.game_id = g.id)) else '{}'::jsonb end
@@ -136,7 +134,7 @@ begin
   return jsonb_build_object('now', now(), 'phase', games.ca_phase(), 'submit_from', c.submit_from, 'submit_to', c.submit_to,
     'vote_from', c.vote_from, 'vote_to', c.vote_to, 'discord_before', c.discord_before,
     'discord', me is not null and games.discord_identity(me) is not null,
-    'old_enough', me is not null and coalesce(games.ca_discord_born(me) < c.discord_before, false),
+    'can', case when own or jur then 'host' else games.vote_right(me, c.discord_before, 5) end,
     'owner', own, 'mod', mod, 'juror', jur,
     'items', coalesce((select jsonb_agg(games.ca_row(g, me) order by g.id) from games.ca_games g where g.status = 'live'), '[]'::jsonb),
     'mine', coalesce((select jsonb_agg(games.ca_row(g, me) order by g.id desc) from games.ca_games g
@@ -229,27 +227,30 @@ begin
   if not found then raise exception 'That is not your game, or it is gone already.'; end if;
 end $$;
 
--- a game window opened: one more open; a Discord fren's first open is remembered, because a vote needs it
+-- a game window opened: one more open; the first open of a logged-on fren or guest is remembered, because a vote needs it
 create or replace function public.gry_ca_open(p_id bigint) returns void
 language plpgsql volatile security definer set search_path = '' as $$
 declare u uuid := auth.uid();
 begin
   update games.ca_games set opens = opens + 1 where id = p_id and status = 'live';
-  if found and u is not null and games.discord_identity(u) is not null then
+  if found and u is not null then
     insert into games.ca_plays (game_id, user_id) values (p_id, u) on conflict do nothing;
   end if;
 end $$;
 
 create or replace function public.gry_ca_vote(p_id bigint, p_on boolean default true) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare u uuid := auth.uid(); g games.ca_games; c games.ca_config;
+declare u uuid := auth.uid(); g games.ca_games; c games.ca_config; can text; ip text := games.client_ip_hash();
 begin
   select * into c from games.ca_config where id = 1;
-  if u is null or games.discord_identity(u) is null then raise exception 'Log on with Discord to vote.'; end if;
+  if u is null then raise exception 'Log on with Discord to vote.'; end if;
   if games.ca_phase() <> 'vote' then raise exception 'Voting is not open right now.'; end if;
   if exists (select 1 from games.lobby_mutes where user_id = u and until > now()) then raise exception 'You are muted in the pond for now.'; end if;
   if games.is_owner(u) or games.ca_is_juror(u) then raise exception 'The host and the jury do not vote here.'; end if;
-  if not coalesce(games.ca_discord_born(u) < c.discord_before, false) then raise exception 'Your Discord account is too new to vote in this contest.'; end if;
+  can := games.vote_right(u, c.discord_before, 5);
+  if can = 'new' then raise exception 'Your Discord account is too new to vote in this contest.'; end if;
+  if can = 'guest_new' then raise exception 'Guests can vote after 5 PEP Drops from before the contest. Log on with Discord to vote.'; end if;
+  if can = 'linked' then raise exception 'Your PEP address belongs to a Discord fren. Log on with Discord to vote.'; end if;
   select * into g from games.ca_games where id = p_id and status = 'live' and contest;
   if not found then raise exception 'That game is not in the vote.'; end if;
   if g.user_id = u then raise exception 'That is your own game. Let the frens decide!'; end if;
@@ -258,7 +259,15 @@ begin
   else
     if not exists (select 1 from games.ca_plays x where x.game_id = p_id and x.user_id = u and x.first_at <= now() - interval '1 minute') then
       raise exception 'Play it for a minute first, then vote.'; end if;
-    insert into games.ca_votes (game_id, user_id, ip_hash) values (p_id, u, games.client_ip_hash()) on conflict do nothing;
+    if can = 'guest' then
+      if ip is null then raise exception 'Log on with Discord to vote.'; end if;
+      perform pg_advisory_xact_lock(hashtext('ca-guest-votes'));   -- guests one after another: two tabs cannot both slip through
+      if exists (select 1 from games.ca_votes v where v.user_id <> u and not v.verified and v.ip_hash = ip)
+         or games.guest_twin(u, array(select distinct v.user_id from games.ca_votes v where not v.verified)) then
+        raise exception 'A guest from your network has already voted. Log on with Discord to vote too.'; end if;
+    end if;
+    insert into games.ca_votes (game_id, user_id, verified, ip_hash) values (p_id, u, can = 'discord', ip)
+      on conflict (game_id, user_id) do update set verified = excluded.verified;
   end if;
   return games.ca_row(g, u);
 end $$;
@@ -353,7 +362,16 @@ begin
   end case;
 end $$;
 
-revoke all on function games.ca_phase(), games.ca_is_juror(uuid), games.ca_discord_born(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
+-- the contest ballot in Frog Mail (games.ballots_out in update_referendums.sql): while the vote is on, and the results for two weeks
+create or replace function games.arcade_ballot() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when c.results_public and now() < c.vote_to + interval '14 days' or now() >= c.vote_from - interval '1 hour' and now() < c.vote_to
+      then case when exists (select 1 from games.ca_games g where g.status = 'live' and g.contest)
+        then jsonb_build_array(jsonb_build_object('id', 'arcade', 'q', 'Which game is the best?', 'from', c.vote_from, 'to', c.vote_to)) else '[]'::jsonb end
+      else '[]'::jsonb end from games.ca_config c where c.id = 1
+$$;
+
+revoke all on function games.arcade_ballot(), games.ca_phase(), games.ca_is_juror(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
 revoke all on function public.gry_ca_list(), public.gry_ca_pic(bigint), public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_open(bigint),
   public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
 grant execute on function public.gry_ca_list(), public.gry_ca_open(bigint) to anon, authenticated;

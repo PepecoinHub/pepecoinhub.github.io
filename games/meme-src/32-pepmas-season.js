@@ -105,6 +105,7 @@
     var m;
     if (h === '#lan') lanParty();
     else if ((m = /^#gazette(?:=([0-9]{1,4}))?$/.exec(h))) frogMail(m[1] ? 'gz' + m[1] : 'gz');
+    else if ((m = /^#referendum(?:=([0-9]{1,6}|arcade))?$/.exec(h))) frogMail('votes' + (m[1] ? '=' + m[1] : ''));
     else if ((m = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(h))) liliesApp(m[1]);
     else if ((m = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(h))) curlingApp(m[1]);
     else if ((m = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(h))) golfApp(m[1]);

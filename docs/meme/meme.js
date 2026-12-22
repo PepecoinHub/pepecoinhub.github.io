@@ -280,7 +280,8 @@
     get anySession() { return anySession; }, get apps() { return apps; }, get avHow() { return avHow; }, get avatarFit() { return avatarFit; },
     get avatarLook() { return avatarLook; }, get avatarMaker() { return avatarMaker; }, get avatarOptions() { return avatarOptions; },
     get avatarSay() { return avatarSay; }, get avatarSpecial() { return avatarSpecial; }, get avatarSrc() { return avatarSrc; },
-    get avatarStack() { return avatarStack; }, get balloon() { return balloon; }, get chatRpc() { return chatRpc; },
+    get avatarStack() { return avatarStack; }, get ballotMark() { return ballotMark; }, get ballots() { return ballots; }, get ballotsReload() { return ballotsReload; },
+    get balloon() { return balloon; }, get communityArcade() { return communityArcade; }, get chatRpc() { return chatRpc; },
     get countOpen() { return countOpen; }, get discoverSecret() { return discoverSecret; }, get el() { return el; }, get esc() { return esc; },
     get fmt() { return fmt; }, get frenMissing() { return frenMissing; }, get frenPassport() { return frenPassport; },
     get frenRpc() { return frenRpc; }, get frenTestAuthorize() { return frenTestAuthorize; }, get frenTestChange() { return frenTestChange; },
@@ -1581,6 +1582,8 @@
     if (adh) setTimeout(function () { var i = adByFile(adh[1]); if (i >= 0) adPlayer(i); else adsFolder(); }, 0);
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
     if (gzh) setTimeout(function () { frogMail(gzh[1] ? 'gz' + gzh[1] : 'gz'); }, 0);
+    var rfh = /^#referendum(?:=([0-9]{1,6}|arcade))?$/.exec(location.hash);   // a ballot in Frog Mail: #referendum=3
+    if (rfh) setTimeout(function () { frogMail('votes' + (rfh[1] ? '=' + rfh[1] : '')); }, 0);
     setTimeout(function () {
       var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
       rpc('gry_pk_state', { p_token: tk }).then(function (st) {
@@ -3491,11 +3494,27 @@
     return '⏳ Starts in <b class="gz-clock">' + (d ? d + 'd ' : '') + h + 'h ' + ('0' + m).slice(-2) + 'm ' + ('0' + sec).slice(-2) + 's</b> (' + at + ' your time)';
   }
   function mailRead() { try { return +(localStorage.getItem(MAIL_KEY) || -1) >= gzLatest(); } catch (e) { return false; } }
+  // Ballots in Frog Mail (update_referendums.sql, owner, 22 Dec 2026): which ones are out comes with the Gazette list, so there
+  // is no extra request while there is no vote. This browser remembers: o = read, v = voted, x = read but may not vote, r = result read.
+  // The red number stays until the fren votes; the result rings once more, only for those who had the letter.
+  var BALLOT_KEY = 'pondos-ballots';
+  function ballots() { return Array.isArray(gzRemote.ballots) ? gzRemote.ballots : []; }
+  function ballotNotes() { try { return JSON.parse(localStorage.getItem(BALLOT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function ballotMark(id, st) {
+    var s = ballotNotes(); if (s[id] === st) return; s[id] = st;
+    try { localStorage.setItem(BALLOT_KEY, JSON.stringify(s)); } catch (e) {} paintMail();
+  }
+  function ballotsNew() {
+    var s = ballotNotes(), now = Date.now();
+    return ballots().filter(function (b) { return now >= Date.parse(b.from) && (now < Date.parse(b.to) ? !/^[vx]$/.test(s[b.id] || '') : !!s[b.id] && s[b.id] !== 'r'); }).length;
+  }
+  function ballotsReload(force) { return gzLoadIndex(force !== false); }
   function paintMail() {
-    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, n = gz + lt;
-    var t = lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
-    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); b.title = t; b.setAttribute('aria-label', b.title); });
+    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, bl = ballotsNew(), n = gz + lt + bl;
+    var t = bl ? 'Frog Mail: a referendum is waiting for you' : lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
+    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); if (bl) b.setAttribute('data-votes', bl); else b.removeAttribute('data-votes'); b.title = t; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('.mail-new').forEach(function (e) { e.hidden = !n; e.textContent = n + ' new'; });
+    if (apps.mail && apps.mail.paintVotes) apps.mail.paintVotes();
   }
   // Letters from visitors to the site owner. Anyone can write (guests after one quick bot check),
   // only the owner's Discord account can read them (games.owners on the server).
@@ -3630,7 +3649,7 @@
     if (!force && gzRemote.t && Date.now() - gzRemote.t < 6e5) return Promise.resolve(gzRemote);
     return rpc('gry_gazette_list', {}).then(function (j) {
       if (!j || !Array.isArray(j.issues)) return gzRemote;
-      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], t: Date.now() };
+      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], ballots: Array.isArray(j.ballots) ? j.ballots : [], t: Date.now() };
       try { localStorage.setItem(GZ_CACHE, JSON.stringify(gzRemote)); } catch (e) {}
       gzAddAds(); paintMail();
       if (apps.mail && apps.mail.paintDial) apps.mail.paintDial();
@@ -3778,15 +3797,17 @@
     }, function () { balloon('Newsroom', 'The Newsroom did not load. Check the connection and try again.', 'frog-mail'); });
   }
   function frogMail(view) {
-    try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {}
-    paintMail();
+    if (typeof view !== 'string') view = '';   // the tray icon hands over its click
+    if (!view && ballotsNew()) view = 'votes';   // a waiting ballot comes first; the Gazette stays unread until somebody opens it
+    var first = /^votes/.test(view || '') ? view : 'gz', built = false;
     var A = openApp('mail', 'Frog Mail - Inbox', 'frog-mail', function (A) {
       // Letter to the Editor, the owner's desk, then the issue counter: ◀ / ▶ step through the issues,
       // a tap on the number opens the whole archive (a scrolling list, newest first)
       A.body.innerHTML = '<div class="mail"><div class="mail-top"><ul class="mail-list">' +
         '<li><button type="button" data-v="write" title="Ideas, bugs, wishes, notices">✏️ Letter to the Editor</button></li>' +
         '<li class="ml-owner" hidden><button type="button" data-v="box" title="Editor\'s desk: only you can see these" aria-label="Editor\'s desk">📥 <span class="ml-n"></span></button></li>' +
-        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li></ul>' +
+        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li>' +
+        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Referendums: big questions for the whole pond">🗳️ Referendum <span class="ml-n ml-vn"></span></button></li></ul>' +
         '<div class="gz-dial" role="group" aria-label="The Pond Gazette issues"><button type="button" class="gz-step gz-older" aria-label="Older issue" title="Older issue">◀</button>' +
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +
@@ -3829,16 +3850,30 @@
       A.body.querySelector('.gz-dial').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); step(1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(-1); } });
       A.body.querySelector('.ml-news').addEventListener('click', function () { newsroom(); });
       A.paintDial = paintDial;
+      var paintVotes = A.paintVotes = function () {
+        var n = ballotsNew(); A.body.querySelector('.ml-votes').hidden = !(ballots().length || letterBox || pane.dataset.v === 'votes');
+        A.body.querySelector('.ml-vn').textContent = n || '';
+      };
       var stopClock = function () { clearInterval(ct); ct = 0; };
       A.stop = stopClock;
       var paintOwner = function () {
         A.body.querySelectorAll('.ml-owner').forEach(function (li) { li.hidden = !letterBox; });
-        if (letterBox) A.body.querySelector('.ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
+        paintVotes();
+        if (letterBox) A.body.querySelector('.ml-owner .ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
       };
       var show = function (v) {
         stopClock();
-        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+        var vote = /^votes(?:=(.+))?$/.exec(v); pane.dataset.v = vote ? 'votes' : v;
+        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === pane.dataset.v); });
+        paintVotes();
         A.body.querySelector('.gz-dial').classList.toggle('on', /^gz/.test(v));
+        if (vote) {
+          toggleArch(false); paintDial(); pane.innerHTML = '<article class="gazette"><p class="gz-foot">Opening the ballot box…</p></article>';
+          loadPart('referendum').then(function (r) { if (pane.dataset.v === 'votes') r.referendumPage(pane, vote[1]); },
+            function () { if (pane.dataset.v === 'votes') pane.innerHTML = '<article class="gazette"><p class="gz-foot">The ballot box did not open. Check your connection and try again.</p></article>'; });
+          return;
+        }
+        try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {} paintMail();
         if (v === 'write' || v === 'box') { toggleArch(false); return v === 'write' ? writeLetter(pane) : letterInbox(pane, paintOwner); }
         var issue = +String(v).replace(/^gz/, '') || gzLatest();
         if (issue < 2) issue = gzLatest();
@@ -3922,9 +3957,9 @@
       A.show = show;
       paintOwner();
       checkLetters().then(paintOwner);
-      show('gz');
+      built = true; show(first);
     }, 760);
-    if (view && A && A.show) A.show(view);
+    if (view && A && A.show && !(built && view === first)) A.show(view);
   }
   function writeLetter(pane) {
     var me = whoAmI(), nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
@@ -4152,7 +4187,7 @@
       adBurst('NEW!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, game makers!</p><img class="ad-pic" src="img/ico/fren-arcade.svg" alt=""><h3 class="ad-big">This arcade<br>is <em>hungry!</em></h3>',
       '<p class="ad-kick">You made a browser game?</p><h3 class="ad-big">Stop hiding it<br><em>from the pond!</em></h3><p class="ad-sub">Put it in the Community Arcade. It stays on your server, frens play it in a PondOS window, your name sits right under it.</p>',
       '<p class="ad-kick">Old game? New game? Made it with AI?</p><h3 class="ad-big">All<br><em>welcome!</em></h3><p class="ad-sub">It needs a frog in it, a few minutes of fun and no crashes. We play every game before it goes on the shelf.</p>',
-      '<p class="ad-kick ad-blink">Send it from 1 to 27 January 2027</p><h3 class="ad-big">Frens vote<br><em>28 and 29!</em></h3><p class="ad-fine">Winners on 30 January, the third birthday of the Pepecoin chain. Free to enter. Prizes depend on the jury score. Arcade machine not included.</p><a class="ad-cta" href="../arcade/" target="_blank" rel="noopener">Read the rules →</a>'
+      '<p class="ad-kick ad-blink">Send it from 1 to 26 January 2027</p><h3 class="ad-big">Frens vote<br><em>27 to 29!</em></h3><p class="ad-fine">Winners on 30 January, the third birthday of the Pepecoin chain. Free to enter. Prizes depend on the jury score. Arcade machine not included.</p><a class="ad-cta" href="../arcade/" target="_blank" rel="noopener">Read the rules →</a>'
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
@@ -6576,6 +6611,7 @@
     var m;
     if (h === '#lan') lanParty();
     else if ((m = /^#gazette(?:=([0-9]{1,4}))?$/.exec(h))) frogMail(m[1] ? 'gz' + m[1] : 'gz');
+    else if ((m = /^#referendum(?:=([0-9]{1,6}|arcade))?$/.exec(h))) frogMail('votes' + (m[1] ? '=' + m[1] : ''));
     else if ((m = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(h))) liliesApp(m[1]);
     else if ((m = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(h))) curlingApp(m[1]);
     else if ((m = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(h))) golfApp(m[1]);

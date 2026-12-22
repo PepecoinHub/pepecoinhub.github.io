@@ -23,23 +23,28 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
   sql('create database ' + db, 'postgres');
   try {
     sql(file('scripts/haze-preview/bootstrap.sql').replace(/create role (\w+) nologin;/g, (_, r) => `do $$begin create role ${r} nologin;exception when duplicate_object or unique_violation then null;end$$;`));
-    // 1 owner, 2 moderator, 3-6 frens, 7 guest, 8 a brand new Discord account, 9 juror
+    // 1 owner, 2 moderator, 3-6 frens, 7 guest, 8 a brand new Discord account, 9 juror, 10-11 guests from the drops (one network)
     sql(`alter table auth.identities add column provider_id text;
       create table games.owners(discord_id text primary key);create table games.chat_mods(user_id uuid primary key);
       create table games.mod_log(id bigint generated always as identity,mod_id uuid,mod_nick text,action text,target_id uuid,target_nick text,body text);
       create or replace function games.discord_identity(u uuid) returns jsonb language sql stable as $$select jsonb_build_object('id',i.provider_id,'name','dc') from auth.identities i where i.user_id=u and i.provider='discord'$$;
       create function games.is_owner(u uuid) returns boolean language sql stable as $$select exists(select 1 from auth.identities i join games.owners o on o.discord_id=i.provider_id where i.user_id=u)$$;
       create function games.is_chat_mod(u uuid) returns boolean language sql stable as $$select games.is_owner(u) or exists(select 1 from games.chat_mods m where m.user_id=u)$$;
-      create function games.client_ip_hash() returns text language sql stable as $$select 'net1'::text$$;
+      create function games.client_ip_hash() returns text language sql stable as $$select coalesce(nullif(current_setting('test.net',true),''),'net1')$$;
+      create table games.gdrops(id bigint primary key);create table games.gdrop_entries(drop_id bigint,user_id uuid,address text,verified boolean,ip_hash text,created_at timestamptz default '2026-12-10');
+      create table games.gazette_issues(num int,title text,edition text,published_at timestamptz);create table games.gazette_ads(id text,title text,ch text,look text,kitsch boolean,icon text,scenes jsonb,published_at timestamptz);
       create table games.push_test(kind text,to_id uuid,title text);
       create function games.push_enqueue(text,uuid,uuid,text,text,text,text) returns boolean language sql as $$insert into games.push_test values($1,$2,$4);select true$$;`);
-    for (let n = 1; n <= 9; n++) sql(`insert into auth.users values(${q(uid(n))});insert into games.profiles values(${q(uid(n))},${q('Fren' + n)});` +
-      (n === 7 ? '' : `insert into auth.identities(user_id,provider,provider_id) values(${q(uid(n))},'discord',${q(snow(n === 8 ? '2026-12-20T00:00:00Z' : '2021-05-0' + n + 'T00:00:00Z'))})`));
+    for (let n = 1; n <= 11; n++) sql(`insert into auth.users values(${q(uid(n))});insert into games.profiles values(${q(uid(n))},${q('Fren' + n)});` +
+      (n === 7 || n > 9 ? '' : `insert into auth.identities(user_id,provider,provider_id) values(${q(uid(n))},'discord',${q(snow(n === 8 ? '2027-01-05T00:00:00Z' : '2021-05-0' + n + 'T00:00:00Z'))})`));
     sql(`insert into games.owners select provider_id from auth.identities where user_id=${q(uid(1))};insert into games.chat_mods values(${q(uid(2))})`);
-    const install = file('games/supabase/update_community_arcade.sql'); sql(install); sql(install);   // safe to run again
+    sql(`insert into games.gdrop_entries select d,('00000000-0000-4000-8000-0000000000'||n)::uuid,'P'||n,false,'home' from generate_series(1,5) d,generate_series(10,11) n`);
+    const refs = file('games/supabase/update_referendums.sql'), install = file('games/supabase/update_community_arcade.sql'); sql(refs); sql(install); sql(refs); sql(install);   // safe to run again, in either order after the first time
 
     // the dates: closed before the start, open after it
     assert.equal(sql('select submit_from at time zone \'utc\' from games.ca_config'), '2027-01-01 00:00:00');
+    assert.equal(sql("select (vote_to-vote_from)||' '||(vote_from at time zone 'utc')||' '||(submit_to=vote_from) from games.ca_config"), '3 days 2027-01-27 00:00:00 true', 'three voting days, right after the submissions');
+    const ballots = () => JSON.parse(as(0, 'select public.gry_gazette_list()', 'anon')).ballots; assert.deepEqual(ballots(), []);
     phase('soon'); assert.equal(list(0).phase, 'soon'); assert.throws(() => send(3), /Submissions are closed/);
     phase('open'); assert.equal(list(3).phase, 'open');
 
@@ -85,18 +90,23 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     as(9, `select public.gry_ca_score(${a.id},7)`); as(9, `select public.gry_ca_score(${a.id},8)`); assert.throws(() => as(9, `select public.gry_ca_score(${a.id},11)`), /1 to 10/);
     assert.equal(list(1).items[0].jury_avg, 8); assert.equal(list(5).items[0].jury_avg, undefined); assert.equal(list(9).items[0].my_score, 8);
 
-    // voting: only in its two days, after a minute of playing, once, not for yourself, not with a brand new account
+    // voting: only in its three days, after a minute of playing, once, not for yourself, not with a brand new account
     const vote = (n, id = a.id, on = true) => JSON.parse(as(n, `select public.gry_ca_vote(${id},${on})`));
     assert.throws(() => vote(5), /not open/);
     phase('check'); assert.throws(() => vote(5), /not open/); assert.throws(() => send(5), /closed/);
     phase('vote'); assert.throws(() => vote(5), /for a minute/);
-    for (const n of [1, 3, 4, 5, 6, 7, 8, 9]) as(n, `select public.gry_ca_open(${a.id})`); as(0, `select public.gry_ca_open(${a.id})`, 'anon');
+    assert.equal(ballots()[0].id, 'arcade', 'the ballot is in the mailbox');
+    const rang = () => sql("select count(*) from games.push_test where title ~ 'Vote for the best|results are in'"); for (let i = 0; i < 3; i++) as(0, 'select public.gry_referendums()', 'anon'); assert.equal(rang(), '1', 'one notification for the whole vote');
+    for (const n of [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]) as(n, `select public.gry_ca_open(${a.id})`); as(0, `select public.gry_ca_open(${a.id})`, 'anon');
     assert.throws(() => vote(5), /for a minute/); sql(`update games.ca_plays set first_at=now()-interval '2 minutes'`);
-    assert.throws(() => vote(7), /Log on with Discord/); assert.throws(() => vote(8), /too new/); assert.throws(() => vote(3), /own game/);
+    assert.throws(() => vote(7), /Guests can vote after 5/); assert.throws(() => vote(8), /too new/); assert.throws(() => vote(3), /own game/);
     assert.throws(() => vote(9), /jury do not vote/); assert.throws(() => vote(1), /jury do not vote/); assert.throws(() => vote(5, h.id), /not in the vote/);
     assert.equal(vote(5).voted, true); vote(5); vote(6); vote(4); assert.equal(vote(4, a.id, false).voted, false);
     assert.equal(list(5).items[0].votes, undefined, 'the count is secret'); assert.equal(list(0).items[0].votes, undefined);
-    const mine = list(1).items[0]; assert.equal(mine.votes, 2); assert.equal(mine.same_net, 1, 'the owner sees the shared network'); assert.equal(mine.opens, 9);
+    // a guest from the drops: counted apart, one per household, whatever network the second one comes from
+    assert.equal(list(10).can, 'guest'); assert.equal(list(7).can, 'guest_new'); assert.equal(list(5).can, 'discord'); assert.equal(list(8).can, 'new'); assert.equal(list(1).can, 'host'); assert.equal(list(0).can, 'logon');
+    assert.equal(vote(10).voted, true); vote(10); assert.throws(() => JSON.parse(as(11, `set local test.net='vpn';select public.gry_ca_vote(${a.id},true)`)), /already voted/);
+    const mine = list(1).items[0]; assert.equal(mine.votes, 2, 'guests do not count here'); assert.equal(mine.guest_votes, 1); assert.equal(mine.same_net, 1, 'the owner sees the shared network'); assert.equal(mine.opens, 11);
 
     // reports and the off switch
     as(7, `select public.gry_ca_report(${a.id},'asks for a seed phrase')`); assert.deepEqual(list(1).items[0].reports, ['asks for a seed phrase']); assert.equal(list(5).items[0].reports, undefined);
@@ -106,14 +116,14 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
 
     // results: only after the vote, then everybody sees votes and awards, and the network marks are gone
     assert.throws(() => as(1, `select public.gry_ca_host('results')`), /after the voting ends/);
-    phase('count'); assert.throws(() => vote(6), /not open/); as(1, `select public.gry_ca_host('award',${a.id},'both')`); assert.equal(list(5).items[0].award, undefined);
-    as(1, `select public.gry_ca_host('results')`); const out = list(0); assert.equal(out.phase, 'done'); assert.equal(out.items[0].votes, 2); assert.equal(out.items[0].award, 'both');
+    phase('count'); assert.deepEqual(ballots(), []); assert.throws(() => vote(6), /not open/); as(1, `select public.gry_ca_host('award',${a.id},'both')`); assert.equal(list(5).items[0].award, undefined);
+    as(1, `select public.gry_ca_host('results')`); const out = list(0); assert.equal(out.phase, 'done'); assert.equal(out.items[0].votes, 2); assert.equal(out.items[0].guest_votes, 1); assert.equal(ballots()[0].id, 'arcade', 'the results come to the mailbox too'); as(0, 'select public.gry_referendums()', 'anon'); as(5, 'select public.gry_referendums()'); assert.equal(rang(), '2'); assert.equal(out.items[0].award, 'both');
     assert.equal(sql('select count(*) from games.ca_votes where ip_hash is not null'), '0');
     assert.throws(() => as(9, `select public.gry_ca_score(${a.id},1)`), /results are out/);
     as(4, `select public.gry_ca_withdraw(${b.id})`); assert.throws(() => as(5, `select public.gry_ca_withdraw(${a.id})`), /not your game/);
 
     // nobody reads or writes the tables directly
     for (const t of ['ca_config', 'ca_games', 'ca_plays', 'ca_votes', 'ca_jury', 'ca_scores', 'ca_reports']) assert.throws(() => as(5, `select * from games.${t}`), /permission denied/, t);
-    for (const f of ["games.ca_is_juror(null)", "games.ca_discord_born(null)", "games.ca_phase()"]) assert.throws(() => as(5, `select ${f}`), /permission denied/, f);
+    for (const f of ["games.ca_is_juror(null)", "games.discord_born(null)", "games.vote_right(null,now(),5)", "games.ca_phase()"]) assert.throws(() => as(5, `select ${f}`), /permission denied/, f);
   } finally { sql('drop database ' + db + ' with (force)', 'postgres'); }
 });

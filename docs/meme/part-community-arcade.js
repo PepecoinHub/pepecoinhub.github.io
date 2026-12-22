@@ -100,9 +100,9 @@
     return A;
   }
   function castVote(g, d, say, then) {
-    if (!d.discord) { say('Log on with Discord to vote.'); OS.logOn(); return; }
+    if (d.can !== 'discord' && d.can !== 'guest' && !d.discord) { say(d.can === 'guest_new' ? 'Guests can vote after 5 PEP Drops from before the contest. Log on with Discord to vote.' : 'Log on with Discord to vote.'); OS.logOn(); return; }
     OS.chatRpc('gry_ca_vote', { p_id: g.id, p_on: !g.voted }).then(function (r) {
-      g.voted = r.voted; say(r.voted ? 'Your 👍 is in. The count stays secret until the results.' : 'Your 👍 is taken back.'); then();
+      g.voted = r.voted; say(r.voted ? 'Your 👍 is in' + (d.can === 'guest' ? ', as a guest opinion. Only Discord votes decide the prize.' : '. The count stays secret until the results.') : 'Your 👍 is taken back.'); then();
     }, function (e) { say(e.message); });
   }
 
@@ -150,7 +150,7 @@
         var tags = OS.el('p', { class: 'ca-tags' });
         [g.mobile ? '📱 Works on phones' : '🖥️ Best on a computer', g.ai ? 'Made with AI help' : '', g.contest ? '' : 'Outside the contest'].forEach(function (t) { if (t) tags.appendChild(text('span', '', t)); });
         li.appendChild(tags);
-        if (g.votes != null && D.phase === 'done' && g.contest) li.appendChild(text('p', 'ca-votes', '👍 ' + g.votes));
+        if (g.votes != null && D.phase === 'done' && g.contest) li.appendChild(text('p', 'ca-votes', '👍 ' + g.votes + (g.guest_votes ? ' · guests 👍 ' + g.guest_votes : '')));
         if (g.status === 'live') {
           var row = OS.el('div', { class: 'ca-row' });
           if (D.phase === 'vote' && g.contest && !g.mine) {
@@ -295,7 +295,7 @@
         var ol = OS.el('ul', { class: 'ca-rows' });
         D.items.forEach(function (g) {
           var li = OS.el('li'); li.appendChild(text('b', '', g.title)); li.appendChild(text('span', 'ca-nick', ' by ' + g.nick + (g.contest ? '' : ' · outside the contest')));
-          if (D.owner) li.appendChild(text('p', 'ca-pitch', '👍 ' + g.votes + (g.same_net ? ' (⚠ ' + g.same_net + ' share a network)' : '') + ' · jury ' + (g.jury_n ? g.jury_avg + ' from ' + g.jury_n : 'no scores') + ' · opened ' + g.opens + '×' + (g.award ? ' · award: ' + g.award : '')));
+          if (D.owner) li.appendChild(text('p', 'ca-pitch', '👍 ' + g.votes + (g.guest_votes ? ' + ' + g.guest_votes + ' guests' : '') + (g.same_net ? ' (⚠ ' + g.same_net + ' share a network)' : '') + ' · jury ' + (g.jury_n ? g.jury_avg + ' from ' + g.jury_n : 'no scores') + ' · opened ' + g.opens + '×' + (g.award ? ' · award: ' + g.award : '')));
           if (g.reports && g.reports.length) li.appendChild(text('p', 'ca-rep', '⚠ Reported: ' + g.reports.join(' | ')));
           if (D.juror && g.contest && D.phase !== 'done') li.appendChild(scoreRow(g));
           var r = OS.el('div', { class: 'ca-row' }); r.appendChild(btn('▶ Play', '', function () { playGame(g, D, load); }));

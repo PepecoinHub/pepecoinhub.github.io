@@ -9,11 +9,27 @@
     return '⏳ Starts in <b class="gz-clock">' + (d ? d + 'd ' : '') + h + 'h ' + ('0' + m).slice(-2) + 'm ' + ('0' + sec).slice(-2) + 's</b> (' + at + ' your time)';
   }
   function mailRead() { try { return +(localStorage.getItem(MAIL_KEY) || -1) >= gzLatest(); } catch (e) { return false; } }
+  // Ballots in Frog Mail (update_referendums.sql, owner, 22 Dec 2026): which ones are out comes with the Gazette list, so there
+  // is no extra request while there is no vote. This browser remembers: o = read, v = voted, x = read but may not vote, r = result read.
+  // The red number stays until the fren votes; the result rings once more, only for those who had the letter.
+  var BALLOT_KEY = 'pondos-ballots';
+  function ballots() { return Array.isArray(gzRemote.ballots) ? gzRemote.ballots : []; }
+  function ballotNotes() { try { return JSON.parse(localStorage.getItem(BALLOT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function ballotMark(id, st) {
+    var s = ballotNotes(); if (s[id] === st) return; s[id] = st;
+    try { localStorage.setItem(BALLOT_KEY, JSON.stringify(s)); } catch (e) {} paintMail();
+  }
+  function ballotsNew() {
+    var s = ballotNotes(), now = Date.now();
+    return ballots().filter(function (b) { return now >= Date.parse(b.from) && (now < Date.parse(b.to) ? !/^[vx]$/.test(s[b.id] || '') : !!s[b.id] && s[b.id] !== 'r'); }).length;
+  }
+  function ballotsReload(force) { return gzLoadIndex(force !== false); }
   function paintMail() {
-    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, n = gz + lt;
-    var t = lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
-    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); b.title = t; b.setAttribute('aria-label', b.title); });
+    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, bl = ballotsNew(), n = gz + lt + bl;
+    var t = bl ? 'Frog Mail: a referendum is waiting for you' : lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
+    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); if (bl) b.setAttribute('data-votes', bl); else b.removeAttribute('data-votes'); b.title = t; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('.mail-new').forEach(function (e) { e.hidden = !n; e.textContent = n + ' new'; });
+    if (apps.mail && apps.mail.paintVotes) apps.mail.paintVotes();
   }
   // Letters from visitors to the site owner. Anyone can write (guests after one quick bot check),
   // only the owner's Discord account can read them (games.owners on the server).
