@@ -30,7 +30,7 @@
       if (body.action === "rpc") {
         if (!only(body, ["version", "action", "method", "args"]) || !Object.hasOwn(RPC_FIELDS, body.method) || !only(body.args || {}, RPC_FIELDS[body.method])) return json(403, { error: "Method or arguments are outside community-v1." });
         if (body.method === "gry_haze_chat" && (!Array.isArray(body.args?.p_messages) || body.args.p_messages.length > 120 || body.args.p_messages.some((id) => !Number.isSafeInteger(id) || id < 0))) return json(400, { error: "Invalid message batch." });
-        if (body.method === "gry_haze_tip_cancel" && !UUID.test(body.args?.p_intent || "")) return json(400, { error: "Invalid tip." });
+        if (body.method === "gry_haze_tip_cancel" && !UUID.test(body.args?.p_id || "")) return json(400, { error: "Invalid tip." });
         const method = body.method === "gry_haze_mentions" ? "community_v1_mentions" : "community_v1_rpc";
         const result = await rpc(method, { origin, access_hash: accessHash, method: body.method, args: body.args || {} });
         const failure2 = result?.__community_error || result?.error;

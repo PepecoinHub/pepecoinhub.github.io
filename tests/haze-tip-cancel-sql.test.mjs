@@ -43,7 +43,7 @@ test('tip cancel: owner only, idempotent, never after submission, and exactly on
     const verification={PEP_GENESIS:PEP,readGenesis:async()=>PEP,readTx:async()=>{if(!onChain)throw Error('Transaction not found by the payment reader.');return {};},verifyTipTransaction:async()=>({state:'confirmed',vout:0,block:'b'.repeat(64),time:Math.floor(Date.now()/1000)})};
     const handler=createCommunityHandler({rpc,authenticate:async()=>null,verification});
     const call=async(body,token=tokens[1])=>{const res=await handler(new Request('https://ph.example/functions/v1/haze-community',{method:'POST',headers:{Origin:HZ,'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({version:1,...body})}));return {status:res.status,...await res.json()};};
-    const cancel=(id,token)=>call({action:'rpc',method:'gry_haze_tip_cancel',args:{p_intent:id}},token);
+    const cancel=(id,token)=>call({action:'rpc',method:'gry_haze_tip_cancel',args:{p_id:id}},token);
     const submit=(id,txid)=>call({action:'verify',request:{action:'check',intent:id,txid}});
     const make=async()=>await sql(`insert into games.haze_tips(sender,recipient,sender_address,recipient_address,sender_nick,recipient_nick,amount_atomic,reaction) values(${q(uid(1))},${q(uid(2))},${q(address(1))},${q(address(2))},'Fren1','Fren2',100000000,'heart') returning id;`);
     const row=async id=>JSON.parse(await sql(`select jsonb_build_object('cancelled',cancelled_at is not null,'submitted',submitted_txid,'confirmed',confirmed_at is not null) from games.haze_tips where id=${q(id)};`));
@@ -53,7 +53,7 @@ test('tip cancel: owner only, idempotent, never after submission, and exactly on
     assert.equal((await cancel(a,tokens[2])).error,'Tip not found.');assert.equal((await cancel(a,tokens.reader)).status,401);assert.equal((await cancel('nope')).status,400);assert.deepEqual(await row(a),{cancelled:false,submitted:null,confirmed:false});
     await assert.rejects(sql(`set role anon;select public.gry_haze_tip_cancel(${q(a)});`),/permission denied/);
     // cancelling, and repeating it, gives the same answer
-    const one=await cancel(a),two=await cancel(a);assert.equal(one.status,200,one.error);assert.equal(one.state,'cancelled');assert.equal(one.id,a);assert.deepEqual(two,one);
+    const one=await cancel(a),two=await cancel(a);assert.equal(one.status,200,one.error);assert.deepEqual(one,{status:200,id:a,cancelled:true});assert.deepEqual(two,one);
     // a cancelled tip accepts no transaction, not even a verified one
     assert.match((await submit(a,'1'.repeat(64))).error,/was cancelled\. Do not send/);assert.equal((await row(a)).submitted,null);
     await assert.rejects(sql(`select public.haze_tip_confirm(${q(uid(1))},${q(a)},${q('1'.repeat(64))},0,${q('b'.repeat(64))},extract(epoch from now())::bigint);`),/does not match/);
@@ -63,15 +63,22 @@ test('tip cancel: owner only, idempotent, never after submission, and exactly on
     assert.match((await cancel(b)).error,/already submitted/);
     onChain=true;await sql(`update games.haze_tips set last_checked_at=null where id=${q(b)};`);assert.equal((await submit(b,'2'.repeat(64))).state,'confirmed');
     assert.match((await cancel(b)).error,/already completed/);onChain=false;
-    // an expired unpaid tip can still be cancelled
-    const c=await make();await sql(`update games.haze_tips set created_at=created_at-interval '1 hour',expires_at=expires_at-interval '1 hour' where id=${q(c)};`);assert.equal((await cancel(c)).state,'cancelled');
+    // expired, group and relinked requests are rejected; a cancel that already succeeded keeps its answer
+    const age=id=>sql(`update games.haze_tips set created_at=created_at-interval '1 hour',expires_at=expires_at-interval '1 hour' where id=${q(id)};`);
+    const c=await make();await age(c);assert.match((await cancel(c)).error,/has expired/);assert.equal((await row(c)).cancelled,false);
+    await age(a);assert.deepEqual(await cancel(a),one);
+    assert.equal((await cancel(uid(9))).error,'Tip not found.');
+    for(const n of [1,2]){
+      const id=await make();await sql(`update games.haze_links set address=${q(address(n+10))},linked_at=clock_timestamp() where user_id=${q(uid(n))};`);assert.match((await cancel(id)).error,/wallet link changed/);assert.deepEqual(await cancel(a),one);
+      await sql(`update games.haze_links set address=${q(address(n))},linked_at=clock_timestamp() where user_id=${q(uid(n))};`);assert.match((await cancel(id)).error,/wallet link changed/,'relinking the same address does not reopen it');assert.equal((await row(id)).cancelled,false);
+    }
     // simultaneous cancel and submit: always exactly one winner
     const wins={cancel:0,submit:0};
     for(let n=0;n<24;n++){
       const id=await make(),tx=(n+16).toString(16).padStart(64,'0'),jobs=[()=>cancel(id),()=>submit(id,tx)];if(n%2)jobs.reverse();
       const answers=await Promise.all(jobs.map(job=>job()));if(n%2)answers.reverse();const [x,y]=answers,r=await row(id);
       assert.notEqual(r.cancelled,r.submitted===tx,'one winner, round '+n);
-      if(r.cancelled){wins.cancel++;assert.equal(x.state,'cancelled');assert.match(y.error,/was cancelled/);}else{wins.submit++;assert.match(x.error,/already submitted/);}
+      if(r.cancelled){wins.cancel++;assert.equal(x.cancelled,true);assert.match(y.error,/was cancelled/);}else{wins.submit++;assert.match(x.error,/already submitted/);}
       await sql('delete from games.community_budgets;');
     }
     // forced overlap: the second one waits for the first one's row lock, then sees its result
