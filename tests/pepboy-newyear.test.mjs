@@ -160,6 +160,16 @@ test('Brick Party: the paddle moves in the first step and stops in the step afte
   assert.ok(r.first > 1); assert.equal(r.after, 0); assert.ok(r.quarter > 70);
 });
 
+test('the look follows the cartridge from 27 Dec to 1 Jan, then the PEPmas overlay comes off by itself', () => {
+  const look = g => g.run('[pepmas, nye].join()');
+  let g = boot({ now: at(2026, 11, 28) });
+  g.run('dressCart(true)'); assert.equal(look(g), 'false,true', 'New Year cartridge: fireworks');
+  g.run('dressCart(false)'); assert.equal(look(g), 'true,false', 'PEPmas cartridge: snow and Santa hats');
+  g = boot({ now: at(2026, 11, 25) }); g.run('dressCart(false)'); assert.equal(look(g), 'true,false');
+  g = boot({ now: at(2027, 0, 2) });
+  for (const special of [true, false]) { g.run('dressCart(' + special + ')'); assert.equal(look(g), 'false,false', 'after New Year both are plain'); }
+});
+
 test("Frog Year's Eve look of the Pepmas pieces: only from boot.js / scene.js, and every override stays inside the season", () => {
   const css = readFileSync(new URL('../docs/meme/nye.css', import.meta.url), 'utf8');
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => l.includes('{') && !l.startsWith('@'));

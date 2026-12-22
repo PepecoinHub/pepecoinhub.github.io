@@ -5,9 +5,10 @@
 // null = only browsers that opened the test link https://pepecoinhub.com/meme/?pepboy=test
 export const GIFT_PUBLIC_AT = '2026-12-21T01:00:00+01:00';   // owner, 2026-12-21: Santa came early
 
-// From this moment the PEP Boy icon is on every PondOS desktop, guests included (Christmas Eve, 18:00 in Warsaw).
+// From this moment the PEP Boy icon is on every PondOS desktop, guests included: midnight in Warsaw at the start of
+// Pepmas Eve, together with the 250,000 PEP drop, the Gazette leaflet and the premium PEP-TV ad (owner, 2026-12-22).
 // Before it, the icon appears only after the present was opened by the Discord account signed in here.
-export const ICON_ALL_AT = '2026-12-24T18:00:00+01:00';
+export const ICON_ALL_AT = '2026-12-24T00:00:00+01:00';
 
 const TEST_KEY = 'pondos-pepboy-test', OPENED_KEY = 'pondos-pepboy-gift';
 const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
