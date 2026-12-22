@@ -5,6 +5,12 @@
   function btn(label, cls, fn) { var b = mk('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; }
   function passBtn(nick, id) { return btn(nick + '’s Passport', '', function () { N.open('passport', id); }); }
 
+  // PEP Boy cartridge names, as in meme.js pepCart(). The New Year ones stay unknown until 27 December.
+  function pepCart(id) {
+    if (id >= 10000 && Date.now() < new Date(2026, 11, 27).getTime()) return '';
+    return id >= 1 && id <= 9999 ? ['Lily Leap', 'Pond Tank', 'Fly Feast', 'Pond Rush', 'Pond Dive', 'Duck Duty'][(id - 1) % 6] + ' #' + ('000' + id).slice(-4)
+      : { 10000: 'Brick Party', 10001: 'Firework Fren', 10002: 'The Morning After' }[id] || '';
+  }
   // what each kind of event says; names are always set as text, never as HTML
   var HEAD = { curl_win: 'Pond Curling · result', curl_draw: 'Pond Curling · draw', king_crowned: 'Pond King · new king', king_defended: 'Pond King · long reign' };
   function story(e) {
@@ -34,9 +40,33 @@
       kl.appendChild(document.createTextNode(k.house ? ' keeps the throne warm. Somebody take it.' : ' rules the pond: ' + k.defenses + (k.defenses === 1 ? ' defence' : ' defences') + ' so far.'));
     } else $('king').hidden = true;
 
-    var ul = $('open'); ul.textContent = '';
+    var ul = $('open'), notes = []; ul.textContent = '';
+    // every game's open challenges on one board, newest first (owner, 2026-12-22)
+    var note = function (o) {
+      var li = mk('li', 'note' + (o.mine ? ' mine' : '')), bar = mk('div', 'note-bar'), ic = mk('img'); ic.src = o.icon; ic.alt = ''; bar.appendChild(ic);
+      bar.appendChild(document.createTextNode(o.file)); li.appendChild(bar);
+      li.appendChild(mk('p', 'who', o.who)); li.appendChild(mk('p', null, o.text)); li.appendChild(mk('small', null, o.small));
+      var acts = mk('div', 'acts'); acts.appendChild(btn(o.mine ? o.mineLabel : o.label, o.mine ? '' : 'go', o.go)); li.appendChild(acts);
+      notes.push({ at: o.at, li: li });
+    };
+    var d = b.duels || {};
+    (d.pep || []).forEach(function (c) {
+      var name = pepCart(c.cart); if (!name) return;
+      note({ mine: c.mine, icon: '/pepboy/present/station.svg', file: 'PEPBOY.TXT', who: c.nick, at: c.at,
+        text: Number(c.score).toLocaleString('en-US') + ' pts in ' + name + (c.n > 1 ? '. Best of ' + c.n + ' tries today.' : '.') + (c.mine ? ' Nobody has beaten you yet.' : ' Can you beat that?'),
+        small: 'posted ' + N.ago(c.at), label: 'Beat ' + c.score, mineLabel: 'Play again', go: function () { N.open('pepboy', c.cart + ':' + c.score + ':' + (c.mine ? '' : c.nick)); } });
+    });
+    (d.golf || []).forEach(function (c) {
+      note({ mine: c.mine, icon: 'img/golf/icon.webp', file: 'GOLF.TXT', who: c.nick, at: c.at,
+        text: c.strokes + ' strokes on today\u2019s Pond Golf.' + (c.mine ? ' Your round is on the board.' : ' Same holes, their ball as a ghost.'),
+        small: 'today only \u00b7 posted ' + N.ago(c.at), label: 'Play the same holes', mineLabel: 'My round', go: function () { N.open('golf', c.id); } });
+    });
+    (b.frog || []).forEach(function (c) {
+      note({ icon: 'img/icon.svg', file: 'FROGAGEDDON.TXT', who: c.host, at: c.created_at, text: 'has a battle room open and is waiting for a second frog. Bring a bazooka.',
+        small: 'opened ' + N.ago(c.created_at), label: 'Join the battle', go: function () { N.open('frog', c.code); } });
+    });
     // POND CURLING challenges
-    (b.curl || []).slice(0, 6).forEach(function (c) {
+    (b.curl || []).forEach(function (c) {
       var li = mk('li', 'note' + (c.mine ? ' mine' : ''));
       var bar = mk('div', 'note-bar'), ic = mk('img'); ic.src = 'img/curling.svg'; ic.alt = ''; bar.appendChild(ic);
       bar.appendChild(document.createTextNode(c.invitee ? 'REMATCH.TXT' : 'CURLING.TXT')); li.appendChild(bar);
@@ -48,8 +78,9 @@
       if (c.mine) acts.appendChild(btn('Your challenge', '', function () { N.open('curling', c.id); }));
       else if (!c.invitee || c.for_me) acts.appendChild(btn('Play Curling', 'go', function () { N.open('curling', c.id); }));
       if (c.creator_passport) acts.appendChild(btn('Passport', '', function () { N.open('passport', c.creator_passport); }));
-      li.appendChild(acts); ul.appendChild(li);
+      li.appendChild(acts); notes.push({ at: c.created_at, li: li });
     });
+    notes.sort(function (x, y) { return Date.parse(y.at) - Date.parse(x.at); }).slice(0, 24).forEach(function (x) { ul.appendChild(x.li); });
     if (!ul.children.length) ul.appendChild(mk('li', 'note empty', 'No open challenges right now. The pond is quiet. Post the first one!'));
 
     var news = $('news'); news.textContent = '';
@@ -70,7 +101,7 @@
       li.appendChild(acts); news.appendChild(li);
     });
     if (!news.children.length) news.appendChild(mk('li', 'clip empty', 'No news yet. The pond is waiting for its first legend.'));
-    $('status').textContent = (b.curl || []).length + ' open · ' + events.length + ' notes on the board';
+    $('status').textContent = notes.length + ' open · ' + events.length + ' notes on the board';
   }
   // ---------- open tables of every game: PEPaint and Pepe Pictures rooms (gry_lobby), board games (gry_tables_lobby) ----------
   var GAME = { chess: ['Chess', '♟'], checkers: ['Checkers', '⛀'], connect4: ['Connect Four', '🔴'], battleship: ['Sea Battle', '🚢'] };
@@ -137,8 +168,9 @@
   function load() {
     loadTables();
     // curling challenges come from their own list; without update_curling.sql the board shows the rest
-    Promise.all([N.rpc('gry_bulletin', { p_limit: 20 }), N.rpc('gry_curl_open', { p_limit: 12 }).catch(function () { return []; })])
-      .then(function (r) { r[0].curl = r[1] || []; return r[0]; }).then(render, function (e) {
+    Promise.all([N.rpc('gry_bulletin', { p_limit: 20 }), N.rpc('gry_curl_open', { p_limit: 12 }).catch(function () { return []; }),
+      N.rpc('gry_open_duels', {}).catch(function () { return null; }), N.rpc('gry_fg_open', {}).catch(function () { return []; })])
+      .then(function (r) { r[0].curl = r[1] || []; r[0].duels = r[2]; r[0].frog = r[3] || []; return r[0]; }).then(render, function (e) {
       $('status').textContent = e.status === 404 ? 'The POND BULLETIN opens soon.' : 'The pond did not answer. Try again in a minute.';
       $('open').textContent = ''; $('news').textContent = '';
     });

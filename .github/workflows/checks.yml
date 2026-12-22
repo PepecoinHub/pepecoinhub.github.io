@@ -17,6 +17,9 @@ jobs:
           node-version: '22'
       - run: python scripts/check_site.py
       - run: python scripts/check_i18n.py
+      # pull requests only: a direct edit of meme.js on main must never stop the deploy or the hourly prices
+      - if: github.event_name == 'pull_request'
+        run: python scripts/meme_parts.py check
       - run: npm ci --prefix games/supabase/functions/haze-wallet --ignore-scripts --no-audit --no-fund
       - run: node --test tests/*.test.mjs
       - run: docker run --rm -d --name haze-ph-qa-ci --tmpfs /var/lib/postgresql/data:rw -e POSTGRES_PASSWORD=disposable-haze-ci postgres:17-alpine
@@ -35,6 +38,7 @@ jobs:
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-fren-tip-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright HAZE_PH_QA_OUTPUT="$RUNNER_TEMP/haze-link" node tests/haze-link-lifecycle-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pep-spotted-browser.cjs
+          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/meme-on-demand-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-frame-persist-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-coins-browser.cjs
       # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
@@ -54,7 +58,7 @@ jobs:
           mkdir -p "$PEPEGOCHI_QA_SCREENSHOTS"
           export HAZE_CHROMIUM="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"
           status=0
-          for test_file in tests/pepegochi-room-browser.cjs tests/pepegochi-room-interactions-browser.cjs tests/pepegochi-desktop-browser.cjs tests/pepegochi-companion-browser.cjs tests/pepegochi-playtest-browser.cjs tests/pepboy-gift-browser.cjs; do
+          for test_file in tests/pepegochi-room-browser.cjs tests/pepegochi-room-interactions-browser.cjs tests/pepegochi-desktop-browser.cjs tests/pepegochi-companion-browser.cjs tests/pepegochi-playtest-browser.cjs tests/pepboy-gift-browser.cjs tests/pepboy-duel-browser.cjs tests/bulletin-duels-browser.cjs tests/pepboy-exit-browser.cjs; do
             echo "Running $test_file"
             node "$test_file" || status=1
           done

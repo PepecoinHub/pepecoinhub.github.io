@@ -6,6 +6,21 @@
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
   var scene = P.mount($('pd-scene'), { kicker: 'Pepecoin · PondOS 98', joinHref: '/meme/#lan' });
   P.snow(document.querySelector('.pd-snow'), document.documentElement, 70);
+  var EVE = P.dayNow() === 23;
+  if (EVE) {   // Pepmas Eve (owner, 2026-12-22): what else is under the tree today; gone by itself at midnight
+    var box = document.createElement('div'); box.className = 'pd-panel pd-eve';
+    box.innerHTML = '<h2>🎅 Also under the tree today</h2><ul class="pd-eve-list">' +
+      '<li><a href="/meme/#ad=pepmas_eve_premium.mpg"><img src="/meme/img/pepmas-eve-premium.webp" alt="" loading="lazy"><b>The premium ad</b><span>gold letters, one frog, zero regrets</span></a></li>' +
+      '<li><a href="/meme/#pepstation"><img src="/meme/img/pepboy-98.webp" alt="" loading="lazy"><b>PEP Boy 98</b><span>9999 games in 1, now for everyone</span></a></li>' +
+      '<li><a href="/scrypt/"><img src="/meme/img/dogecoin-tricks.jpg" alt="" loading="lazy"><b>Last call: free ebooks</b><span>the draw closes 26 Dec, 04:00 UTC</span></a></li></ul>' +
+      '<button type="button" class="pms-btn go pd-invite">🐸 Bring a fren: copy the invitation</button>';
+    document.querySelector('.pd-count').insertAdjacentElement('afterend', box);
+    box.querySelector('.pd-invite').addEventListener('click', function () {
+      var b = this, link = 'https://pepecoinhub.com/pepmas/23';
+      var ok = function () { b.textContent = 'Copied! Now paste it to a fren 🎁'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, function () { b.textContent = link; }); else b.textContent = link;
+    });
+  }
   var shown = 0, data = null;
   function countTo(el, to) {
     var from = shown, t0 = performance.now(); shown = to;
@@ -19,36 +34,36 @@
   var STATE = { soon: 'Wrapped 🎁', open: 'Open now 🪂', waiting: 'Paying out…', paying: 'Paying out…', paid: 'Paid ✓', empty: 'Nobody joined', none: '-', cancelled: '-' };
   function paint(d) {
     data = d; scene.stats(d);
-    var total = Number(d.total) || 999750, sent = Number(d.sent) || 0, pct = Math.min(100, sent / total * 100);
+    var total = P.total, sent = Number(d.sent) || 0, pct = Math.min(100, sent / total * 100);
     if (sent > 0) countTo($('pm-sent'), sent);
-    else { $('pm-sent').textContent = fmt(total > 999000 ? 1000000 : total); document.querySelector('.pd-big span').innerHTML = 'PEP to give away · the first payout goes out after midnight'; }
+    else { $('pm-sent').textContent = fmt(total); document.querySelector('.pd-big span').innerHTML = 'PEP to give away · the first payout goes out after midnight'; }
     $('pm-fill').style.width = Math.max(pct, sent > 0 ? 1.5 : 0) + '%';
     document.querySelector('.pd-cane').setAttribute('aria-valuenow', pct.toFixed(1));
     var idx = -1; d.days.forEach(function (x, i) { if (x.day === d.today) idx = i; });
     var today = idx >= 0 ? d.days[idx] : null;
     $('pm-day').textContent = today ? (idx + 1) + '/' + d.days.length : d.today < d.first ? '0/30' : '✓';
-    $('pm-pool').textContent = today ? fmt(today.pool) : '-';
+    $('pm-pool').textContent = today ? fmt(P.poolFor(idx + 1, d)) : '-';
     $('pm-today').textContent = today ? fmt(today.frens) : '-';
     $('pm-frens').textContent = fmt(d.frens);
     var rows = d.days.filter(function (x) { return x.day <= d.today; }).reverse().concat(d.days.filter(function (x) { return x.day > d.today; }).slice(0, 3));
     $('pm-log').innerHTML = rows.map(function (x) {
       var tx = (x.txids || []).map(function (t, i) { return '<a href="https://pepeblocks.com/tx/' + esc(t) + '" target="_blank" rel="noopener">tx' + (x.txids.length > 1 ? ' ' + (i + 1) : '') + ' ↗</a>'; }).join(' ');
       var st = x.day === d.today && x.state === 'soon' ? 'Opening…' : (STATE[x.state] || x.state);
-      return '<tr class="' + (x.day === d.today ? 'now' : x.day > d.today ? 'soon' : '') + '"><td>' + esc(x.day.slice(8)) + ' Dec</td><td>' + fmt(x.pool) + '</td><td>' + (x.day > d.today ? '' : fmt(x.frens)) + '</td><td>' + (x.state === 'paid' ? '<span class="ok">' + st + '</span>' : st) + (tx ? ' ' + tx : '') + '</td></tr>';
+      return '<tr class="' + (x.day === d.today ? 'now' : x.day > d.today ? 'soon' : '') + '"><td>' + esc(x.day.slice(8)) + ' Dec</td><td>' + fmt(P.poolFor(+x.day.slice(8) - 1, d)) + '</td><td>' + (x.day > d.today ? '' : fmt(x.frens)) + '</td><td>' + (x.state === 'paid' ? '<span class="ok">' + st + '</span>' : st) + (tx ? ' ' + tx : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="4">The first drop opens on 2 December.</td></tr>';
   }
   function tick() {
     var c = $('pm-clock'), day = P.dayNow();
-    if (day >= 1 && day <= 30) c.textContent = '⏳ today\'s gift closes in ' + untilMidnight() + (day < 30 ? ', then a bigger one opens' : '. Last one, fren!');
+    if (day >= 1 && day <= 30) c.textContent = '⏳ today\'s gift closes in ' + untilMidnight() + (EVE ? '. The biggest one of Pepmas!' : day < 23 ? ', then a bigger one opens' : day < 30 ? ', then the next one opens' : '. Last one, fren!');
     else c.textContent = day > 30 ? 'Pepmas is over. Thank you, frens! 💚' : 'The first gift opens on 2 December at midnight (Warsaw time).';
     var t = $('pd-time'); if (t) t.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
   function load() {
     P.rpc('gry_pepmas_stats').then(paint, function () {
       if (data) return;
-      $('pm-sent').textContent = '1,000,000'; document.querySelector('.pd-big span').textContent = 'PEP to give away, 2 to 31 December';
+      $('pm-sent').textContent = fmt(P.total); document.querySelector('.pd-big span').textContent = 'PEP to give away, 2 to 31 December';
       ['pm-day', 'pm-pool', 'pm-today', 'pm-frens'].forEach(function (id) { $(id).textContent = '-'; });
-      var d = P.dayNow(); if (d >= 1 && d <= 30) { $('pm-day').textContent = d + '/30'; $('pm-pool').textContent = fmt(d * 2150); }
+      var d = P.dayNow(); if (d >= 1 && d <= 30) { $('pm-day').textContent = d + '/30'; $('pm-pool').textContent = fmt(P.poolFor(d)); }
       $('pm-log').innerHTML = '<tr><td colspan="4">The payout log is resting. The drop itself is open: press Join.</td></tr>';
     }).then(function () { setTimeout(load, document.hidden ? 300000 : 120000); });
   }
@@ -56,6 +71,7 @@
   function pe() {
     P.rpc('gry_chat_poll_pinned').then(function (p) {
       var box = $('pm-pe'); if (!box) return;
+      if (EVE) { box.innerHTML = ''; return; }   // the poll did its job: Santa is here
       if (!p || p.id !== 'cp_pepmas_eve' || !p.goal) { box.innerHTML = ''; return; }
       var v = Math.min(p.voters || 0, p.goal);
       if ((p.voters || 0) >= p.goal) box.innerHTML = '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa is coming to PondOS!</b><small>100 frens voted: Pepmas Eve will be exciting.</small></span><a class="pe-btn" href="/meme/#ads">▶ Watch on PEP-TV</a></div>';

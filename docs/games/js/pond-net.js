@@ -90,6 +90,8 @@
     lilies: function (m) { return 'lilies.html' + (m.id === 'new' ? '?tab=create' : m.id ? '?c=' + encodeURIComponent(m.id) : ''); },
     curling: function (m) { return 'curling.html' + (m.id === 'new' ? '?tab=create' : m.id ? '?m=' + encodeURIComponent(m.id) : ''); },
     golf: function () { return 'golf.html'; },
+    pepboy: function (m) { var p = String(m.id).split(':'); return '/pepboy/?duel=PEP-' + ('000' + p[0]).slice(-Math.max(4, p[0].length)) + '-' + p[1]; },
+    frog: function (m) { return 'pondwars-beta.html?online=' + encodeURIComponent(m.id); },
     king: function () { return 'pond-king.html'; },
     bulletin: function () { return 'bulletin.html'; }
   };

@@ -1,3 +1,4 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 const file = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const catalog = JSON.parse(file('docs/meme/passport-catalog.json'));
 const sql = file('games/supabase/update_fren_passport.sql');
-const pond = file('docs/meme/meme.js');
+const pond = pondosSource();
 
 test('Fren Passport has unique and well-formed public catalog IDs', () => {
   const kinds = ['achievements', 'secrets', 'items', 'titles'];
@@ -220,7 +221,7 @@ test('Passport booklet art: small transparent WebPs with the sizes the page layo
   }
   assert.ok(total < 280 * 1024, 'passport art including Crown Breaker stays small: ' + total + ' bytes');
   // the client must use the sprite with the same cell counts
-  const js = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+  const js = pondosSource();
   const count = name => (js.match(new RegExp('var ' + name + ' = \\[([^\\]]*)\\]')) || [, ''])[1].split(',').filter(s => s.trim()).length;
   assert.equal(count('PP_STAMPS'), 16);
   assert.equal(count('PP_V3'), 84, 'PP_V3 matches the 84 tiles of stamps-v3.webp');

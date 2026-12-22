@@ -1,3 +1,4 @@
+import { pondosSource } from './pondos-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -65,7 +66,7 @@ test('the 16 approved poses are real 48 x 48 files that pass the art check', asy
   assert.match(js, /setAct\('tb_adult_wave'\)/, 'waves on hover');
 });
 test('taskbar stays behind the beta gate and refresh message carries no pet data', () => {
-  const shell = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+  const shell = pondosSource();
   const game = readFileSync(new URL('../docs/games/js/pepegochi-live.mjs', import.meta.url), 'utf8');
   assert.match(shell, /if \(GOCHI && top && top\.querySelector\('\.bar'\)\)/);
   assert.match(shell, /mountTaskbarFrog/);
@@ -142,7 +143,7 @@ test('hop out of the window: whole-pixel arc from the window to the taskbar slot
   assert.ok(p[4].y < 200 + (700 - 200) / 2, 'it arcs upward on the way');
   assert.ok(p.length >= 30, 'enough points for a smooth flight');
   for (let i = 1; i < p.length; i++) assert.ok(Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y) < 40, 'no big jumps');
-  const shell = readFileSync(new URL('../docs/meme/meme.js', import.meta.url), 'utf8');
+  const shell = pondosSource();
   assert.match(shell, /new CustomEvent\('pondos:pepegochi-left'/);
   assert.match(shell, /minBtn\.addEventListener\('click', A\._hop, true\)/);
 });
