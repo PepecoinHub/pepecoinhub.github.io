@@ -24,13 +24,13 @@
   }
   // read when used, never copied: these names can change while the page is open
   var PARTS_API = {
-    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get FA_EVENT() { return FA_EVENT; },
+    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get CA_ON() { return CA_ON; }, get FA_EVENT() { return FA_EVENT; },
     get FA_ICONS() { return FA_ICONS; }, get FA_ROWS() { return FA_ROWS; }, get FA_SECRET() { return FA_SECRET; }, get FA_SOUV() { return FA_SOUV; },
     get FA_UNLOCK() { return FA_UNLOCK; }, get FA_V() { return FA_V; }, get FREN() { return FREN; }, get FREN_BETA() { return FREN_BETA; },
     get FREN_ID() { return FREN_ID; }, get FREN_TEST() { return FREN_TEST; }, get GAME_NAME() { return GAME_NAME; }, get GOCHI() { return GOCHI; },
     get GZ13_KS() { return GZ13_KS; }, get HELP_STARTER() { return HELP_STARTER; }, get HELP_VOTES() { return HELP_VOTES; },
     get HOF_CATS() { return HOF_CATS; }, get PP_ART() { return PP_ART; }, get PP_ART_V() { return PP_ART_V; }, get PP_FRONT() { return PP_FRONT; },
-    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SPOT_SRC() { return SPOT_SRC; },
+    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SB_KEY() { return SB_KEY; }, get SB_URL() { return SB_URL; }, get SPOT_SRC() { return SPOT_SRC; },
     get WP_PAYOUT_TEMPLATE() { return WP_PAYOUT_TEMPLATE; }, get activeApp() { return activeApp; }, get addrVerdict() { return addrVerdict; },
     get anySession() { return anySession; }, get apps() { return apps; }, get avHow() { return avHow; }, get avatarFit() { return avatarFit; },
     get avatarLook() { return avatarLook; }, get avatarMaker() { return avatarMaker; }, get avatarOptions() { return avatarOptions; },

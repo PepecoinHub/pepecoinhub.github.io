@@ -117,6 +117,8 @@
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
+    var cah = /^#frenarcade(?:=([0-9]{1,6}|send))?$/.exec(location.hash);   // the Community Arcade, a game in it, or the form: #frenarcade=12
+    if (cah && CA_ON) setTimeout(function () { communityArcade(cah[1]); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var adh = /^#ad=([a-z0-9_]{2,40}\.mpg)$/.exec(location.hash);   // a shared PEP-TV ad: #ad=pepmas_eve_premium.mpg
     if (adh) setTimeout(function () { var i = adByFile(adh[1]); if (i >= 0) adPlayer(i); else adsFolder(); }, 0);
@@ -199,6 +201,7 @@
         }, function () {});
       }, 0);
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      if (CA_ON) game('fren-arcade', 'Community Arcade', 'Games made by frens', function () { communityArcade(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
       var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');

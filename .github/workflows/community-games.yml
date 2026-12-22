@@ -1,0 +1,18 @@
+name: Community Arcade check
+# Once a day: are the frens' games still online? A red run means GitHub mails the owner. Free minutes, no secrets.
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  games:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/check_community_games.mjs

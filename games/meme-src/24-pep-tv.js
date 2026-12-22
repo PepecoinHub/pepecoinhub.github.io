@@ -30,6 +30,13 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // Community Arcade and its contest (owner, January 2027): shown from 1 January by itself. Real facts only, the rules are on /arcade/.
+    { file: 'insert_game_here.mpg', added: '2027-01-01', from: '2027-01-01T00:00:00Z', ms: 4600, title: 'The arcade that is missing YOUR game', ch: 'CH 8 · THE MIDNIGHT ARCADE', icon: 'fren-arcade', scenes: [
+      adBurst('NEW!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, game makers!</p><img class="ad-pic" src="img/ico/fren-arcade.svg" alt=""><h3 class="ad-big">This arcade<br>is <em>hungry!</em></h3>',
+      '<p class="ad-kick">You made a browser game?</p><h3 class="ad-big">Stop hiding it<br><em>from the pond!</em></h3><p class="ad-sub">Put it in the Community Arcade. It stays on your server, frens play it in a PondOS window, your name sits right under it.</p>',
+      '<p class="ad-kick">Old game? New game? Made it with AI?</p><h3 class="ad-big">All<br><em>welcome!</em></h3><p class="ad-sub">It needs a frog in it, a few minutes of fun and no crashes. We play every game before it goes on the shelf.</p>',
+      '<p class="ad-kick ad-blink">Send it from 1 to 27 January 2027</p><h3 class="ad-big">Frens vote<br><em>28 and 29!</em></h3><p class="ad-fine">Winners on 30 January, the third birthday of the Pepecoin chain. Free to enter. Prizes depend on the jury score. Arcade machine not included.</p><a class="ad-cta" href="../arcade/" target="_blank" rel="noopener">Read the rules →</a>'
+    ] },
     // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
     // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
     { file: 'the_great_book.mpg', added: '2026-12-23', look: 'book', ms: 5200, title: 'The Great Book of Pond Awareness', nfa: 'A real guide. The professors are drawn.', ch: 'CH XCVIII \u00b7 SCHOLARS', icon: 'guide', scenes: [
