@@ -8,13 +8,19 @@
 
 create or replace function games.gazette_push_due() returns void
 language plpgsql security definer set search_path to '' as $$
-declare r games.gazette_issues; shown int;
+declare r games.gazette_issues; shown int; top int;
 begin
   for r in select * from games.gazette_issues g
             where g.published_at <= now() and g.published_at > now() - interval '3 hours'
               and not exists (select 1 from games.push_outbox o where o.kind = 'gazette' and o.url = '/meme/#gazette=' || g.num)
             order by g.num
   loop
+    -- the site shows the highest number as the newest: an issue scheduled days ago moves above those published meanwhile
+    if exists (select 1 from games.gazette_issues g where g.num > r.num and g.published_at <= now()) then
+      select max(g.num) + 1 into top from games.gazette_issues g;
+      update games.gazette_issues g set num = top where g.num = r.num;
+      r.num := top;
+    end if;
     if coalesce(r.edition, '') ~* 'pepmas leaflet' then
       perform games.push_enqueue('gazette', null, null, '🎄 Pepmas leaflet · ' || coalesce(nullif(btrim(split_part(r.edition, '·', 2)), ''), 'news'),
                                  coalesce(nullif(btrim(r.title), ''), 'Fresh Pepmas news from the pond'), '/meme/#gazette=' || r.num, 'gazette');

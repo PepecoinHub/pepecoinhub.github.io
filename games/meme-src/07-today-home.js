@@ -22,7 +22,7 @@
         '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
-        '<span class="pm-card-line">1,000,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
+        '<span class="pm-card-line">1,250,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
         '<span class="pm-card-live" hidden></span></div>' +
         '<div class="pm-card-go"><button type="button" class="btn go pm-grab">\ud83e\ude82 Grab today\u2019s PEP \u2192</button>' +
         '<a class="pm-card-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout \u2197</a></div>' +
@@ -40,7 +40,7 @@
             bits.push('<b>' + drop.entries + '</b> ' + (drop.entries === 1 ? 'fren' : 'frens') + ' in');
             if (left > 0) bits.push('closes in <b>' + dropLeft(left) + '</b>');
           }
-          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,000,000 PEP sent');
+          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,250,000 PEP sent');
           live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
         };
         wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
@@ -111,6 +111,8 @@
     if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
+    var adh = /^#ad=([a-z0-9_]{2,40}\.mpg)$/.exec(location.hash);   // a shared PEP-TV ad: #ad=pepmas_eve_premium.mpg
+    if (adh) setTimeout(function () { var i = adByFile(adh[1]); if (i >= 0) adPlayer(i); else adsFolder(); }, 0);
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
     if (gzh) setTimeout(function () { frogMail(gzh[1] ? 'gz' + gzh[1] : 'gz'); }, 0);
     setTimeout(function () {
