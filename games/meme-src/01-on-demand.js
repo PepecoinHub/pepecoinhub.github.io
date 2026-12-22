@@ -1,5 +1,6 @@
   // ---------- windows loaded on demand: docs/meme/part-*.js, fetched the first time somebody opens one ----------
-  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders and the old
+  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders, the Pond Guide,
+  // the Wallpapers folder and the old
   // Gazette issues (owner, 22 Dec 2026): the desktop starts lighter, and a broken game no longer stops the chat or the drop.
   // They sit next to meme.js on purpose: import() counts relative paths from the file it is in.
   // A part gets everything it needs from this file as OS.name (PARTS_API below). The ?v= is the one meme.js itself has.
@@ -51,5 +52,6 @@
     get postTips() { return postTips; }, set postTips(v) { postTips = v; }, get ppSprite() { return ppSprite; }, get ppStamp() { return ppStamp; },
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
+    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get openAny() { return openAny; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };

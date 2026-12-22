@@ -16,7 +16,8 @@
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
-      ['corner', [['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      // the guide and the wallpapers (owner, 22 Dec 2026): on a tall enough computer screen they stand over Internet, in the left strip
+      ['corner', [['#guide', 'Pond Guide', 'guide'], ['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -80,6 +81,8 @@
       discoverSecret('nerd_alert');
     };
     ACT['#find'] = function () { finder(); };
+    ACT['#guide'] = function () { guideApp(); };
+    ACT['#walls'] = function () { wallsApp(); };
     DESK_ACT = ACT;
     var desk = el('nav', { class: 'desk', 'aria-label': 'Desktop' });
     desk.innerHTML = '<div class="icon-groups">' + DESKTOP.map(function (g) {
@@ -88,6 +91,9 @@
     document.body.insertBefore(desk, mainEl);
     // on a wide screen the bottom rows leave the left strip: the community row to the bottom centre,
     // Write a letter + the Recycle Bin to the bottom-right corner, above the clock
+    if (window.innerWidth > 1100 && window.innerHeight >= 740) ['#walls', '#guide'].forEach(function (h) {
+      var low = desk.querySelector('.g-low .icons'); low.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, low.firstChild);
+    });
     if (window.innerWidth > 1100) [['mid', 'Community'], ['corner', 'Mail and Recycle Bin']].forEach(function (g) {
       var grp = desk.querySelector('.g-' + g[0]); if (!grp) return;
       var dock = el('ul', { class: 'icons desk-corner desk-' + g[0], 'aria-label': g[1] });
@@ -222,14 +228,10 @@
     e.preventDefault(); closeCtx(); closeMenus();
     ctx = el('div', { class: 'ctx', role: 'menu' });
     [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
-      ['Wallpaper: ' + WALL_NAMES[wallMode()] + ' (change)', function () {
-        // the next one in the same order as the Start menu list (northern lights first in Pepmas)
-        var ids = WALL_MODES.map(function (w) { return w[0]; }), at = ids.indexOf(wallMode());
-        setWallMode(ids[(at + 1) % ids.length]);
-      }],
+      ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
       ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
-      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Properties…', aboutOS]].forEach(function (it) {
+      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]].forEach(function (it) {
       if (it === false) return;
       if (!it) { ctx.appendChild(el('hr')); return; }
       var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);

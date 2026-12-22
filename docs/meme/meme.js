@@ -233,7 +233,8 @@
 
   /* ---------------------------------------------------------------- taskbar */
   // ---------- windows loaded on demand: docs/meme/part-*.js, fetched the first time somebody opens one ----------
-  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders and the old
+  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders, the Pond Guide,
+  // the Wallpapers folder and the old
   // Gazette issues (owner, 22 Dec 2026): the desktop starts lighter, and a broken game no longer stops the chat or the drop.
   // They sit next to meme.js on purpose: import() counts relative paths from the file it is in.
   // A part gets everything it needs from this file as OS.name (PARTS_API below). The ?v= is the one meme.js itself has.
@@ -285,46 +286,33 @@
     get postTips() { return postTips; }, set postTips(v) { postTips = v; }, get ppSprite() { return ppSprite; }, get ppStamp() { return ppStamp; },
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
+    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get openAny() { return openAny; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
   // PondOS: the header is a taskbar at the bottom of the screen. Start opens every page,
   // the middle shows one button per window on this page, the tray holds price, mode, theme and clock.
   var top = document.querySelector('header.top');
   var setOpen = function () {}, themeBtn = null;
-  // wallpaper modes (the living sky further down does the work; boot.js reads the same localStorage key)
-  var WALL_MODES = [['auto', 'Clock', 'changes with the time of day'], ['day', 'Day', 'always the green hill'],
-    ['night', 'Night', 'always the mountains'], ['still', 'Still', 'nothing moves']];
+  // Wallpapers: the list and what this fren picked live in boot.js (POND_WALLS); the living sky further down draws the clock ones.
   var markWall = function () {}, sky = null;
   // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   // the Pepmas pieces (home page, Start menu, the drop) change with it by themselves on 27 December (owner, 2026-12-22)
   var NYE = SEASON === 'nye', PM_PIC = NYE ? 'avatar-assets/layers/special_party.webp' : 'img/pepmas-santa.webp';
   var PM_ALT = NYE ? 'Pepe in a party hat with a balloon' : 'Pepe in a Santa hat with a hot cocoa', PM_ICON = NYE ? '\ud83c\udf86' : '\ud83c\udf84';
-  // Festive wallpapers (owner 2026-12-20): Pepmas has the northern lights over the fjord (Pepe in a Santa hat),
-  // Frog Year's Eve the fireworks (Pepe in a party hat); each is everyone's default in its season and the living
-  // sky stays one click away. A saved festive one from another season falls back to the default (boot.js agrees).
-  var FEST_WALL = { pepmas: ['aurora', 'Northern lights', 'the Pepmas wallpaper'], nye: ['fireworks', 'Fireworks', "the Frog Year's Eve wallpaper"] }[SEASON];
-  var FEST = FEST_WALL ? FEST_WALL[0] : '';
-  var WALL_DEFAULT = FEST || 'auto';
-  if (FEST_WALL) WALL_MODES.unshift(FEST_WALL);
-  var WALL_NAMES = { aurora: 'northern lights', fireworks: 'fireworks', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
-  function wallMode() {
-    var m = ''; try { m = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
-    if (!m || ((m === 'aurora' || m === 'fireworks') && m !== FEST)) m = WALL_DEFAULT;
-    return m;
-  }
-  function saveWallMode(m) { try { if (m === WALL_DEFAULT) localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
+  // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
+  // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).
+  var WALLS = window.POND_WALLS;
+  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Summer Pepe', 'the green hill, no hat'], night: ['Night Pepe', 'over the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
+  function wallName(m) { var w = WALLS.of(m); return SKY_NAMES[m] ? SKY_NAMES[m][0] : w ? w[1] : ''; }
+  // m: '' = Pond's pick, or a mode from boot.js. false when the browser could not keep it (private mode, full storage).
   function setWallMode(m) {
-    if (sky) sky.setMode(m);
-    else {
-      saveWallMode(m);
-      var rt = document.documentElement;
-      rt.classList.toggle('sky-festive', !!FEST && m === FEST);
-      if (FEST && m === FEST) { rt.classList.add('sky-night'); rt.classList.remove('sky-day'); }
-    }
+    var kept = true;
+    try { if (m) localStorage.setItem('pondos-sky', m); else localStorage.removeItem('pondos-sky'); } catch (e) { kept = false; }
+    var now = m || WALLS.def;
+    if (sky) sky.setMode(now); else if (!WALLS.show(now)) root.classList.add(now === 'night' ? 'sky-night' : 'sky-day');
     markWall();
-    balloon('Wallpaper', ({ aurora: 'Northern lights over the fjord. Happy Pepmas!', fireworks: 'Fireworks over the fjord. Happy Frog Year!', auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
-      night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.' })[m], 'pep-logo');
+    return kept;
   }
   if (top) {
     var bar = el('div', { class: 'bar' });
@@ -434,25 +422,20 @@
     setList.appendChild(themeItem);
     var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
-    // Wallpaper: the same four choices as the desktop's right-click menu, here so a phone can reach them too
-    var wpList = el('div', { role: 'group', 'aria-label': 'Wallpaper' });
-    WALL_MODES.forEach(function (m) {
-      var it = el('button', { type: 'button', class: 'sm-item', 'data-wall': m[0], role: 'menuitemradio' }, '<span class="sm-ico" aria-hidden="true"></span><span><b>' + m[1] + '</b> <small>' + m[2] + '</small></span>');
-      it.addEventListener('click', function () { setOpen(false); setWallMode(m[0]); });
-      wpList.appendChild(it);
-    });
+    // Wallpaper: opens the Wallpapers folder (also on the desktop, and a right click on the wallpaper)
+    var wpItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('walls-folder') + '" alt="" width="24" height="24"><span><b>Wallpaper…</b> <small class="sm-wall"></small></span>');
+    wpItem.addEventListener('click', function () { setOpen(false); wallsApp(); });
     markWall = function () {
-      var cur = wallMode();
-      wpList.querySelectorAll('[data-wall]').forEach(function (b) {
-        var on = b.getAttribute('data-wall') === cur;
-        b.setAttribute('aria-checked', String(on)); b.firstChild.textContent = on ? '✓' : '';
-      });
+      wpItem.querySelector('.sm-wall').textContent = wallName(WALLS.mode()).toLowerCase();
+      if (apps.walls && apps.walls.mark) apps.walls.mark();
     };
-    markWall();
-    setList.appendChild(el('p', { class: 'mega-h' }, 'Wallpaper'));
-    setList.appendChild(wpList);
+    setTimeout(markWall, 0);
+    setList.insertBefore(wpItem, setList.firstChild);
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
+    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
+    guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
+    smMain.appendChild(guideItem);
     smMain.appendChild(findItem);
     if (!PEPMAS_MENU) smMain.appendChild(welItem);
     var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
@@ -1022,7 +1005,8 @@
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
-      ['corner', [['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      // the guide and the wallpapers (owner, 22 Dec 2026): on a tall enough computer screen they stand over Internet, in the left strip
+      ['corner', [['#guide', 'Pond Guide', 'guide'], ['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -1086,6 +1070,8 @@
       discoverSecret('nerd_alert');
     };
     ACT['#find'] = function () { finder(); };
+    ACT['#guide'] = function () { guideApp(); };
+    ACT['#walls'] = function () { wallsApp(); };
     DESK_ACT = ACT;
     var desk = el('nav', { class: 'desk', 'aria-label': 'Desktop' });
     desk.innerHTML = '<div class="icon-groups">' + DESKTOP.map(function (g) {
@@ -1094,6 +1080,9 @@
     document.body.insertBefore(desk, mainEl);
     // on a wide screen the bottom rows leave the left strip: the community row to the bottom centre,
     // Write a letter + the Recycle Bin to the bottom-right corner, above the clock
+    if (window.innerWidth > 1100 && window.innerHeight >= 740) ['#walls', '#guide'].forEach(function (h) {
+      var low = desk.querySelector('.g-low .icons'); low.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, low.firstChild);
+    });
     if (window.innerWidth > 1100) [['mid', 'Community'], ['corner', 'Mail and Recycle Bin']].forEach(function (g) {
       var grp = desk.querySelector('.g-' + g[0]); if (!grp) return;
       var dock = el('ul', { class: 'icons desk-corner desk-' + g[0], 'aria-label': g[1] });
@@ -1228,14 +1217,10 @@
     e.preventDefault(); closeCtx(); closeMenus();
     ctx = el('div', { class: 'ctx', role: 'menu' });
     [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
-      ['Wallpaper: ' + WALL_NAMES[wallMode()] + ' (change)', function () {
-        // the next one in the same order as the Start menu list (northern lights first in Pepmas)
-        var ids = WALL_MODES.map(function (w) { return w[0]; }), at = ids.indexOf(wallMode());
-        setWallMode(ids[(at + 1) % ids.length]);
-      }],
+      ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
       ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
-      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Properties…', aboutOS]].forEach(function (it) {
+      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]].forEach(function (it) {
       if (it === false) return;
       if (!it) { ctx.appendChild(el('hr')); return; }
       var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
@@ -2474,6 +2459,20 @@
   }
 
   // ---------- Games folder ----------
+  // ---------- the Wallpapers folder and the Pond Guide (owner, 22 Dec 2026): part-walls.js, part-guide.js ----------
+  function wallsApp() { openPart('walls', 'wallsApp', arguments); }
+  function guideApp() { openPart('guide', 'guideApp', arguments); }
+  // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
+  var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
+    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
+    chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, laptop: function () { laptop(); },
+    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
+    '#home': function () { location.href = './'; } };
+  function openAny(k) {
+    if (DESK_ACT[k]) DESK_ACT[k](); else if (OPENERS[k]) OPENERS[k]();
+    else if (k.indexOf('page:') === 0) location.href = href(k.slice(5)); else if (k.indexOf('url:') === 0) window.open(k.slice(4), '_blank', 'noopener');
+  }
   // ---------- Find: type a word, get the games, pages and tools that match ----------
   function findIndex() {
     var act = function (k) { return function () { if (DESK_ACT[k]) DESK_ACT[k](); }; };
@@ -2514,6 +2513,8 @@
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
+      ['Pond Guide', '(Almost) everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
+      ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
       ['Fren Passport', 'Your Fren, achievements and secrets', 'pep-logo', 'passport profile achievements badges secrets items account', function () { frenPassport(); }],
@@ -2525,22 +2526,38 @@
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
   }
+  // The best match shows as a card: its picture, one good line and "Read more" (the Pond Guide's own words, part-guide.js).
+  // Until that file is there, or without it, Find works as a plain list.
   function finder(q0) {
     var A = openApp('find', 'Find: games, pages and tools', 'search', function (A) {
-      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word: chess, price, faucet, whales…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
-        '<ul class="find-list" role="listbox" aria-label="Results"></ul><p class="bin-tip find-tip"></p>';
-      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), tip = A.body.querySelector('.find-tip'), hits = [];
-      var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word: golf, chess, wallet, secrets…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
+        '<div class="find-card" hidden></div><ul class="find-list" role="listbox" aria-label="Results"></ul><p class="bin-tip find-tip"></p>' +
+        '<div class="app-row"><span class="grow">Rather look through everything?</span><button type="button" class="app-btn find-guide">📖 Open the Pond Guide</button></div>';
+      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), card = A.body.querySelector('.find-card'), tip = A.body.querySelector('.find-tip'), hits = [];
+      var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0142/g, 'l'); };
+      // how well a line fits: the whole name, the start of the name, words in the name, then everything else
+      var rank = function (x, q, words) { var n = norm(x.name); return n === q ? 4 : n.indexOf(q) === 0 ? 3 : words.every(function (w) { return n.indexOf(w) >= 0; }) ? 2 : x.g && words.every(function (w) { return (' ' + norm(x.g.kw)).indexOf(' ' + w) >= 0; }) ? 1 : 0; };
       var run = function () {
-        var words = norm(inp.value).split(/\s+/).filter(Boolean);
+        var q = norm(inp.value).trim(), words = q.split(/\s+/).filter(Boolean);
         hits = words.length ? IDX.filter(function (x) { var hay = norm(x.name + ' ' + x.desc + ' ' + x.kw); return words.every(function (w) { return hay.indexOf(w) >= 0; }); })
-          .sort(function (a, b) { var w = words[0]; return (norm(b.name).indexOf(w) === 0) - (norm(a.name).indexOf(w) === 0); }).slice(0, 14)
+          .map(function (x, i) { return [x, rank(x, q, words), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).map(function (r) { return r[0]; }).slice(0, 14)
           : IDX.slice(0, 8);
-        ul.innerHTML = hits.map(function (x, i) { return '<li><button type="button" data-i="' + i + '"><img src="' + ico(x.icon) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.desc) + '</small></span></button></li>'; }).join('');
+        var top1 = words.length && hits[0] && hits[0].g ? hits[0] : null;
+        card.hidden = !top1;
+        if (top1) card.innerHTML = '<img src="' + esc(top1.g.pic) + '" alt=""><div><b>' + esc(top1.name) + '</b><p>' + esc(top1.g.desc) + '</p></div><div class="app-row">' +
+          (top1.guide ? '<button type="button" class="app-btn go" data-more="1">Read about it</button>' + (top1.g.go ? '<button type="button" class="app-btn" data-go="1">' + esc(top1.g.go[0]) + '</button>' : '')
+            : '<button type="button" class="app-btn go" data-open="1">▶ Open</button><button type="button" class="app-btn" data-more="1">Read more</button>') + '</div>';
+        ul.innerHTML = hits.map(function (x, i) { return top1 && !i ? '' : '<li><button type="button" data-i="' + i + '"><img src="' + (x.guide ? x.g.pic : ico(x.icon)) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.g ? x.g.desc : x.desc) + '</small></span></button></li>'; }).join('');
+        ul.hidden = !ul.firstChild;
         tip.textContent = words.length ? (hits.length ? hits.length + (hits.length === 1 ? ' match' : ' matches') + '. Enter opens the first one.' : 'Nothing found. Try another word: game, chat, price, mining, wallet…') : 'Popular right now. Type to find anything in the pond.';
       };
       var open = function (x) { if (x) { discoverSecret('find_fren'); x.go(); } };
       ul.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) open(hits[+b.getAttribute('data-i')]); });
+      card.addEventListener('click', function (e) {
+        var b = e.target.closest('button'), x = hits[0]; if (!b || !x || !x.g) return;
+        if (b.hasAttribute('data-more')) { discoverSecret('find_fren'); guideApp(x.g.to); } else if (b.hasAttribute('data-go')) { discoverSecret('find_fren'); openAny(x.g.go[1]); } else open(x);
+      });
+      A.body.querySelector('.find-guide').addEventListener('click', function () { guideApp(); });
       A.body.querySelector('.find-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var q = norm(inp.value).trim();
@@ -2552,7 +2569,14 @@
       });
       inp.addEventListener('input', run);
       A.run = function (q) { if (q != null) inp.value = q; run(); setTimeout(function () { inp.focus(); }, 30); };
-    }, 460);
+      loadPart('guide').then(function (part) {
+        part.guideEntries().forEach(function (g) {
+          var x = IDX.filter(function (y) { return norm(y.name) === norm(g.find); })[0];
+          if (x) { x.g = g; x.kw += ' ' + g.kw; } else IDX.push({ name: g.name, desc: g.desc, icon: g.icon, kw: g.kw, g: g, guide: true, go: function () { guideApp(g.to); } });
+        });
+        if (A.host.isConnected) run();
+      }, function () {});
+    }, 480);
     A.run(q0);
   }
 
@@ -4128,6 +4152,15 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, the wallpaper kept in
+    // your browser, the guide's search. The makeover team is not.
+    { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
+      adBurst('NEW!!', 'b-br', 'b-pink') + '<p class="ad-kick ad-blink">Still staring at the same wall?</p><h3 class="ad-big ad-3d">Extreme Desktop<br><em>Makeover!</em></h3><p class="ad-sub">One frog. One folder. One click. The neighbours will talk.</p>',
+      '<img class="ad-pic" src="img/wall/t-day.webp" alt="Pepe behind the green hill"><h3 class="ad-big ad-3d">Pick your <em>Pepe!</em></h3><p class="ad-sub">Summer Pepe. Night Pepe. Pepe with the northern lights. Click one and it is on your wall.</p>',
+      adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
+      adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
+      adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
+    ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
     { file: 'free_book_for_frens.mpg', added: '2026-12-18', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
@@ -4440,6 +4473,7 @@
       var wb = A.body.querySelector('.ad-wpbtn'); if (wb) wb.addEventListener('click', function () { wheresPepe(); });
       var yb = A.body.querySelector('.ad-yeetbtn'); if (yb) yb.addEventListener('click', function () { yeetApp(); });
       var lnb = A.body.querySelector('.ad-lanbtn'); if (lnb) lnb.addEventListener('click', function () { lanParty(); });
+      A.body.querySelectorAll('[data-any]').forEach(function (b) { b.addEventListener('click', function () { openAny(b.getAttribute('data-any')); }); });
       var gcb = A.body.querySelector('.ad-gochibtn'); if (gcb) gcb.addEventListener('click', function () { pepegochiApp(); });
       var spb = A.body.querySelector('.ad-spotbtn'); if (spb) spb.addEventListener('click', function () { pepSpotted(); });
       var mlb = A.body.querySelector('.ad-mailbtn'); if (mlb) mlb.addEventListener('click', function () { frogMail('write'); });
@@ -6009,7 +6043,7 @@
   var TIPS = [
     ['paint', '<b>PEPaint</b> is a drawing game for <b>up to 12 frens</b> at once. Host a room any time, send your frens the code and take turns drawing and guessing.', 'Open PEPaint', function () { drawGuess(); }],
     ['secrets', 'This page hides <b>secrets</b>. Some are in plain sight, some are not. Each one you find goes into your Fren Passport. How many can you collect?', 'My Passport', function () { frenPassport(); }],
-    ['phone', 'PondOS works like an app on your phone. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> browser menu → Install app. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
+    ['phone', 'You can install PondOS like an app, on a phone and on a computer. <b>iPhone:</b> Share → Add to Home Screen. <b>Android:</b> Chrome menu ⋮ → Add to Home screen → Install. <b>PC:</b> the install icon in Chrome’s address bar. Then switch on notifications and the pond pings you.', 'Notifications', function () { notifyApp(); }],
     ['pitch', 'This whole pond started with <b>one email</b>: a pitch about Pepecoin for a journalist. It needed a page with the facts. Then a game. Then another one. It got a little out of hand.', '', null],
     ['yeet', 'In <b>YEET THE PEP</b> a frog can fly <b>6,000 m</b> at most. Hit the full 6,000 and a special stamp lands in your Passport.', 'Play YEET', function () { yeetApp(); }],
     ['discord', 'Guests can play almost everything. <b>Log on with Discord</b> and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi, ranks and the Hall of Fame.', 'Log On', function () { logOn(); }],
@@ -6025,14 +6059,12 @@
     ['tips', 'You can <b>tip a fren in PEP</b> right in the chat with Haze. A nice message is worth more with a few PEP attached.', 'Open LAN Party', function () { lanParty(); }],
     ['haze', '<b>HazeWallet</b>, the wallet behind every PEP tip in the pond, is built by <b>lewisbong</b>, a member of the team. Say hi to him in LAN Party.', 'Visit HazeWallet', function () { window.open('https://hazewallet.com/', '_blank', 'noopener'); }],
     ['boards', 'Chess, checkers, Connect Four and Sea Battle: open a <b>table</b>, invite a fren or wait for anyone who wants a game.', 'Board games', function () { boardsFolder(); }],
+    ['guide', '(Almost) everything in the pond is explained in one great book: what it is, how it works, when it resets. The <b>Pond Guide</b> is on the desktop and in the Start menu.', 'Open the guide', function () { guideApp(); }],
     ['find', 'Lost? <b>Start → Find…</b> searches the whole pond. Sometimes it finds more than you asked for.', 'Find…', function () { finder(); }],
     ['gazette', '<b>The Pond Gazette</b> comes about once a week to Frog Mail: pond news, records, champions and letters from frens.', 'Frog Mail', function () { frogMail(); }],
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
-    // the festive wallpapers (owner 2026-12-20) replace the clock in their season, so the tip says so
-    ['wallpaper', SEASON === 'pepmas' ? 'For Pepmas the pond has a festive wallpaper: <b>northern lights over the fjord</b>. Miss the living sky, where Pepe sets at 18:00 and the moon frog rises at 20:00? Pick <b>Clock</b> in <b>Start → Settings → Wallpaper</b>.'
-      : SEASON === 'nye' ? "For Frog Year's Eve the pond has a festive wallpaper: <b>fireworks over the fjord</b>. Miss the living sky, where Pepe sets at 18:00 and the moon frog rises at 20:00? Pick <b>Clock</b> in <b>Start → Settings → Wallpaper</b>."
-      : 'The wallpaper follows the clock: Pepe sets at 18:00 and the moon frog rises at 20:00. Pick another one in <b>Start → Settings → Wallpaper</b>.', '', null],
+    ['wallpaper', 'It is your desktop, so <b>pick your wallpaper</b>. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],
@@ -6204,7 +6236,7 @@
      the mountains like the moon. Before dawn he sets again and happy Pepe climbs back up by 07:30.
      Only CSS moves anything: this sets a few numbers on .sky twice a minute, and only while the tab is visible.
      The second picture's layers load only when its turn is within the hour. Wallpaper mode (right click on the
-     desktop): clock / always day / always night, kept in localStorage 'pondos-sky' (boot.js reads it too). */
+     desktop, Wallpapers folder): clock / always day / always night / still, or a picture (boot.js, POND_WALLS). */
   var SKY = [
     // minute of the day, day-Pepe down (0 up, 1 hidden), night-Pepe down, night picture opacity, sunset tint
     [0, 1, 0, 1, 0.8], [300, 1, 0, 1, 0.8], [360, 1, 1, 1, 0.8], [400, 1, 1, 0, 0.7], [450, 0, 1, 0, 0],
@@ -6223,7 +6255,7 @@
   }
   sky = (function () {
     if (!document.body || !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'))) return null;
-    var mode = wallMode(), demo = null, timer = 0, lastM = null;
+    var mode = WALLS.mode(), demo = null, timer = 0, lastM = null;
     var box = el('div', { class: 'sky sky-jump', 'aria-hidden': 'true' });
     function scene(name) {
       var s = el('div', { class: 'sky-scene scene-' + name });
@@ -6279,16 +6311,11 @@
     function paint() {
       var m = minuteNow(), v = skyAt(m);
       var statusBar = document.querySelector('meta[name="theme-color"]');
-      var festive = !!FEST && mode === FEST && demo === null;
-      var statusColor = festive ? '#0b1a33' : v[2] >= 0.5 ? '#263451' : '#526e99';
+      // a picture from the Wallpapers folder: one still image, no layers load (the "Watch the sun set" show hides it for a moment)
+      var pic = WALLS.show(demo === null ? mode : '');
+      var statusColor = pic || (v[2] >= 0.5 ? '#263451' : '#526e99');
       if (statusBar && statusBar.content !== statusColor) statusBar.content = statusColor;
-      // festive wallpaper (northern lights / fireworks): one still night picture, so the desktop reads as night
-      root.classList.toggle('sky-festive', festive);
-      if (festive) {
-        box.hidden = true; lastM = null;
-        root.classList.add('sky-night'); root.classList.remove('sky-day');
-        return;
-      }
+      if (pic) { box.hidden = true; lastM = null; return; }
       // Still: only the plain picture under the sky, day or night by the clock; no layers load, nothing moves
       box.hidden = mode === 'still' && demo === null;
       if (box.hidden) {
@@ -6334,7 +6361,6 @@
       mode: function () { return mode; },
       setMode: function (m) {
         mode = m; lastM = null;
-        saveWallMode(m);
         tick();
       },
       // a whole evening and night in about 40 seconds, then back to the real clock
@@ -6394,14 +6420,14 @@
   // Opens by itself once, on the first visit to the desktop (not when a link opens something, not for frens who were
   // here before: any PondOS setting in this browser counts). The tick at the bottom brings it back on every visit.
   // Start ▸ Welcome opens it any time. Buttons: today's free PEP (in December the Pepmas drop), a game, what PEP is,
-  // and WELCOME.TXT, the map of the desktop. "Next tip" answers the questions people ask in the chat.
+  // and the Pond Guide, everything explained. "Next tip" answers the questions people ask in the chat.
   var WEL_KEY = 'pondos-welcome';
   var WEL_TIPS = [
     'Pepecoin (PEP) has its own blockchain. It is not the PEPE token on Ethereum, and it is not any of the 30+ other Pepe tokens.',
     'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
     'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
     'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
-    'Lost? Start ▸ Find… finds every game, page and tool in the pond.',
+    'Lost? The Pond Guide on the desktop explains (almost) everything, and Start ▸ Find… finds it.',
     'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
     'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
     'Right-click the wallpaper. We will say no more.',
@@ -6422,7 +6448,7 @@
           (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
           '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
           '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
-          '<button type="button" class="app-btn" data-w="txt">📄 WELCOME.TXT<small>what is where</small></button>' +
+          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>(almost) everything, explained</small></button>' +
           '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
           '<button type="button" class="app-btn" data-w="x">Close</button>' +
         '</div></div>' +
@@ -6435,7 +6461,7 @@
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
         if (w === 'tip') { tip++; showTip(); return; }
-        if (w === 'txt') { welcomeTxt(); return; }
+        if (w === 'guide') { guideApp(); return; }
         A.close();
         if (w === 'drop' || w === 'lan') lanParty();
         else if (w === 'play') wheresPepe();
@@ -6479,7 +6505,7 @@
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
         '<div class="pmx-pe"></div>' +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
-        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="txt">📄 WELCOME.TXT</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
+        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="guide">📖 Pond Guide</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
       // the Pepmas Eve poll line, over the buttons (owner, 2026-12-19)
       peLoad().then(function (st) {
         var slot = A.body.querySelector('.pmx-pe'), h = peHtml(st, 'welcome');
@@ -6499,30 +6525,12 @@
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
-        if (w === 'txt') { welcomeTxt(); return; }
+        if (w === 'guide') { guideApp(); return; }
         A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
       });
       var lgB = A.body.querySelector('[data-w="logon"]'); if (lgB) lgB.addEventListener('click', function () { A.close(); logOn(); });
       A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
     }, 700);
-  }
-  function welcomeTxt() {
-    openApp('welcometxt', 'WELCOME.TXT - Notepad', 'news', function (A) {
-      A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
-      A.body.querySelector('.notepad').textContent = ['WELCOME.TXT', '', 'New in the pond? Here is the map, fren.', '',
-        'LAN Party ....... the chat. Say gm.' + (Date.now() < Date.UTC(2026, 11, 31, 23) ? ' In December: free PEP every day.' : ''),
-        'Pepe Guesser .... find Pepe on the world map. New photo daily.',
-        'Pond Curling .... slide a frog vs a fren. Play when you like.',
-        'Pond King ....... rock, paper, scissors for the throne.',
-        'Frog Mail ....... The Pond Gazette, our weekly newspaper.',
-        'PEP Spotted ..... Pepecoin in the wild. Tips for finders.',
-        'Internet ........ the facts about PEP. With receipts.',
-        'Arcade .......... games for one. No fren needed.', '',
-        'LOG ON (DISCORD)?', '  Not needed. Guests can play and join drops.', '  Discord keeps your passport, stamps, avatars and ranks.', '',
-        'THE GOLDEN RULE', '  PondOS only ever asks for a PEP address (starts with P).', '  Never type your seed phrase. Not here. Not anywhere.', '',
-        'LOST?', '  Start > Find... finds anything.', '  Start > Welcome brings this back.', '',
-        'Welcome to the pond. Be nice, have fun.', '- the frogs'].join('\n');
-    }, 520);
   }
   // first visit to the desktop: a short pause after the boot so the desktop is there first
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {

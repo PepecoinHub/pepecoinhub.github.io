@@ -50,7 +50,7 @@
      the mountains like the moon. Before dawn he sets again and happy Pepe climbs back up by 07:30.
      Only CSS moves anything: this sets a few numbers on .sky twice a minute, and only while the tab is visible.
      The second picture's layers load only when its turn is within the hour. Wallpaper mode (right click on the
-     desktop): clock / always day / always night, kept in localStorage 'pondos-sky' (boot.js reads it too). */
+     desktop, Wallpapers folder): clock / always day / always night / still, or a picture (boot.js, POND_WALLS). */
   var SKY = [
     // minute of the day, day-Pepe down (0 up, 1 hidden), night-Pepe down, night picture opacity, sunset tint
     [0, 1, 0, 1, 0.8], [300, 1, 0, 1, 0.8], [360, 1, 1, 1, 0.8], [400, 1, 1, 0, 0.7], [450, 0, 1, 0, 0],
@@ -69,7 +69,7 @@
   }
   sky = (function () {
     if (!document.body || !(window.CSS && CSS.supports && CSS.supports('width', '1cqw'))) return null;
-    var mode = wallMode(), demo = null, timer = 0, lastM = null;
+    var mode = WALLS.mode(), demo = null, timer = 0, lastM = null;
     var box = el('div', { class: 'sky sky-jump', 'aria-hidden': 'true' });
     function scene(name) {
       var s = el('div', { class: 'sky-scene scene-' + name });
@@ -125,16 +125,11 @@
     function paint() {
       var m = minuteNow(), v = skyAt(m);
       var statusBar = document.querySelector('meta[name="theme-color"]');
-      var festive = !!FEST && mode === FEST && demo === null;
-      var statusColor = festive ? '#0b1a33' : v[2] >= 0.5 ? '#263451' : '#526e99';
+      // a picture from the Wallpapers folder: one still image, no layers load (the "Watch the sun set" show hides it for a moment)
+      var pic = WALLS.show(demo === null ? mode : '');
+      var statusColor = pic || (v[2] >= 0.5 ? '#263451' : '#526e99');
       if (statusBar && statusBar.content !== statusColor) statusBar.content = statusColor;
-      // festive wallpaper (northern lights / fireworks): one still night picture, so the desktop reads as night
-      root.classList.toggle('sky-festive', festive);
-      if (festive) {
-        box.hidden = true; lastM = null;
-        root.classList.add('sky-night'); root.classList.remove('sky-day');
-        return;
-      }
+      if (pic) { box.hidden = true; lastM = null; return; }
       // Still: only the plain picture under the sky, day or night by the clock; no layers load, nothing moves
       box.hidden = mode === 'still' && demo === null;
       if (box.hidden) {
@@ -180,7 +175,6 @@
       mode: function () { return mode; },
       setMode: function (m) {
         mode = m; lastM = null;
-        saveWallMode(m);
         tick();
       },
       // a whole evening and night in about 40 seconds, then back to the real clock

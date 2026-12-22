@@ -39,6 +39,7 @@ jobs:
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright HAZE_PH_QA_OUTPUT="$RUNNER_TEMP/haze-link" node tests/haze-link-lifecycle-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pep-spotted-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/meme-on-demand-browser.cjs
+          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pond-guide-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-frame-persist-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-coins-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-test-pondos-browser.cjs

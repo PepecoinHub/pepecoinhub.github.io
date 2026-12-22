@@ -34,7 +34,7 @@
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
         '<div class="pmx-pe"></div>' +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
-        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="txt">📄 WELCOME.TXT</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
+        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="guide">📖 Pond Guide</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
       // the Pepmas Eve poll line, over the buttons (owner, 2026-12-19)
       peLoad().then(function (st) {
         var slot = A.body.querySelector('.pmx-pe'), h = peHtml(st, 'welcome');
@@ -54,30 +54,12 @@
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
-        if (w === 'txt') { welcomeTxt(); return; }
+        if (w === 'guide') { guideApp(); return; }
         A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
       });
       var lgB = A.body.querySelector('[data-w="logon"]'); if (lgB) lgB.addEventListener('click', function () { A.close(); logOn(); });
       A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
     }, 700);
-  }
-  function welcomeTxt() {
-    openApp('welcometxt', 'WELCOME.TXT - Notepad', 'news', function (A) {
-      A.body.innerHTML = '<div class="win-menu notepad-menu"><span>File</span><span>Edit</span><span>Search</span><span>Help</span></div><pre class="notepad"></pre>';
-      A.body.querySelector('.notepad').textContent = ['WELCOME.TXT', '', 'New in the pond? Here is the map, fren.', '',
-        'LAN Party ....... the chat. Say gm.' + (Date.now() < Date.UTC(2026, 11, 31, 23) ? ' In December: free PEP every day.' : ''),
-        'Pepe Guesser .... find Pepe on the world map. New photo daily.',
-        'Pond Curling .... slide a frog vs a fren. Play when you like.',
-        'Pond King ....... rock, paper, scissors for the throne.',
-        'Frog Mail ....... The Pond Gazette, our weekly newspaper.',
-        'PEP Spotted ..... Pepecoin in the wild. Tips for finders.',
-        'Internet ........ the facts about PEP. With receipts.',
-        'Arcade .......... games for one. No fren needed.', '',
-        'LOG ON (DISCORD)?', '  Not needed. Guests can play and join drops.', '  Discord keeps your passport, stamps, avatars and ranks.', '',
-        'THE GOLDEN RULE', '  PondOS only ever asks for a PEP address (starts with P).', '  Never type your seed phrase. Not here. Not anywhere.', '',
-        'LOST?', '  Start > Find... finds anything.', '  Start > Welcome brings this back.', '',
-        'Welcome to the pond. Be nice, have fun.', '- the frogs'].join('\n');
-    }, 520);
   }
   // first visit to the desktop: a short pause after the boot so the desktop is there first
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
