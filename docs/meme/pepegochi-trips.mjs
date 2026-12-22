@@ -27,8 +27,8 @@ export const PLACES = [
   { id: 'duck_city', name: 'Duck City', text: 'went undercover. they know. they ALL know.', w: [10, 14, 14], pack: null },
   { id: 'exchange', name: 'the Exchange', text: 'saw the order book. it looked back at me.', w: [10, 14, 12], pack: 'map' },
   { id: 'old_internet', name: 'the Old Internet', text: 'found a 1998 website with a hit counter. i was visitor 000042. honored.', w: [10, 14, 12], pack: 'map' },
-  { id: 'krakow_dragon', name: 'Kraków', text: 'saw a dragon. he wanted to trade. i said no. diamond flippers.', w: [0, 4, 11], pack: 'map' },
-  { id: 'moon', name: 'the Moon', text: 'made it to the moon. it was quiet. pep was already here.', w: [0, 3, 9], pack: null },
+  { id: 'krakow_dragon', name: 'Kraków', text: 'saw a dragon. he wanted to trade. i said no. diamond flippers.', w: [0, 1, 2], pack: 'map' },
+  { id: 'moon', name: 'the Moon', text: 'made it to the moon. it was quiet. pep was already here.', w: [0, 1, 1], pack: null },
   { id: 'unknown', name: '???', text: '', w: [0, 1, 1], pack: null, secret: true },
 ];
 export const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
@@ -36,6 +36,7 @@ export const PLACE = Object.fromEntries(PLACES.map(p => [p.id, p]));
 // souvenir id, name, rarity, frog's comment, places it can come from (null = anywhere)
 // owner, 2026-12-19: no random legendary any more. A legendary comes from its own place, always (Kraków gives the
 // dragon scale, the Moon the moon dust, on a long trip or an expedition); epic is twice as common as before.
+// owner, 2026-12-22: a legendary at most 5% of any trip, so the frog rarely gets to Kraków or the Moon.
 export const RARITY = [['common', 63], ['rare', 22], ['epic', 15]];
 export const LEGENDARY_AT = { krakow_dragon: 'souv_dragon_scale', moon: 'souv_moon_dust' };
 export const SOUVENIRS = [

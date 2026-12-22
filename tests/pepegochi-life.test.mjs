@@ -159,7 +159,13 @@ test('trips: catalog sane, pack doubles its places, short trips never give legen
     if (t.place === 'moon') assert.equal(t.souvenir, 'souv_moon_dust');
     if (t.souvenir && SOUVENIRS.find(s => s.id === t.souvenir).rarity === 'legendary') { legend++; assert.ok(['krakow_dragon', 'moon'].includes(t.place)); }
   }
-  assert.ok(Math.abs(legend / 20000 - 20 / 105) < .012, 'expedition legendary ' + legend / 20000);
+  assert.ok(legend > 0 && Math.abs(legend / 20000 - 3 / 88) < .008, 'expedition legendary ' + legend / 20000);
+  // owner, 2026-12-22: a legendary at most 5% of any trip, whatever is in the backpack
+  for (const length of ['long', 'grand']) for (const pack of [null, 'snack', 'map', 'lantern']) {
+    const all = placeWeights(length, pack), sum = l => l.reduce((n, [, x]) => n + x, 0);
+    const odds = sum(all.filter(([id]) => id === 'krakow_dragon' || id === 'moon')) / sum(all);
+    assert.ok(odds > 0 && odds <= .05, length + ' ' + pack + ' ' + odds);
+  }
 });
 
 test('postcards and the trip state the browser shows', () => {
