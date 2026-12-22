@@ -72,17 +72,21 @@
       doors.appendChild(b);
     });
     card.parentNode.insertBefore(doors, card.nextSibling);
+    // The Great Book of Pond Awareness (owner, 23 Dec 2026): the first door, for whoever does not know where to start
+    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="' + ico('guide') + '" alt="" width="36" height="36"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
+    bookDoor.addEventListener('click', function () { guideApp(); });
+    doors.insertBefore(bookDoor, doors.children[1] || null);
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
     var cards = doors;   // the gadget card goes after these doors on a phone
     var kingDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('pond-king') + '" alt="" width="36" height="36" loading="lazy"><span><b>Challenge the Pond King</b><small>Rock, paper, scissors for the throne</small></span>');
     kingDoor.addEventListener('click', function () { pondKingApp(); });
-    doors.insertBefore(kingDoor, doors.children[1] || null);
+    doors.insertBefore(kingDoor, doors.children[2] || null);
     var curlDoor = el('button', { type: 'button', class: 'pd-door pd-king pd-curl' }, '<img src="' + ico('curling') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Curling</b><small>Slide a frog, 3 rounds, play anytime</small></span>');
     curlDoor.addEventListener('click', function () { curlingApp(); });
     doors.insertBefore(curlDoor, kingDoor.nextSibling);
     var boardDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('bulletin') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Bulletin</b><small>Duels, results and pond news</small></span>');
     boardDoor.addEventListener('click', function () { bulletinApp(); });
-    doors.insertBefore(boardDoor, doors.children[4] || null);   // after the Gazette
+    doors.insertBefore(boardDoor, doors.children[5] || null);   // after the Gazette
     // the curling door counts what waits for you, or the open challenges
     setTimeout(function () {
       var small = curlDoor.querySelector('small'), say = function (t) { if (t) small.textContent = t; };
@@ -107,6 +111,9 @@
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
     var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
     if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
+    var gdh = /^#guide(?:=([a-z0-9]{2,20}))?$/.exec(location.hash);   // the Pond Guide, or one page of it: #guide=drop
+    if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
+    if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
@@ -150,6 +157,7 @@
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
+        '<button type="button" class="pmd-book"><img src="' + ico('guide') + '" alt="" width="52" height="52"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
@@ -165,6 +173,7 @@
       left.appendChild(ctas);
       if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
       if (launch) desk.appendChild(launch);
+      desk.querySelector('.pmd-book').addEventListener('click', function () { guideApp(); });
       desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
       desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
       // the games, with a live line each

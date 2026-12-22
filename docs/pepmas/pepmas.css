@@ -85,6 +85,8 @@ a { color: #9fe8a0; }
 .pd-book { display: flex; gap: 16px; align-items: center; }
 .pd-book img { width: 96px; height: auto; flex: 0 0 auto; border-radius: 4px; transform: rotate(-3deg); box-shadow: 4px 4px 0 rgba(0,0,0,.35); }
 .pd-book h2 { margin-top: 0; }
+.pd-guide img { box-shadow: none; }
+.pd-guide .pms-btn { margin: 0 6px 6px 0; }
 @media (max-width: 520px) { .pd-book { flex-direction: column; text-align: center; } }
 
 /* Pepmas Eve poll line (owner, 2026-12-19): one festive look everywhere (drop window, PEPMAS.EXE, /pepmas, the poll) */
