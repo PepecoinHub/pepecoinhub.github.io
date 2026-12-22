@@ -41,6 +41,10 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await page.locator('.pgd-card[data-e="pepboy"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /PEP Boy 98[\s\S]*9999/); await shut();
       await icon('#guide'); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
+      // the book has a place on the home screen, a link of its own (#guide=drop, used on /pepmas) and an ad with a button to it
+      await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book' : '.pmd-book, .pd-door.pd-book').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
+      await load('?season=none&t=1#guide=drop'); await page.locator('.pgd-h h3', { hasText: 'Pepmas Drops' }).waitFor();
+      await load('?season=none&t=2#ad=the_great_book.mpg'); await page.locator('.look-book [data-any="#guide"]').evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); await shut();
       // the guide: contents, a page, its links, A-Z, search in Polish too
       await icon('#guide'); await toc(); const bad = await page.locator('.pgd-toc img').evaluateAll(l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok ? '' : i.getAttribute('src')))).then(r => r.filter(Boolean))); assert.deepEqual(bad, [], 'every page has its picture');
       await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);

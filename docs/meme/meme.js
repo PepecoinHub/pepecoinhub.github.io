@@ -1508,17 +1508,21 @@
       doors.appendChild(b);
     });
     card.parentNode.insertBefore(doors, card.nextSibling);
+    // The Great Book of Pond Awareness (owner, 23 Dec 2026): the first door, for whoever does not know where to start
+    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="' + ico('guide') + '" alt="" width="36" height="36"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
+    bookDoor.addEventListener('click', function () { guideApp(); });
+    doors.insertBefore(bookDoor, doors.children[1] || null);
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
     var cards = doors;   // the gadget card goes after these doors on a phone
     var kingDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('pond-king') + '" alt="" width="36" height="36" loading="lazy"><span><b>Challenge the Pond King</b><small>Rock, paper, scissors for the throne</small></span>');
     kingDoor.addEventListener('click', function () { pondKingApp(); });
-    doors.insertBefore(kingDoor, doors.children[1] || null);
+    doors.insertBefore(kingDoor, doors.children[2] || null);
     var curlDoor = el('button', { type: 'button', class: 'pd-door pd-king pd-curl' }, '<img src="' + ico('curling') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Curling</b><small>Slide a frog, 3 rounds, play anytime</small></span>');
     curlDoor.addEventListener('click', function () { curlingApp(); });
     doors.insertBefore(curlDoor, kingDoor.nextSibling);
     var boardDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('bulletin') + '" alt="" width="36" height="36" loading="lazy"><span><b>Pond Bulletin</b><small>Duels, results and pond news</small></span>');
     boardDoor.addEventListener('click', function () { bulletinApp(); });
-    doors.insertBefore(boardDoor, doors.children[4] || null);   // after the Gazette
+    doors.insertBefore(boardDoor, doors.children[5] || null);   // after the Gazette
     // the curling door counts what waits for you, or the open challenges
     setTimeout(function () {
       var small = curlDoor.querySelector('small'), say = function (t) { if (t) small.textContent = t; };
@@ -1543,6 +1547,9 @@
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
     var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
     if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
+    var gdh = /^#guide(?:=([a-z0-9]{2,20}))?$/.exec(location.hash);   // the Pond Guide, or one page of it: #guide=drop
+    if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
+    if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
@@ -1586,6 +1593,7 @@
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
+        '<button type="button" class="pmd-book"><img src="' + ico('guide') + '" alt="" width="52" height="52"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
@@ -1601,6 +1609,7 @@
       left.appendChild(ctas);
       if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
       if (launch) desk.appendChild(launch);
+      desk.querySelector('.pmd-book').addEventListener('click', function () { guideApp(); });
       desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
       desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
       // the games, with a live line each
@@ -3610,7 +3619,8 @@
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
     spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }], golf: ['Pond Golf', function () { golfApp(); }],
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
-    pepboy: ['PEP Boy 98', function () { pepstationApp(); }]
+    pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
+    guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -4152,6 +4162,17 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
+    // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
+    { file: 'the_great_book.mpg', added: '2026-12-23', look: 'book', ms: 5200, title: 'The Great Book of Pond Awareness', nfa: 'A real guide. The professors are drawn.', ch: 'CH XCVIII \u00b7 SCHOLARS', icon: 'guide', scenes: [
+      '<p class="ad-kick">Since the dawn of time, mankind had questions</p><h3 class="ad-big">Then a frog<br><em>wrote it all down.</em></h3><p class="ad-sub">Please sit up straight. Put on your monocle. This is an educational programme.</p>',
+      '<p class="ad-kick">Presenting the complete works</p><div class="ad-shelf" aria-label="Four volumes: what you should know, what you may want to know, what you never thought you would want to know, and one that is locked"><span><i>I</i><b>What you should know</b></span><span><i>II</i><b>What you may want to know</b></span><span><i>III</i><b>What you never thought you would want to know</b></span><span class="is-lock"><i>IV</i><b>What you really should not know</b></span></div><h3 class="ad-big ad-mid">The Great Book of <em>Pond Awareness</em></h3>',
+      '<div class="ad-row"><img class="ad-tome" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">Other encyclopaedias need a shelf</p><h3 class="ad-big">Over 80 pages.<br><em>0 kilograms.</em></h3><p class="ad-sub">No ladder. No butler. No salesman with his foot in your door. Double-click, and you are an intellectual.</p></div></div>',
+      adTesti(adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_none'), 'I hold three doctorates. I typed \u201cgolf\u201d. It told me about golf. I wept, quietly, into my cravat.', 'Prof. em. Sir Ribbit Croaksworth III, Lily Pad University*') + '<p class="ad-fine">*A drawing. The university is a puddle.</p>',
+      '<p class="ad-kick">It answers the great questions of our age</p><ul class="ad-wise"><li>Can paper beat a king?</li><li>When exactly does the free PEP arrive?</li><li>Why is my frog packing a suitcase?</li><li>Where are the secrets?*</li></ul><p class="ad-fine">*It knows. It will not say. We asked twice, and it blushed.</p>',
+      '<p class="ad-kick">Critics are speechless</p><div class="ad-laurels"><span>Winner<b>of nothing</b></span><span>Read by<b>some frogs</b></span><span>Best book<b>in this window</b></span></div><h3 class="ad-big ad-mid">12 easy payments of <em>0 PEP</em></h3><p class="ad-sub">Order in the next 400 years and get the entire A\u2013Z, absolutely free. It was free anyway.</p>',
+      '<p class="ad-kick">Knowledge is power</p><h3 class="ad-big">Power is<br><em>a double-click.</em></h3><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#guide">Open the Great Book</button><button type="button" class="ad-cta is-quiet" data-any="#find">I have a question</button></div><p class="ad-fine">Not a real academy. No trees, monocles or professors were harmed. Nothing to buy, ever.</p>'
+    ] },
     // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, the wallpaper kept in
     // your browser, the guide's search. The makeover team is not.
     { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
