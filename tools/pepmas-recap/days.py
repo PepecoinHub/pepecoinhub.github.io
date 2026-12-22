@@ -30,6 +30,10 @@ def csp_block():
     return text[a:b]
 
 
+def image(day):
+    return 'og-pepmas-eve.jpg' if day == 23 else f'og-pepmas-day-{day}.jpg'
+
+
 def page(day, csp):
     pool = f'{ad.POOLS[day]:,}'
     date = f'{day + 1} December'
@@ -38,7 +42,14 @@ def page(day, csp):
             'Paste your PEP address, press Join. Never type a seed phrase.')
     alt = (f'PEPMAS DROPS, day {day} of 30: today\'s pool is {pool} PEP, part of a {ad.TOTAL:,} PEP Pepecoin airdrop, '
            'free every day from 2 to 31 December. Join at pepecoinhub.com/pepmas.')
-    img = f'https://pepecoinhub.com/assets/og-pepmas-day-{day}.jpg'
+    head = f'Happy Pepmas! Day {day}: {pool} PEP for the whole pond'
+    if day == 23:  # Pepmas Eve (owner, 2026-12-22): its own card, under a new name so no cache shows the old one
+        head = f'Happy Pepmas Eve! {pool} PEP for the whole pond'
+        desc = (f'The biggest gift of Pepmas: {pool} PEP, free, split equally between every fren who joins. '
+                'Open until Dec 24, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
+        alt = (f'Pepmas Eve on PondOS 98: an open golden gift with {pool} PEP, split equally between every fren who joins, '
+               'open until Dec 24, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+    img = f'https://pepecoinhub.com/assets/{image(day)}'
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -53,7 +64,7 @@ def page(day, csp):
 <meta http-equiv="refresh" content="0; url=/pepmas/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pepecoin Hub">
-<meta property="og:title" content="Happy Pepmas! Day {day}: {pool} PEP for the whole pond">
+<meta property="og:title" content="{head}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="https://pepecoinhub.com/pepmas/{day}/">
 <meta property="og:image" content="{img}">
@@ -61,7 +72,7 @@ def page(day, csp):
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{alt}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Happy Pepmas! Day {day}: {pool} PEP for the whole pond">
+<meta name="twitter:title" content="{head}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{img}">
 <meta name="theme-color" content="#0b1a3a">
@@ -80,7 +91,7 @@ def main(days):
     try:
         for day in days:
             asyncio.run(ad.shoot(ad.build(day), tmp))
-            out = DOCS / f'assets/og-pepmas-day-{day}.jpg'
+            out = DOCS / f'assets/{image(day)}'
             buf = io.BytesIO()
             Image.open(tmp).convert('RGB').save(buf, 'JPEG', quality=86, optimize=True, progressive=True)
             out.write_bytes(buf.getvalue())
