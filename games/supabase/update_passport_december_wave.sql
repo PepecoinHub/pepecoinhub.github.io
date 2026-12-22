@@ -20,8 +20,8 @@
 --    Every stamp goes through games.passport_award() (allowlist, Discord only, once, nothing before the season).
 --    Triggers on the source tables give the stamp at once; the end of this file gives what was earned already.
 -- 2. PepeGochi trips: the 48 h grand expedition becomes a 24 h expedition, once every 3 days, and opens. A long trip
---    or an expedition to Kraków always brings the dragon scale, to the Moon the moon dust (about 5% of long trips,
---    about 19% of expeditions); no random legendary elsewhere; epic 15% instead of 7%.
+--    or an expedition to Kraków always brings the dragon scale, to the Moon the moon dust (owner, 2026-12-22: at most
+--    5% of any trip, see update_pepegochi_legend_odds.sql); no random legendary elsewhere; epic 15% instead of 7%.
 -- 3. Avatar Maker: two backgrounds, Dragon's Den and Moon Dust, for the players whose frog brought that souvenir home.
 begin;
 
@@ -161,9 +161,9 @@ create trigger passport_wave_ai after insert on games.fg_results for each row ex
 revoke all on function games.passport_wave_sync(uuid), games.passport_wave_after() from public, anon, authenticated;
 
 -- ---------- 2. PepeGochi trips ----------
--- the expedition's places: Kraków 11 and the Moon 9 of 105 (with a map in the backpack Kraków doubles)
-update games.pepegochi_trip_places set w_grand = case place_id
-  when 'krakow_dragon' then 11 when 'moon' then 9 else w_grand end
+-- owner, 2026-12-22: a legendary at most 5% of any trip (was Kraków 11 and the Moon 9 on an expedition)
+update games.pepegochi_trip_places set w_long = 1, w_grand = case place_id
+  when 'krakow_dragon' then 2 else 1 end
  where place_id in ('krakow_dragon', 'moon');
 
 create or replace function games.pepegochi_rules()

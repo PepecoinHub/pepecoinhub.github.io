@@ -55,8 +55,8 @@ insert into games.pepegochi_trip_places (place_id, w_short, w_long, w_grand, pac
   ('duck_city', 10, 14, 14, null, false),
   ('exchange', 10, 14, 12, 'map', false),
   ('old_internet', 10, 14, 12, 'map', false),
-  ('krakow_dragon', 0, 4, 11, 'map', false),
-  ('moon', 0, 3, 9, null, false),
+  ('krakow_dragon', 0, 1, 2, 'map', false),
+  ('moon', 0, 1, 1, null, false),
   ('unknown', 0, 1, 1, null, true)
 on conflict (place_id) do update set w_short = excluded.w_short, w_long = excluded.w_long,
   w_grand = excluded.w_grand, pack = excluded.pack, secret = excluded.secret;
