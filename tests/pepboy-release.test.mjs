@@ -9,11 +9,11 @@ const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 const release = await import('../docs/pepboy/present/release.mjs');
 
-test('release: test link modes, Christmas Eve 18:00 Warsaw, opened accounts', () => {
+test('release: test link modes, Pepmas Eve from midnight in Warsaw, opened accounts', () => {
   store.clear();
-  assert.equal(release.ICON_ALL_AT, '2026-12-24T18:00:00+01:00');
+  assert.equal(release.ICON_ALL_AT, '2026-12-24T00:00:00+01:00');
   assert.equal(release.GIFT_PUBLIC_AT === null || !Number.isNaN(Date.parse(release.GIFT_PUBLIC_AT)), true);
-  const eve = Date.parse('2026-12-24T17:00:00Z');
+  const eve = Date.parse('2026-12-23T23:00:00Z');
   assert.equal(release.iconForAll(eve - 1), false);
   assert.equal(release.iconForAll(eve), true);
   if (release.GIFT_PUBLIC_AT === null) assert.equal(release.giftOn(eve), false);
@@ -49,9 +49,9 @@ test('PondOS desktop: the PEP Boy icon after the present, once, and for everyone
     vm.runInNewContext(code + '\npbRel = release; showStation();', Object.assign(ctx, { release: clock }));
     return { icons, timers, calls, events, ctx };
   };
-  const before = Date.parse('2026-12-21T12:00:00Z'), eve = Date.parse('2026-12-24T17:00:00Z');
+  const before = Date.parse('2026-12-21T12:00:00Z'), eve = Date.parse('2026-12-23T23:00:00Z');
   const discord = { userId: 'u1', discord: true };
-  // before Christmas Eve, nothing opened, not in test mode: no icon, an alarm for 18:00; the server is asked only once the present is public
+  // before Christmas Eve, nothing opened, not in test mode: no icon, an alarm for midnight; the server is asked only once the present is public
   const giftPublic = release.GIFT_PUBLIC_AT !== null && before >= Date.parse(release.GIFT_PUBLIC_AT);
   let r = run({ now: before, session: discord });
   assert.equal(r.icons.length, 0); assert.equal(r.calls.length, giftPublic ? 1 : 0); assert.equal(r.timers[0], eve - before);
@@ -63,7 +63,7 @@ test('PondOS desktop: the PEP Boy icon after the present, once, and for everyone
   assert.equal(r.icons.length, 1); assert.equal(r.calls.length, 0);
   r = run({ now: before, session: { userId: 'u2', discord: true }, test: 'test', opened: ['u1'] });
   assert.equal(r.icons.length, 0);
-  // guests: nothing before 18:00 on 24 Dec, the icon from then on; ?pepboy=all shows it at once
+  // guests: nothing before midnight (Warsaw) on 24 Dec, the icon from then on; ?pepboy=all shows it at once
   assert.equal(run({ now: eve - 1 }).icons.length, 0);
   r = run({ now: eve });
   assert.equal(r.icons.length, 1); assert.equal(r.icons[0].kids[0].attrs.href, '/pepboy/');

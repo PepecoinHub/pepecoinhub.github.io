@@ -3581,7 +3581,8 @@
     sweep: ['PEPE SWEEPER', function () { pepeSweeperApp(); }], tv: ['PEP-TV Ads folder', function () { adsFolder(); }],
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
     spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }], golf: ['Pond Golf', function () { golfApp(); }],
-    gochi: ['PepeGochi', function () { pepegochiApp(); }]
+    gochi: ['PepeGochi', function () { pepegochiApp(); }],
+    pepboy: ['PEP Boy 98', function () { pepstationApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -4342,10 +4343,32 @@
     adBurst('MERRY<br>PEPMAS!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">And then: the gift. Ho ho ho!</p><h3 class="ad-big">250,000 PEP<br><em>in the Pepmas pool!</em></h3><p class="ad-sub">The Pepmas Drop of 24 December in LAN Party. Paste your PEP address, press Join, the pool is shared equally between every fren in.</p><p class="ad-fine">A gift from the community, frog to frog. Guests can join too. Never type a seed phrase.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop →</button><a class="ad-cta" href="/scrypt/">Win a book →</a></div>'
   ] };
   if (peReached()) ADS.unshift(PE_AD);
+  // The premium Pepmas Eve broadcast (owner, 2026-12-22): the Gazette's Eve leaflet as a luxury commercial. It goes on air by
+  // itself at midnight in Warsaw with the 250,000 PEP drop, the leaflet and PEP Boy for everyone, also on a page left open.
+  // Facts: the 24 Dec pool and hours, PEP Boy's 9999 cartridges, the book draw's 16 ebooks and deadline (/scrypt).
+  function adReel(digits) {   // a jackpot counter: every digit is a strip that rolls down to its number
+    return '<p class="gala-reel" role="img" aria-label="' + digits + ' PEP">' + digits.split('').map(function (d, i) {
+      return d === ',' ? '<i class="gala-comma">,</i>' : '<span style="--n:' + (20 + +d) + ';--d:' + (i * .12).toFixed(2) + 's"><i>' + '0123456789'.repeat(3).split('').join('<br>') + '</i></span>';
+    }).join('') + '</p>';
+  }
+  var EVE_AT = '2026-12-24T00:00:00+01:00';
+  var EVE_AD = { file: 'pepmas_eve_premium.mpg', added: '2026-12-24', from: EVE_AT, look: 'gala', ms: 6200, title: 'Pepmas Eve: the premium broadcast', nfa: 'Real gifts, drawn frogs. Not financial advice.', ch: 'CH 24K \u00b7 PREMIUM', iconSrc: 'img/pepboy-98.webp', scenes: [
+    '<p class="ad-kick">The Pond Gazette proudly presents</p><h3 class="ad-big">Pepmas<br><em>Eve</em></h3><p class="ad-sub">One night. One pond. Everything under one tree.</p><p class="ad-fine">A premium broadcast. It costs the same as the regular one: 0 PEP.</p>',
+    '<p class="ad-kick">The gift</p>' + adReel('250,000') + '<h3 class="ad-big gala-mid"><em>PEP</em> for the whole pond</h3><p class="ad-sub">Shared equally between every fren who joins. Guests too. Open for one day: until 24 December, 23:00 UTC.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop</button></div>',
+    '<div class="gala-row"><div><p class="ad-kick">Unwrapped for everyone</p><h3 class="ad-big">PEP Boy<br><em>98</em></h3><p class="ad-sub">9999 cartridges. One very serious frog. It now sits on every desktop in the pond, no logon needed.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-go="pepboy">Press start</button></div></div><span class="gala-pack"><img src="img/pepboy-98.webp" alt="The PEP Boy 98 console"></span></div>',
+    '<div class="gala-row"><div><p class="ad-kick">Last call</p><h3 class="ad-big gala-book">101 tricks.<br><em>16 free ebooks.</em></h3><p class="ad-sub"><b>Dogecoin Tricks</b> by chromatic. The draw closes 26 December, 04:00 UTC. After that, only the lucky ones read.</p><div class="ad-ctas"><a class="ad-cta" href="/scrypt/">Enter the draw</a></div></div><span class="gala-pack is-book"><img src="img/dogecoin-tricks.jpg" alt="The cover of Dogecoin Tricks"></span></div>',
+    '<div class="gala-frens">' + adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_shades') + adFren('clothing_blue', 'mouth_smile', 'eyes_happy', 'hat_beanie', 'accessory_none') + adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_classic', 'hat_crown', 'accessory_none') + adFren('clothing_purple_hoodie', 'mouth_tongue', 'eyes_side', 'hat_bucket', 'accessory_none') + adFren('clothing_camo', 'mouth_open', 'eyes_hearts', 'hat_explorer', 'accessory_none') + '</div><p class="ad-kick">The guest list is open</p><h3 class="ad-big">Bring<br><em>your frens.</em></h3><p class="ad-sub">All they need is a PEP address. The more frogs, the better the party.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-invite">Copy the invitation</button><button type="button" class="ad-cta is-quiet ad-lanbtn">See you inside</button></div><p class="ad-fine">Happy Pepmas. Nobody here ever asks for a seed phrase.</p>'
+  ] };
+  ADS.unshift(EVE_AD);
   var adSeen = function () { try { return JSON.parse(localStorage.getItem('pondos-ads-seen') || '[]'); } catch (e) { return []; } };
   // /meme/?adpreview shows ads that are scheduled for later (for the editor; nothing is stored)
   var AD_PREVIEW = /[?&]adpreview\b/.test(location.search);
   ADS = ADS.filter(function (ad) { return (!ad.from || AD_PREVIEW || Date.now() >= Date.parse(ad.from)) && (FREN || !ad.fren) && (GOLDHOOK || !ad.goldhook); });
+  (function airEve() {   // a page left open over midnight gets the ad (and its red dot) without a refresh
+    var wait = Date.parse(EVE_AT) - Date.now();
+    if (ADS.indexOf(EVE_AD) >= 0) return;
+    if (wait <= 0) { ADS.unshift(EVE_AD); adBadges(); } else setTimeout(airEve, Math.min(wait + 500, 2147483647));
+  })();
   function adByFile(f) { for (var k = 0; k < ADS.length; k++) if (ADS[k].file === f) return k; return -1; }
   var adNew = function (ad) { return !!ad.added && Date.now() - Date.parse(ad.added + 'T00:00:00Z') < 21 * 864e5 && adSeen().indexOf(ad.file) < 0; };
   var ADS_SHOWN = 7;
@@ -4378,7 +4401,7 @@
       A.body.innerHTML = '<div class="ptv' + (ad.look ? ' look-' + ad.look : '') + (ad.kitsch ? ' kitsch' : '') + '"><div class="ptv-top"><span class="ptv-live">LIVE</span><b>PEP-TV</b><span class="ptv-ch">' + ad.ch + '</span></div>' +
         '<div class="ptv-stage">' + adScenes(ad).map(function (h, k) { return '<div class="ptv-scene' + (k ? '' : ' on') + '">' + h + '</div>'; }).join('') + '</div>' +
         '<div class="ptv-crawl"><b>PEP NOW</b><span class="ptv-run"></span></div></div>' +
-        '<div class="app-row"><button type="button" class="app-btn ptv-prev">◀◀</button><button type="button" class="app-btn ptv-play" aria-pressed="true">❚❚</button><button type="button" class="app-btn ptv-next">▶▶</button><span class="grow ptv-pos"></span><span class="ptv-nfa">Not a real offer. Not financial advice.</span></div>' +
+        '<div class="app-row"><button type="button" class="app-btn ptv-prev">◀◀</button><button type="button" class="app-btn ptv-play" aria-pressed="true">❚❚</button><button type="button" class="app-btn ptv-next">▶▶</button><span class="grow ptv-pos"></span><span class="ptv-nfa">' + (ad.nfa || 'Not a real offer. Not financial advice.') + '</span></div>' +
         '<div class="app-row ptv-ads"><button type="button" class="app-btn ptv-ad-prev" title="Previous ad">⏮ Previous ad</button><span class="grow ptv-adpos">Ad ' + (i + 1) + ' of ' + ADS.length + '</span><button type="button" class="app-btn ptv-ad-next" title="Next ad">Next ad ⏭</button></div>';
       var sc = A.body.querySelectorAll('.ptv-scene'), cur = 0, playing = true, t = null, pos = A.body.querySelector('.ptv-pos');
       var show = function (k) { cur = (k + sc.length) % sc.length; sc.forEach(function (x, j) { x.classList.toggle('on', j === cur); }); pos.textContent = 'Scene ' + (cur + 1) + ' of ' + sc.length; };
@@ -4415,6 +4438,11 @@
       var ghl = A.body.querySelector('.ad-ghlead'); if (ghl) ghl.addEventListener('click', function () { highScores('goldhook'); });
       var kgb = A.body.querySelector('.ad-kingbtn'); if (kgb) kgb.addEventListener('click', function () { pondKingApp(); });
       var cub = A.body.querySelector('.ad-curlbtn'); if (cub) cub.addEventListener('click', function () { curlingApp(); });
+      var inv = A.body.querySelector('.ad-invite');
+      if (inv) inv.addEventListener('click', function () {
+        var link = 'https://pepecoinhub.com/pepmas', done = function () { inv.textContent = 'Copied! Now paste it to a fren'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { inv.textContent = link; }); else inv.textContent = link;
+      });
       gzWire(A.body);
       var wl = A.body.querySelector('.ad-launch'); if (wl) { wl.innerHTML = launchText(); var wlt = setInterval(function () { if (!document.body.contains(wl)) clearInterval(wlt); else wl.innerHTML = launchText(); }, 1000); }
       liveFacts().then(function (items) { var txt = items.map(function (x) { return x[0] + ' ' + x[1]; }).join('  •  ') + '  •  '; A.body.querySelector('.ptv-run').textContent = txt + txt; });
