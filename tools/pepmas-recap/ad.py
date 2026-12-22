@@ -8,6 +8,7 @@ Same look as docs/assets/og-pepmas-2026b.jpg (ad.py 0) (the static link preview 
 """
 import asyncio
 import json
+import os
 import pathlib
 import random
 import sys
@@ -23,6 +24,9 @@ TOTAL = sum(POOLS.values())
 
 
 def build(day):
+    if day == 23:  # Pepmas Eve has its own card (owner, 2026-12-22)
+        import eve
+        return eve.build()
     L = json.loads((HERE / 'assets/lights.json').read_text())
     random.seed(5)
     bars = ''
@@ -110,7 +114,7 @@ async def shoot(page_html, out):
     tmp.write_text(page_html, encoding='utf-8')
     try:
         async with async_playwright() as p:
-            b = await p.chromium.launch()
+            b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
             pg = await b.new_page(viewport={'width': 1200, 'height': 630})
             await pg.goto(tmp.as_uri())
             await pg.wait_for_timeout(600)
