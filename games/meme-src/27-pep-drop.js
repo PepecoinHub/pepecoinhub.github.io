@@ -127,11 +127,11 @@
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
-          // are in, so it never competes with Join; "I'm there" or a click on Join hides it for good on this device
+          // are in, so it never competes with Join; "I'm in it" or a click on Join hides it for good on this device
           var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
-          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span>On <i>our </i>Discord yet?</span>' +
-            '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord">Join us</a>' +
-            '<button type="button" class="drop-dc-ok" title="Hide this line">✓ I\u2019m there</button></p>';
+          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span><i>In the </i>Pepecoin Discord?</span>' +
+            '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>' +
+            '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button></p>';
           h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes

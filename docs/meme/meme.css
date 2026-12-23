@@ -3866,4 +3866,4 @@ footer.foot a { color: #edf3e3; }
   .lan-drop .drop-youin span { white-space: nowrap; }
 }
 .drop-dc i { font-style: normal; }
-@media (max-width: 380px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
+@media (max-width: 389px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
