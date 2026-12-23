@@ -17,8 +17,8 @@ function added(n,s){const q=play(n);q.goto(s);q.banner=0;q.time=100;const key={'
 const ctx = vm.createContext({}); vm.runInContext(code, ctx);
 const added = (n, s) => vm.runInContext(`added(${n},${s})`, ctx);
 
-test('Duck Duty: the early stages are unchanged, the late ones give less and less time, on every kind of cartridge', () => {
-  const want = { 1: 75, 2: 71, 7: 51, 13: 27, 14: 25, 15: 24, 20: 19, 28: 11, 29: 10, 30: 10, 60: 10 };
+test('Duck Duty: a minute at most, then less and less time, on every kind of cartridge', () => {
+  const want = { 1: 60, 2: 60, 4: 60, 5: 59, 7: 51, 13: 27, 14: 25, 15: 24, 20: 19, 28: 11, 29: 10, 30: 10, 60: 10 };
   // the six variants (Classic, Boulders, The Marsh, Rock Garden, The Quarry, Three Ducks), a random one and the last
   for (const n of [6, 12, 18, 24, 30, 36, 1296, 9996]) for (const [s, sec] of Object.entries(want)) assert.equal(added(n, +s), sec, `cartridge ${n}, stage ${s}`);
 });
