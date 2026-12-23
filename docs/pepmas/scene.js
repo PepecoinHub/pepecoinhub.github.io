@@ -16,7 +16,7 @@
     try { sz = (/[?&]season=(pepmas|nye|none)\b/.exec(location.search) || [])[1] || sessionStorage.getItem('pondos-season') || sz; } catch (e) {}
     if (sz === 'nye') {
       root.classList.add('season-nye');
-      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261222newyear'; document.head.appendChild(ny);
+      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261223gmbook'; document.head.appendChild(ny);
     }
   }
   var NYE = root.classList.contains('season-nye'), PAPERS = ['#ffd54a', '#ff7ab8', '#8ff0c0', '#6dd9ff', '#c29bff'];

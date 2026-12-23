@@ -59,8 +59,15 @@
 .season-nye .pmd-lily #pepmas .pm-go { background: #6a35c9; }
 .season-nye .pmd-how p { color: #d5d0f2; }
 .season-nye .drop-pm-bar i { background: repeating-linear-gradient(135deg, #6a35c9 0 6px, #fff 6px 12px); }
-.season-nye .strip a.pepmas:hover .pm-go, .season-nye .strip a.pepmas:focus-visible .pm-go { background: #383291; }
-.season-nye.pondos body[data-page="index"] .hero .strip .pepmas .pm-go { box-shadow: inset -1px -1px 0 #22104f, inset 1px 1px 0 #e66; }
+.season-nye .strip a.p1:hover .pm-go, .season-nye .strip a.p1:focus-visible .pm-go { background: #383291; }
+.season-nye.pondos body[data-page="index"] .hero .strip .p1 .pm-go { box-shadow: inset -1px -1px 0 #22104f, inset 1px 1px 0 #e66; }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .strip a.p1 { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye.pondos.pm-home body[data-page="index"] .hero .strip a.p1 .cap { color: #d5d0f2; }
+.season-nye .pmd-top #gm-fig { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye .pmd-top #gm-fig .pm-go { background: #6a35c9; }
+.season-nye .pmd-top #gm-fig .cap { color: #d5d0f2; }
+.season-nye.pondos.pm-home body[data-page="index"] #gm-fig.gm-up { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .cap { color: #d5d0f2; }
 .season-nye .pmx-win .win.active > .win-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c); }
 .season-nye .pmx-win .app-body { background: #14123a; }
 .season-nye .pmx-load { background: linear-gradient(180deg, #0b1a3a, #231a55); }
@@ -92,6 +99,8 @@
     repeating-linear-gradient(45deg, rgba(122,69,214,.07) 0 6px, transparent 6px 24px), repeating-linear-gradient(-45deg, rgba(255,213,74,.04) 0 6px, transparent 6px 24px), var(--pine); }
 .season-nye .pms-gifts { background: linear-gradient(transparent calc(100% - 20px), #3a2f78 calc(100% - 20px)); }
 .season-nye .pms-gifts li > b { color: #e8e4ff; }
+.season-nye .is-eve .pms-box, .season-nye .is-eve .pms-lid { background: linear-gradient(90deg, transparent 42%, #c3202b 42%, #ff8ac2 50%, #4a1f99 58%, transparent 58%), linear-gradient(160deg, #fff0b0, #e0a522 60%, #b57a0c); }
+.season-nye .is-eve .pms-box::after { background: linear-gradient(#ff8ac2, #4a1f99); }
 .season-nye .pd-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c); }
 .season-nye .pd-body { background: #14123a; }
 .season-nye .pd-count { background: radial-gradient(70% 120% at 50% 0%, rgba(255,213,74,.14), transparent 70%), #14123a; }

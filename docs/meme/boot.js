@@ -18,7 +18,7 @@
   if (season) r.classList.add('season-' + season, 'season-winter');
   // Frog Year's Eve: the Pepmas windows change from red and green to violet and gold (made by scripts/build_nye_css.py)
   if (season === 'nye') {
-    var nyeCss = document.createElement('link'); nyeCss.rel = 'stylesheet'; nyeCss.href = 'nye.css?v=20261222newyear';
+    var nyeCss = document.createElement('link'); nyeCss.rel = 'stylesheet'; nyeCss.href = 'nye.css?v=20261223gmbook';
     document.head.appendChild(nyeCss);
   }
   // ---------- wallpapers (owner, 22 Dec 2026: every fren picks their own, Discord or guest) ----------

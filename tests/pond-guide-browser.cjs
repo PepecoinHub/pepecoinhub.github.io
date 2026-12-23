@@ -44,7 +44,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await icon('#guide'); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
       // the book has a place on the home screen, a link of its own (#guide=drop, used on /pepmas) and an ad with a button to it
-      await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book' : '.pmd-book, .pd-door.pd-book').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
+      await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book, #gm-fig:not([hidden])' : '.pmd-book, .pd-door.pd-book, #gm-fig:not([hidden])').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
       await load('?season=none&t=1#guide=drop'); await page.locator('.pgd-h h3', { hasText: 'Pepmas Drops' }).waitFor();
       await load('?season=none&t=2#ad=the_great_book.mpg'); await page.locator('.look-book [data-any="#guide"]').evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); await shut();
       // the waving Pepe on the first page, "NEW?" on the icon until the guide was opened, and the bars in PEPMAS.EXE
