@@ -39,6 +39,7 @@ Made once by `python3 tools/pepmas-recap/days.py` (or `days.py 4 5` for single d
 
 Day 23 (Pepmas Eve, 24 December) has its own card: `eve.py`, used by `ad.py 23` and `days.py 23`,
 saved as `docs/assets/og-pepmas-eve.jpg`.
+Day 24 (Pepmas Day, 25 December) too: `xmas.py`, saved as `docs/assets/og-pepmas-xmas-day.jpg`.
 
 ## Files
 

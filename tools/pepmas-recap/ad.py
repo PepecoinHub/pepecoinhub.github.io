@@ -27,6 +27,9 @@ def build(day):
     if day == 23:  # Pepmas Eve has its own card (owner, 2026-12-22)
         import eve
         return eve.build()
+    if day == 24:  # Pepmas Day too (owner, 2026-12-23)
+        import xmas
+        return xmas.build()
     L = json.loads((HERE / 'assets/lights.json').read_text())
     random.seed(5)
     bars = ''

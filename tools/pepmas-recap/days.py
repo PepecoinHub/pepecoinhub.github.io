@@ -31,7 +31,7 @@ def csp_block():
 
 
 def image(day):
-    return 'og-pepmas-eve.jpg' if day == 23 else f'og-pepmas-day-{day}.jpg'
+    return {23: 'og-pepmas-eve.jpg', 24: 'og-pepmas-xmas-day.jpg'}.get(day, f'og-pepmas-day-{day}.jpg')
 
 
 def page(day, csp):
@@ -49,6 +49,12 @@ def page(day, csp):
                 'Open until Dec 24, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
         alt = (f'Pepmas Eve on PondOS 98: an open golden gift with {pool} PEP, split equally between every fren who joins, '
                'open until Dec 24, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+    if day == 24:  # Pepmas Day (owner, 2026-12-23): its own card, under a new name
+        desc = (f'{pool} PEP under the tree, free, split equally between every fren who joins. '
+                'Open until Dec 25, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
+        alt = (f'Pepmas Day on PondOS 98: Pepe in a Santa hat behind a pile of gifts, {pool} PEP split equally between every fren who joins, '
+               'open until Dec 25, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+        head = f'Happy Pepmas! {pool} PEP for the whole pond'
     img = f'https://pepecoinhub.com/assets/{image(day)}'
     return f'''<!doctype html>
 <html lang="en">
