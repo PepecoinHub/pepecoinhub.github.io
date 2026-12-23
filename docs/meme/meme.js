@@ -2176,6 +2176,26 @@
       if (g) lanParty();
     });
   }
+  // PEP Boy ALL TIME (owner, 2026-12-23): the console itself may not use the network, so PondOS asks the server for its
+  // top 10s and sends a player's best run (Discord name, or the guest nickname the console passes on).
+  // games/supabase/update_pepboy_scores.sql. Scores come from the player's own console: glory, never PEP.
+  var pepTopWait = null, pepTopAt = 0;
+  function pepTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-top' }, x), location.origin); } catch (e) {} };
+    if (!pepTopWait || m.fresh || Date.now() - pepTopAt > 60000) {
+      pepTopAt = Date.now();
+      pepTopWait = freshSession().then(function () { return rpc('gry_pepboy_top', {}); });
+    }
+    var mine = pepTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (pepTopWait === mine) pepTopWait = null; say({ data: null }); });
+  }
+  function pepScore(m, frame) {
+    var n = function (x) { return Math.floor(Number(x)) || 0; }, cart = n(m.cart);
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-score', cart: cart }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
+    }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
   function golfPost(id, strokes) {
@@ -2319,6 +2339,8 @@
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'golf') golfApp(m.id);
     else if (m.open === 'pepboy-post') pepPost(m, e.source);
+    else if (m.open === 'pepboy-top') pepTop(m, e.source);
+    else if (m.open === 'pepboy-score') pepScore(m, e.source);
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
     else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});
