@@ -33,10 +33,13 @@ const contrast = (page, sel) => page.evaluate(sel => {
       assert.equal(await page.locator('#pepmas').count(), lily ? 1 : 0, tag); assert.equal(await page.locator('#gm-fig').isVisible(), !lily, tag); assert.equal(await page.locator(card).isVisible(), true, tag);
       for (const s of [' .pm-t', ' .pm-t b', ' .pm-go'].concat(lily ? [] : [' .cap'])) assert.ok(await contrast(page, card + s) >= 4.5, tag + s + ' ' + await contrast(page, card + s));
       if (process.env.SHOTS) { await page.addStyleTag({ content: '.app-win{display:none!important}' }); await page.waitForTimeout(400); await page.locator(card).scrollIntoViewIfNeeded(); await page.locator(card).screenshot({ path: process.env.SHOTS + '/card-' + tag + '.png' }); if (theme === 'light') await page.screenshot({ path: process.env.SHOTS + '/home-' + tag + '.png' }); await page.evaluate(() => document.querySelectorAll('style').forEach(x => { if (x.textContent.startsWith('.app-win{display:none')) x.remove(); })); }
+      // one way into the book on the page itself: the door or the strip before, the card after
+      const ways = await page.evaluate(() => [...document.querySelectorAll('main .pmd-book, main .pd-book, main #gm-fig')].filter(e => e.offsetParent).length); assert.equal(ways, 1, tag + ' ways into the book: ' + ways);
+      // the other doors keep their order with and without the book's own door
+      assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.pond-do .pd-door:not(.pd-book)')].map(d => /King|throne/i.test(d.textContent) ? 'king' : (d.textContent.match(/Curling|Gazette|Bulletin|LAN Party|Spotted|LEADERS|Find/) || ['?'])[0])), ['king', 'Curling', 'Gazette', 'Bulletin', 'LAN Party', 'Spotted', 'LEADERS', 'Find'], tag);
       if (!lily) {
         const box = await page.locator('#gm-fig').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width + 1, tag + ' fits'); assert.ok(box.height < 560, tag + ' height ' + box.height);
         const gm = await page.locator('#gm-pic img').getAttribute('src'); assert.match(gm, /gm-0(41|73|15|19)\.webp$/);
-        const other = page.locator('.pmd-book img, .pd-book img').first(); if (await other.count()) assert.notEqual(await other.getAttribute('src'), gm, tag + ' never the same GIF twice');
         await page.locator('#gm-fig').dispatchEvent('click'); await page.locator('.app-win[aria-label="Pond Guide - the Great Book of Pond Awareness"]').waitFor({ timeout: 8000 });
         assert.doesNotMatch(page.url(), /#guide/);
       }
