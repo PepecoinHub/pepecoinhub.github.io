@@ -11,14 +11,15 @@
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026);
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
-      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
+      ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'], FG_ONLINE ? ['#frog', 'FROGAGEDDON', 'pondwars'] : ['#paint', 'PEPaint', 'pepaint'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
-      // the guide and the wallpapers (owner, 22 Dec 2026): on a tall enough computer screen they stand over Internet, in the left strip
-      ['corner', [['#guide', 'Pond Guide', 'guide'], ['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      // the wallpapers (owner, 22 Dec 2026). The guide is the first icon of all (owner, 23 Dec 2026); on a computer PEP-TV Ads
+      // leaves the top rows for it: next to the wallpapers, over Internet, or to the corner when the screen is low
+      ['corner', [['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -92,9 +93,12 @@
     document.body.insertBefore(desk, mainEl);
     // on a wide screen the bottom rows leave the left strip: the community row to the bottom centre,
     // Write a letter + the Recycle Bin to the bottom-right corner, above the clock
-    if (window.innerWidth > 1100 && window.innerHeight >= 740) ['#walls', '#guide'].forEach(function (h) {
-      var low = desk.querySelector('.g-low .icons'); low.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, low.firstChild);
+    if (window.innerWidth > 1100) ['#walls', '#ads'].forEach(function (h) {
+      var to = desk.querySelector(window.innerHeight >= 740 ? '.g-low .icons' : '.g-corner .icons'); to.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, to.firstChild);
     });
+    // "NEW?" on the guide until it is opened once on this device
+    var gNew = true; try { gNew = !localStorage.getItem('pondos-guide-open'); } catch (e) {}
+    if (gNew) desk.querySelector('a[href="#guide"]').insertAdjacentHTML('beforeend', '<span class="guide-badge">NEW?</span>');
     if (window.innerWidth > 1100) [['mid', 'Community'], ['corner', 'Mail and Recycle Bin']].forEach(function (g) {
       var grp = desk.querySelector('.g-' + g[0]); if (!grp) return;
       var dock = el('ul', { class: 'icons desk-corner desk-' + g[0], 'aria-label': g[1] });

@@ -1000,14 +1000,15 @@
     var DESKTOP = [
       // games with frens sit right on the desktop; the solo arcade lives in its own folder (owner, 1 Dec 2026);
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
-      ['top', [['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
+      ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'], FG_ONLINE ? ['#frog', 'FROGAGEDDON', 'pondwars'] : ['#paint', 'PEPaint', 'pepaint'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
-      // the guide and the wallpapers (owner, 22 Dec 2026): on a tall enough computer screen they stand over Internet, in the left strip
-      ['corner', [['#guide', 'Pond Guide', 'guide'], ['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      // the wallpapers (owner, 22 Dec 2026). The guide is the first icon of all (owner, 23 Dec 2026); on a computer PEP-TV Ads
+      // leaves the top rows for it: next to the wallpapers, over Internet, or to the corner when the screen is low
+      ['corner', [['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -1081,9 +1082,12 @@
     document.body.insertBefore(desk, mainEl);
     // on a wide screen the bottom rows leave the left strip: the community row to the bottom centre,
     // Write a letter + the Recycle Bin to the bottom-right corner, above the clock
-    if (window.innerWidth > 1100 && window.innerHeight >= 740) ['#walls', '#guide'].forEach(function (h) {
-      var low = desk.querySelector('.g-low .icons'); low.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, low.firstChild);
+    if (window.innerWidth > 1100) ['#walls', '#ads'].forEach(function (h) {
+      var to = desk.querySelector(window.innerHeight >= 740 ? '.g-low .icons' : '.g-corner .icons'); to.insertBefore(desk.querySelector('a[href="' + h + '"]').parentNode, to.firstChild);
     });
+    // "NEW?" on the guide until it is opened once on this device
+    var gNew = true; try { gNew = !localStorage.getItem('pondos-guide-open'); } catch (e) {}
+    if (gNew) desk.querySelector('a[href="#guide"]').insertAdjacentHTML('beforeend', '<span class="guide-badge">NEW?</span>');
     if (window.innerWidth > 1100) [['mid', 'Community'], ['corner', 'Mail and Recycle Bin']].forEach(function (g) {
       var grp = desk.querySelector('.g-' + g[0]); if (!grp) return;
       var dock = el('ul', { class: 'icons desk-corner desk-' + g[0], 'aria-label': g[1] });
@@ -1510,7 +1514,7 @@
     });
     card.parentNode.insertBefore(doors, card.nextSibling);
     // The Great Book of Pond Awareness (owner, 23 Dec 2026): the first door, for whoever does not know where to start
-    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="' + ico('guide') + '" alt="" width="36" height="36"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
+    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="img/gm-041.webp" alt="" width="84" height="56"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
     bookDoor.addEventListener('click', function () { guideApp(); });
     doors.insertBefore(bookDoor, doors.children[1] || null);
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
@@ -1594,7 +1598,7 @@
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
-        '<button type="button" class="pmd-book"><img src="' + ico('guide') + '" alt="" width="52" height="52"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
+        '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
@@ -2470,7 +2474,11 @@
   // ---------- Games folder ----------
   // ---------- the Wallpapers folder and the Pond Guide (owner, 22 Dec 2026): part-walls.js, part-guide.js ----------
   function wallsApp() { openPart('walls', 'wallsApp', arguments); }
-  function guideApp() { openPart('guide', 'guideApp', arguments); }
+  function guideApp() {
+    try { localStorage.setItem('pondos-guide-open', '1'); } catch (e) {}
+    document.querySelectorAll('.guide-badge').forEach(function (b) { b.remove(); });
+    openPart('guide', 'guideApp', arguments);
+  }
   // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
@@ -6516,6 +6524,15 @@
     });
     return pmSceneP;
   }
+  // the last call for the free ebooks (Scrypt Family Giveaway; games.scrypt_settings closes it 26 Dec 04:00 UTC). The words
+  // follow the clock: days left, then "Last day", then nothing
+  function bookBar() {
+    var left = Date.UTC(2026, 11, 26, 4) - Date.now(); if (left <= 0) return '';
+    var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000);
+    return '<div class="pmx-bar pmx-book pms"><img src="img/dogecoin-tricks.jpg" alt="Cover of Dogecoin Tricks" width="40" height="60"><p><b>' + (d < 1 ? 'Last day to win a free ebook!' : 'Last call: win a free ebook!') +
+      '<em>⏳ ' + (d >= 2 ? d + ' days left' : d === 1 ? '1 day left' : h >= 1 ? h + ' h left' : 'minutes left') + '</em></b><i>Dogecoin Tricks</i> by chromatic, 16 copies. Answer one question, sign up, done.</p>' +
+      '<a class="pms-btn is-hot" href="' + SCRYPT_URL + '#enter" target="_blank" rel="noopener">Enter the draw ↗</a></div>';
+  }
   function pepmasApp() {
     try { localStorage.setItem('pondos-pepmas26', '1'); } catch (e) {}
     var again = false; try { again = localStorage.getItem(WEL_KEY) === 'always'; } catch (e) {}
@@ -6539,22 +6556,17 @@
       addEventListener('resize', fitPm);
       var meL = whoAmI(), guestL = !(meL && meL.discord);
       A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">' + (NYE ? '🎆 Lighting the fuse…' : '❄ Warming up the cocoa…') + '</p></div>' +
+        '<div class="pmx-bar pmx-guide pms"><img src="img/gm-041.webp" alt="Pepe waving hello" width="96" height="64"><p><b>First time here?</b>The Great Book of Pond Awareness explains (almost) everything. Games, free PEP, every odd little icon.</p><button type="button" class="pms-btn is-hot" data-w="guide">📖 Open the book</button></div>' +
         (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
-        '<div class="pmx-pe"></div>' +
+        bookBar() +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
-        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="guide">📖 Pond Guide</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
-      // the Pepmas Eve poll line, over the buttons (owner, 2026-12-19)
-      peLoad().then(function (st) {
-        var slot = A.body.querySelector('.pmx-pe'), h = peHtml(st, 'welcome');
-        if (!slot || !h || !A.host.isConnected) return;
-        slot.innerHTML = h; peWire(slot, function () { A.close(); }); fitPm();
-      });
+        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
       loadPepmasScene().then(function (P) {
         if (!A.host.isConnected) return;
         var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
         A.stop = m.stop;
-        var lgS = A.body.querySelector('.pmx-logon'), calS = A.body.querySelector('.pms-cal');
-        if (lgS && calS) calS.parentNode.insertBefore(lgS, calS);
+        var calS = A.body.querySelector('.pms-cal');
+        A.body.querySelectorAll('.pmx-guide, .pmx-logon').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
         fitPm();
         if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
         pepmasStats().then(function (d) { m.stats(d); }, function () {});
@@ -6562,9 +6574,9 @@
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
-        if (w === 'guide') { guideApp(); return; }
         A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
       });
+      A.body.querySelector('.pmx-guide [data-w="guide"]').addEventListener('click', function () { guideApp(); });
       var lgB = A.body.querySelector('[data-w="logon"]'); if (lgB) lgB.addEventListener('click', function () { A.close(); logOn(); });
       A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
     }, 700);

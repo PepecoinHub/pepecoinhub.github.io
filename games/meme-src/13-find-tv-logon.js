@@ -1,7 +1,11 @@
   // ---------- Games folder ----------
   // ---------- the Wallpapers folder and the Pond Guide (owner, 22 Dec 2026): part-walls.js, part-guide.js ----------
   function wallsApp() { openPart('walls', 'wallsApp', arguments); }
-  function guideApp() { openPart('guide', 'guideApp', arguments); }
+  function guideApp() {
+    try { localStorage.setItem('pondos-guide-open', '1'); } catch (e) {}
+    document.querySelectorAll('.guide-badge').forEach(function (b) { b.remove(); });
+    openPart('guide', 'guideApp', arguments);
+  }
   // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
