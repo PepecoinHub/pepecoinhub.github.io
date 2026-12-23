@@ -4858,7 +4858,13 @@
         '<p>No wallet yet? <a href="wallets.html#wl-h">Pick one on the Wallets page</a>: install it, copy your receive address (P…), paste it here.</p></div>';
     }, 360);
   }
-  var wokeAt = 0;   // when human-pass was last woken (one for the whole page)
+  // human-pass sleeps when nobody uses it. It is woken while the panel is open and again when Join is pressed (during the
+  // bot check), so Join does not wait for it. One redraw used to wake it several times: now once in 30 seconds at most.
+  var wokeAt = 0;
+  function wakeHuman() {
+    if (Date.now() - wokeAt < 30000) return;
+    wokeAt = Date.now(); fetch(SB_URL + '/functions/v1/human-pass', { method: 'OPTIONS' }).catch(function () {});
+  }
   function pepDrop(box, ctx) {
     var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false, zeroAt = 0;
     // after joining: challenge a fren (owner, 2026-12-05). myCurl = your open Pond Curling challenge, if any
@@ -5036,8 +5042,7 @@
           freshSession().then(function (se) {
             if (!se) tsPrefetch(TS_KEY, 'guest');
             if (st && st.human) tsPrefetch(DROP_TS_KEY, 'gdrop');
-            // wake the function, at most once in 10 minutes: the panel is redrawn often, and each time it used to ask again
-            if (st && st.human && Date.now() - wokeAt > 600000) { wokeAt = Date.now(); fetch(SB_URL + '/functions/v1/human-pass', { method: 'OPTIONS' }).catch(function () {}); }
+            if (st && st.human) wakeHuman();
           });
         };
         inp.addEventListener('focus', early, { once: true });
@@ -5045,6 +5050,7 @@
         f.addEventListener('submit', function (e) {
           e.preventDefault();
           var ad = inp.value.replace(/\s+/g, ''), btn = f.querySelector('button');
+          if (st && st.human) wakeHuman();
           addrVerdict(ad).then(function (v) {
             if (!v || v[0] !== 'ok') { say(v ? v[1] : 'Paste your PEP address first (it starts with P).', true); return; }
             btn.disabled = true;
