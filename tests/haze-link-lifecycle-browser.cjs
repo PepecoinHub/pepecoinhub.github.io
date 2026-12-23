@@ -26,7 +26,7 @@ document.querySelector('#decline').onclick=()=>{if(pending){send(pending,{error:
     const headers={'Access-Control-Allow-Origin':base,'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
     let value=null,status=200;const name=url.pathname.split('/').at(-1);
     if(url.pathname.includes('/rest/v1/rpc/')){
-     if(['gry_lobby_poll','gry_lobby_chat'].includes(name))value={messages:[{id:1,user_id:fren,nick:'TestRecipient',verified:true,body:'gm fixture frens',created_at:new Date().toISOString()}],online:2};
+     if(['gry_lobby_poll','gry_lobby_chat','gry_lobby_feed'].includes(name))value={messages:[{id:1,user_id:fren,nick:'TestRecipient',verified:true,body:'gm fixture frens',created_at:new Date().toISOString()}],online:2};
      if(name==='gry_lobby_who')value={users:[],online:2};
      if(name==='gry_my_mentions')value={verified:true,optout:true,items:[]};
      if(name==='gry_haze_status')value={enabled:true,address:state.linked?sender:null,pending:[]};

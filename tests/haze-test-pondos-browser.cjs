@@ -30,7 +30,7 @@ async function open(browser,{phone,signedIn,enabled=true}){
     if(url.hostname===test+'.supabase.co'){
       const headers={'Access-Control-Allow-Origin':site,'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
       const name=url.pathname.split('/').at(-1);s.calls.push(name);let v=null;
-      if(name==='gry_lobby_poll'||name==='gry_lobby_chat')v={messages:[{id:1,user_id:fren,nick:'TestFren',verified:true,body:'gm test',created_at:new Date().toISOString()}],online:2};
+      if(name==='gry_lobby_poll'||name==='gry_lobby_chat'||name==='gry_lobby_feed')v={messages:[{id:1,user_id:fren,nick:'TestFren',verified:true,body:'gm test',created_at:new Date().toISOString()}],online:2};
       if(name==='gry_lobby_who')v={users:[],online:2};if(name==='gry_my_mentions')v={verified:true,optout:true,items:[]};
       if(name==='gry_haze_status')v={enabled,address:s.linked?sender:null,pending:[]};
       if(name==='gry_haze_chat')v={linked_users:[fren],receipts:[]};if(name==='gry_haze_groups')v={members:[],drops:[]};

@@ -27,6 +27,7 @@
         '<p>No wallet yet? <a href="wallets.html#wl-h">Pick one on the Wallets page</a>: install it, copy your receive address (P…), paste it here.</p></div>';
     }, 360);
   }
+  var wokeAt = 0;   // when human-pass was last woken (one for the whole page)
   function pepDrop(box, ctx) {
     var st = null, timer = 0, tick = 0, alive = true, msg = '', bad = false, hostOpen = false, zeroAt = 0;
     // after joining: challenge a fren (owner, 2026-12-05). myCurl = your open Pond Curling challenge, if any
@@ -204,7 +205,8 @@
           freshSession().then(function (se) {
             if (!se) tsPrefetch(TS_KEY, 'guest');
             if (st && st.human) tsPrefetch(DROP_TS_KEY, 'gdrop');
-            if (st && st.human) fetch(SB_URL + '/functions/v1/human-pass', { method: 'OPTIONS' }).catch(function () {});   // wake the function
+            // wake the function, at most once in 10 minutes: the panel is redrawn often, and each time it used to ask again
+            if (st && st.human && Date.now() - wokeAt > 600000) { wokeAt = Date.now(); fetch(SB_URL + '/functions/v1/human-pass', { method: 'OPTIONS' }).catch(function () {}); }
           });
         };
         inp.addEventListener('focus', early, { once: true });

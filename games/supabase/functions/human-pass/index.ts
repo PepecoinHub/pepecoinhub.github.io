@@ -19,6 +19,7 @@ function cors(req: Request) {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '7200',   // the browser remembers the permission for 2 hours (Chrome's limit): fewer OPTIONS
     'Vary': 'Origin',
   };
 }

@@ -29,9 +29,10 @@
   // Pepmas Eve. One festive line (the same look everywhere: the drop window, PEPMAS.EXE; /pepmas has its own copy) shows
   // the votes and a "Vote" button that opens LAN Party with the poll unfolded. At 100 votes Santa "arrives": the line turns
   // into the reveal and the PEP-TV ad santa_came.mpg joins the folder. The count is the server's (gry_chat_poll_pinned).
-  var PE_POLL = 'cp_pepmas_eve', PE_KEY = 'pondos-pe-santa', peP = null, peAt = 0, peSt = null, lanPinReq = false, lanPinHook = null;
+  var PE_POLL = 'cp_pepmas_eve', PE_KEY = 'pondos-pe-santa', PE_END = Date.UTC(2026, 11, 26), peP = null, peAt = 0, peSt = null, lanPinReq = false, lanPinHook = null;
   function peReached() { try { return localStorage.getItem(PE_KEY) === '1'; } catch (e) { return false; } }
   function peLoad() {
+    if (Date.now() > PE_END) return Promise.resolve(peReached() ? { reached: true } : null);   // the poll is over: nothing to ask the server
     if (!peP || Date.now() - peAt > 60000) {
       peAt = Date.now();
       peP = chatRpc('gry_chat_poll_pinned', {}).then(function (p) {

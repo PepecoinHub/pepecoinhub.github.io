@@ -16,7 +16,7 @@ export function accessList(value){
   return id=>ids.has(String(id||'').toLowerCase());
 }
 const ORIGIN='https://pepecoinhub.com';
-const headers={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin','Cache-Control':'no-store','Content-Type':'application/json'};
+const headers={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'7200','Vary':'Origin','Cache-Control':'no-store','Content-Type':'application/json'};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
 export async function boundedJSON(body,limit=16384) {
   if(!body) throw Error('Missing body.');

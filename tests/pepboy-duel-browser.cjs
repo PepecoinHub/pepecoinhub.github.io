@@ -25,7 +25,7 @@ const until = async (f, expr) => { for (let i = 0; i < 100; i++) { if (await f.e
         const u = r.request().url(); if (u.startsWith(base)) return r.continue();
         const json = (x, status = 200) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(x) });
         if (r.request().method() === 'OPTIONS') return json({});
-        if (u.includes('/rpc/gry_lobby_chat')) return json({ online: 3, messages: chat, hidden: [] });
+        if (/\/rpc\/gry_lobby_(feed|chat)$/.test(u)) return json({ online: 3, messages: chat, hidden: [] });
         if (u.includes('/rpc/gry_lobby_say')) { if (refuse) { refuse = false; return json({ message: 'Slow down' }, 400); } said.push(JSON.parse(r.request().postData()).p_text); return json({ id: 9 }); }
         return r.abort();
       });

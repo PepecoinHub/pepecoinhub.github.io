@@ -611,30 +611,52 @@
         pinOpen = !(pinOpen == null ? !!(pinned && pinned.can_vote) : pinOpen); paintPin();
       });
       var noPinRpc = false;
+      var gotPinned = function (p) {
+        var was = pinned && pinned.chat_id;
+        pinned = p && p.options ? p : null;
+        if (pinned) { if (was !== pinned.chat_id) pinOpen = null; polls[pinned.chat_id] = pinned; }
+        paintPin();
+        if (pinned && lanPinReq) lanPinHook();
+        if (pinned && pinned.id === PE_POLL && (pinned.voters || 0) >= pinned.goal) { try { localStorage.setItem(PE_KEY, '1'); } catch (e) {} peAddAd(); }
+        if (pinned && seen[pinned.chat_id]) paintPoll(pinned);
+      };
+      // The chat and the pinned poll come in one answer (gry_lobby_feed, games/supabase/update_lobby_feed.sql, 23 Dec 2026):
+      // one request instead of two, so fewer Supabase logs. Until the function is in the database, the page asks for the
+      // two separately, as before.
+      var noFeed = false, feedPin = '', feedPinAt = 0;
+      var askChat = function () {
+        var a = { p_after: last, p_visitor: visitorId() };
+        if (noFeed) return chatRpc('gry_lobby_chat', a);
+        return chatRpc('gry_lobby_feed', a).catch(function (err) {
+          if (!/gry_lobby_feed|schema cache/i.test((err && err.message) || '')) throw err;
+          noFeed = true; loadPinned();
+          return chatRpc('gry_lobby_chat', a);
+        });
+      };
+      // the same poll again is not redrawn on every new message (somebody may be pressing a button in it); every 20 s it
+      // is, for the time left
+      var pinFromFeed = function (r) {
+        if (!('pinned' in r)) return;
+        var j = JSON.stringify(r.pinned);
+        if (j === feedPin && Date.now() - feedPinAt < 20000) return;
+        feedPin = j; feedPinAt = Date.now(); gotPinned(r.pinned);
+      };
       var loadPinned = function () {
         if (noPinRpc) return Promise.resolve();
-        return chatRpc('gry_chat_poll_pinned', {}).then(function (p) {
-          var was = pinned && pinned.chat_id;
-          pinned = p && p.options ? p : null;
-          if (pinned) { if (was !== pinned.chat_id) pinOpen = null; polls[pinned.chat_id] = pinned; }
-          paintPin();
-          if (pinned && lanPinReq) lanPinHook();
-          if (pinned && pinned.id === PE_POLL && (pinned.voters || 0) >= pinned.goal) { try { localStorage.setItem(PE_KEY, '1'); } catch (e) {} peAddAd(); }
-          if (pinned && seen[pinned.chat_id]) paintPoll(pinned);
-        }, function (err) { if (err && /gry_chat_poll_pinned|function|schema cache/i.test(err.message || '')) noPinRpc = true; });
+        return chatRpc('gry_chat_poll_pinned', {}).then(gotPinned, function (err) { if (err && /gry_chat_poll_pinned|function|schema cache/i.test(err.message || '')) noPinRpc = true; });
       };
       var loadPolls = function (ids) {
         ids = ids.filter(function (id) { return seen[id]; }).slice(-100);
         if (!ids.length) return Promise.resolve();
         return chatRpc('gry_chat_polls', { p_ids: ids }).then(function (list) { (list || []).forEach(paintPoll); }, function () {});
       };
-      // open ballots in view (and the pinned one) are refreshed every 20 s; nothing runs when there are none
+      // open ballots in view are refreshed every 20 s; nothing runs when there are none. The pinned one comes with the chat
       var pollTick = function () {
         clearTimeout(pollT); if (!alive) return;
         if (!document.hidden && !isMinimized()) {
           var open = Object.keys(polls).filter(function (id) { return polls[id].open && seen[id]; }).map(Number);
           if (open.length) loadPolls(open);
-          loadPinned();
+          if (noFeed) loadPinned();
         }
         pollT = setTimeout(pollTick, slow(20000));
       };
@@ -718,7 +740,7 @@
         // Coalesce doorbells and timer ticks while a request is in flight.
         if (busy) { rerun = true; return; }
         busy = true;
-        chatRpc('gry_lobby_chat', { p_after: last, p_visitor: visitorId() }).then(function (r) {
+        askChat().then(function (r) {
           if (!alive) return;
           paintOnline(r.online);
           if (!!r.can_mod !== canMod) { canMod = !!r.can_mod; hostTag.hidden = !canMod; A.host.classList.toggle('lan-mod', canMod); Object.keys(seen).forEach(function (id) { modBtns(seen[id]); }); Object.keys(polls).forEach(function (k) { paintPoll(polls[k]); }); paintPin(); }
@@ -764,6 +786,7 @@
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
           if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
+          pinFromFeed(r);
           if (newPolls.length) loadPolls(newPolls).then(function () { if (atBottom || initial) log.scrollTop = log.scrollHeight; });
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
@@ -819,7 +842,7 @@
       });
       // the first load waits at most 1.5 s for the emote list (owner, 19 Dec 2026: on slow phones the chat sat on "Connecting…");
       // codes that arrive before the list are marked and redrawn once it is there (emoRetry)
-      paintNote(); Promise.race([loadPepeEmotes(), new Promise(function (r) { setTimeout(r, 1500); })]).then(poll, poll); loadPinned(); pollT = setTimeout(pollTick, 20000);
+      paintNote(); Promise.race([loadPepeEmotes(), new Promise(function (r) { setTimeout(r, 1500); })]).then(poll, poll); pollT = setTimeout(pollTick, 20000);
       // Restoring the taskbar window marks its messages as read and immediately syncs any missed events.
       A.resume = function () { if (!alive) return; drop.refresh(); unread = 0; paintUnread(); seenMentions(); poll(); };
       // coming back to the tab: load the chat now instead of waiting for the next doorbell
