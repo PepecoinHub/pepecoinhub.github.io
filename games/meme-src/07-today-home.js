@@ -76,10 +76,12 @@
     var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="img/gm-041.webp" alt="" width="84" height="56"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
     bookDoor.addEventListener('click', function () { guideApp(); });
     // One way into the book on this page (owner, 23 Dec 2026): this door until Lily's event ends, from 26 December the card
-    // with the gm GIF that stands in Lily's place (#gm-fig, index.html)
+    // with the gm GIF in the top right corner (#gm-fig, index.html)
     var gmFig = document.getElementById('gm-fig'), gmOn = !!gmFig && !gmFig.hidden;
     if (gmFig) gmFig.addEventListener('click', function (e) { e.preventDefault(); guideApp(); });
     if (!gmOn) doors.insertBefore(bookDoor, doors.children[1] || null);
+    // one column (phones, narrow windows): the strip with the card lies far below, so it moves up, over the doors
+    else if (gmFig.getBoundingClientRect().top > doors.getBoundingClientRect().top + 60) { gmFig.classList.add('gm-up'); doors.parentNode.insertBefore(gmFig, doors); }
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
     var cards = doors;   // the gadget card goes after these doors on a phone
     var kingDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('pond-king') + '" alt="" width="36" height="36" loading="lazy"><span><b>Challenge the Pond King</b><small>Rock, paper, scissors for the throne</small></span>');
@@ -151,16 +153,16 @@
     // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
     if (PM_HOME && innerWidth >= 1100) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
-      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas') || (gmOn ? gmFig : null), launch = heroBody.querySelector('.win-launch');
+      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
       document.documentElement.classList.add('pm-desk');
       var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
       var desk = el('div', { class: 'pmd' },
-        '<div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
+        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
           '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
           '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
-          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
+          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div></div>' +
         (gmOn ? '' : '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>') +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
@@ -176,6 +178,7 @@
       ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
       left.appendChild(ctas);
       if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
+      if (gmOn) desk.querySelector('.pmd-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
       if (launch) desk.appendChild(launch);
       if (!gmOn) desk.querySelector('.pmd-book').addEventListener('click', function () { guideApp(); });
       desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });

@@ -55,15 +55,19 @@
 .season-nye .pmd-bulbs i { background: #2b2856; }
 .season-nye .pmd-bulbs .past i { background: #c29bff; box-shadow: 0 0 6px #c29bff; }
 .season-nye .pmd-bulbs .past { color: #d5d0f2; }
-.season-nye .pmd-lily :is(#pepmas, #gm-fig) { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
-.season-nye .pmd-lily :is(#pepmas, #gm-fig) .pm-go { background: #6a35c9; }
+.season-nye .pmd-lily #pepmas { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye .pmd-lily #pepmas .pm-go { background: #6a35c9; }
 .season-nye .pmd-how p { color: #d5d0f2; }
 .season-nye .drop-pm-bar i { background: repeating-linear-gradient(135deg, #6a35c9 0 6px, #fff 6px 12px); }
 .season-nye .strip a.p1:hover .pm-go, .season-nye .strip a.p1:focus-visible .pm-go { background: #383291; }
 .season-nye.pondos body[data-page="index"] .hero .strip .p1 .pm-go { box-shadow: inset -1px -1px 0 #22104f, inset 1px 1px 0 #e66; }
 .season-nye.pondos.pm-home body[data-page="index"] .hero .strip a.p1 { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
 .season-nye.pondos.pm-home body[data-page="index"] .hero .strip a.p1 .cap { color: #d5d0f2; }
-.season-nye .pmd-lily #gm-fig .cap { color: #d5d0f2; }
+.season-nye .pmd-top #gm-fig { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye .pmd-top #gm-fig .pm-go { background: #6a35c9; }
+.season-nye .pmd-top #gm-fig .cap { color: #d5d0f2; }
+.season-nye.pondos.pm-home body[data-page="index"] #gm-fig.gm-up { background: linear-gradient(180deg, rgba(30,27,82,.96), rgba(20,18,58,.98)) !important; }
+.season-nye.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .cap { color: #d5d0f2; }
 .season-nye .pmx-win .win.active > .win-bar { background: linear-gradient(90deg, #3b1a78, #6a35c9 40%, #1f3f8f 75%, #16265c); }
 .season-nye .pmx-win .app-body { background: #14123a; }
 .season-nye .pmx-load { background: linear-gradient(180deg, #0b1a3a, #231a55); }

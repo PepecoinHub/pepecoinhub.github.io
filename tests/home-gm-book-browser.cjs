@@ -39,6 +39,9 @@ const contrast = (page, sel) => page.evaluate(sel => {
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.pond-do .pd-door:not(.pd-book)')].map(d => /King|throne/i.test(d.textContent) ? 'king' : (d.textContent.match(/Curling|Gazette|Bulletin|LAN Party|Spotted|LEADERS|Find/) || ['?'])[0])), ['king', 'Curling', 'Gazette', 'Bulletin', 'LAN Party', 'Spotted', 'LEADERS', 'Find'], tag);
       if (!lily) {
         const box = await page.locator('#gm-fig').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width + 1, tag + ' fits'); assert.ok(box.height < 560, tag + ' height ' + box.height);
+        // top right corner, on the first screen (owner, 23 Dec 2026): never under the games again
+        if (width < 760) assert.equal(await page.evaluate(() => document.getElementById('gm-fig').getBoundingClientRect().bottom <= document.querySelector('.pond-do').getBoundingClientRect().top), true, tag + ' over the doors on a phone');
+        if (width >= 1040) { await page.evaluate(() => scrollTo(0, 0)); const top = await page.locator('#gm-fig').boundingBox(); assert.ok(top.y < height * .45 && top.x > width * .55, tag + ' place ' + JSON.stringify(top)); if (width >= 1366) assert.ok(top.y + top.height < height - 40, tag + ' whole card without scrolling ' + JSON.stringify(top)); }
         const gm = await page.locator('#gm-pic img').getAttribute('src'); assert.match(gm, /gm-0(41|73|15|19)\.webp$/);
         await page.locator('#gm-fig').dispatchEvent('click'); await page.locator('.app-win[aria-label="Pond Guide - the Great Book of Pond Awareness"]').waitFor({ timeout: 8000 });
         assert.doesNotMatch(page.url(), /#guide/);

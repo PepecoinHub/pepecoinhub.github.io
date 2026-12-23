@@ -2542,11 +2542,11 @@ footer.foot a { color: #edf3e3; }
 .pmd-bulbs i { display: block; width: 14px; height: 18px; margin: 0 auto 3px; border-radius: 50% 50% 45% 45%; background: #2a3a2e; }
 .pmd-bulbs .past i { background: #5dff7a; box-shadow: 0 0 6px #5dff7a; } .pmd-bulbs .past { color: #cfe3d3; }
 .pmd-bulbs .now i { background: #ffd54a; box-shadow: 0 0 12px 3px #ffd54a; } .pmd-bulbs .now { color: #ffd54a; font-weight: 700; }
-.pmd-lily :is(#pepmas, #gm-fig) { display: grid; gap: 6px; transform: none !important; margin: 0; padding: 8px; text-decoration: none; background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a; color: #f6f0dc !important; }
-.pmd-lily :is(#pepmas, #gm-fig) img { width: 100%; height: auto; display: block; }
-.pmd-lily :is(#pepmas, #gm-fig) .pm-t { display: block; font-size: 13px; line-height: 1.4; color: #f6f0dc; }
-.pmd-lily :is(#pepmas, #gm-fig) .pm-t b { display: block; color: #ffd54a; font-size: 14px; }
-.pmd-lily :is(#pepmas, #gm-fig) .pm-go { justify-self: start; padding: 5px 10px; background: #c62828; color: #fff; font-weight: 700; font-size: 13px; }
+.pmd-lily #pepmas { display: grid; gap: 6px; transform: none !important; margin: 0; padding: 8px; text-decoration: none; background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a; color: #f6f0dc !important; }
+.pmd-lily #pepmas img { width: 100%; height: auto; display: block; }
+.pmd-lily #pepmas .pm-t { display: block; font-size: 13px; line-height: 1.4; color: #f6f0dc; }
+.pmd-lily #pepmas .pm-t b { display: block; color: #ffd54a; font-size: 14px; }
+.pmd-lily #pepmas .pm-go { justify-self: start; padding: 5px 10px; background: #c62828; color: #fff; font-weight: 700; font-size: 13px; }
 .pmd-how ol { margin: 0; padding: 10px 12px 4px 30px; display: grid; gap: 7px; font-size: 13px; line-height: 1.4; }
 .pmd-how ol b { color: #ffd54a; } .pmd-how a { color: #ffd54a; }
 .pmd-how p { margin: 0; padding: 4px 12px 10px; font-size: 12px; color: #cfe3d3; }
@@ -3240,8 +3240,28 @@ footer.foot a { color: #edf3e3; }
 @media (prefers-reduced-motion: reduce) { #gm-fig .gm-shot .gm-tome { animation: none; } }
 #gm-fig .gm-text { display: grid; gap: 8px; align-content: start; }
 #gm-fig .cap { padding: 0; font: 11px/1.3 var(--f-chrome, var(--f-body)); opacity: .8; }
-.pmd-lily #gm-fig .cap { color: #cfe3d3; }
-@media (max-width: 1500px) { .pmd-lily #gm-fig { grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 20px; align-items: center; } .pmd-lily #gm-fig .gm-shot { margin: 0 0 8px; } }
+/* wide screens in the festive days: the card stands beside the Pepmas scene, in the top right corner, as tall as the scene */
+.pmd-top.has-gm { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 14px; }
+.pmd-top #gm-fig { display: grid; grid-template-rows: minmax(178px, 1fr) auto; gap: 8px; margin: 0; padding: 9px; transform: none !important; background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a !important; color: #f6f0dc !important; box-shadow: 0 0 22px rgba(255,213,74,.2) !important; }
+.pmd-top #gm-fig .gm-shot { margin-bottom: 8px; min-height: 0; } .pmd-top #gm-pic { position: absolute; inset: 0; display: block; }
+.pmd-top #gm-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.pmd-top #gm-fig .pm-t { font-size: 13px; line-height: 1.35; color: #f6f0dc; } .pmd-top #gm-fig .pm-t b { display: block; margin-bottom: 4px; color: #ffd54a; font-size: 15px; line-height: 1.2; padding-right: 74px; }
+.pmd-top #gm-fig .pm-go { justify-self: stretch; padding: 9px 12px; text-align: center; background: #c62828; color: #fff; font-weight: 700; font-size: 14px; }
+.pmd-top #gm-fig .cap { color: #cfe3d3; }
+/* phones: a low card, the GIF on the left, over the doors */
+.pondos #gm-fig.gm-up { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; align-items: center; margin: 14px 0; padding: 8px; transform: none !important; }
+#gm-fig.gm-up .gm-shot { margin: 0; } #gm-fig.gm-up #gm-pic img { display: block; width: 100%; height: 124px; object-fit: cover; object-position: 50% 0; }
+#gm-fig.gm-up .gm-shot .gm-tome { width: 58px; right: -14px; bottom: -8px; }
+#gm-fig.gm-up .gm-text { gap: 6px; } #gm-fig.gm-up .cap { color: var(--ink); } #gm-fig.gm-up .pm-t { display: block; font-size: 13px; line-height: 1.35; } #gm-fig.gm-up .pm-t b { display: block; margin-bottom: 3px; font-size: 15px; line-height: 1.2; }
+#gm-fig.gm-up .pm-go { justify-self: start; padding: 7px 12px; background: #b8231f; color: #fff; font-weight: 700; font-size: 13px; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up { background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a !important; color: #f6f0dc; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .pm-t b { color: #ffd54a; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .cap { color: #cfe3d3; }
+.pmd-lily > .pmd-how:only-child { grid-column: 1 / -1; }
+/* a laptop: the scene gives its room to the card, so the frog in the scene steps aside */
+@media (max-width: 1500px) { .pondos.pm-home body[data-page="index"] .pmd-top.has-gm h1 { font-size: 31px; } }
+@media (max-width: 1700px) { .pmd-top.has-gm .pmd-santa { display: none; } .pmd-top.has-gm .pmd-right { grid-template-columns: minmax(0, 1fr); } .pmd-top.has-gm .pmd-scene { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding-left: 20px; padding-right: 16px; } }
+@media (max-width: 1280px) { .pondos.pm-home body[data-page="index"] .pmd-top.has-gm h1 { font-size: 26px; } .pmd-top.has-gm .pmd-t { font-size: 32px; } .pmd-top.has-gm .pmd-grab { padding: 10px; font-size: 15px; } }
 
 /* PEP SPOTTED stage 1 (29 Nov 2026): raids. "I raided ✅" on fresh finds, a raid counter, a red RAID badge on the icon */
 .sp-head .sp-how { margin-top: 4px; color: var(--ink); }
