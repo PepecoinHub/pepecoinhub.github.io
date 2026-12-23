@@ -14,7 +14,7 @@ test('every page has the counter once', () => {
   assert.ok(pages.length > 200);
   for (const f of pages) {
     const t = readFileSync(new URL(f, docs), 'utf8');
-    assert.equal((t.match(/src="[^"]*chrome\.js/g) || []).length + (t.match(/src="\/count\.js/g) || []).length, 1, f);
+    assert.equal((t.match(/src="[^"]*chrome\.js/g) || []).length + (t.match(/src="(?:\.\.\/|\/)?count\.js/g) || []).length, 1, f);
     if (t.includes('connect-src')) assert.match(t, /connect-src[^;]*azbwciqfbsdpwubznncg/, f);
   }
 });
