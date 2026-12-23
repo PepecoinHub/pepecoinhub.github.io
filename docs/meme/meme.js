@@ -6554,10 +6554,8 @@
         host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px');
       };
       addEventListener('resize', fitPm);
-      var meL = whoAmI(), guestL = !(meL && meL.discord);
       A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">' + (NYE ? '🎆 Lighting the fuse…' : '❄ Warming up the cocoa…') + '</p></div>' +
         '<div class="pmx-bar pmx-guide pms"><img src="img/gm-041.webp" alt="Pepe waving hello" width="96" height="64"><p><b>First time here?</b>The Great Book of Pond Awareness explains (almost) everything. Games, free PEP, every odd little icon.</p><button type="button" class="pms-btn is-hot" data-w="guide">📖 Open the book</button></div>' +
-        (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
         bookBar() +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
         '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
@@ -6566,7 +6564,7 @@
         var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
         A.stop = m.stop;
         var calS = A.body.querySelector('.pms-cal');
-        A.body.querySelectorAll('.pmx-guide, .pmx-logon, .pmx-book').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
+        A.body.querySelectorAll('.pmx-guide, .pmx-book').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
         fitPm();
         if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
         pepmasStats().then(function (d) { m.stats(d); }, function () {});
@@ -6577,7 +6575,6 @@
         A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
       });
       A.body.querySelector('.pmx-guide [data-w="guide"]').addEventListener('click', function () { guideApp(); });
-      var lgB = A.body.querySelector('[data-w="logon"]'); if (lgB) lgB.addEventListener('click', function () { A.close(); logOn(); });
       A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
     }, 700);
   }
