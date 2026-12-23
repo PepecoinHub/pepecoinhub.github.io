@@ -75,7 +75,7 @@
       A.body.innerHTML = '<iframe class="app-frame pst-frame" src="/pepboy/" title="PEP Boy 98" allow="clipboard-write; web-share"></iframe>';
       var f = A.body.querySelector('iframe');
       // owner 2026-12-21: the window is the console and nothing else: no white around it, no maximize, no resizing.
-      // The page draws the console 0.727 as wide as tall, with 6 px at the sides and 14 px above and below; the window
+      // The page draws the console 0.727 as wide as tall, 6 px at the sides, right under the title bar (it says so itself); the window
       // takes exactly that size, as large as the screen allows (at most 660 px wide).
       A.host.classList.add('pst-win');
       A.full = function () {};
@@ -85,17 +85,17 @@
         if (phone && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
         var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight, side = host.offsetWidth - f.clientWidth;
         var room = Math.max(260, phone ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130 - bar);
-        // since 27 Dec the console has a row of tabs and is a little taller: the page says its proportions itself
-        var ratio = 0.727; try { ratio = parseFloat(f.contentDocument.documentElement.dataset.ratio) || ratio; } catch (e) {}
-        var w = Math.min(660, (room - 28) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
-        var h = Math.floor(w / ratio + 28);
+        // since 27 Dec the console has a row of tabs: the page says its proportions and the free height around it itself
+        var ratio = 0.727, gap = 28; try { var said = f.contentDocument.documentElement.dataset; ratio = parseFloat(said.ratio) || ratio; gap = parseFloat(said.gap) || gap; } catch (e) {}
+        var w = Math.min(660, (room - gap) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
+        var h = Math.floor(w / ratio + gap);
         // phones: the page draws a taller console with bigger buttons; the window takes its real height
         if (phone) {
           f.style.height = room + 'px';
           // as tall as the console when the screen width limits it; a short screen keeps all the height (the console
           // then sizes itself to it), so the two never chase each other
           h = room;
-          try { var m = f.contentDocument.querySelector('main'), mb = m && m.getBoundingClientRect(); if (mb && mb.height && mb.width >= f.clientWidth - 20) h = Math.min(room, Math.ceil(mb.height) + 16); } catch (e) {}
+          try { var m = f.contentDocument.querySelector('main'), mb = m && m.getBoundingClientRect(); if (mb && mb.height && mb.width >= f.clientWidth - 20) h = Math.min(room, Math.ceil(mb.height) + Math.min(16, gap)); } catch (e) {}
         }
         f.style.height = h + 'px';
         if (!phone) {
