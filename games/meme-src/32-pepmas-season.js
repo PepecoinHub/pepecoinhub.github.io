@@ -50,7 +50,7 @@
         var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
         A.stop = m.stop;
         var calS = A.body.querySelector('.pms-cal');
-        A.body.querySelectorAll('.pmx-guide, .pmx-logon').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
+        A.body.querySelectorAll('.pmx-guide, .pmx-logon, .pmx-book').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
         fitPm();
         if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
         pepmasStats().then(function (d) { m.stats(d); }, function () {});
