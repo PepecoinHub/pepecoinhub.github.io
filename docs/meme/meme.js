@@ -4831,7 +4831,7 @@
   // ---------- PEP Drop: a daily PEP airdrop in LAN Party that guests can join with only an address (owner, 2026-11-25).
   // Server: games/supabase/update_guest_drops.sql. The pool is split equally among everyone who joins; the host pays
   // it as one Haze group payout (reviewed in this chat, approved in Haze). The card hides itself while drops are off.
-  var DROP_ADDR = 'pondos-wp-addr', DROP_MINI = 'pondos-drop-mini';
+  var DROP_ADDR = 'pondos-wp-addr', DROP_MINI = 'pondos-drop-mini', DROP_DC = 'pondos-drop-dc';
   function dropLeft(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
     return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm ' + String(s % 60).padStart(2, '0') + 's';
@@ -4956,6 +4956,12 @@
           '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' + peHtml(peSt, 'drop');
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span>Paid after the timer ends at ' + utc + '. Usually soon after, sometimes a few hours later.</span></p>';
+          // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
+          // are in, so it never competes with Join; "I'm there" or a click on Join hides it for good on this device
+          var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
+          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span>On our Discord yet?</span>' +
+            '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord">Join us</a>' +
+            '<button type="button" class="drop-dc-ok" title="Hide this line">✓ I\u2019m there</button></p>';
           h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
@@ -5004,6 +5010,13 @@
         var ok = function () { say('Link copied: pepecoinhub.com/pepmas. Paste it anywhere, fren.'); };
         var no = function () { say('Copy this link: ' + link); };
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(ok, no); else no(); } catch (err) { no(); }
+      });
+      box.querySelectorAll('.drop-dc-go, .drop-dc-ok').forEach(function (b) {
+        b.addEventListener('click', function () {
+          try { localStorage.setItem(DROP_DC, '1'); } catch (e) {}
+          var go = b.classList.contains('drop-dc-go'), row = box.querySelector('.drop-dc');
+          setTimeout(function () { if (row) row.remove(); }, go ? 300 : 0);   // the link opens first
+        });
       });
       var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
       var bhp = box.querySelector('.drop-help'); if (bhp) bhp.addEventListener('click', function () { pepSpotted(); });

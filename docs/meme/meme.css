@@ -3848,3 +3848,12 @@ footer.foot a { color: #edf3e3; }
 .logon-join i { flex: none; font: 700 24px/1 var(--f-body); transition: transform .15s; }
 .logon-join:hover i { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .logon-join i { transition: none; } .logon-join:hover i { transform: none; } }
+/* the drop: one thin line to the community server, under "You are in" */
+.lan-drop .drop-dc { display: flex; align-items: center; gap: 8px; margin: -4px 0 8px; padding: 4px 6px 4px 9px; border-left: 4px solid #5865f2; background: rgba(88, 101, 242, .16); font-size: 13px; line-height: 1.3; }
+.drop-dc img { flex: none; width: 22px; height: 22px; }
+.drop-dc span { flex: 1; min-width: 0; }
+.pondos .drop-dc a.drop-dc-go { flex: none; padding: 6px 12px; background: #5865f2; color: #fff; font: 700 13px/1.1 var(--f-chrome); text-decoration: none; }
+.pondos .drop-dc a.drop-dc-go:hover, .pondos .drop-dc a.drop-dc-go:focus-visible { background: #4350cf; color: #fff; }
+.drop-dc .drop-dc-ok { flex: none; padding: 6px; border: 0; background: none; color: inherit; font: 400 13px/1.1 var(--f-chrome); cursor: pointer; opacity: .85; }
+.drop-dc .drop-dc-ok:hover, .drop-dc .drop-dc-ok:focus-visible { opacity: 1; text-decoration: underline; }
+@media (max-width: 560px) { .lan-drop .drop-dc { gap: 6px; padding-right: 2px; } .pondos .drop-dc a.drop-dc-go { padding: 6px 10px; } .drop-dc span { white-space: nowrap; } }
