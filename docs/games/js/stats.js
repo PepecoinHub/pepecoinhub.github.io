@@ -44,8 +44,38 @@ async function load(days = 30) {
         h('thead', {}, h('tr', {}, h('th', {}, 'Page'), h('th', { class: 'num' }, 'Views'), h('th', { class: 'num' }, 'People'))),
         h('tbody', {}, (d.pages || []).map((p) => h('tr', {}, h('td', {}, h('a', { href: p.path, class: 'mono' }, p.path)), h('td', { class: 'num' }, fmt(p.views)), h('td', { class: 'num' }, fmt(p.people))))))),
       h('p', { class: 'small muted' }, '"People" counts each person once per day. Over several days the same person is counted again on every day they come back, and a phone and a laptop count as two.')));
+  await visits(days);
   await community(days);
   await pondos(days);
+}
+
+// Who visits (games/supabase/update_visit_stats.sql): daily totals only, each person counted once a day.
+const BACK_NAME = { new: 'First visit', yesterday: 'Was here the day before', week: 'Was here in the last 7 days', longer: 'Back after a longer break', unknown: 'Unknown' };
+const regionName = (c) => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(c.toUpperCase()); } catch (e) { return c; } };
+const langName = (c) => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c); } catch (e) { return c; } };
+const VISIT_TABLES = [
+  ['from', 'Where people come from', 'Site', (n) => n === 'direct' ? 'Direct (typed, app or hidden)' : n === 'inside' ? 'Another page of this site' : n.startsWith('link:') ? 'Our link ?ref=' + n.slice(5) : n],
+  ['entry', 'First page of the day', 'Page', (n) => n],
+  ['country', 'Countries', 'Country', (n) => n === 'unknown' ? 'Unknown' : regionName(n)],
+  ['back', 'New and returning', 'Visitor', (n) => BACK_NAME[n] || n],
+  ['device', 'Devices', 'Device', (n) => n[0].toUpperCase() + n.slice(1)],
+  ['lang', 'Browser language', 'Language', (n) => n === 'other' ? 'Other' : langName(n)],
+  ['hour', 'Page views by hour (UTC)', 'Hour', (n) => n + ':00'],
+  ['bot', 'Search engines and bots (not counted above)', 'Page', (n) => n],
+];
+async function visits(days) {
+  let v;
+  try { v = await be.rpc('gry_visits', { p_days: days }); }
+  catch (e) { box.append(h('section', { class: 'card' }, h('h2', {}, 'Who visits'), h('p', { class: 'small muted' }, 'Not set up yet: run games/supabase/update_visit_stats.sql in Supabase.'))); return; }
+  for (const [kind, title, col, name] of VISIT_TABLES) {
+    const rows = (v || []).filter((r) => r.kind === kind);
+    if (kind === 'hour') rows.sort((a, b) => a.name.localeCompare(b.name));
+    if (!rows.length) continue;
+    box.append(h('section', { class: 'card' }, h('h2', {}, title),
+      h('div', { class: 'tscroll' }, h('table', { class: 'gtable' },
+        h('thead', {}, h('tr', {}, h('th', {}, col), h('th', { class: 'num' }, 'Today'), h('th', { class: 'num' }, '7 days'), h('th', { class: 'num' }, '30 days'))),
+        h('tbody', {}, rows.slice(0, 40).map((r) => h('tr', {}, h('td', {}, name(r.name)), h('td', { class: 'num' }, fmt(r.today)), h('td', { class: 'num' }, fmt(r.w)), h('td', { class: 'num' }, fmt(r.m)))))))));
+  }
 }
 
 // Do people come back? Counted from Pepe Guesser players (one row per player per daily photo), plus letters and chat.
