@@ -37,9 +37,10 @@ X and Reddit cache a preview for days, so in the posts use the link of the day t
 e.g. `pepecoinhub.com/pepmas/4` on the night of 4 to 5 December.
 Made once by `python3 tools/pepmas-recap/days.py` (or `days.py 4 5` for single days after a change to `ad.py`).
 
-Day 23 (Pepmas Eve, 24 December) has its own card: `eve.py`, used by `ad.py 23` and `days.py 23`,
-saved as `docs/assets/og-pepmas-eve.jpg`.
-Day 24 (Pepmas Day, 25 December) too: `xmas.py`, saved as `docs/assets/og-pepmas-xmas-day.jpg`.
+**From 24 December on the number in the link is the date** (owner, 2026-12-23), one more than day_no:
+`/pepmas/24` = Pepmas Eve (day_no 23) ... `/pepmas/31` = 31 December (day_no 30). `/pepmas/23` also shows Pepmas Eve.
+Their cards are saved as `docs/assets/og-pepmas-dec-DATE.jpg` and follow the look of the site:
+`eve.py` (24), `xmas.py` (25 and 26, Santa hat), `nye.py` (27 to 31, New Year party). `ad.py` uses the same ones.
 
 ## Files
 

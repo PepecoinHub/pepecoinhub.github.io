@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pepmas Day card (owner, 2026-12-23): the morning after Eve, for day 24 (25 December) instead of the bar chart.
+"""Pepmas Day cards (owner, 2026-12-23): Pepe in the Santa hat, for days 24 and 25 (25 and 26 December) instead of the bar chart.
 
-ad.py 24 and days.py 24 use it. Alone: python3 tools/pepmas-recap/xmas.py out.png
+ad.py and days.py use it. Alone: python3 tools/pepmas-recap/xmas.py DAY out.png
 The background is the owner's own wallpaper (wall-day-hat.webp).
 """
 import asyncio
@@ -29,9 +29,10 @@ def gift(skin, style):
 <g transform="translate(130 82)" stroke="{e}" stroke-width="3" fill="{r}"><path d="M0 0 C-22 -46 -78 -52 -74 -20 C-72 4 -30 6 0 0Z"/><path d="M0 0 C22 -46 78 -52 74 -20 C72 4 30 6 0 0Z"/><path d="M-6 2 L-40 34 L-22 32 L-16 44 L4 6Z"/><path d="M6 2 L40 34 L22 32 L16 44 L-4 6Z"/><rect x="-13" y="-15" width="26" height="24" rx="7"/></g></svg>'''
 
 
-def build():
+def build(day=24):
     import ad
-    pool = f'{ad.POOLS[24]:,}'
+    pool, date = f'{ad.POOLS[day]:,}', day + 1
+    note = 'Last call: <b>free Dogecoin Tricks ebook draw</b>' if day == 24 else 'Second helping: <b>bring a fren to the table</b>'
     lights = json.loads((HERE / 'assets/lights.json').read_text())['L780']
     return f'''<!doctype html><html><head><meta charset="utf-8"><base href="{HERE.as_uri()}/"><link rel="stylesheet" href="base.css"><style>
 body{{background:#3f7d16 url({IMG}wall-day-hat.webp) -34px 0/1234px auto}}
@@ -48,14 +49,14 @@ h1{{margin-top:12px;font:400 86px/1.05 Lob;color:#e53935;-webkit-text-stroke:4px
 </style></head><body>
 {gift('blue', 'left:52px;top:398px;width:158px')}{gift('red', 'left:372px;top:382px;width:176px')}{gift('gold', 'left:186px;top:352px;width:222px')}
 <section class="win main"><div class="bar">PEPMAS DAY.EXE{C}</div><div class="bd"><div class="lights">{lights}</div><div class="in">
-<p class="kick">DEC 25 · DAY 24 OF 30</p><h1>Happy Pepmas!</h1><p class="amt">{pool} <b>PEP</b></p><p class="sub">Free, split equally between every fren</p></div>
-<p class="until"><b>OPEN UNTIL</b>Dec 25, 23:00 UTC</p></div></section>
-<p class="book">Last call: <b>free Dogecoin Tricks ebook draw</b></p>
+<p class="kick">DEC {date} · TODAY UNDER THE TREE</p><h1>Happy Pepmas!</h1><p class="amt">{pool} <b>PEP</b></p><p class="sub">Free, split equally between every fren</p></div>
+<p class="until"><b>OPEN UNTIL</b>Dec {date}, 23:00 UTC</p></div></section>
+<p class="book">{note}</p>
 <div class="task"><span class="u">pepecoinhub.com/<b>pepmas</b></span><span class="t">PondOS 98 · the Pepecoin community arcade</span></div>
 </body></html>'''
 
 
 if __name__ == '__main__':
     import ad
-    asyncio.run(ad.shoot(build(), pathlib.Path(sys.argv[1]).resolve()))
-    print('xmas:', sys.argv[1])
+    asyncio.run(ad.shoot(build(int(sys.argv[1])), pathlib.Path(sys.argv[2]).resolve()))
+    print('xmas:', sys.argv[2])

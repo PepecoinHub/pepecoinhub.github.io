@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Pepmas day links (owner, 2026-12-05): /pepmas/1/ ... /pepmas/30/, each with its own link preview.
+"""Pepmas day links (owner, 2026-12-05): /pepmas/1/ ... /pepmas/31/, each with its own link preview.
+From 24 December on the number is the date: /pepmas/24 = Pepmas Eve ... /pepmas/31 = Frog Year's Eve.
 
     python3 tools/pepmas-recap/days.py            # all 30 days
     python3 tools/pepmas-recap/days.py 4 5        # only these days
@@ -31,7 +32,13 @@ def csp_block():
 
 
 def image(day):
-    return {23: 'og-pepmas-eve.jpg', 24: 'og-pepmas-xmas-day.jpg'}.get(day, f'og-pepmas-day-{day}.jpg')
+    return f'og-pepmas-dec-{day + 1}.jpg' if day >= 23 else f'og-pepmas-day-{day}.jpg'
+
+
+def link(day):
+    """The number in the link: the day of Pepmas up to 22, the date from 24 December on (owner, 2026-12-23).
+    /pepmas/23 stays as it was made on 22 December (also Pepmas Eve), because it is already out there."""
+    return day + 1 if day >= 23 else day
 
 
 def page(day, csp):
@@ -44,17 +51,22 @@ def page(day, csp):
            'free every day from 2 to 31 December. Join at pepecoinhub.com/pepmas.')
     head = f'Happy Pepmas! Day {day}: {pool} PEP for the whole pond'
     if day == 23:  # Pepmas Eve (owner, 2026-12-22): its own card, under a new name so no cache shows the old one
+        title = f'Pepmas Eve, Dec 24: {pool} PEP today'
         head = f'Happy Pepmas Eve! {pool} PEP for the whole pond'
         desc = (f'The biggest gift of Pepmas: {pool} PEP, free, split equally between every fren who joins. '
                 'Open until Dec 24, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
         alt = (f'Pepmas Eve on PondOS 98: an open golden gift with {pool} PEP, split equally between every fren who joins, '
                'open until Dec 24, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
-    if day == 24:  # Pepmas Day (owner, 2026-12-23): its own card, under a new name
-        desc = (f'{pool} PEP under the tree, free, split equally between every fren who joins. '
-                'Open until Dec 25, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
-        alt = (f'Pepmas Day on PondOS 98: Pepe in a Santa hat behind a pile of gifts, {pool} PEP split equally between every fren who joins, '
-               'open until Dec 25, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
-        head = f'Happy Pepmas! {pool} PEP for the whole pond'
+    if day >= 24:  # 25 to 31 December: by the date, each with its own card (owner, 2026-12-23)
+        title = f'Dec {day + 1}: {pool} PEP today'
+        desc = (f'{pool} PEP, free, split equally between every fren who joins. Open until Dec {day + 1}, 23:00 UTC. '
+                'Paste your PEP address, press Join. Never type a seed phrase.')
+        look = 'Pepe in a Santa hat behind a pile of gifts' if day < 26 else 'Pepe in a party hat and shades'
+        alt = (f'PondOS 98: {look}, {pool} PEP split equally between every fren who joins, '
+               f'open until Dec {day + 1}, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+        head = (f'Happy Pepmas! {pool} PEP for the whole pond' if day < 26 else
+                f"Frog Year's Eve! {pool} PEP in the last Pepmas drop" if day == 30 else
+                f"Frog Year's party: {pool} PEP for the whole pond")
     img = f'https://pepecoinhub.com/assets/{image(day)}'
     return f'''<!doctype html>
 <html lang="en">
@@ -72,7 +84,7 @@ def page(day, csp):
 <meta property="og:site_name" content="Pepecoin Hub">
 <meta property="og:title" content="{head}">
 <meta property="og:description" content="{desc}">
-<meta property="og:url" content="https://pepecoinhub.com/pepmas/{day}/">
+<meta property="og:url" content="https://pepecoinhub.com/pepmas/{link(day)}/">
 <meta property="og:image" content="{img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -85,7 +97,7 @@ def page(day, csp):
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1a3a;color:#f6f0dc;font:16px/1.5 system-ui,sans-serif;text-align:center}}a{{color:#ffd54a}}</style>
 </head>
 <body>
-<p>🎄 Happy Pepmas! Day {day}: {pool} PEP today. Taking you to the gift…<br><a href="/pepmas/">Open pepecoinhub.com/pepmas</a></p>
+<p>{'🎆' if day >= 26 else '🎄'} {f'Dec {day + 1}' if day >= 23 else f'Happy Pepmas! Day {day}'}: {pool} PEP today. Taking you to the gift…<br><a href="/pepmas/">Open pepecoinhub.com/pepmas</a></p>
 </body>
 </html>
 '''
@@ -101,7 +113,7 @@ def main(days):
             buf = io.BytesIO()
             Image.open(tmp).convert('RGB').save(buf, 'JPEG', quality=86, optimize=True, progressive=True)
             out.write_bytes(buf.getvalue())
-            html = DOCS / f'pepmas/{day}/index.html'
+            html = DOCS / f'pepmas/{link(day)}/index.html'
             html.parent.mkdir(parents=True, exist_ok=True)
             html.write_text(page(day, csp), encoding='utf-8')
             print(f'day {day}: {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB), {html.relative_to(ROOT)}')
