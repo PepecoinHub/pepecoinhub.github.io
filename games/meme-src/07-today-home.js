@@ -76,6 +76,10 @@
     var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="img/gm-041.webp" alt="" width="84" height="56"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
     bookDoor.addEventListener('click', function () { guideApp(); });
     doors.insertBefore(bookDoor, doors.children[1] || null);
+    // from 26 December the gm GIF with the book stands where Lily's event was (index.html); the door waves with another GIF then
+    var gmFig = document.getElementById('gm-fig'), sameGm = function () { var g = gmFig && !gmFig.hidden && gmFig.querySelector('#gm-pic img'); return g && /gm-041/.test(g.getAttribute('src')); };
+    if (gmFig) gmFig.addEventListener('click', function (e) { e.preventDefault(); guideApp(); });
+    if (sameGm()) bookDoor.querySelector('img').src = 'img/gm-073.webp';
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
     var cards = doors;   // the gadget card goes after these doors on a phone
     var kingDoor = el('button', { type: 'button', class: 'pd-door pd-king' }, '<img src="' + ico('pond-king') + '" alt="" width="36" height="36" loading="lazy"><span><b>Challenge the Pond King</b><small>Rock, paper, scissors for the throne</small></span>');
@@ -147,7 +151,7 @@
     // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
     if (PM_HOME && innerWidth >= 1100) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
-      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
+      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas') || heroBody.querySelector('#gm-fig:not([hidden])'), launch = heroBody.querySelector('.win-launch');
       document.documentElement.classList.add('pm-desk');
       var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
       var desk = el('div', { class: 'pmd' },
@@ -157,7 +161,7 @@
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
-        '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
+        '<button type="button" class="pmd-book"><img src="img/' + (sameGm() ? 'gm-073' : 'gm-041') + '.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
