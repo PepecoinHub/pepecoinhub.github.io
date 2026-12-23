@@ -8,6 +8,15 @@
     });
     return pmSceneP;
   }
+  // the last call for the free ebooks (Scrypt Family Giveaway; games.scrypt_settings closes it 26 Dec 04:00 UTC). The words
+  // follow the clock: days left, then "Last day", then nothing
+  function bookBar() {
+    var left = Date.UTC(2026, 11, 26, 4) - Date.now(); if (left <= 0) return '';
+    var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000);
+    return '<div class="pmx-bar pmx-book pms"><img src="img/dogecoin-tricks.jpg" alt="Cover of Dogecoin Tricks" width="40" height="60"><p><b>' + (d < 1 ? 'Last day to win a free ebook!' : 'Last call: win a free ebook!') +
+      '<em>⏳ ' + (d >= 2 ? d + ' days left' : d === 1 ? '1 day left' : h >= 1 ? h + ' h left' : 'minutes left') + '</em></b><i>Dogecoin Tricks</i> by chromatic, 16 copies. Answer one question, sign up, done.</p>' +
+      '<a class="pms-btn is-hot" href="' + SCRYPT_URL + '#enter" target="_blank" rel="noopener">Enter the draw ↗</a></div>';
+  }
   function pepmasApp() {
     try { localStorage.setItem('pondos-pepmas26', '1'); } catch (e) {}
     var again = false; try { again = localStorage.getItem(WEL_KEY) === 'always'; } catch (e) {}
@@ -29,24 +38,17 @@
         host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px');
       };
       addEventListener('resize', fitPm);
-      var meL = whoAmI(), guestL = !(meL && meL.discord);
       A.body.innerHTML = '<div class="pmx-host"><p class="pmx-load">' + (NYE ? '🎆 Lighting the fuse…' : '❄ Warming up the cocoa…') + '</p></div>' +
-        (guestL ? '<div class="pmx-logon pms"><img src="img/pep-logo.webp" alt="" width="34" height="34"><p><b>Staying a while, fren?</b><span>Log on with Discord and the pond remembers you: Fren Passport, stamps, avatars, PepeGochi and ranks. Your guest name comes with you. Guests still get the drop.</span></p><button type="button" class="pms-btn" data-w="logon">Log on with Discord</button></div>' : '') +
-        '<div class="pmx-pe"></div>' +
+        '<div class="pmx-bar pmx-guide pms"><img src="img/gm-041.webp" alt="Pepe waving hello" width="96" height="64"><p><b>First time here?</b>The Great Book of Pond Awareness explains (almost) everything. Games, free PEP, every odd little icon.</p><button type="button" class="pms-btn is-hot" data-w="guide">📖 Open the book</button></div>' +
+        bookBar() +
         '<div class="pmx-foot pms"><label><input type="checkbox"' + (again ? ' checked' : '') + '> Show at every visit</label>' +
-        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="guide">📖 Pond Guide</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
-      // the Pepmas Eve poll line, over the buttons (owner, 2026-12-19)
-      peLoad().then(function (st) {
-        var slot = A.body.querySelector('.pmx-pe'), h = peHtml(st, 'welcome');
-        if (!slot || !h || !A.host.isConnected) return;
-        slot.innerHTML = h; peWire(slot, function () { A.close(); }); fitPm();
-      });
+        '<span><a class="pms-btn" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">📊 Every payout</a><button type="button" class="pms-btn" data-w="pep">🐸 What is PEP?</button><button type="button" class="pms-btn" data-w="x">✕ Close</button></span></div>';
       loadPepmasScene().then(function (P) {
         if (!A.host.isConnected) return;
         var m = P.mount(A.body.querySelector('.pmx-host'), { join: function () { A.close(); lanParty(); } });
         A.stop = m.stop;
-        var lgS = A.body.querySelector('.pmx-logon'), calS = A.body.querySelector('.pms-cal');
-        if (lgS && calS) calS.parentNode.insertBefore(lgS, calS);
+        var calS = A.body.querySelector('.pms-cal');
+        A.body.querySelectorAll('.pmx-guide, .pmx-book').forEach(function (b) { if (calS) calS.parentNode.insertBefore(b, calS); });
         fitPm();
         if (window.ResizeObserver) { var ro = new ResizeObserver(function () { requestAnimationFrame(fitPm); }); ro.observe(A.body.querySelector('.pmx-host')); var st0 = A.stop; A.stop = function () { ro.disconnect(); if (st0) st0(); }; }
         pepmasStats().then(function (d) { m.stats(d); }, function () {});
@@ -54,10 +56,9 @@
       A.body.querySelector('.pmx-foot').addEventListener('click', function (e) {
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
-        if (w === 'guide') { guideApp(); return; }
         A.close(); if (w === 'pep') location.href = 'which-pepecoin.html';
       });
-      var lgB = A.body.querySelector('[data-w="logon"]'); if (lgB) lgB.addEventListener('click', function () { A.close(); logOn(); });
+      A.body.querySelector('.pmx-guide [data-w="guide"]').addEventListener('click', function () { guideApp(); });
       A.body.querySelector('.pmx-foot input').addEventListener('change', function (e) { try { localStorage.setItem(WEL_KEY, e.target.checked ? 'always' : 'seen'); } catch (err) {} });
     }, 700);
   }

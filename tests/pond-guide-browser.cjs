@@ -45,6 +45,8 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book' : '.pmd-book, .pd-door.pd-book').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
       await load('?season=none&t=1#guide=drop'); await page.locator('.pgd-h h3', { hasText: 'Pepmas Drops' }).waitFor();
       await load('?season=none&t=2#ad=the_great_book.mpg'); await page.locator('.look-book [data-any="#guide"]').evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); await shut();
+      // the waving Pepe on the first page, "NEW?" on the icon until the guide was opened, and the bars in PEPMAS.EXE
+      assert.equal(await page.locator('.guide-badge').count(), 0, 'NEW? goes away once the guide was opened');
       // the guide: contents, a page, its links, A-Z, search in Polish too
       await icon('#guide'); await toc(); const bad = await page.locator('.pgd-toc img').evaluateAll(l => Promise.all(l.map(i => fetch(i.src).then(r => r.ok ? '' : i.getAttribute('src')))).then(r => r.filter(Boolean))); assert.deepEqual(bad, [], 'every page has its picture');
       await page.locator('.pgd-toc [data-e="golf"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /3 new holes every day/);

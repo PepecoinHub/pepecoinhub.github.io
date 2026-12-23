@@ -73,7 +73,7 @@
     });
     card.parentNode.insertBefore(doors, card.nextSibling);
     // The Great Book of Pond Awareness (owner, 23 Dec 2026): the first door, for whoever does not know where to start
-    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="' + ico('guide') + '" alt="" width="36" height="36"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
+    var bookDoor = el('button', { type: 'button', class: 'pd-door pd-book' }, '<img src="img/gm-041.webp" alt="" width="84" height="56"><span><b>New here? Open the Great Book</b><small>(Almost) everything in the pond, explained</small></span>');
     bookDoor.addEventListener('click', function () { guideApp(); });
     doors.insertBefore(bookDoor, doors.children[1] || null);
     // POND KING: whoever opens the pond meets the frog on the throne (and a link straight to the duel)
@@ -157,7 +157,7 @@
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
           '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
           '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div>' +
-        '<button type="button" class="pmd-book"><img src="' + ico('guide') + '" alt="" width="52" height="52"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
+        '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>' +
         '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
           '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
             '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +

@@ -309,14 +309,13 @@
   }
   // the first page: a cover with the picture of the season, the welcome, what is on right now, and six doors into the book
   function home(e) {
-    var sky = NYE ? ['img/wall-fireworks.webp', 'is-right'] : PEPMAS ? ['img/wall-aurora.webp', 'is-right'] : ['img/wall-day.webp', 'is-left'];
     var card = function (id, t, d) { var x = BY[id]; return x ? '<button type="button" class="pgd-card" data-e="' + id + '"><img src="' + pic(x) + '" alt=""><span><b>' + t + '</b><small>' + d + '</small></span></button>' : ''; };
     var now = [card('drop', 'Pepmas Drop', EVE ? 'Today: 250,000 PEP' : 'Free PEP, every day'), card('nye', 'Frog Year’s Eve', 'Fireworks at midnight'), card('pepmas', 'What is Pepmas?', 'December in the pond'),
       card('pepboy', 'PEP Boy 98', BOYOUT ? '9999 games in 1' : 'A present for you'), card('book', 'Free ebooks', 'Until 26 December')].filter(Boolean).slice(0, 4);
     // a quiet week: today's games stand in
     if (now.length < 3) now.push(card('guesser', 'Pepe Guesser', 'Today’s photo is up'), card('golf', 'Pond Golf', '3 fresh holes'));
     now = now.join('');
-    return '<div class="pgd-cover ' + sky[1] + '" style="background-image:url(' + sky[0] + ')"><div><small>The Great Book of Pond Awareness</small><h3>' + e.n + '</h3><p>' + e.s + '</p></div></div>' +
+    return '<div class="pgd-cover"><img src="img/gm-041.webp" alt="Pepe waving hello" width="320" height="213"><div><small>The Great Book of Pond Awareness</small><h3>' + e.n + '</h3><p>' + e.s + '</p></div></div>' +
       '<div class="pgd-hi"><p class="pgd-lead">' + links(e.t[0]) + '</p><p>' + links(e.t[1]) + '</p><p>' + links(e.t[2]) + '</p></div>' +
       '<h4 class="pgd-sec">On right now</h4><div class="pgd-cards">' + now + '</div>' +
       '<h4 class="pgd-sec">Where to, fren?</h4><div class="pgd-cards">' +
