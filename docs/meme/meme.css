@@ -3771,7 +3771,7 @@ footer.foot a { color: #edf3e3; }
   .pgd .pgd-art { display: none; } .pgd.is-art .pgd-art { display: block; } .pgd.is-art .pgd-toc { display: none; }
   .pgd-back { display: inline-block; margin: 0 0 10px; }
   .is-home .pgd-back { margin: 8px 10px; }
-  .pgd-cover { display: block; min-height: 0; padding: 0; } .pgd-cover > img { position: static; display: block; width: 100%; height: 190px; object-fit: cover; object-position: 30% 70%; } .pgd-cover > div { max-width: none; padding: 10px 14px; background: #0b2417; } .pgd-cover h3 { font-size: 23px; }
+  .pgd-cover { display: block; min-height: 0; padding: 0; } .pgd-cover > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 320 / 168; max-height: 270px; object-fit: cover; object-position: 50% 0; }   /* always from the top: the whole head shows, only the feet may be cut (owner) */ .pgd-cover > div { max-width: none; padding: 10px 14px; background: #0b2417; } .pgd-cover h3 { font-size: 23px; }
   .pgd-hi, .pgd-sec, .pgd-cards, .pgd-letter { margin-left: 12px; margin-right: 12px; }
   .pgd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pgd-card { padding: 7px; gap: 7px; } .pgd-card img { width: 34px; height: 34px; }
   .pgd-toc { font-size: 14px; } .pgd-toc button { padding: 8px 4px; } .pgd-toc img { width: 24px; height: 24px; }
@@ -3888,3 +3888,5 @@ footer.foot a { color: #edf3e3; }
   .pondos body .pond-do .pd-door.pd-book small { display: block; }
 }
 @media (max-width: 420px) { .pmx-book b em { margin-left: 0; } }
+/* tablets: the guide's words go under the waving Pepe, like on a phone, so they never cover him */
+@media (min-width: 641px) and (max-width: 860px) { .pgd-cover { display: block; min-height: 0; padding: 0; } .pgd-cover > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 320 / 168; max-height: 270px; object-fit: cover; object-position: 50% 0; } .pgd-cover > div { max-width: none; background: #0b2417; } }

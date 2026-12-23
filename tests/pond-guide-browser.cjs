@@ -37,7 +37,9 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       // the first page: the cover, the welcome (it opens things straight from the text), what is on, six doors. Phones start on it too
       const toc = async () => { if (phone && await page.locator('.pgd-back').isVisible()) await page.locator('.pgd-back').click(); };
       await icon('#guide'); assert.match(await page.locator('.pgd-art').evaluate(a => a.textContent), /First time here\?You are in the right place\.[\s\S]*beating the Pond King at rock, paper, scissors[\s\S]*Where to, fren\?/);
-      assert.equal(await page.locator('.pgd-cover').isVisible(), true); assert.ok(await page.locator('.pgd-card').count() >= 7);
+      assert.equal(await page.locator('.pgd-cover').isVisible(), true);
+      // Pepe's whole head is in the picture at every width: it is cropped from the top, never above
+      assert.ok(await page.locator('.pgd-cover > img').evaluate(i => { const c = getComputedStyle(i); return c.objectFit !== 'cover' || c.objectPosition.split(' ')[1].startsWith('0'); }), 'the cover is cropped from the top'); assert.ok(await page.locator('.pgd-card').count() >= 7);
       await page.locator('.pgd-card[data-e="pepboy"]').click(); assert.match(await page.locator('.pgd-art').innerText(), /PEP Boy 98[\s\S]*9999/); await shut();
       await icon('#guide'); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
