@@ -2101,7 +2101,7 @@
       A.body.innerHTML = '<iframe class="app-frame pst-frame" src="/pepboy/" title="PEP Boy 98" allow="clipboard-write; web-share"></iframe>';
       var f = A.body.querySelector('iframe');
       // owner 2026-12-21: the window is the console and nothing else: no white around it, no maximize, no resizing.
-      // The page draws the console 0.727 as wide as tall, with 6 px at the sides and 14 px above and below; the window
+      // The page draws the console 0.727 as wide as tall, 6 px at the sides, right under the title bar (it says so itself); the window
       // takes exactly that size, as large as the screen allows (at most 660 px wide).
       A.host.classList.add('pst-win');
       A.full = function () {};
@@ -2111,17 +2111,17 @@
         if (phone && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
         var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight, side = host.offsetWidth - f.clientWidth;
         var room = Math.max(260, phone ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130 - bar);
-        // since 27 Dec the console has a row of tabs and is a little taller: the page says its proportions itself
-        var ratio = 0.727; try { ratio = parseFloat(f.contentDocument.documentElement.dataset.ratio) || ratio; } catch (e) {}
-        var w = Math.min(660, (room - 28) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
-        var h = Math.floor(w / ratio + 28);
+        // since 27 Dec the console has a row of tabs: the page says its proportions and the free height around it itself
+        var ratio = 0.727, gap = 28; try { var said = f.contentDocument.documentElement.dataset; ratio = parseFloat(said.ratio) || ratio; gap = parseFloat(said.gap) || gap; } catch (e) {}
+        var w = Math.min(660, (room - gap) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
+        var h = Math.floor(w / ratio + gap);
         // phones: the page draws a taller console with bigger buttons; the window takes its real height
         if (phone) {
           f.style.height = room + 'px';
           // as tall as the console when the screen width limits it; a short screen keeps all the height (the console
           // then sizes itself to it), so the two never chase each other
           h = room;
-          try { var m = f.contentDocument.querySelector('main'), mb = m && m.getBoundingClientRect(); if (mb && mb.height && mb.width >= f.clientWidth - 20) h = Math.min(room, Math.ceil(mb.height) + 16); } catch (e) {}
+          try { var m = f.contentDocument.querySelector('main'), mb = m && m.getBoundingClientRect(); if (mb && mb.height && mb.width >= f.clientWidth - 20) h = Math.min(room, Math.ceil(mb.height) + Math.min(16, gap)); } catch (e) {}
         }
         f.style.height = h + 'px';
         if (!phone) {
@@ -2175,6 +2175,26 @@
       say({ error: g ? 'PICK A NICKNAME IN LAN PARTY FIRST' : e.message });
       if (g) lanParty();
     });
+  }
+  // PEP Boy ALL TIME (owner, 2026-12-23): the console itself may not use the network, so PondOS asks the server for its
+  // top 10s and sends a player's best run (Discord name, or the guest nickname the console passes on).
+  // games/supabase/update_pepboy_scores.sql. Scores come from the player's own console: glory, never PEP.
+  var pepTopWait = null, pepTopAt = 0;
+  function pepTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-top' }, x), location.origin); } catch (e) {} };
+    if (!pepTopWait || m.fresh || Date.now() - pepTopAt > 60000) {
+      pepTopAt = Date.now();
+      pepTopWait = freshSession().then(function () { return rpc('gry_pepboy_top', {}); });
+    }
+    var mine = pepTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (pepTopWait === mine) pepTopWait = null; say({ data: null }); });
+  }
+  function pepScore(m, frame) {
+    var n = function (x) { return Math.floor(Number(x)) || 0; }, cart = n(m.cart);
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-score', cart: cart }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
+    }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
@@ -2319,6 +2339,8 @@
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'golf') golfApp(m.id);
     else if (m.open === 'pepboy-post') pepPost(m, e.source);
+    else if (m.open === 'pepboy-top') pepTop(m, e.source);
+    else if (m.open === 'pepboy-score') pepScore(m, e.source);
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
     else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});

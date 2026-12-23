@@ -39,7 +39,7 @@ test('until 26 December nothing gives the surprise away; on the 27th it opens by
   assert.equal(g.run('season'), 'pepmas'); assert.equal(g.run('n'), 1); assert.equal(g.classes.has('packs'), false);
   assert.equal(g.run('inCatalog(10000)'), false); assert.equal(g.run("parseDuel('PEP-10000-500')"), null); assert.equal(g.root.dataset.ratio, undefined);
   g = boot({ now: at(2026, 11, 27) });
-  assert.equal(g.run('season'), 'nye'); assert.equal(g.run('n'), 10000); assert.equal(g.classes.has('packs'), true); assert.equal(g.root.dataset.ratio, '0.685');
+  assert.equal(g.run('season'), 'nye'); assert.equal(g.run('n'), 10000); assert.equal(g.classes.has('packs'), true); assert.equal(g.root.dataset.ratio, '0.708');
   g = boot({ now: at(2027, 0, 1, 23, 59) }); assert.equal(g.run('season'), 'nye');
   g = boot({ now: at(2027, 0, 2) }); assert.equal(g.run('season'), ''); assert.equal(g.run('n'), 1); assert.equal(g.run('inCatalog(10002)'), true);
   g = boot({ now: at(2026, 11, 22), session: 'nye' }); assert.equal(g.run('season'), 'nye'); assert.equal(g.run('n'), 10000);
