@@ -99,7 +99,7 @@
         var di = 0; pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) di = i + 1; });
         top = '<div class="pm-top"><img class="pm-santa" src="' + PM_PIC + '" alt="" width="64" height="62"><div class="pm-tt"><p class="pm-title">' + (NYE ? 'Happy New Year' : 'Happy Pepmas') + '</p>' +
           '<p class="pm-sub">' + (di ? '<b>Day ' + di + ' of ' + pm.days.length + '</b> · ' : '') + 'a free PEP drop every day until New Year</p>' +
-          (d ? '<div class="pm-clock" role="timer" aria-label="Today\u2019s drop closes in"><small>' + 'Drop closes in' + '</small><b class="pm-digits">--:--:--</b></div>' : '') + '</div>' +
+          (d ? '<div class="pm-clock" role="timer" aria-label="Today\u2019s drop closes in"><small><span class="pm-wide">Drop </span>closes in</small><b class="pm-digits">--:--:--</b></div>' : '') + '</div>' +
           '<div class="pm-right">' + (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') +
           '<button type="button" class="pm-book" hidden title="Win a free book"><img src="img/dogecoin-tricks.jpg" alt="Dogecoin Tricks ebook" width="56" height="84"><span class="pm-book-tag">WIN ME</span></button></div></div>' +
           '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
@@ -125,11 +125,11 @@
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
           '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' + peHtml(peSt, 'drop');
         if (d.mine) {
-          h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span>Paid after the timer ends at ' + utc + '. Usually soon after, sometimes a few hours later.</span></p>';
+          h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
           // are in, so it never competes with Join; "I'm there" or a click on Join hides it for good on this device
           var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
-          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span>On our Discord yet?</span>' +
+          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span>On <i>our </i>Discord yet?</span>' +
             '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord">Join us</a>' +
             '<button type="button" class="drop-dc-ok" title="Hide this line">✓ I\u2019m there</button></p>';
           h += pmH; pmH = '';

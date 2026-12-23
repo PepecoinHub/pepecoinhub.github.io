@@ -3857,3 +3857,13 @@ footer.foot a { color: #edf3e3; }
 .drop-dc .drop-dc-ok { flex: none; padding: 6px; border: 0; background: none; color: inherit; font: 400 13px/1.1 var(--f-chrome); cursor: pointer; opacity: .85; }
 .drop-dc .drop-dc-ok:hover, .drop-dc .drop-dc-ok:focus-visible { opacity: 1; text-decoration: underline; }
 @media (max-width: 560px) { .lan-drop .drop-dc { gap: 6px; padding-right: 2px; } .pondos .drop-dc a.drop-dc-go { padding: 6px 10px; } .drop-dc span { white-space: nowrap; } }
+/* phones: the label folds to two lines, without "Drop", so the book cover no longer covers the seconds; "You are in" is two lines at most */
+@media (max-width: 560px) {
+  .lan-drop .pm-clock { gap: 7px; padding: 3px 7px; }
+  .lan-drop .pm-clock small { max-width: 48px; white-space: normal; }
+  .pm-clock .pm-wide { display: none; }
+  .lan-drop .drop-youin { flex-wrap: wrap; column-gap: 5px; }
+  .lan-drop .drop-youin span { white-space: nowrap; }
+}
+.drop-dc i { font-style: normal; }
+@media (max-width: 380px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
