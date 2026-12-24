@@ -48,7 +48,6 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      peLoad().then(function () { if (alive && st) paint(); });
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
@@ -123,7 +122,9 @@
         var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
-          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' + peHtml(peSt, 'drop');
+          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' +
+          // one thin line to the Pond Guide where the Santa line was (owner, 24 Dec 2026)
+          '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
@@ -202,7 +203,7 @@
           say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
-      peWire(box);
+      var bgd = box.querySelector('.drop-guide-b'); if (bgd) bgd.addEventListener('click', function () { guideApp(); });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });

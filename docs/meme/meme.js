@@ -4702,9 +4702,8 @@
   // shared by every window that shows it, instead of one per window (Supabase logs, 12 Dec 2026). A failed call is not kept.
   var pmStatsP = null, pmStatsAt = 0;
   // ---------- Pepmas Eve poll (owner, 2026-12-19): 100 votes in the poll pinned in LAN Party unlock the bonus pool of
-  // Pepmas Eve. One festive line (the same look everywhere: the drop window, PEPMAS.EXE; /pepmas has its own copy) shows
-  // the votes and a "Vote" button that opens LAN Party with the poll unfolded. At 100 votes Santa "arrives": the line turns
-  // into the reveal and the PEP-TV ad santa_came.mpg joins the folder. The count is the server's (gry_chat_poll_pinned).
+  // Pepmas Eve. At 100 votes Santa "arrives": the PEP-TV ad santa_came.mpg joins the folder. The festive line in the drop
+  // window was removed on Pepmas Eve (owner, 24 Dec 2026): the drop it announced is open. The count is the server's (gry_chat_poll_pinned).
   var PE_POLL = 'cp_pepmas_eve', PE_KEY = 'pondos-pe-santa', peP = null, peAt = 0, peSt = null, lanPinReq = false, lanPinHook = null;
   function peReached() { try { return localStorage.getItem(PE_KEY) === '1'; } catch (e) { return false; } }
   function peLoad() {
@@ -4720,22 +4719,6 @@
       }, function () { peP = null; return peReached() ? { reached: true } : null; });
     }
     return peP;
-  }
-  // the line; '' when there is nothing to show (no such poll, or closed without reaching the goal)
-  function peHtml(st, where) {
-    if (!st) return '';
-    if (st.reached) return '<div class="pe-goal is-done"><span class="pe-ic" aria-hidden="true">🎅</span><span class="pe-tx"><b>Ho ho ho! Santa is coming to PondOS!</b><small>100 frens voted: Pepmas Eve will be exciting.</small></span>' +
-      '<button type="button" class="pe-btn pe-tv">▶ Watch on PEP-TV</button></div>';
-    if (!st.open) return '';
-    var pc = Math.round(100 * st.votes / st.goal);
-    return '<div class="pe-goal"><span class="pe-ic" aria-hidden="true">🎁</span><span class="pe-tx"><b><span class="pe-n">' + fmt.int(st.votes) + ' / ' + fmt.int(st.goal) + ' votes</span> unlock a bonus pool on Pepmas Eve</b>' +
-      '<small>' + (where === 'drop' ? 'One vote, 5 seconds. Guests can vote too.' : 'Vote in the poll pinned in LAN Party. Guests can vote too.') + '</small>' +
-      '<span class="pe-bar" role="progressbar" aria-label="Votes for the Pepmas Eve bonus" aria-valuemin="0" aria-valuemax="' + st.goal + '" aria-valuenow="' + st.votes + '"><i style="width:' + pc + '%"></i></span></span>' +
-      '<button type="button" class="pe-btn pe-vote">' + (where === 'welcome' ? 'Vote in LAN Party' : 'Vote') + '</button></div>';
-  }
-  function peWire(root, before) {
-    var v = root.querySelector('.pe-vote'); if (v) v.addEventListener('click', function () { if (before) before(); pePollOpen(); });
-    var t = root.querySelector('.pe-tv'); if (t) t.addEventListener('click', function () { if (before) before(); peAddAd(); var i = adByFile('santa_came.mpg'); if (i >= 0) adPlayer(i); });
   }
   // LAN Party opens (or comes forward) with the pinned poll unfolded
   function pePollOpen() {
@@ -4915,7 +4898,6 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      peLoad().then(function () { if (alive && st) paint(); });
       wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
@@ -4990,7 +4972,9 @@
         var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
-          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' + peHtml(peSt, 'drop');
+          '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' +
+          // one thin line to the Pond Guide where the Santa line was (owner, 24 Dec 2026)
+          '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
@@ -5069,7 +5053,7 @@
           say('Posted in the chat ✓'); paint(); if (ctx.said) ctx.said();
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
-      peWire(box);
+      var bgd = box.querySelector('.drop-guide-b'); if (bgd) bgd.addEventListener('click', function () { guideApp(); });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
@@ -6549,7 +6533,7 @@
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
       var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261222eve'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261223gmbook'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261224guide'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
