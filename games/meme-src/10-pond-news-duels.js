@@ -79,15 +79,34 @@
       // takes exactly that size, as large as the screen allows (at most 660 px wide).
       A.host.classList.add('pst-win');
       A.full = function () {};
+      var css0 = A.host.style.width, late = 0;
       function fit() {
-        if (!f.isConnected) { window.removeEventListener('resize', fit); return; }
-        var host = A.host, phone = window.innerWidth <= 760;
-        if (phone && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
+        if (!f.isConnected) { window.removeEventListener('resize', turned); clearTimeout(late); return; }
+        var host = A.host, iw = window.innerWidth, ih = window.innerHeight;
+        // a phone on its side: a low, wide screen. The console takes all its height, whole and in the middle.
+        var low = iw > ih && ih <= 500 && iw >= 540 && window.matchMedia('(pointer: coarse)').matches, phone = iw <= 760 && !low;
+        if ((phone || low) && !A.moved) { host.style.top = '4px'; host.style.setProperty('--app-top', '4px'); }   // all the height for the console
+        // owner 2026-12-25: back in portrait the window kept its landscape pixels and both sides were cut off
+        if (phone) { host.style.width = css0; host.style.left = host.style.transform = ''; }
+        else if (!A.moved) host.style.transform = 'none';
+        // measured with the frame folded: a window pressed by its max-height gives a wrong (even negative) title bar
+        f.style.width = f.style.transform = f.style.margin = ''; f.style.height = '0px';
         var top = host.getBoundingClientRect().top, bar = host.offsetHeight - f.offsetHeight, side = host.offsetWidth - f.clientWidth;
-        var room = Math.max(260, phone ? window.innerHeight - top - 48 - bar - 4 : window.innerHeight - 130 - bar);
+        var room = low ? ih - top - 48 - bar - 4 : Math.max(260, phone ? ih - top - 48 - bar - 4 : ih - 130 - bar);
         // since 27 Dec the console has a row of tabs: the page says its proportions and the free height around it itself
         var ratio = 0.727, gap = 28; try { var said = f.contentDocument.documentElement.dataset; ratio = parseFloat(said.ratio) || ratio; gap = parseFloat(said.gap) || gap; } catch (e) {}
-        var w = Math.min(660, (room - gap) * ratio, (phone ? host.clientWidth : window.innerWidth - 16) - side - 12);
+        if (low) {
+          // drawn at its portrait size and shrunk as a picture: squeezed that small, its letters ran over the edge
+          var fw = 352, fh = 620; f.style.width = fw + 'px'; f.style.height = fh + 'px';
+          try { fh = Math.min(fh, Math.ceil(f.contentDocument.querySelector('main').getBoundingClientRect().height) + gap); } catch (e) {}
+          var k = Math.min(1, room / fh);
+          f.style.height = fh + 'px'; f.style.transformOrigin = '0 0'; f.style.transform = 'scale(' + k + ')';
+          f.style.margin = '0 ' + -Math.ceil(fw * (1 - k)) + 'px ' + -Math.ceil(fh * (1 - k)) + 'px 0';
+          host.style.width = Math.ceil(fw * k + side) + 'px';
+          if (!A.moved) host.style.left = Math.max(8, (iw - host.offsetWidth) / 2) + 'px';
+          return;
+        }
+        var w = Math.min(660, (room - gap) * ratio, (phone ? host.clientWidth : iw - 16) - side - 12);
         var h = Math.floor(w / ratio + gap);
         // phones: the page draws a taller console with bigger buttons; the window takes its real height
         if (phone) {
@@ -100,10 +119,12 @@
         f.style.height = h + 'px';
         if (!phone) {
           host.style.width = Math.ceil(w + 12 + side) + 'px';
-          if (!A.moved) host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2) + 'px';
+          if (!A.moved) host.style.left = Math.max(8, (iw - host.offsetWidth) / 2) + 'px';
           fitAboveTaskbar(f);
         }
       }
+      // turning a phone reports its new size in steps: once more when it has settled
+      function turned() { fit(); clearTimeout(late); late = setTimeout(fit, 300); }
       // keys go to the game: when it opens and whenever its window is clicked (also the title bar)
       var keysToGame = function () { try { if (!A.host.classList.contains('is-min')) f.contentWindow.focus(); } catch (e) {} };
       A.host.addEventListener('pointerup', function (e) { if (!e.target.closest('.win-ctl')) keysToGame(); });
@@ -111,8 +132,8 @@
         try { var d = f.contentDocument; d.documentElement.style.background = 'transparent'; d.body.style.background = 'transparent'; } catch (e) {}
         keysToGame(); fit();
       });
-      window.addEventListener('resize', fit);
-      A.stop = function () { window.removeEventListener('resize', fit); };
+      window.addEventListener('resize', turned);
+      A.stop = function () { window.removeEventListener('resize', turned); clearTimeout(late); };
       setTimeout(fit, 0);
     }, 520);
   }
