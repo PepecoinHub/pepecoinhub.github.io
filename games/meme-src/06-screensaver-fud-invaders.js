@@ -167,6 +167,12 @@
     if (t < r.top) { host.style.top = t + 'px'; host.style.setProperty('--app-top', t + 'px'); }
   }
 
+  // a phone opened a window on its side (placed in pixels) and was turned back: a phone window is centred by the CSS
+  addEventListener('resize', function () {
+    if (window.innerWidth > 760) return;
+    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; });
+  });
+
   // ---------- FUD Invaders: receipts versus FUD ----------
   // an embedded game (Miner, YEET, Sweeper, POND WARS…) is told to pause; each one already listens for its own message
   function pauseFrames(host) {
