@@ -811,7 +811,7 @@
           try { localStorage.setItem('pepgry-nick', nick); } catch (err) {}
         }
         var b = form.querySelector('[type=submit]'); b.disabled = true;
-        chatRpc('gry_lobby_say', { p_text: t, p_nick: nick }).then(function (r) {
+        chatRpc('gry_lobby_say', { p_text: chatLink(t), p_nick: nick }).then(function (r) {   // our own challenge links turn into a button
           if (r && r.error) note.textContent = r.error; else { inp.value = ''; paintNote(); paintCount(); chatSecretCheck(t); }
           if (r && r.error && /nickname/i.test(r.error)) { nickIn.hidden = false; nickIn.focus(); }
           poll();

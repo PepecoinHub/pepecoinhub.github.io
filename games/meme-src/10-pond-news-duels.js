@@ -147,9 +147,9 @@
   }
   function pepDuelOpen(id, score, nick) {
     if (!pepCart(id)) return;
-    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    pepDuel = score ? { cart: id, target: score, nick: nick || '', at: Date.now() } : null;   // no score: an invite to a stage
     var A = pepstationApp(), f = A && A.body.querySelector('iframe');
-    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+    if (f) f.setAttribute('src', '/pepboy/?' + (score ? 'duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score : 'cart=' + id));
   }
   function pepPost(m, frame) {
     var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
@@ -190,6 +190,24 @@
     freshSession().then(function () {
       return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
     }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS TOP 10 (owner, 2026-12-26): the same for its 15 stages, points and time. games/supabase/update_pepbros_scores.sql
+  var brosTopWait = null, brosTopAt = 0;
+  function brosTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-top' }, x), location.origin); } catch (e) {} };
+    if (!brosTopWait || m.fresh || Date.now() - brosTopAt > 60000) {
+      brosTopAt = Date.now();
+      brosTopWait = freshSession().then(function () { return rpc('gry_pepbros_top', {}); });
+    }
+    var mine = brosTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (brosTopWait === mine) brosTopWait = null; say({ data: null }); });
+  }
+  function brosScore(m, frame) {
+    var stage = Math.floor(Number(m.stage)) || 0;
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-score', stage: stage }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepbros_submit', { p_stage: stage, p_nick: String(m.nick || '').slice(0, 20), p_score: Math.floor(Number(m.score)) || 0, p_ms: Math.floor(Number(m.ms)) || 0 });
+    }).then(function (r) { brosTopWait = null; say({ ok: true, score: r.score, ms: r.ms, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post

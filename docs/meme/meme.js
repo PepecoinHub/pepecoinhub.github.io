@@ -2186,9 +2186,9 @@
   }
   function pepDuelOpen(id, score, nick) {
     if (!pepCart(id)) return;
-    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    pepDuel = score ? { cart: id, target: score, nick: nick || '', at: Date.now() } : null;   // no score: an invite to a stage
     var A = pepstationApp(), f = A && A.body.querySelector('iframe');
-    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+    if (f) f.setAttribute('src', '/pepboy/?' + (score ? 'duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score : 'cart=' + id));
   }
   function pepPost(m, frame) {
     var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
@@ -2229,6 +2229,24 @@
     freshSession().then(function () {
       return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
     }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS TOP 10 (owner, 2026-12-26): the same for its 15 stages, points and time. games/supabase/update_pepbros_scores.sql
+  var brosTopWait = null, brosTopAt = 0;
+  function brosTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-top' }, x), location.origin); } catch (e) {} };
+    if (!brosTopWait || m.fresh || Date.now() - brosTopAt > 60000) {
+      brosTopAt = Date.now();
+      brosTopWait = freshSession().then(function () { return rpc('gry_pepbros_top', {}); });
+    }
+    var mine = brosTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (brosTopWait === mine) brosTopWait = null; say({ data: null }); });
+  }
+  function brosScore(m, frame) {
+    var stage = Math.floor(Number(m.stage)) || 0;
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-score', stage: stage }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepbros_submit', { p_stage: stage, p_nick: String(m.nick || '').slice(0, 20), p_score: Math.floor(Number(m.score)) || 0, p_ms: Math.floor(Number(m.ms)) || 0 });
+    }).then(function (r) { brosTopWait = null; say({ ok: true, score: r.score, ms: r.ms, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
@@ -2375,6 +2393,8 @@
     else if (m.open === 'pepboy-post') pepPost(m, e.source);
     else if (m.open === 'pepboy-top') pepTop(m, e.source);
     else if (m.open === 'pepboy-score') pepScore(m, e.source);
+    else if (m.open === 'pepbros-top') brosTop(m, e.source);
+    else if (m.open === 'pepbros-score') brosScore(m, e.source);
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
     else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});
@@ -4837,9 +4857,32 @@
       return '<button type="button" class="lan-curl lan-golf" data-golf="' + id.toLowerCase() + '">⛳ Play the same holes</button>';
     }).replace(/\[pep:(\d{1,5}):(\d{1,6})\]/g, function (m, id, score) {   // a PEP Boy challenge (owner, 2026-12-22)
       return pepCart(+id) && +score ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':' + (+score) + '">🎮 Beat ' + (+score) + '</button>' : '';
+    }).replace(/\[cart:(\d{1,5})\]/g, function (m, id) {   // a PEP Boy game with no score to beat: a pasted invite link (owner, 2026-12-26)
+      return pepCart(+id) ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':0">🎮 Play this stage</button>' : '';
     }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
       return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
+  }
+  // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
+  // Pond Curling, Pond Golf and PEP Boy; the player's own words stay. Anything else goes out unchanged and the server
+  // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  function chatLink(t) {
+    var m = OUR_LINK.exec(t); if (!m) return t;
+    var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
+    var game = (m[2] || '').toLowerCase(), id = (m[3] || '').toLowerCase(), cart = +(m[4] || m[6] || 0), score = +(m[5] || 0), line, tag;
+    if (game === 'curling') {
+      if (/^I slid a frog at the lily pad and hid the shot\./.test(own)) own = '';   // the text of the Share button (games/js/curling.js)
+      line = at ? '🥌 I challenge you to Pond Curling!' : '🥌 Pond Curling challenge: who takes it?'; tag = '[curl:' + id + ']';
+    } else if (game === 'golf') {
+      line = '⛳ Pond Golf challenge: ' + (at ? 'beat this round, fren!' : 'who beats this round?'); tag = '[golf:' + id + ']';
+    } else {
+      var name = pepCart(cart); if (!name) return t;
+      if (/^PondOS Challenge \| /.test(own)) own = '';   // the text PEP Boy copies with its daily invite
+      line = '🎮 ' + (score ? score + ' pts in ' + name + '. ' + (at ? 'Beat that, fren!' : 'Who beats that?') : name + '. Same stage for everyone, fren!');
+      tag = score ? '[pep:' + cart + ':' + score + ']' : '[cart:' + cart + ']';
+    }
+    return (own && !at ? own : at + line) + ' ' + tag;
   }
   // a message of one to three emotes and nothing else is drawn big, like in the old messengers
   function emoOnly(t) {
@@ -6067,7 +6110,7 @@
           try { localStorage.setItem('pepgry-nick', nick); } catch (err) {}
         }
         var b = form.querySelector('[type=submit]'); b.disabled = true;
-        chatRpc('gry_lobby_say', { p_text: t, p_nick: nick }).then(function (r) {
+        chatRpc('gry_lobby_say', { p_text: chatLink(t), p_nick: nick }).then(function (r) {   // our own challenge links turn into a button
           if (r && r.error) note.textContent = r.error; else { inp.value = ''; paintNote(); paintCount(); chatSecretCheck(t); }
           if (r && r.error && /nickname/i.test(r.error)) { nickIn.hidden = false; nickIn.focus(); }
           poll();
@@ -6560,8 +6603,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261226glow'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261226glow'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227link'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227link'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
