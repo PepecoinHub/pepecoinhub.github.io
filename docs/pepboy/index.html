@@ -235,29 +235,33 @@ body.bros #frame{background:#192f40}
 body.bros .ab.pressed{filter:brightness(1.22);outline:.5cqw solid #fff4bf}
 body.bros #control.swim #dpad button.pressed{background:#126967;color:#bcff94}
 body.bros #control.swim #dpad{touch-action:none}
-body.bros #legend{min-height:8cqw;text-align:center}
 body.bros .edition{color:#154358}
 #packs button{min-width:0;flex:1 1 auto}
 #packs #brosPack[aria-pressed=true]{background:#a4ec66;box-shadow:0 .6cqw #45844b,inset 0 .45cqw #eaff9f}
 body.bros #shortcuts button{display:none!important}
-body.bros #shortcuts{height:10cqw}
 body.bros #legend{display:flex;font-size:2.9cqw}
 body.bros #legend span{white-space:normal;line-height:1.15;text-align:center}
-body.bros #control.swim #center{top:-3%}
-body.bros #control.swim #center .mid{min-width:12cqw;min-height:10cqw}
-body.bros #control.swim #center .mid{font-size:2.45cqw}
 body.bros #control.swim #B{background:radial-gradient(ellipse at 50% 20%,#2ebabb,#127682 78%);box-shadow:0 1.05cqw #114653,0 .35cqw 0 1.6cqw #aaa899,0 1cqw .3cqw 1.65cqw #efedda,inset 0 .6cqw .5cqw #6addce}
 body.bros .ab:after{content:"JUMP";position:absolute;top:111%;left:0;right:0;font:900 2.45cqw monospace;letter-spacing:.14cqw;color:#3b3745;text-shadow:0 1px #fff}
 body.bros #B:after{content:"TONGUE"}
 body.bros #screen.crt:after{opacity:.42}
-body.bros #hint{font-size:max(10px,2.85cqw)}
-body.bros #control{margin-bottom:4cqw}
-body.bros #shortcuts{margin-top:1.75cqw}
-body.bros header{margin-bottom:1.8cqw}
-body.bros main{width:min(calc(100vw - 10px),calc((100dvh - 16px)*.625),660px)}
+/* A, B and START have one place (owner, 26 Dec 2026): a thumb that learned them in one game must find them in every other one,
+   in the menus and on the results. No cartridge moves or resizes them, and nothing above them changes its height
+   (tests/pepboy-buttons-browser.cjs). Only Pond Rush has its own pads: two to steer, TURBO and BRAKE above them. */
+#shortcuts{height:max(31px,8.6cqw)}
+#control:not(.race) .ab{width:17cqw}
+#control:not(.race) #A{right:1.5%;top:10%}#control:not(.race) #B{right:25%;top:35%}
+#control:not(.race) #center{left:49%;width:12%;top:1%}
 @media(pointer:coarse) and (max-width:620px){
-body.bros main{width:min(calc(100vw - 10px),calc((100dvh - 14px)*.543),660px)}
+ #shortcuts{height:max(34px,10.6cqw)}
+ #control:not(.race) .ab{width:21cqw}
+ #control:not(.race) #A{right:0;top:2%}#control:not(.race) #B{right:25%;top:42%}
+ #control:not(.race) #center{left:51%;width:12%;top:1%}
 }
+#control:not(.race) #center .mid{min-height:10cqw;font-size:2.45cqw}
+/* a thumb that lands on the grey ring counts too */
+#control:not(.race) .ab:before{content:"";position:absolute;inset:-2.5cqw;border-radius:50%}
+body.bros footer{margin-left:2cqw}
 @media (orientation:landscape) and (max-height:550px){
 body.bros main{width:min(97vw,164dvh)}
 body.bros .case{padding:1cqw 1cqw 1.7cqw}
@@ -281,12 +285,6 @@ body.bros #control.swim #center{top:13%;left:83%;width:14%;pointer-events:auto}
 body.bros #control.swim #center .mid{font-size:1.6cqw}
 body.bros footer,body.bros #shortcuts{display:none}
 }
-/* In a PondOS window the console keeps the size it has with the other cartridges: the window is cut to it, so a smaller one
-   left an empty strip under it. The height comes out of the margins, not out of the screen or the buttons. */
-.framed body.bros main{width:min(calc(100vw - 12px),calc((100dvh - var(--gap))*var(--r)),660px)}
-.framed body.bros header{margin-bottom:1.5cqw}.framed body.bros #control{margin-bottom:3cqw}.framed body.bros footer{margin-left:2cqw}
-.framed body.bros #shortcuts{margin-top:1.4cqw;height:7.6cqw}.framed body.bros #legend{min-height:7.6cqw}
-@media(pointer:coarse) and (max-width:620px){.framed body.bros #shortcuts{height:10cqw}.framed body.bros #control{margin-bottom:4cqw}.framed body.bros footer{margin-left:45cqw}}
 /* dark PondOS: a light page in a dark one gets a white sheet behind it; the same scheme on the root keeps the frame see-through */
 .framed[data-theme=dark]{color-scheme:dark}.framed[data-theme=dark] body{color-scheme:light}
 </style>
