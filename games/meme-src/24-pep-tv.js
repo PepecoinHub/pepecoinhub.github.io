@@ -52,7 +52,7 @@
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
-    { file: 'free_book_for_frens.mpg', added: '2026-12-18', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
+    { file: 'free_book_for_frens.mpg', added: '2026-12-18', until: '2026-12-26T04:00:00Z', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
       adBurst('FREE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Calling all Scrypt frens!</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">16 free<br><em>ebooks!</em></h3>',
       '<p class="ad-kick">Written by chromatic, a Dogecoin Core dev</p><h3 class="ad-big">Dogecoin<br><em>Tricks!</em></h3><p class="ad-sub">101 short, practical tricks: run your own node, keep your wallet safe, tip, build, even make art. Most of them work on every Scrypt coin.</p>',
       '<p class="ad-kick">LTC? DOGE? PEP? BELLS? You too!</p><h3 class="ad-big">2 copies for<br><em>every community!</em></h3><p class="ad-coins"><img src="../assets/coins/ltc.png" alt=""><img src="../assets/coins/doge.png" alt=""><img src="img/pep-logo.webp" alt=""><img src="../assets/coins/bells.png" alt=""><img src="../assets/coins/lky.png" alt=""><img src="../assets/coins/jkc.png" alt=""><img src="../assets/coins/dingo.png" alt=""><img src="../assets/coins/shic.png" alt=""></p><p class="ad-sub">Pick your coin and watch the leaderboard: which family shows up the most?</p>',
@@ -286,11 +286,12 @@
     '<div class="gala-row"><div><p class="ad-kick">Last call</p><h3 class="ad-big gala-book">101 tricks.<br><em>16 free ebooks.</em></h3><p class="ad-sub"><b>Dogecoin Tricks</b> by chromatic.<br>Closes 26 December, 04:00 UTC.</p><div class="ad-ctas"><a class="ad-cta" href="/scrypt/">Enter the draw</a></div></div><span class="gala-pack is-book"><img src="img/dogecoin-tricks.jpg" alt="The cover of Dogecoin Tricks"></span></div>',
     '<div class="gala-frens">' + adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_shades') + adFren('clothing_blue', 'mouth_smile', 'eyes_happy', 'hat_beanie', 'accessory_none') + adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_classic', 'hat_crown', 'accessory_none') + adFren('clothing_purple_hoodie', 'mouth_tongue', 'eyes_side', 'hat_bucket', 'accessory_none') + adFren('clothing_camo', 'mouth_open', 'eyes_hearts', 'hat_explorer', 'accessory_none') + '</div><p class="ad-kick">The guest list is open</p><h3 class="ad-big">Bring<br><em>your frens.</em></h3><p class="ad-sub">All they need is a PEP address.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-invite">Copy the invitation</button><button type="button" class="ad-cta is-quiet ad-lanbtn">See you inside</button></div><p class="ad-fine">Nobody here ever asks for a seed phrase.</p>'
   ] };
+  if (Date.now() >= Date.UTC(2026, 11, 26, 4)) EVE_AD.scenes = EVE_AD.scenes.filter(function (s) { return s.indexOf('gala-book') < 0; });   // the book draw is closed
   ADS.unshift(EVE_AD);
   var adSeen = function () { try { return JSON.parse(localStorage.getItem('pondos-ads-seen') || '[]'); } catch (e) { return []; } };
   // /meme/?adpreview shows ads that are scheduled for later (for the editor; nothing is stored)
   var AD_PREVIEW = /[?&]adpreview\b/.test(location.search);
-  ADS = ADS.filter(function (ad) { return (!ad.from || AD_PREVIEW || Date.now() >= Date.parse(ad.from)) && (FREN || !ad.fren) && (GOLDHOOK || !ad.goldhook); });
+  ADS = ADS.filter(function (ad) { return (!ad.from || AD_PREVIEW || Date.now() >= Date.parse(ad.from)) && (!ad.until || Date.now() < Date.parse(ad.until)) && (FREN || !ad.fren) && (GOLDHOOK || !ad.goldhook); });
   (function airEve() {   // a page left open over midnight gets the ad (and its red dot) without a refresh
     var wait = Date.parse(EVE_AT) - Date.now();
     if (ADS.indexOf(EVE_AD) >= 0) return;
