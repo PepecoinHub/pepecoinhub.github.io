@@ -33,9 +33,11 @@ const ID = '10108d28-92f0-44c8-811c-17102a1615a1', S = 'https://pepecoinhub.com/
       [duel, '🎮 1234 pts in Lily Leap #0007. Who beats that? [pep:7:1234]', '🎮 Beat 1234'],
       ['@Naux ' + duel, '@Naux 🎮 1234 pts in Lily Leap #0007. Beat that, fren! [pep:7:1234]', '🎮 Beat 1234'],
       [invite, '🎮 Lily Leap #0007. Same stage for everyone, fren! [cart:7]', '🎮 Play this stage'],
+      [S + 'meme/#bros=0123456789ab', '👻 Pepe Bros shadow race: who is faster? [bros:0123456789ab]', '👻 Race the shadow'],
+      ['@Naux ' + S + 'meme/#bros=0123456789AB', '@Naux 👻 Pepe Bros shadow race: beat this one, fren! [bros:0123456789ab]', '👻 Race the shadow'],
       // left alone: the server refuses links
       ['https://evil.com/meme/#curling=' + ID, null], ['https://evilpepecoinhub.com/meme/#curling=' + ID, null], ['https://pepecoinhub.com.evil.com/pepboy/?duel=PEP-0007-1234', null],
-      [S + 'pepboy/?duel=PEP-77777-5', null], [S + 'meme/#curling=123', null], [S + 'pepmas', null], ['gm frens', null]
+      [S + 'pepboy/?duel=PEP-77777-5', null], [S + 'meme/#curling=123', null], [S + 'meme/#bros=0123', null], ['https://evil.com/meme/#bros=0123456789ab', null], [S + 'pepmas', null], ['gm frens', null]
     ];
     for (const width of [1280, 390]) {
       const said = [], errors = [], chat = []; const at = new Date('2026-12-28T12:00:00Z');
@@ -72,6 +74,8 @@ const ID = '10108d28-92f0-44c8-811c-17102a1615a1', S = 'https://pepecoinhub.com/
       assert.ok(!(await f.evaluate('rival')), 'no score to beat');
       await page.locator('.lan-pep', { hasText: 'Beat 1234' }).last().dispatchEvent('click');
       await page.locator('iframe[src="/pepboy/?duel=PEP-0007-1234"]').waitFor({ state: 'attached' });
+      await page.locator('.lan-bros').last().dispatchEvent('click');   // a shadow race opens with that very shadow
+      await page.locator('iframe[src="/pepboy/?shadow=0123456789ab"]').waitFor({ state: 'attached' });
       assert.deepEqual(errors, []); await page.close();
     }
     console.log('PASS: pasted Curling, Golf and PEP Boy links become challenges, other links stay refused, 1280/390px.');

@@ -135,23 +135,27 @@
       return pepCart(+id) && +score ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':' + (+score) + '">🎮 Beat ' + (+score) + '</button>' : '';
     }).replace(/\[cart:(\d{1,5})\]/g, function (m, id) {   // a PEP Boy game with no score to beat: a pasted invite link (owner, 2026-12-26)
       return pepCart(+id) ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':0">🎮 Play this stage</button>' : '';
+    }).replace(/\[bros:([0-9a-f]{12})\]/g, function (m, id) {   // a Pepe Bros shadow race (owner, 2026-12-26)
+      return '<button type="button" class="lan-curl lan-pep lan-bros" data-bros="' + id + '">👻 Race the shadow</button>';
     }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
       return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
   }
   // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
-  // Pond Curling, Pond Golf and PEP Boy; the player's own words stay. Anything else goes out unchanged and the server
+  // Pond Curling, Pond Golf, PEP Boy and Pepe Bros shadows; the player's own words stay. Anything else goes out unchanged and the server
   // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
-  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(?:(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|bros=([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
   function chatLink(t) {
     var m = OUR_LINK.exec(t); if (!m) return t;
     var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
-    var game = (m[2] || '').toLowerCase(), id = (m[3] || '').toLowerCase(), cart = +(m[4] || m[6] || 0), score = +(m[5] || 0), line, tag;
+    var game = (m[2] || '').toLowerCase(), id = (m[3] || '').toLowerCase(), bros = (m[4] || '').toLowerCase(), cart = +(m[5] || m[7] || 0), score = +(m[6] || 0), line, tag;
     if (game === 'curling') {
       if (/^I slid a frog at the lily pad and hid the shot\./.test(own)) own = '';   // the text of the Share button (games/js/curling.js)
       line = at ? '🥌 I challenge you to Pond Curling!' : '🥌 Pond Curling challenge: who takes it?'; tag = '[curl:' + id + ']';
     } else if (game === 'golf') {
       line = '⛳ Pond Golf challenge: ' + (at ? 'beat this round, fren!' : 'who beats this round?'); tag = '[golf:' + id + ']';
+    } else if (bros) {
+      line = '👻 Pepe Bros shadow race: ' + (at ? 'beat this one, fren!' : 'who is faster?'); tag = '[bros:' + bros + ']';
     } else {
       var name = pepCart(cart); if (!name) return t;
       if (/^PondOS Challenge \| /.test(own)) own = '';   // the text PEP Boy copies with its daily invite
