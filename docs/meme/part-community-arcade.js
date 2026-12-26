@@ -1,7 +1,7 @@
 /* PondOS, loaded only when it is opened: PEPSTATION, the console with games made by frens, and the January contest
    (the Community Arcade). Creators send words and a link, never a file: the game runs from the creator's own server in a
-   sandboxed frame, nothing of it loads before somebody presses Play, and the picture is the one the host took while he
-   played it. meme.js (games/meme-src/01-on-demand.js) loads this file; OS.name is something that lives in meme.js. */
+   sandboxed frame, nothing of it loads before somebody presses Play, and the robot (scripts/pepstation_robot.mjs) takes the picture and
+   measures the game after the host approved it. meme.js (games/meme-src/01-on-demand.js) loads this file; OS.name is something that lives in meme.js. */
 (function () {
   'use strict';
   // The frame a fren's game runs in. No popups, no downloads, no way to move this page, no camera, clipboard or payments.
@@ -21,7 +21,6 @@
   }
   // a pasted <iframe …> from itch.io is fine too: take the link out of it
   function cleanLink(t) { var m = /src=["'](https:\/\/[^"']+)["']/.exec(t); return (m ? m[1].replace(/&amp;/g, '&') : t).trim(); }
-  const SIZES = { '16:9': ['Wide, 16:9', 16 / 9], '4:3': ['Classic, 4:3', 4 / 3], '1:1': ['Square', 1], '9:16': ['Tall like a phone, 9:16', 9 / 16] };
   const SHAPES = { case: 'Case', disc: 'Disc', cart: 'Cartridge', tv: 'Monitor', cab: 'Arcade', block: 'Glass block' };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
@@ -156,7 +155,9 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
   const el = (tag, cls, text) => { const x = OS.el(tag, cls ? { class: cls } : {}); if (text != null) x.textContent = text; return x; };
   const btn = (label, cls, fn) => { const b = OS.el('button', { type: 'button', class: cls || 'ps-b' }); b.textContent = label; b.addEventListener('click', fn); return b; };
   const key = (k, label, fn) => { const b = btn(label, 'ps-k', fn); b.dataset.k = k; return b; };
-  const picUrl = g => g.pic_path ? OS.SB_URL + '/storage/v1/object/public/gazette/' + g.pic_path : '';
+  // what the robot found out: { "12": { pic: "12-ab12cd34.jpg", r: 1.333 } }. r is the shape of the game; none: it fits any window
+  let book = null; const facts = () => book || (book = fetch(OS.BASE + 'data/pepstation.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const NOT_OURS = 'Games here are made and hosted by their creators, not by Pepecoin Hub.';
   const host = (action, id, t) => OS.chatRpc('gry_ca_host', { p_action: action, p_id: id == null ? null : id, p_text: t == null ? null : t });
   const AWARD = { jury: 'Jury Pick', community: 'Community Choice', both: 'Jury Pick and Community Choice' };
   const openedNow = {};   // games opened on this page load: when (the vote waits a minute)
@@ -171,13 +172,14 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       A.body.innerHTML = '<div class="ps-con"><canvas class="ps-gl" aria-hidden="true"></canvas>' +
         '<section class="ps-v ps-ask" hidden><h2>PEPSTATION</h2><p>Play on the full screen? You can leave it any time.</p><div class="ps-acts"></div></section>' +
         '<button type="button" class="ps-v ps-boot" aria-label="Skip the start screen" hidden><span class="ps-logo">PEPSTATION</span><span class="ps-sub">games made by frens</span></button>' +
-        '<section class="ps-v ps-shelf" hidden><div class="ps-top"><h2>Pick a game</h2><p class="ps-phase"></p><span class="ps-tools"></span></div><div class="ps-grid"></div><div class="ps-info"><div><h3></h3><p aria-live="polite"></p></div><div class="ps-keys"></div></div></section>' +
+        '<section class="ps-v ps-shelf" hidden><div class="ps-top"><h2>Pick a game</h2><p class="ps-phase"></p><span class="ps-tools"></span></div><div class="ps-grid"></div><div class="ps-info"><div><h3></h3><p aria-live="polite"></p></div><div class="ps-keys"></div><small class="ps-foot"></small></div></section>' +
         '<section class="ps-v ps-game" hidden><div class="ps-two"><div class="ps-stage"></div><div class="ps-txt"></div></div></section>' +
         '<section class="ps-v ps-send" hidden><div class="ps-two"><div class="ps-stage"><small>This is how it looks on the shelf</small></div><div class="ps-txt"></div></div></section>' +
-        '<section class="ps-v ps-play" hidden><div class="ps-bar"><span><b></b> <i></i><small>Never connect a wallet, type a seed phrase or log in inside a game.</small></span></div><div class="ps-hostbar" hidden></div><div class="ps-field"></div></section>' +
+        '<section class="ps-v ps-play" hidden><div class="ps-bar"><span><b></b> <i></i><small>Not our game. Never connect a wallet, type a seed phrase, log in or send PEP in it.</small></span></div><div class="ps-hostbar" hidden></div><div class="ps-field"></div></section>' +
         '<p class="ps-say" role="status" aria-live="polite"></p></div>';
+      A.body.querySelector('.ps-foot').textContent = NOT_OURS;
       const con = A.body.querySelector('.ps-con'), $ = q => con.querySelector(q), VIEWS = ['ask', 'boot', 'shelf', 'game', 'send', 'play'], cv = $('.ps-gl');
-      let D = null, L = [], cur = null, formGame = null, ret = 'game', alive = true, wide = false, failed = false, bootT = 0, waiting = want, seed = Math.random();
+      let D = null, L = [], cur = null, formGame = null, ret = 'game', alive = true, wide = false, failed = false, bootT = 0, waiting = want, seed = Math.random(), sort = keep('pepstation-sort') || 'mix';
       const S = { view: '', since: 0, cells: [], sel: 0, list: [], stage: null, game: null, drag: [0, 0], from: null, at: 0 };
       const stage = makeStage(cv, () => L.filter(g => g.tex)); con.classList.toggle('no-gl', !stage);
       const now = () => performance.now() / 1000;
@@ -201,10 +203,10 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       const fsBtn = () => btn(wide ? 'Leave full screen' : 'Full screen', 'ps-b ps-fs', () => goWide(!wide));
       const st = A.host.style; let home = null;
       function fit() {
-        const f = $('.ps-field'), tight = S.view === 'play' && !wide && innerWidth > 760 && !A.host.classList.contains('is-max');
+        const f = $('.ps-field'), tight = S.view === 'play' && cur.r && !wide && innerWidth > 760 && !A.host.classList.contains('is-max');
         if (!tight) { if (home) { [st.left, st.top, st.width, st.height] = home; home = null; A.host.classList.toggle('is-sized', !!st.height); } return; }
         if (!home) home = [st.left, st.top, st.width, st.height];
-        const r = SIZES[cur.size] ? SIZES[cur.size][1] : 16 / 9, frameW = A.host.offsetWidth - f.offsetWidth, W = innerWidth - 24, H = innerHeight - 56; let w = 0, h = 0; st.height = st.height || A.host.offsetHeight + 'px'; A.host.classList.add('is-sized');
+        const r = cur.r, frameW = A.host.offsetWidth - f.offsetWidth, W = innerWidth - 24, H = innerHeight - 56; let w = 0, h = 0; st.height = st.height || A.host.offsetHeight + 'px'; A.host.classList.add('is-sized');
         for (let i = 0; i < 2; i++) { const chrome = A.host.offsetHeight - f.offsetHeight, gh = Math.min(H - chrome, (W - frameW) / r); w = Math.max(400, gh * r + frameW); h = gh + chrome; st.width = w + 'px'; st.height = h + 'px'; }
         st.transform = 'none'; st.left = (innerWidth - w) / 2 + 'px'; st.top = Math.max(4, (innerHeight - 48 - h) / 2) + 'px';
       }
@@ -213,17 +215,21 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       // ---------- the shelf ----------
       const dress = g => {   // the look of a game: the host's picture, or a cover with its name
         g.s = SHAPES[g.shape] ? g.shape : 'case'; g.c = COLOURS[g.id % COLOURS.length]; if (!stage || g.tex) return g; g.tex = stage.texOf(cover(g.title, g.nick, g.c));
-        const u = picUrl(g); if (u) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { if (alive) g.tex = stage.texOf(im); }; im.src = u; } return g;
+        if (g.pic) { const im = new Image(); im.onload = () => { if (alive) g.tex = stage.texOf(im); }; im.src = OS.BASE + 'data/pepstation/' + g.pic; } return g;
       };
       const fill = () => {
         const old = L[S.sel] && L[S.sel].id; L = D.items.slice();
         // a fair shelf: another order for every visitor, the same one while this window is open. After the results: winners first.
-        if (D.phase === 'done') L.sort((a, b) => (b.award ? 1 : 0) - (a.award ? 1 : 0) || (b.votes || 0) - (a.votes || 0)); else L.sort((a, b) => (a.id * 97.13 * (1 + seed)) % 1 - (b.id * 97.13 * (1 + seed)) % 1);
+        const likes = L.some(g => g.likes != null), by = sort === 'top' && !likes ? 'mix' : sort;
+        if (by === 'az') L.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })); else if (by === 'new') L.sort((a, b) => b.id - a.id); else if (by === 'top') L.sort((a, b) => b.likes - a.likes || b.id - a.id);
+        else if (D.phase === 'done') L.sort((a, b) => (b.award ? 1 : 0) - (a.award ? 1 : 0) || (b.votes || 0) - (a.votes || 0)); else L.sort((a, b) => (a.id * 97.13 * (1 + seed)) % 1 - (b.id * 97.13 * (1 + seed)) % 1);
         L.forEach(dress); if (D.phase === 'open' && !D.mine.some(g => g.status !== 'rejected')) for (let i = Math.max(2, 6 - L.length); i--;) L.push({ free: true, title: 'Your game here', s: 'empty', c: '#9fb4c4' });
         const grid = $('.ps-grid'); grid.textContent = ''; S.list = L;
-        L.forEach((g, i) => { const b = btn('', 'ps-cell', () => { pick(i); choose(); }), n = el('i'); if (g.award) n.appendChild(el('em', '', AWARD[g.award])); n.appendChild(document.createTextNode((g.voted && D.phase === 'vote' ? '✓ ' : '') + g.title)); b.appendChild(n); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(i); }); b.addEventListener('focus', () => pick(i)); grid.appendChild(b); });
+        L.forEach((g, i) => { const b = btn('', 'ps-cell', () => { pick(i); choose(); }), n = el('i'); if (g.award) n.appendChild(el('em', '', AWARD[g.award])); n.appendChild(document.createTextNode((g.voted && D.phase === 'vote' ? '✓ ' : '') + g.title)); if (g.likes) n.appendChild(el('b', '', ' +' + g.likes)); b.appendChild(n); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(i); }); b.addEventListener('focus', () => pick(i)); grid.appendChild(b); });
         S.cells = [...grid.children]; $('.ps-phase').textContent = phaseLine(D); const k = L.findIndex(g => g.id && g.id === old); S.sel = -1; if (L.length) pick(k < 0 ? 0 : k, true); else { $('.ps-info h3').textContent = 'No games yet'; $('.ps-info p').textContent = 'Come back soon, fren.'; }
-        const tools = $('.ps-tools'), n = D.queue.filter(g => g.status === 'pending').length; tools.textContent = ''; tools.appendChild(el('a', 'ps-b', 'Rules')); tools.firstChild.href = OS.BASE + 'pepstation/'; tools.firstChild.target = '_blank'; tools.firstChild.rel = 'noopener';
+        const tools = $('.ps-tools'), n = D.queue.filter(g => g.status === 'pending').length; tools.textContent = '';
+        if (D.items.length > 1) { const o = OS.el('select', { class: 'ps-b ps-sort', 'aria-label': 'Sort the games' }); [['mix', D.phase === 'done' ? 'Winners first' : 'Shuffled'], ['new', 'Newest first'], ['az', 'A to Z']].concat(likes ? [['top', 'Most liked']] : []).forEach(x => { const q = OS.el('option', { value: x[0] }); q.textContent = x[1]; o.appendChild(q); }); o.value = by; o.addEventListener('change', () => { sort = o.value; keep('pepstation-sort', sort); snd.move(); fill(); $('.ps-sort').focus(); }); tools.appendChild(o); }
+        const ru = el('a', 'ps-b', 'Rules'); tools.appendChild(ru); ru.href = OS.BASE + 'pepstation/'; ru.target = '_blank'; ru.rel = 'noopener';
         if (D.mine.length) tools.appendChild(btn('My game', 'ps-b', () => send())); if (D.owner || D.mod || D.juror) tools.appendChild(btn((D.owner ? 'Host desk' : D.juror ? 'Jury desk' : 'Waiting games') + (n ? ' (' + n + ')' : ''), 'ps-b ps-desk', () => desk()));
         const s = btn(loud ? 'Sound on' : 'Sound off', 'ps-b', () => { loud = !loud; keep('pepstation-sound', loud ? '1' : '0'); s.textContent = loud ? 'Sound on' : 'Sound off'; if (loud) snd.move(); }); tools.appendChild(s); tools.appendChild(fsBtn());
       };
@@ -233,13 +239,16 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       $('.ps-keys').appendChild(key('A', 'Select', choose)); $('.ps-keys').appendChild(key('B', 'Turn off', () => back()));
 
       // ---------- one game ----------
+      // likes: any day but the voting ones, for fun and for sorting. The contest vote is another button.
+      const likeBtn = g => { if (g.likes == null || g.mine) return null; const b = btn('', 'ps-b ps-like', () => { if (!OS.anySession()) { say('Log on with Discord to like a game.'); if (wide) goWide(false); OS.logOn(); return; } if (!g.liked && !g.played) { play(g); say('Have a go first, then like it right here.'); return; } b.disabled = true; OS.chatRpc('gry_ca_like', { p_id: g.id, p_on: !g.liked }).then(r => { b.disabled = false; g.liked = r.liked; g.likes = r.likes; paint(); if (g.liked) snd.ok(); }, e => { b.disabled = false; fail(e); }); }), paint = () => { b.textContent = (g.liked ? '✓ Liked' : 'Like') + ' +' + g.likes; b.setAttribute('aria-pressed', String(!!g.liked)); }; paint(); return b; };
       const detail = g => {
         cur = g; const t = $('.ps-game .ps-txt'); t.textContent = ''; if (g.award) t.appendChild(el('p', 'ps-aw', AWARD[g.award])); t.appendChild(el('h2', '', g.title)); t.appendChild(el('p', 'ps-dim', 'by ' + g.nick)); t.appendChild(el('p', '', g.pitch));
         t.appendChild(el('p', 'ps-dim', ['Runs on ' + hostOf(g), g.mobile ? 'works on phones' : 'best on a computer', g.ai ? 'made with AI help' : '', g.contest ? '' : 'outside the contest'].filter(Boolean).join(' · ')));
         if (g.votes != null && D.phase === 'done' && g.contest) t.appendChild(el('p', '', g.votes + (g.votes === 1 ? ' vote' : ' votes') + (g.guest_votes ? ', guests ' + g.guest_votes : '')));
         const a = el('div', 'ps-acts'), b = el('div', 'ps-acts'), p = key('A', 'Play', () => play(g)); a.appendChild(p); a.appendChild(key('B', 'Back', () => back())); t.appendChild(a);
-        if (D.phase === 'vote' && g.contest && !g.mine) { const v = btn('', 'ps-b ps-vote', () => { if (!g.voted && !g.played) { play(g); say('Play it for a minute, then vote right here.'); } else vote(g, paint); }), paint = () => { v.textContent = g.voted ? '✓ You like it' : g.played ? 'Vote for it' : 'Play it first, then vote'; v.setAttribute('aria-pressed', String(!!g.voted)); }; paint(); b.appendChild(v); }
-        if (g.address) b.appendChild(btn('Tip the creator', 'ps-b', () => tip(g))); b.appendChild(btn('Share', 'ps-b', () => share(g))); b.appendChild(btn('Report', 'ps-b', () => report(g))); t.appendChild(b); show('game'); S.game = g; S.drag = [0, 0]; p.focus();
+        if (D.phase === 'vote' && g.contest && !g.mine) { const v = btn('', 'ps-b ps-vote', () => { if (!g.voted && !g.played) { play(g); say('Play it for a minute, then vote right here.'); } else vote(g, paint); }), paint = () => { v.textContent = g.voted ? '✓ Your vote is in' : g.played ? 'Vote for it' : 'Play it first, then vote'; v.setAttribute('aria-pressed', String(!!g.voted)); }; paint(); b.appendChild(v); }
+        const lk = likeBtn(g); if (lk) b.appendChild(lk);
+        if (g.address) b.appendChild(btn('Tip the creator', 'ps-b', () => tip(g))); b.appendChild(btn('Share', 'ps-b', () => share(g))); b.appendChild(btn('Report', 'ps-b', () => report(g))); t.appendChild(b); t.appendChild(el('p', 'ps-dim ps-small', 'Made and hosted by ' + g.nick + ', not by Pepecoin Hub. You play at your own risk.')); show('game'); S.game = g; S.drag = [0, 0]; p.focus();
       };
       const vote = (g, then) => {
         if (D.can !== 'discord' && D.can !== 'guest' && !D.discord) { say(D.can === 'guest_new' ? 'Guests can vote after 5 PEP Drops from before the contest. Log on with Discord to vote.' : 'Log on with Discord to vote.'); if (wide) goWide(false); OS.logOn(); return; }
@@ -252,18 +261,24 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
 
       // ---------- playing: our frame, the creator's server, the creator's controls ----------
       let tick = 0;
-      const play = (g, tools) => {
+      const known = () => (keep('pepstation-ok') || '').split(','), play = (g, tools) => {
         if (!HOSTS.test(g.url)) { say('This game cannot be opened: its link is not on the list of safe hosts.', true); return; }
-        clearInterval(tick); ret = S.view === 'send' ? 'send' : 'game'; cur = g; snd.ok(); const live = g.status === 'live'; if (live && !openedNow[g.id]) { openedNow[g.id] = Date.now(); OS.chatRpc('gry_ca_open', { p_id: g.id }).catch(() => {}); }
+        // not ours: said before the first start of every game, not once and forgotten
+        if (g.status === 'live' && !tools && !known().includes(String(g.id))) { detail(g); sheet(g, 'This game is not ours', t => {
+          t.appendChild(el('p', '', g.title + ' was made by ' + g.nick + ' and runs on ' + hostOf(g) + '. Pepecoin Hub only shows it in a frame. We do not control it, and we are not responsible for what it does or asks for.'));
+          t.appendChild(el('p', 'ps-note', 'A game never needs your wallet, seed phrase, password or PEP. If it asks, it is a scam: close it and press Report.'));
+          const go = key('A', 'I understand, play', () => { keep('pepstation-ok', known().concat(g.id).slice(-200).join(',')); play(g); }); t.appendChild(go); setTimeout(() => go.focus(), 0); }); return; }
+        clearInterval(tick); ret = S.view === 'send' ? 'send' : 'game'; cur = g; snd.ok(); const live = g.status === 'live'; if (live && !openedNow[g.id]) { openedNow[g.id] = Date.now(); OS.chatRpc('gry_ca_open', { p_id: g.id }).then(() => { if (D.phase !== 'vote') g.played = true; }, () => {}); }
         $('.ps-bar b').textContent = g.title; $('.ps-bar i').textContent = 'on ' + hostOf(g); con.querySelectorAll('.ps-bar > :not(span)').forEach(x => x.remove()); const bar = $('.ps-bar');
-        if (live && g.contest && D.phase === 'vote' && !g.mine) { const v = btn('', 'ps-b ps-vote', () => vote(g, paint)), paint = () => { const left = g.played ? 0 : Math.ceil((openedNow[g.id] + 62000 - Date.now()) / 1000); if (left <= 0) { g.played = true; clearInterval(tick); } v.textContent = g.voted ? '✓ You like it' : left > 0 ? 'Vote in ' + left + ' s' : 'Vote for it'; v.disabled = !g.voted && left > 0; v.setAttribute('aria-pressed', String(!!g.voted)); }; tick = setInterval(paint, 1000); paint(); bar.appendChild(v); }
+        if (live && g.contest && D.phase === 'vote' && !g.mine) { const v = btn('', 'ps-b ps-vote', () => vote(g, paint)), paint = () => { const left = g.played ? 0 : Math.ceil((openedNow[g.id] + 62000 - Date.now()) / 1000); if (left <= 0) { g.played = true; clearInterval(tick); } v.textContent = g.voted ? '✓ Your vote is in' : left > 0 ? 'Vote in ' + left + ' s' : 'Vote for it'; v.disabled = !g.voted && left > 0; v.setAttribute('aria-pressed', String(!!g.voted)); }; tick = setInterval(paint, 1000); paint(); bar.appendChild(v); }
+        const lk = live ? likeBtn(g) : null; if (lk) bar.appendChild(lk);
         const tab = OS.el('a', { class: 'ps-b ps-tab', href: g.url, target: '_blank', rel: 'noopener noreferrer nofollow ugc' }); tab.textContent = 'New tab ↗'; bar.appendChild(tab); bar.appendChild(fsBtn()); bar.appendChild(btn('Close', 'ps-b ps-close', () => { snd.back(); clearInterval(tick); if (ret === 'send') { show('send'); S.game = formGame; } else if (tools) { shelf(); desk(); } else detail(g); }));
-        const hb = $('.ps-hostbar'); hb.textContent = ''; hb.hidden = !tools; const fr = OS.el('iframe', { class: 'ca-frame', sandbox: SANDBOX, allow: ALLOW, title: g.title, referrerpolicy: 'no-referrer-when-downgrade' }); if (tools) tools(hb, fr);
-        fr.style.setProperty('--r', SIZES[g.size] ? SIZES[g.size][1] : 16 / 9); show('play'); fr.src = g.url; $('.ps-field').appendChild(fr); fr.addEventListener('load', () => { try { fr.focus(); } catch (e) {} }, { once: true });
+        const hb = $('.ps-hostbar'); hb.textContent = ''; hb.hidden = !tools; const fr = OS.el('iframe', { class: 'ca-frame', sandbox: SANDBOX, allow: ALLOW, title: g.title, referrerpolicy: 'no-referrer-when-downgrade' }); if (tools) tools(hb);
+        if (g.r) fr.style.setProperty('--r', g.r); fr.classList.toggle('ps-any', !g.r); show('play'); fr.src = g.url; $('.ps-field').appendChild(fr); fr.addEventListener('load', () => { try { fr.focus(); } catch (e) {} }, { once: true });
       };
 
       // ---------- send a game: words and a link, never a file ----------
-      const load = () => OS.freshSession().then(() => OS.chatRpc('gry_ca_list', {})).then(d => { if (!d || !d.phase) throw new Error('no list'); D = d; station.D = d; failed = false; return d; });
+      const load = () => OS.freshSession().then(() => OS.chatRpc('gry_ca_list', {})).then(d => { if (!d || !d.phase) throw new Error('no list'); return facts().then(b => { d.items.concat(d.mine, d.queue).forEach(g => { const f = b[g.id]; if (f) { g.r = f.r; g.pic = /^[0-9]+-[0-9a-f]+\.jpg$/.test(f.pic || '') ? f.pic : ''; } }); D = d; if (station) station.D = d; failed = false; return d; }); });
       const reload = () => load().then(d => { if (S.view === 'shelf') fill(); if (OS.apps['ca-desk']) desk(true); return d; });
       const send = () => {
         const t = $('.ps-send .ps-txt'); t.textContent = ''; formGame = null; const mine = D.mine;
@@ -280,17 +295,17 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
           '<label>Link to the game<input class="ps-in" name="url" maxlength="600" required inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></label>' +
           '<details><summary>Which link do I paste?</summary><p><b>itch.io:</b> Edit game → Distribute → Embed game. Paste that code, or the link that starts with <code>https://itch.io/embed-upload/</code>. The normal game page does not work inside other sites.</p><p><b>GitHub Pages, Netlify, Cloudflare Pages, Vercel:</b> the address where the game starts, for example <code>https://fren.github.io/my-game/</code></p></details>' +
           '<label>Name<input class="ps-in" name="title" maxlength="40" required autocomplete="off" placeholder="Lily Pad Tycoon"></label><label>One line about it<input class="ps-in" name="pitch" maxlength="140" required autocomplete="off" placeholder="What do you do in it?"></label>' +
-          '<label>Size of the game<select class="ps-in" name="size">' + Object.keys(SIZES).map(k => '<option value="' + k + '">' + SIZES[k][0] + '</option>').join('') + '</select></label><fieldset><legend>Shape on the shelf</legend><div class="ps-acts">' + Object.keys(SHAPES).map(k => '<button type="button" class="ps-b" data-s="' + k + '">' + SHAPES[k] + '</button>').join('') + '</div></fieldset>' +
+          '<fieldset><legend>Shape on the shelf</legend><div class="ps-acts">' + Object.keys(SHAPES).map(k => '<button type="button" class="ps-b" data-s="' + k + '">' + SHAPES[k] + '</button>').join('') + '</div></fieldset>' +
           '<label>Your PEP address for tips and prizes <i>(optional, everybody sees it)</i><input class="ps-in" name="address" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="P…"></label>' +
           '<label class="ps-ck"><input type="checkbox" name="mobile"> <span>It works on phones too</span></label><label class="ps-ck"><input type="checkbox" name="ai"> <span>I used AI to make it (fine, just say so)</span></label>' +
-          '<label class="ps-ck"><input type="checkbox" name="rules" required> <span>It is my own game, I may use everything in it, it asks for no wallets, logins or money, it stays online until at least 28 February 2027, and I accept the <a target="_blank" rel="noopener">rules</a>.</span></label><p class="ps-dim">Nobody uploads pictures here. We take one while we play your game.</p><div class="ps-acts"></div>';
-        f.querySelector('a').href = OS.BASE + 'pepstation/'; const E = f.elements, d = formGame = { id: g ? g.id : 3, title: g ? g.title : '', nick: g ? g.nick : 'you', shape: g ? g.shape : 'case', c: COLOURS[g ? g.id % 9 : 3], pic_path: g && g.pic_path };
-        if (g) { ['title', 'url', 'pitch', 'address', 'size'].forEach(k => { E[k].value = g[k] || ''; }); E.mobile.checked = g.mobile; E.ai.checked = g.ai; }
+          '<label class="ps-ck"><input type="checkbox" name="rules" required> <span>It is my own game, I may use everything in it, it asks for no wallets, logins or money, I alone answer for what it does, it stays online until at least 28 February 2027, and I accept the <a target="_blank" rel="noopener">rules</a>.</span></label><p class="ps-dim">No pictures needed. Our robot opens your game, takes one and fits the window by itself.</p><div class="ps-acts"></div>';
+        f.querySelector('a').href = OS.BASE + 'pepstation/'; const E = f.elements, d = formGame = { id: g ? g.id : 3, title: g ? g.title : '', nick: g ? g.nick : 'you', shape: g ? g.shape : 'case', c: COLOURS[g ? g.id % 9 : 3] };
+        if (g) { ['title', 'url', 'pitch', 'address'].forEach(k => { E[k].value = g[k] || ''; }); E.mobile.checked = g.mobile; E.ai.checked = g.ai; }
         const look = () => { d.s = d.shape; if (stage) d.tex = stage.texOf(cover(E.title.value, 'you', d.c)); f.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === d.shape))); }; look();
         E.title.addEventListener('input', look); f.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { d.shape = b.dataset.s; snd.move(); look(); })); E.url.addEventListener('change', () => { E.url.value = cleanLink(E.url.value); });
         const acts = f.lastElementChild, go = key('A', 'Send it', () => {}); go.type = 'submit';
-        acts.appendChild(btn('Test it here', 'ps-b ps-test', () => { const u = cleanLink(E.url.value); if (!HOSTS.test(u)) { say('Paste the link first. For itch.io it starts with https://itch.io/embed-upload/', true); return; } say(''); play({ id: 'test', title: E.title.value || 'Test', nick: 'you', url: u, size: E.size.value, status: 'test' }); })); acts.appendChild(go); acts.appendChild(key('B', 'Back', () => { if (g) send(); else back(); }));
-        f.addEventListener('submit', ev => { ev.preventDefault(); go.disabled = true; say('Sending…'); const p = { title: E.title.value, url: cleanLink(E.url.value), pitch: E.pitch.value, address: E.address.value, size: E.size.value, shape: d.shape, mobile: E.mobile.checked, ai: E.ai.checked, rules: E.rules.checked }; if (g) p.id = g.id;
+        acts.appendChild(btn('Test it here', 'ps-b ps-test', () => { const u = cleanLink(E.url.value); if (!HOSTS.test(u)) { say('Paste the link first. For itch.io it starts with https://itch.io/embed-upload/', true); return; } say(''); play({ id: 'test', title: E.title.value || 'Test', nick: 'you', url: u, status: 'test' }); })); acts.appendChild(go); acts.appendChild(key('B', 'Back', () => { if (g) send(); else back(); }));
+        f.addEventListener('submit', ev => { ev.preventDefault(); go.disabled = true; say('Sending…'); const p = { title: E.title.value, url: cleanLink(E.url.value), pitch: E.pitch.value, address: E.address.value, shape: d.shape, mobile: E.mobile.checked, ai: E.ai.checked, rules: E.rules.checked }; if (g) p.id = g.id;
           OS.chatRpc('gry_ca_submit', { p: p }).then(load).then(() => { snd.ok(); send(); say('Got it! We play every game before it goes live. You get a message with the answer.'); }).catch(e => { go.disabled = false; fail(e); }); });
         t.appendChild(f);
       };
@@ -317,31 +332,14 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
   }
 
   // ---------- the desk: owner, moderators, jury. A plain PondOS window, and tools over a game that waits ----------
-  // The picture: the owner's own browser films this tab for a moment, and the part with the game becomes a small JPEG.
-  // The creator never sends one, and what is on the shelf is what really was on the screen.
-  function photo(fr) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return Promise.reject(new Error('This browser cannot take the picture. Use Chrome or Edge on a computer, or approve without one.'));
-    let stream = null;
-    return navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' }).then(s => { stream = s; const v = document.createElement('video'); v.muted = true; v.srcObject = s; return v.play().then(() => new Promise(r => setTimeout(r, 450))).then(() => v); }).then(v => {
-      const k = v.videoWidth / innerWidth, b = fr.getBoundingClientRect(); if (Math.abs(v.videoHeight / innerHeight - k) > .03 * k) throw new Error('That was another window. Try again and pick this tab.');
-      const r = 16 / 9, w = Math.min(b.width, b.height * r), h = w / r, c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').drawImage(v, (b.left + (b.width - w) / 2) * k, (b.top + (b.height - h) / 2) * k, w * k, h * k, 0, 0, 640, 360); return c;
-    }).finally(() => { if (stream) stream.getTracks().forEach(t => t.stop()); });
-  }
-  function shelve(g, canvas) {   // to the public shelf, from the owner's browser (only the owner may write there)
-    return Promise.all([OS.freshSession(), new Promise(r => canvas.toBlob(r, 'image/jpeg', .84))]).then(x => {
-      if (!x[0] || !x[1]) throw new Error('The picture was not saved. Are you logged on as the owner?'); const name = 'arcade-' + g.id + '-' + Date.now().toString(36) + '.jpg';
-      return fetch(OS.SB_URL + '/storage/v1/object/gazette/' + name, { method: 'POST', headers: { apikey: OS.SB_KEY, Authorization: 'Bearer ' + x[0].access_token, 'Content-Type': 'image/jpeg', 'cache-control': '31536000' }, body: x[1] }).then(r => { if (!r.ok) throw new Error('The picture was not saved. Are you logged on as the owner?'); return host('picture', g.id, name).then(() => { g.pic_path = name; g.tex = null; }); });
-    });
-  }
   function desk(quiet) {
     if (!station || !station.D) return; const old = OS.apps['ca-desk'], D = station.D; if (!old) station.narrow();
     const A = old || OS.openApp('ca-desk', 'PEPSTATION: ' + (D.owner ? 'Host desk' : D.juror ? 'Jury desk' : 'Waiting games'), 'pep-console', function () {}, 620), body = A.body; if (old && !quiet) OS.openApp('ca-desk'); body.classList.add('ca-body'); body.textContent = '';
     const say = el('p', 'ca-say'); say.setAttribute('role', 'status'); const fail = e => { say.textContent = e.message; say.classList.add('bad'); }, load = () => station ? station.reload() : null, ab = (label, cls, fn) => btn(label, 'app-btn ' + (cls || ''), fn), row = () => el('div', 'ca-row');
     const note = (li, label, action, g) => { const o = li.querySelector('.ca-notebox'); if (o) o.remove(); const w = el('div', 'ca-notebox'), i = OS.el('textarea', { class: 'ac-in', rows: '2', maxlength: '300', 'aria-label': label, placeholder: label }); w.appendChild(i); w.appendChild(ab('Send the note', 'go', () => host(action, g.id, i.value).then(load).catch(fail))); li.appendChild(w); i.focus(); };
-    const tools = g => (hb, fr) => {   // over the running game: picture, yes, or back to the desk for a note
-      const m = el('span', 'ps-dim', g.pic_path ? 'It has a picture.' : 'No picture yet: the shelf shows its name.');
-      hb.appendChild(btn('Take the picture', 'ps-b', () => { m.textContent = 'Allow this tab…'; photo(fr).then(c => shelve(g, c)).then(() => { m.textContent = 'Picture saved.'; }).catch(e => { m.textContent = e.name === 'NotAllowedError' ? 'No picture taken.' : e.message; }); }));
-      if (g.status === 'pending') { const ok = btn('✓ Approve', 'ps-b ps-yes', () => { ok.disabled = true; host('approve', g.id).then(() => { g.status = 'live'; m.textContent = g.title + ' is live.'; return load(); }).catch(e => { ok.disabled = false; m.textContent = e.message; }); }); hb.appendChild(ok); } hb.appendChild(m);
+    const tools = g => hb => {   // over the running game: one click says yes, the robot does the rest
+      const m = el('span', 'ps-dim', g.status === 'pending' ? 'Looks good? The picture comes by itself.' : 'Host view.');
+      if (g.status === 'pending') { const ok = btn('✓ Approve', 'ps-b ps-yes', () => { ok.disabled = true; host('approve', g.id).then(() => { g.status = 'live'; m.textContent = g.title + ' is live. The robot takes its picture later.'; return load(); }).catch(e => { ok.disabled = false; m.textContent = e.message; }); }); hb.appendChild(ok); } hb.appendChild(m);
     };
     const line = (g, txt) => { const li = el('li'); li.appendChild(el('b', '', g.title)); li.appendChild(el('span', 'ca-nick', ' by ' + g.nick + (g.contest ? '' : ' · outside the contest'))); if (txt) li.appendChild(el('p', 'ca-pitch', txt)); return li; };
     body.appendChild(say); body.appendChild(el('h3', 'ca-h', 'Waiting for a check')); const ul = el('ul', 'ca-rows');
@@ -349,7 +347,7 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       if (D.owner) { if (g.status === 'pending') r.appendChild(ab('Send back', '', () => note(li, 'What should they fix?', 'changes', g))); if (g.status === 'off') r.appendChild(ab('Switch on again', '', () => host('on', g.id).then(load).catch(fail))); else r.appendChild(ab('Reject', '', () => note(li, 'Why not? Be kind.', 'reject', g))); } li.appendChild(r); ul.appendChild(li); });
     body.appendChild(D.queue.length ? ul : el('p', 'bin-tip', 'Nothing is waiting. Good job.'));
     if (D.items.length) { body.appendChild(el('h3', 'ca-h', 'Live games')); const ol = el('ul', 'ca-rows'); body.appendChild(ol); D.items.forEach(g => {
-      const li = line(g, D.owner ? '👍 ' + g.votes + (g.guest_votes ? ' + ' + g.guest_votes + ' guests' : '') + (g.same_net ? ' (⚠ ' + g.same_net + ' share a network)' : '') + ' · jury ' + (g.jury_n ? g.jury_avg + ' from ' + g.jury_n : 'no scores') + ' · opened ' + g.opens + '×' + (g.award ? ' · award: ' + g.award : '') : ''); if (g.reports && g.reports.length) li.appendChild(el('p', 'ca-rep', '⚠ Reported: ' + g.reports.join(' | ')));
+      const li = line(g, D.owner ? '+' + g.likes + ' likes · contest votes ' + g.votes + (g.guest_votes ? ' + ' + g.guest_votes + ' guests' : '') + (g.same_net ? ' (⚠ ' + g.same_net + ' share a network)' : '') + ' · jury ' + (g.jury_n ? g.jury_avg + ' from ' + g.jury_n : 'no scores') + ' · opened ' + g.opens + '×' + (g.award ? ' · award: ' + g.award : '') : ''); if (g.reports && g.reports.length) li.appendChild(el('p', 'ca-rep', '⚠ Reported: ' + g.reports.join(' | ')));
       if (D.juror && g.contest && D.phase !== 'done') { const s = el('div', 'ca-score'); s.appendChild(el('b', '', 'Your score')); for (let n = 1; n <= 10; n++) { const b = ab(String(n), '', () => OS.chatRpc('gry_ca_score', { p_id: g.id, p_score: n }).then(load).catch(fail)); b.setAttribute('aria-pressed', String(g.my_score === n)); s.appendChild(b); } li.appendChild(s); }
       const r = row(); r.appendChild(ab('▶ Play', '', () => { A.close(); station.play(g, D.owner ? tools(g) : () => {}); })); if (D.owner || D.mod) { const off = ab('Switch off', '', () => { if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Really switch it off?'; return; } host('off', g.id).then(load).catch(fail); }); r.appendChild(off); }
       if (D.owner && g.contest && (D.phase === 'count' || D.phase === 'done')) { const has = x => g.award === x || g.award === 'both', flip = x => { const o = x === 'jury' ? 'community' : 'jury'; return has(x) ? (has(o) ? o : '') : (has(o) ? 'both' : x); }; [['jury', '🏆 Jury Pick'], ['community', '💚 Community Choice']].forEach(a => { const b = ab(a[1], '', () => host('award', g.id, flip(a[0])).then(load).catch(fail)); b.setAttribute('aria-pressed', String(has(a[0]))); r.appendChild(b); }); } li.appendChild(r); ol.appendChild(li); }); }

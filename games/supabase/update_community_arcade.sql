@@ -1,6 +1,6 @@
 -- COMMUNITY ARCADE + the January 2027 game contest (owner, 22 Dec 2026).
 -- Frens' own browser games, played in a PondOS window. The Hub hosts NO game: a game stays on its creator's
--- server, PondOS only shows it in a sandboxed frame. Kept here: the title, a few words, a small picture, the link.
+-- server, PondOS only shows it in a sandboxed frame. Kept here: the title, a few words, the link.
 -- Run ONCE in Supabase → SQL Editor (New query → paste everything → Run), AFTER update_push.sql,
 -- update_chat_moderators.sql, update_gazette_newsroom.sql and update_referendums.sql (who may vote, the letter in Frog Mail).
 -- Safe to run again, keeps all data.
@@ -40,7 +40,6 @@ create table if not exists games.ca_games (
   mobile      boolean not null default false,
   ai          boolean not null default false,
   address     text check (address is null or address ~ '^P[1-9A-HJ-NP-Za-km-z]{25,34}$'),
-  pic_path    text,                                                       -- the picture the HOST took while playing, on the public 'gazette' shelf. Null: the console draws a cover with the title
   status      text not null default 'pending' check (status in ('pending', 'changes', 'live', 'off', 'rejected', 'withdrawn')),
   contest     boolean not null default true,                              -- false: shown in the arcade, outside the contest
   note        text not null default '',                                   -- the owner's note to the creator
@@ -49,13 +48,13 @@ create table if not exists games.ca_games (
   created_at  timestamptz not null default now(),
   reviewed_at timestamptz
 );
--- PEPSTATION (owner, 26 Dec 2026): creators send words and a link, never a file. The host takes the picture while he plays
--- the game; the size makes the window fit it and the shape is how it looks on the console. Both come from a fixed list.
-alter table games.ca_games add column if not exists size text not null default '16:9';
+-- PEPSTATION (owner, 26 Dec 2026): creators send words and a link, never a file, and nobody asks them for sizes. The robot
+-- (scripts/pepstation_robot.mjs) takes the picture of an approved game and measures it; both live on the site, not here.
+-- The shape is how the game looks on the shelf, from a fixed list.
 alter table games.ca_games add column if not exists shape text not null default 'case';
 alter table games.ca_games drop constraint if exists ca_games_look;
-alter table games.ca_games add constraint ca_games_look check (size in ('16:9', '4:3', '1:1', '9:16') and shape in ('case', 'disc', 'cart', 'tv', 'cab', 'block'));
-alter table games.ca_games drop column if exists pic, drop column if exists how_to;   -- an earlier draft took a picture and controls from the creator
+alter table games.ca_games add constraint ca_games_look check (shape in ('case', 'disc', 'cart', 'tv', 'cab', 'block'));
+alter table games.ca_games drop column if exists pic, drop column if exists pic_path, drop column if exists how_to, drop column if exists size;   -- from earlier drafts
 drop function if exists public.gry_ca_pic(bigint);
 create index if not exists ca_games_status on games.ca_games (status, id);
 create unique index if not exists ca_games_url on games.ca_games (lower(url)) where status in ('pending', 'changes', 'live', 'off');
@@ -64,6 +63,13 @@ create table if not exists games.ca_plays (   -- who opened a game first and whe
   game_id bigint not null references games.ca_games(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   first_at timestamptz not null default now(),
+  primary key (game_id, user_id)
+);
+create table if not exists games.ca_likes (   -- everyday likes, any time, seen by all. For fun and for sorting: they are not contest votes
+  game_id bigint not null references games.ca_games(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  ip_hash text,                                -- guests only: one like per network and game
+  at timestamptz not null default now(),
   primary key (game_id, user_id)
 );
 create table if not exists games.ca_votes (
@@ -93,7 +99,7 @@ create table if not exists games.ca_reports (
   primary key (game_id, user_id)
 );
 do $$ declare t text; begin
-  foreach t in array array['ca_config', 'ca_games', 'ca_plays', 'ca_votes', 'ca_jury', 'ca_scores', 'ca_reports'] loop
+  foreach t in array array['ca_config', 'ca_games', 'ca_plays', 'ca_likes', 'ca_votes', 'ca_jury', 'ca_scores', 'ca_reports'] loop
     execute format('alter table games.%I enable row level security', t);   -- no policies: only the functions below
     execute format('revoke all on games.%I from public, anon, authenticated', t);
   end loop;
@@ -114,10 +120,13 @@ $$;
 create or replace function games.ca_row(g games.ca_games, me uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   with a as (select games.is_owner(me) as own, (select results_public from games.ca_config where id = 1) as pub)
-  select jsonb_build_object('id', g.id, 'title', g.title, 'nick', g.nick, 'url', g.url, 'pitch', g.pitch, 'size', g.size, 'shape', g.shape,
-      'mobile', g.mobile, 'ai', g.ai, 'address', g.address, 'pic_path', g.pic_path, 'status', g.status, 'contest', g.contest,
+  select jsonb_build_object('id', g.id, 'title', g.title, 'nick', g.nick, 'url', g.url, 'pitch', g.pitch, 'shape', g.shape,
+      'mobile', g.mobile, 'ai', g.ai, 'address', g.address, 'status', g.status, 'contest', g.contest,
       'mine', g.user_id = me, 'played', me is not null and exists (select 1 from games.ca_plays p where p.game_id = g.id and p.user_id = me),
       'voted', me is not null and exists (select 1 from games.ca_votes v where v.game_id = g.id and v.user_id = me))
+    || jsonb_build_object('liked', me is not null and exists (select 1 from games.ca_likes l where l.game_id = g.id and l.user_id = me))
+    -- while the contest is voted and counted nobody sees who is ahead, not even in likes
+    || case when a.own or games.ca_phase() not in ('vote', 'count') then jsonb_build_object('likes', (select count(*) from games.ca_likes l where l.game_id = g.id)) else '{}'::jsonb end
     || case when g.user_id = me or a.own then jsonb_build_object('note', g.note) else '{}'::jsonb end
     || case when a.pub or a.own then jsonb_build_object('award', g.award) else '{}'::jsonb end
     || case when a.pub or a.own then jsonb_build_object('votes', (select count(*) from games.ca_votes v where v.game_id = g.id and v.verified),
@@ -151,13 +160,13 @@ begin
                       left join games.profiles p on p.user_id = j.user_id), '[]'::jsonb) else '[]'::jsonb end);
 end $$;
 
--- Send a game, or fix one that waits or came back. p: title, url, pitch, size, shape, mobile, ai, address, rules (true = rules accepted).
+-- Send a game, or fix one that waits or came back. p: title, url, pitch, shape, mobile, ai, address, rules (true = rules accepted).
 -- No files and no pictures: anything else in p is ignored.
 create or replace function public.gry_ca_submit(p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare u uuid := auth.uid(); own boolean; g games.ca_games; v_nick text; raw text := trim(coalesce(p->>'url', '')); h text; o uuid;
   tidy text[]; t text; s text; a text := nullif(trim(coalesce(p->>'address', '')), '');
-  z text := coalesce(p->>'size', '16:9'); f text := coalesce(p->>'shape', 'case');
+  f text := coalesce(p->>'shape', 'case');
 begin
   if u is null or games.discord_identity(u) is null then raise exception 'Log on with Discord to send a game.'; end if;
   own := games.is_owner(u);
@@ -174,7 +183,7 @@ begin
   end loop;
   if char_length(tidy[1]) not between 3 and 40 then raise exception 'The title needs 3 to 40 characters.'; end if;
   if char_length(tidy[2]) not between 10 and 140 then raise exception 'The one-line description needs 10 to 140 characters.'; end if;
-  if z not in ('16:9', '4:3', '1:1', '9:16') or f not in ('case', 'disc', 'cart', 'tv', 'cab', 'block') then raise exception 'Pick a size and a shape from the list.'; end if;
+  if f not in ('case', 'disc', 'cart', 'tv', 'cab', 'block') then raise exception 'Pick a shape from the list.'; end if;
 
   -- where a game may live: hosts that are free, https and watch over what they serve (the same list is in scripts/add_csp.py)
   if char_length(raw) > 300 or raw !~ '^https://[a-z0-9.-]+(/[^\s<>"''`\\]*)?$' then raise exception 'Paste the full https:// link to the game.'; end if;
@@ -203,12 +212,12 @@ begin
   select nick into v_nick from games.profiles where user_id = u;
   v_nick := coalesce(nullif(v_nick, ''), games.discord_identity(u)->>'name', 'Fren');
   if g.id is null then
-    insert into games.ca_games (user_id, nick, title, url, pitch, size, shape, mobile, ai, address, contest)
-      values (u, v_nick, tidy[1], raw, tidy[2], z, f, coalesce((p->>'mobile')::boolean, false), coalesce((p->>'ai')::boolean, false), a, not own)
+    insert into games.ca_games (user_id, nick, title, url, pitch, shape, mobile, ai, address, contest)
+      values (u, v_nick, tidy[1], raw, tidy[2], f, coalesce((p->>'mobile')::boolean, false), coalesce((p->>'ai')::boolean, false), a, not own)
       returning * into g;
   else
-    update games.ca_games set nick = v_nick, title = tidy[1], url = raw, pitch = tidy[2], size = z, shape = f, mobile = coalesce((p->>'mobile')::boolean, false),
-      ai = coalesce((p->>'ai')::boolean, false), address = a, status = 'pending', pic_path = case when url = raw then pic_path end where id = g.id returning * into g;
+    update games.ca_games set nick = v_nick, title = tidy[1], url = raw, pitch = tidy[2], shape = f, mobile = coalesce((p->>'mobile')::boolean, false),
+      ai = coalesce((p->>'ai')::boolean, false), address = a, status = 'pending' where id = g.id returning * into g;
   end if;
   if not own then
     for o in select distinct i.user_id from auth.identities i join games.owners w on w.discord_id = i.provider_id where i.provider = 'discord' loop
@@ -234,6 +243,30 @@ begin
   if found and u is not null then
     insert into games.ca_plays (game_id, user_id) values (p_id, u) on conflict do nothing;
   end if;
+end $$;
+
+-- a like: any day but the voting ones, after opening the game once. Discord, or a guest known from the PEP Drops (one per network).
+create or replace function public.gry_ca_like(p_id bigint, p_on boolean default true) returns jsonb
+language plpgsql volatile security definer set search_path = '' as $$
+declare u uuid := auth.uid(); g games.ca_games; can text; ip text;
+begin
+  if u is null then raise exception 'Log on with Discord to like a game.'; end if;
+  if games.ca_phase() in ('vote', 'count') then raise exception 'Likes rest during the contest vote.'; end if;
+  if exists (select 1 from games.lobby_mutes where user_id = u and until > now()) then raise exception 'You are muted in the pond for now.'; end if;
+  select * into g from games.ca_games where id = p_id and status = 'live'; if not found then raise exception 'That game is gone already.'; end if;
+  if g.user_id = u then raise exception 'That is your own game. Of course you like it.'; end if;
+  if not coalesce(p_on, true) then delete from games.ca_likes where game_id = p_id and user_id = u; return games.ca_row(g, u); end if;
+  can := games.vote_right(u, now(), 5);
+  if can = 'guest_new' then raise exception 'Guests can like games after 5 PEP Drops. Log on with Discord to do it now.'; end if;
+  if can = 'linked' then raise exception 'Your PEP address belongs to a Discord fren. Log on with Discord.'; end if;
+  if not exists (select 1 from games.ca_plays x where x.game_id = p_id and x.user_id = u) then raise exception 'Play it first, then like it.'; end if;
+  if can = 'guest' then
+    ip := games.client_ip_hash(); if ip is null then raise exception 'Log on with Discord to like a game.'; end if;
+    perform pg_advisory_xact_lock(hashtext('ca-guest-likes'));
+    if exists (select 1 from games.ca_likes l where l.game_id = p_id and l.user_id <> u and l.ip_hash = ip) then raise exception 'A guest from your network likes it already. Log on with Discord to add yours.'; end if;
+  end if;
+  insert into games.ca_likes (game_id, user_id, ip_hash) values (p_id, u, ip) on conflict do nothing;
+  return games.ca_row(g, u);
 end $$;
 
 create or replace function public.gry_ca_vote(p_id bigint, p_on boolean default true) returns jsonb
@@ -309,7 +342,7 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare me uuid := auth.uid(); own boolean := games.is_owner(auth.uid()); g games.ca_games; n int; j uuid; t text := trim(coalesce(p_text, ''));
 begin
   if me is null or not (own or (p_action = 'off' and games.is_chat_mod(me))) then raise exception 'Only the host can do that.'; end if;
-  if p_action in ('approve', 'picture', 'changes', 'reject', 'off', 'on', 'contest', 'award') then
+  if p_action in ('approve', 'changes', 'reject', 'off', 'on', 'contest', 'award') then
     select * into g from games.ca_games where id = p_id for update;
     if not found then raise exception 'That game is gone.'; end if;
   end if;
@@ -322,9 +355,6 @@ begin
           values (g.user_id, g.nick, true, '🕹️ has a new game on PEPSTATION: ' || g.title || '. Go play it, frens!');
       end if;
       perform games.push_enqueue('mention', g.user_id, me, 'Your game is live!', g.title || ' is on PEPSTATION.', '/meme/#pepstation=' || g.id, 'ca-mine');
-    when 'picture' then   -- the owner's browser has just put it on the public shelf; '' goes back to the drawn cover
-      if t <> '' and t !~ '^arcade-[a-z0-9-]{4,40}\.jpg$' then raise exception 'The picture was not saved. Try again.'; end if;
-      update games.ca_games set pic_path = nullif(t, '') where id = p_id;
     when 'changes', 'reject' then
       if g.status not in ('pending', 'changes') then raise exception 'That game is not waiting any more.'; end if;
       if char_length(t) not between 3 and 300 then raise exception 'Write the creator a short note (3 to 300 characters).'; end if;
@@ -378,9 +408,9 @@ $$;
 
 revoke all on function games.arcade_ballot(), games.ca_phase(), games.ca_is_juror(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
 revoke all on function public.gry_ca_list(), public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_open(bigint),
-  public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
+  public.gry_ca_like(bigint, boolean), public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
 grant execute on function public.gry_ca_list(), public.gry_ca_open(bigint) to anon, authenticated;
-grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_vote(bigint, boolean),
+grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_like(bigint, boolean), public.gry_ca_vote(bigint, boolean),
   public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) to authenticated;
 
 commit;

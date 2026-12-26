@@ -147,28 +147,29 @@
     // the game contest: the same letter, the games are the answers. Every game gets a picture of the same size; the order is
     // another one for every fren and stays the same for that fren, so nobody wins by being first. From 7 games there are
     // filters, and pictures come in 24 at a time, so 5 games and 100 games both work (owner, 22 Dec 2026).
+    var PICS = fetch(OS.BASE + 'data/pepstation.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });   // taken by the PEPSTATION robot
     var STEP = 24, shown = STEP, filter = 'all', seed = 0;
     try { seed = +localStorage.getItem('pondos-vote-seed') || 0; if (!seed) localStorage.setItem('pondos-vote-seed', seed = 1 + Math.floor(Math.random() * 1e6)); } catch (e) { seed = seed || 1; }
     function spot(id) { var x = Math.sin(id * 127.1 + seed * 0.0311) * 43758.5453; return x - Math.floor(x); }
     function arcade(A) {
       var vote = A.phase === 'vote', done = A.phase === 'done', may = A.can === 'discord' || A.can === 'guest', list = A.items.filter(function (g) { return g.contest; });
       var a = paper(done ? 'The pond has spoken' : 'Pond Vote · Community Choice', vote ? left(A.vote_to) : '', done ? 'The best games made by frens' : 'Which game is the best?');
-      a.appendChild(text('p', 'rf-body', done ? 'Thank you for playing, voting and making games.' : 'Frens made these games. Tap a picture to play. After a minute you can like the game. Like as many as you want, the most liked one wins.'));
+      a.appendChild(text('p', 'rf-body', done ? 'Thank you for playing, voting and making games.' : 'Frens made these games. Tap a picture to play. After a minute you can vote for the game. Vote for as many as you want, the one with the most votes wins. Likes from before do not count here.'));
       var say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
       if (done) list.sort(function (x, y) { return (y.award ? 1 : 0) - (x.award ? 1 : 0) || (y.votes || 0) - (x.votes || 0) || x.id - y.id; });
       else list.sort(function (x, y) { return spot(x.id) - spot(y.id); });
       var others = list.filter(function (g) { return !g.mine; }), count = function (k) { return others.filter(function (g) { return g[k]; }).length; };
-      var KINDS = { all: ['All', function () { return true; }], 'new': ['Not played yet', function (g) { return !g.played && !g.mine; }], liked: ['Liked', function (g) { return g.voted; }] };
+      var KINDS = { all: ['All', function () { return true; }], 'new': ['Not played yet', function (g) { return !g.played && !g.mine; }], liked: ['Voted', function (g) { return g.voted; }] };
       var grid = OS.el('ul', { class: 'rf-games' + (done ? ' is-done' : list.length < 5 ? ' is-few' : '') }), more = OS.el('div', { class: 'app-row rf-moregames' }), bar = null;
       var status = function () {
         if (!bar) return;
-        bar.querySelector('.rf-count').textContent = 'You played ' + count('played') + ' of ' + others.length + ' and like ' + count('voted') + '.';
+        bar.querySelector('.rf-count').textContent = 'You played ' + count('played') + ' of ' + others.length + ' and voted for ' + count('voted') + '.';
         bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-f') === filter)); });
       };
       var play = function (g) { g.played = true; OS.communityArcade(String(g.id)); status(); };
       var card = function (g) {
         var li = OS.el('li', { class: g.award ? 'is-winner' : '' }), p = OS.el('button', { type: 'button', class: 'rf-pic', 'aria-label': 'Play ' + g.title }), im = OS.el('img', { alt: '', width: '320', height: '180', loading: 'lazy', decoding: 'async' });
-        if (g.pic_path) im.src = OS.SB_URL + '/storage/v1/object/public/gazette/' + g.pic_path;
+        PICS.then(function (b) { var f = b[g.id] || {}; if (/^[0-9]+-[0-9a-f]+\.jpg$/.test(f.pic || '')) im.src = OS.BASE + 'data/pepstation/' + f.pic; else { im.remove(); p.insertBefore(text('strong', '', g.title), p.firstChild); } });
         p.appendChild(im); var tag = text('span', '', g.played && vote ? '✓ Played' : '▶ Play'); p.appendChild(tag); p.addEventListener('click', function () { play(g); if (vote) tag.textContent = '✓ Played'; }); li.appendChild(p);
         if (g.award) li.appendChild(text('em', '', { jury: '🏆 Jury Pick', community: '💚 Community Choice' }[g.award] || '🏆 Jury Pick + 💚 Community Choice'));
         var t = text('b', '', g.title); t.title = g.title; li.appendChild(t); li.appendChild(text('small', '', 'by ' + g.nick));
@@ -178,8 +179,8 @@
           var v = btn('', '', function () {
             v.disabled = true; say.textContent = '';
             OS.chatRpc('gry_ca_vote', { p_id: g.id, p_on: !g.voted }).then(function (x) { v.disabled = false; g.voted = x.voted; if (x.voted) OS.ballotMark('arcade', 'v'); face(); status(); },
-              function (e) { v.disabled = false; if (/for a minute/.test(e.message)) { say.textContent = 'Play ' + g.title + ' for a minute first, then come back and like it.'; play(g); } else say.textContent = e.message; });
-          }), face = function () { v.textContent = g.voted ? '✓ You like it' : '👍 Like'; v.setAttribute('aria-pressed', String(!!g.voted)); v.setAttribute('aria-label', (g.voted ? 'Take back your like for ' : 'Like ') + g.title); };
+              function (e) { v.disabled = false; if (/for a minute/.test(e.message)) { say.textContent = 'Play ' + g.title + ' for a minute first, then come back and vote.'; play(g); } else say.textContent = e.message; });
+          }), face = function () { v.textContent = g.voted ? '✓ Voted' : '👍 Vote'; v.setAttribute('aria-pressed', String(!!g.voted)); v.setAttribute('aria-label', (g.voted ? 'Take back your vote for ' : 'Vote for ') + g.title); };
           face(); li.appendChild(v);
         }
         return li;
@@ -197,7 +198,7 @@
         a.appendChild(bar);
       }
       if (vote && !may) { a.appendChild(text('p', 'rf-note', A.can === 'host' ? 'The host and the jury do not vote here.' : A.can === 'new' ? 'Your Discord account is too new to vote in this contest.' : whyNot(A.can, 5))); if (/^(logon|guest_new|linked)$/.test(A.can)) a.appendChild(row(btn('Log on with Discord', 'go', function () { OS.logOn(); }))); }
-      if (vote && A.can === 'guest') a.appendChild(text('p', 'rf-note', 'You vote as a guest: your likes are shown as an opinion. PEP is at stake, so only Discord votes decide.'));
+      if (vote && A.can === 'guest') a.appendChild(text('p', 'rf-note', 'You vote as a guest: your votes are shown as an opinion. PEP is at stake, so only Discord votes decide.'));
       a.appendChild(say); a.appendChild(grid); a.appendChild(more); fill();
       if (vote) a.appendChild(text('p', 'gz-fine', 'Everybody sees the games in a different order. The count stays secret until the results on 30 January. Voting ends ' + utc(A.vote_to) + '.'));
       if (done) a.appendChild(text('p', 'gz-fine', 'Discord votes decided. Guest votes are an opinion.'));

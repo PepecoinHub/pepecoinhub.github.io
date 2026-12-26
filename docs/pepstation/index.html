@@ -42,6 +42,7 @@
 .ar .btn { display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
 .ar .btn.ghost { background: transparent; color: var(--accent); }
 .ar code { overflow-wrap: anywhere; }
+.ar .risk { padding: 18px 20px; border: 2px solid var(--accent); border-radius: 12px; }
 .ar .note { color: var(--muted); font-size: 0.92rem; }
 </style>
 </head>
@@ -50,7 +51,7 @@
 
 <header class="site-head">
   <a class="brand brand-hub-link" href="../" aria-label="Pepecoin Hub"><img class="lockup on-light" src="../assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="../assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
-  <nav class="site-nav" aria-label="Pages"><a href="#dates">Dates</a><a href="#send">How to send</a><a href="#vote">Vote</a><a href="#prizes">Prizes</a></nav>
+  <nav class="site-nav" aria-label="Pages"><a href="#dates">Dates</a><a href="#send">How to send</a><a href="#vote">Vote</a><a href="#prizes">Prizes</a><a href="#not-ours">Not our games</a></nav>
 </header>
 
 <main class="wrap" id="main">
@@ -60,6 +61,12 @@
     <h1>PEPSTATION: the Community Arcade Contest</h1>
     <p>Make a browser game about Pepe or Pepecoin, keep it online yourself, and frens play it on PEPSTATION, a console inside PondOS. The best games win PEP on 30 January 2027, the third birthday of the Pepecoin chain. Entering is free.</p>
     <div class="cta"><a class="btn" href="../meme/#pepstation=send">Send your game</a><a class="btn ghost" href="../meme/#pepstation">Play the games</a></div>
+  </section>
+
+  <section class="risk" id="not-ours">
+    <h2>The games are not ours</h2>
+    <p>Every game on PEPSTATION is made by its creator and runs on the creator’s own server. Pepecoin Hub only shows it in a frame. We try each game before it goes on the shelf, but we do not control it, it can change later, and we are not responsible for what it does, asks for or breaks. You play at your own risk.</p>
+    <p><b>A game never needs your wallet, seed phrase, password, login or PEP.</b> If one asks, it is a scam: close it and press Report. We never ask for these things either.</p>
   </section>
 
   <section>
@@ -100,8 +107,8 @@
     <h2 id="send">How to send your game</h2>
     <ol>
       <li>Open <a href="../meme/#pepstation=send">the form on PEPSTATION</a> and log on with Discord.</li>
-      <li>Paste the link to your game, add its name and one line about it, pick its size.</li>
-      <li>Press “Test it here”, then “Send it”. No files, no pictures: we take one while we play your game.</li>
+      <li>Paste the link to your game, add its name and one line about it, pick how it looks on the shelf.</li>
+      <li>Press “Test it here”, then “Send it”. No files, no pictures, no sizes: our robot opens your game, takes a picture and fits the window by itself.</li>
     </ol>
     <p>On itch.io, copy the link from Edit game → Distribute → Embed game. It starts with <code>https://itch.io/embed-upload/</code>. The normal game page does not work inside other sites.</p>
     <p>The host plays every game before it goes live. You get one of three answers in the same window: it is live, it needs a fix (with a note), or not this time (with a reason). You can fix and send again until 26 January. After a game is live its link stays the same. You may keep fixing bugs, but not swap it for another game. We look again when the game changes, and five reports from different frens switch it off until we have checked it.</p>
@@ -110,11 +117,12 @@
   <section>
     <h2 id="vote">Community vote</h2>
     <ul>
-      <li>Log on with Discord, play a game for at least a minute, then give it a thumbs up. You can like as many games as you want, once each.</li>
+      <li>Log on with Discord, play a game for at least a minute, then vote for it. You can vote for as many games as you want, once each.</li>
       <li>Your Discord account must have been created before 1 January 2027.</li>
       <li>During the three voting days the ballot (Pond Vote) is also in Frog Mail, the mailbox in PondOS.</li>
       <li>Guests who joined at least 5 PEP Drops before 1 January 2027 can vote too, once per network, from the browser they used for the drops. Their votes are shown as an opinion. Only Discord votes decide the prize.</li>
       <li>You cannot vote for your own game. The host and the jury do not vote.</li>
+      <li>Likes are something else: anybody can like a game on the other days, everybody sees them, and they do not count in the contest. During the vote and the count they are hidden.</li>
       <li>Counts stay secret until the results. Asking your frens to play and vote is fine. Fake accounts, bots and paid votes are not, and the host may remove such votes or the game.</li>
     </ul>
   </section>
@@ -128,7 +136,7 @@
     <h2 id="prizes">Prizes</h2>
     <table><thead><tr><th>Prize</th><th>Decided by</th><th>PEP</th></tr></thead><tbody>
       <tr><td>Jury Pick</td><td>Highest average jury score</td><td data-prize="jury">Up to 300,000</td></tr>
-      <tr><td>Community Choice</td><td>Most thumbs up from Discord accounts</td><td data-prize="community">Up to 100,000</td></tr></tbody></table>
+      <tr><td>Community Choice</td><td>Most votes from Discord accounts</td><td data-prize="community">Up to 100,000</td></tr></tbody></table>
     <p>The prize depends on the winner’s average jury score:</p>
     <ul><li>7 or more: the full prize</li><li>5 to 6.9: half of it</li><li>below 5: no PEP prize</li></ul>
     <p>One game can win both. On a tie, the higher jury score wins the Community Choice, and the jury picks between games with the same score. If fewer than three games reach the vote, the host may move the dates.</p>
@@ -157,7 +165,7 @@
     <ul>
       <li>A game that is offline during the vote or breaks these rules can be switched off and lose its place.</li>
       <li>While a fren plays, their browser talks straight to your host, like on any other website.</li>
-      <li>You are responsible for your game. Pepecoin Hub only shows it and does not promise it will work.</li>
+      <li>The creator alone is responsible for the game and for anything it does to players. Pepecoin Hub only shows it and does not promise it will work.</li>
       <li>We keep your Discord ID, nick, the form and the votes. To see if a guest may vote, we use the list of past PEP Drops. A scrambled form of a voter’s network address helps us spot fake votes and is deleted when the results are published.</li>
       <li>If a rule has to change, we say so on this page. Prizes and dates do not get worse for games that are already in, except for the case of fewer than three games.</li>
     </ul>
