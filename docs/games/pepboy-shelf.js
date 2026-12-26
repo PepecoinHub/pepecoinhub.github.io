@@ -38,7 +38,7 @@ const CartShelf=(()=>{
   document.body.append(d);
   let head=style(document.createElement('div'),'background:linear-gradient(90deg,#103745,#147360);color:white;font-weight:bold;padding:9px');head.textContent='PEP BOY  /  '+ids.filter(has).length+' OF 5 COLLECTED';d.append(head);
   for(let j=0;j<5;j++){
-   let row=style(document.createElement('div'),'display:flex;align-items:center;text-align:left;gap:14px;background:#fff9e8;border:2px inset white;padding:7px;margin:5px 0;color:#171832');
+   let row=style(document.createElement('div'),'display:flex;align-items:center;text-align:left;gap:14px;background:#fff9e8;border:2px inset white;padding:3px 7px;margin:3px 0;color:#171832');
    const owned=has(ids[j]);let t=document.createElement('div');t.innerHTML='<strong>'+titles[j]+'</strong><br><small>'+(owned?(j===4?'PondOS · Collected':j?'New Year 2027 · Collected':'Starter cartridge'):j===4?'Clear any stage to collect':'Finish a run with points to collect')+'</small>';
    row.append(icon(j,owned),t);d.append(row)
   }

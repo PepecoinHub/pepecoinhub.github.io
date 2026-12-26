@@ -11,6 +11,7 @@ node tests/pepebros-4/game.cjs
 node tests/pepebros-4/check.cjs
 node --test tests/pepboy-newyear.test.mjs
 node tests/pepebros-4/browser.cjs
+node tests/pepebros-4/pondos.cjs
 node tests/pepboy-alltime-browser.cjs
 ```
 

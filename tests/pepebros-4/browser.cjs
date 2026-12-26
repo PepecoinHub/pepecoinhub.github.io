@@ -37,7 +37,9 @@ const tape=require('./runs.cjs')[0];
     for(let i=0;i<140;i++)q.step(1/120,{});
     if(q.result!=='won')throw Error('stage one failed')
    },tape);
-   await page.waitForFunction('scene==="result" && delay<=0');
+   // The page's CSP forbids eval, so waitForFunction cannot run here: poll through evaluate instead.
+   for(let i=0;i<100&&!await page.evaluate('scene==="result"&&delay<=0');i++)await page.waitForTimeout(50);
+   assert(await page.evaluate('scene==="result"&&delay<=0'),'no result screen');
    assert(await page.evaluate('CartShelf.has(10003)&&pbStars[0]===7'));
    await page.reload();await hit('#brosPack');await tv(145,12);await tv(36,51);await hit('#A');await state('play');assert(await page.evaluate('q.race?.path.length>0'));
    await hit('#home');await page.locator('#leave').click();await state('menu');await hit('#nyePack');assert.equal(await page.evaluate('n'),10000);
