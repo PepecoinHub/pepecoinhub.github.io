@@ -204,7 +204,7 @@
         // the last line says, without the word "faucet", that good guesses pay a little PEP
         var pts = r.points || 0;
         return "🐸 Pepe Guesser #" + r.num + '\n' + (r.g_lat == null ? '📍 no guess' : '📍 ' + fmtKm(r.km)) + ' · ' + pts.toLocaleString('en-US') + '/5000' +
-          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, earn a little $PEP. Real Pepecoin, in your pocket\nBeat me: https://pepecoinhub.com/meme/?ref=wp#wp=' + r.num + '-' + pts;
+          (T && T.streak > 1 ? ' · 🔥' + T.streak : '') + '\n🎁 Find the frog, earn a little $PEP. Real Pepecoin, in your pocket\nBeat me: https://pepecoinhub.com/play/pepe-guesser/?' + r.num + '-' + pts;
       };
       var result = function (r) {
         countdownOnly(); paintDare(r);

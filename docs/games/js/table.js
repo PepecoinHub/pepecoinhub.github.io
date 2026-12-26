@@ -501,7 +501,7 @@ function renderActions() {
   } }, 'Leave table'));
 }
 async function copyInvite() {
-  const url = location.origin + location.pathname + '?t=' + code;
+  const url = 'https://pepecoinhub.com/play/table/?' + code;
   try { await navigator.clipboard.writeText(url); toast('Invite link copied: ' + url, 'good'); }
   catch { prompt('Copy this invite link:', url); }
 }

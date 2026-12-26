@@ -1927,7 +1927,7 @@
         var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
         var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: priv, p_spectators: true }); };
         make('').catch(function (err) { if (/nickname/i.test(err.message || '')) return make(nick || 'Frog'); throw err; }).then(function (code) {
-          var link = 'https://pepecoinhub.com/games/table.html?t=' + encodeURIComponent(code);
+          var link = 'https://pepecoinhub.com/play/table/?' + encodeURIComponent(code);
           if (!phone) big(true);
           A.body.querySelector('.bg-msg').innerHTML = '<b>Send this link to your fren:</b>';
           A.body.querySelector('.bg-stage').innerHTML = '<div class="app-row bg-link"><input class="ac-in" readonly value="' + esc(link) + '" aria-label="Invite link"><button type="button" class="app-btn go bg-copy">Copy link</button></div>' +
@@ -3672,7 +3672,7 @@
   function gzShare(pane, num) {
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
     var it = gzInfo(num);
-    var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
+    var url = 'https://pepecoinhub.com/play/gazette/?' + num;
     var text = (it.leaf ? 'Pepmas leaflet ' + it.label.replace('🎄 ', '') + ' from The Pond Gazette' : 'The Pond Gazette ' + it.label + ', news from the Pepecoin pond') + (it.title ? ': ' + it.title : '') + (it.leaf ? ' 🎄🐸' : ' 🐸📰');
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +
@@ -4921,7 +4921,7 @@
   // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
   // Pond Curling, Pond Golf, PEP Boy and Pepe Bros shadows; the player's own words stay. Anything else goes out unchanged and the server
   // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
-  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(?:(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|bros=([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#|play\/)(?:(curling|golf)(?:=|\/\?)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|(?:bros=|pepe-bros\/\?)([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
   function chatLink(t) {
     var m = OUR_LINK.exec(t); if (!m) return t;
     var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
@@ -6661,8 +6661,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227size2'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227size2'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227share'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227share'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

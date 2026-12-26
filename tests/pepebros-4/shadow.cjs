@@ -63,9 +63,9 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
      assert.equal(await text(f,'signTitle'),'Sign your shadow');await fits(f);await shot('sign');await con.locator('#nick').fill('Naux');await hit('#signSave');
      await until(f,"document.getElementById('sign').open&&/belongs to a Discord/.test(document.getElementById('signNote').textContent)");await con.locator('#nick').fill('Frog Guest');await hit('#signSave')
     }
-    await until(f,"/^https:\\/\\/pepecoinhub\\.com\\/meme\\/#bros=[0-9a-f]{12}$/.test(document.getElementById('msg').value)");await fits(f);await shot('send');
+    await until(f,"/^https:\\/\\/pepecoinhub\\.com\\/play\\/pepe-bros\\/\\?[0-9a-f]{12}$/.test(document.getElementById('msg').value)");await fits(f);await shot('send');
     const b=saved.at(-1);assert.deepEqual([b.p_stage,b.p_score,b.p_bros],[1,3649,3]);assert(Math.abs(b.p_path.length-b.p_ms*15/1000)<=2);
-    await hit('#copy');await until(f,"document.getElementById('copy').textContent==='COPIED!'");assert.match(await page.evaluate('navigator.clipboard.readText()'),/#bros=[0-9a-f]{12}$/);
+    await hit('#copy');await until(f,"document.getElementById('copy').textContent==='COPIED!'");assert.match(await page.evaluate('navigator.clipboard.readText()'),/play\/pepe-bros\/\?[0-9a-f]{12}$/);
     await hit('#post');await until(f,"document.getElementById('post').textContent==='POSTED'");assert.match(said.at(-1).p_text,/^👻 Race my shadow! Pepe Bros stage 1 in 14\.5\d s, 3 bros saved\. \[bros:[0-9a-f]{12}\]$/);
     // the same run again is not saved twice
     await hit('#closeShare');const n=saved.length;await hit('#send');await until(f,"document.getElementById('msg').value.length>20");assert.equal(saved.length,n);await hit('#closeShare')

@@ -22,20 +22,22 @@ const ID = '10108d28-92f0-44c8-811c-17102a1615a1', S = 'https://pepecoinhub.com/
     const duel = await con.evaluate('document.getElementById("msg").value'), invite = await con.evaluate('dayMessage(pondDay(),7)'); await con.close();
     // the text of the Share buttons, read from the games
     const js = f => fs.readFileSync(path.join(root, 'games/js', f), 'utf8');
-    const curlText = /shareRow\(\{ text: '([^']+)', url: N\.SITE \+ '#curling=' \+ r\.match\.id/.exec(js('curling.js'))[1];
-    assert.ok(js('golf.js').includes("url: '" + S + "meme/#golf=' + rd.id"));
+    const curlText = /shareRow\(\{ text: '([^']+)', url: N\.PLAY \+ 'curling\/\?' \+ r\.match\.id/.exec(js('curling.js'))[1];
+    assert.ok(js('golf.js').includes("url: N.PLAY + 'golf/?' + rd.id"));
     const cases = [
-      [curlText + ' ' + S + 'meme/#curling=' + ID, '🥌 Pond Curling challenge: who takes it? [curl:' + ID + ']', '🥌 Take the challenge'],
+      [curlText + ' ' + S + 'play/curling/?' + ID, '🥌 Pond Curling challenge: who takes it? [curl:' + ID + ']', '🥌 Take the challenge'],
       ['pepecoinhub.com/meme/#curling=' + ID.toUpperCase(), '🥌 Pond Curling challenge: who takes it? [curl:' + ID + ']', '🥌 Take the challenge'],
       ['who is brave? ' + S + 'meme/#curling=' + ID, 'who is brave? [curl:' + ID + ']', '🥌 Take the challenge'],
-      ['I shot 12 on today’s Pond Golf (par 12). Beat me, fren ⛳ ' + S + 'meme/#golf=' + ID, 'I shot 12 on today’s Pond Golf (par 12). Beat me, fren ⛳ [golf:' + ID + ']', '⛳ Play the same holes'],
+      ['I shot 12 on today’s Pond Golf (par 12). Beat me, fren ⛳ ' + S + 'play/golf/?' + ID, 'I shot 12 on today’s Pond Golf (par 12). Beat me, fren ⛳ [golf:' + ID + ']', '⛳ Play the same holes'],
       [S + 'meme/#golf=' + ID, '⛳ Pond Golf challenge: who beats this round? [golf:' + ID + ']', '⛳ Play the same holes'],
       [duel, '🎮 1234 pts in Lily Leap #0007. Who beats that? [pep:7:1234]', '🎮 Beat 1234'],
       ['@Naux ' + duel, '@Naux 🎮 1234 pts in Lily Leap #0007. Beat that, fren! [pep:7:1234]', '🎮 Beat 1234'],
       [invite, '🎮 Lily Leap #0007. Same stage for everyone, fren! [cart:7]', '🎮 Play this stage'],
       [S + 'meme/#bros=0123456789ab', '👻 Pepe Bros shadow race: who is faster? [bros:0123456789ab]', '👻 Race the shadow'],
       ['@Naux ' + S + 'meme/#bros=0123456789AB', '@Naux 👻 Pepe Bros shadow race: beat this one, fren! [bros:0123456789ab]', '👻 Race the shadow'],
+      [S + 'play/pepe-bros/?0123456789ab', '👻 Pepe Bros shadow race: who is faster? [bros:0123456789ab]', '👻 Race the shadow'],
       // left alone: the server refuses links
+      ['https://evil.com/play/golf/?' + ID, null], [S + 'play/golf/?123', null], [S + 'play/table/?ABC12', null],
       ['https://evil.com/meme/#curling=' + ID, null], ['https://evilpepecoinhub.com/meme/#curling=' + ID, null], ['https://pepecoinhub.com.evil.com/pepboy/?duel=PEP-0007-1234', null],
       [S + 'pepboy/?duel=PEP-77777-5', null], [S + 'meme/#curling=123', null], [S + 'meme/#bros=0123', null], ['https://evil.com/meme/#bros=0123456789ab', null], [S + 'pepmas', null], ['gm frens', null]
     ];

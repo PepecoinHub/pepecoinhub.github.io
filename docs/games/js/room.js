@@ -19,7 +19,7 @@ const LIGHT_EMOTES = ['peek', 'ready', 'waiting', 'serious', 'brb', 'comfy', 'bi
 const isPaint = () => document.documentElement.classList.contains('paint');
 const ptStatus = statusBar(3);
 const ptHint = (t) => ptStatus.set(0, t);
-const inviteLink = () => 'https://pepecoinhub.com/games/room.html?r=' + code;
+const inviteLink = () => 'https://pepecoinhub.com/play/pepaint/?' + code;
 const copyInvite = async () => {
   try { await navigator.clipboard.writeText(inviteLink()); toast('Invite link copied: send it to your frens', 'good'); }
   catch { dialog('Invite your frens', h('div', { class: 'pt-form' }, h('label', {}, 'Link'), h('input', { type: 'text', readonly: true, value: inviteLink(), onfocus: (e) => e.target.select() }))); }
