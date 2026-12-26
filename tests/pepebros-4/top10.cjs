@@ -64,7 +64,7 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
     await con.locator('#nick').fill('Naux');await hit('#signSave');await until(f,"/belongs to a Discord/.test(document.getElementById('signNote').textContent)");
     await con.locator('#nick').fill('Frog Guest');await hit('#signSave')
    }
-   await until(f,"/#1 of all time on this stage/.test(document.getElementById('legend').textContent)");
+   await until(f,"/#1 of all time on this stage/.test(document.getElementById('hint').textContent)");
    assert.equal(await f.evaluate("document.getElementById('sign').open"),false);assert.deepEqual([sent.at(-1).p_stage,sent.at(-1).p_nick.length>0||discord],[1,true]);assert.equal(sent.at(-1).p_score,3649);assert(Math.abs(sent.at(-1).p_ms-14560)<30);
    await page.waitForTimeout(300);await shot('result');await tv(276,22);await until(f,"document.querySelectorAll('#btList .mine').length===1");assert.match(await text('btNote'),/You: #1 with 3,649 · 14\.\d\d s/);await shot('mine');await hit('#closeBros');
    // the same run again is no news; a time the server did not take waits and goes in later

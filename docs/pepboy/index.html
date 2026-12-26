@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-cJljpDK+7CeD04+vMHkyD5hz5It53altEXk4T3OfyR8='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-x08oSW0aWGJ/07ODPqY1jYdnMf4Z1rr3l/ILC6nmd8Y='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#295454a6,#0b2029aa),repeating-linear-gradient(45deg,#24474c 0 2px,#163138 2px 6px);font:700 14px Arial,sans-serif;color:#32323e;overflow:hidden}
@@ -238,8 +238,9 @@ body.bros #control.swim #dpad{touch-action:none}
 body.bros .edition{color:#154358}
 #packs button{min-width:0;flex:1 1 auto}
 #packs #brosPack[aria-pressed=true]{background:#a4ec66;box-shadow:0 .6cqw #45844b,inset 0 .45cqw #eaff9f}
-body.bros #shortcuts button{display:none!important}
+body.bros #shortcuts :is(#jump,#daily,#allTime),body.bros.lab #shortcuts button{display:none!important}
 body.bros #legend{display:flex;font-size:2.9cqw}
+body.bros #legend[hidden]{display:none}
 body.bros #legend span{white-space:normal;line-height:1.15;text-align:center}
 body.bros #control.swim #B{background:radial-gradient(ellipse at 50% 20%,#2ebabb,#127682 78%);box-shadow:0 1.05cqw #114653,0 .35cqw 0 1.6cqw #aaa899,0 1cqw .3cqw 1.65cqw #efedda,inset 0 .6cqw .5cqw #6addce}
 body.bros .ab:after{content:"JUMP";position:absolute;top:111%;left:0;right:0;font:900 2.45cqw monospace;letter-spacing:.14cqw;color:#3b3745;text-shadow:0 1px #fff}
@@ -318,7 +319,7 @@ body.bros footer,body.bros #shortcuts{display:none}
 <dialog id="share" class="frenbox" aria-labelledby="shareTitle">
  <div class="wbar"><span class="wt" id="shareTitle" tabindex="-1" autofocus>Challenge a fren</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div>
  <div class="wbody"><img id="sender" class="mini" alt=""><div id="proposal"><div id="yourScore" class="sunk"></div></div>
- <textarea hidden readonly id="msg" aria-label="Challenge link"></textarea>
+ <textarea hidden readonly id="msg" aria-label="Challenge link"></textarea><p id="shareNote" role="status" hidden></p>
  <div class="shareTools wbtns"><button type="button" id="post" class="main" hidden>POST IN LAN PARTY</button><button type="button" id="copy">COPY DUEL LINK</button><button id="closeShare" type="button">Back</button></div></div>
 </dialog>
 <dialog id="keys" class="frenbox" aria-labelledby="keysTitle"><div class="wbar"><span class="wt" id="keysTitle">Keys and screen</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><div class="wbody"><p id="keysWho"></p>
@@ -1073,12 +1074,19 @@ function ghostPosition(track,time){
 }
 function drawGhost(q){
  if(!q.race||q.wait||q.won||q.boss?.active)return;
- let o=ghostPosition(q.race,q.elapsed);
+ // a fren's shadow that is home already waits at the bell; your own is gone
+ const fren=q.race.name;
+ let o=ghostPosition(q.race,q.elapsed)??(fren&&q.elapsed>q.race.seconds?{x:q.end.x-22,y:q.end.y,face:-1,air:false}:null);
+ if(fren&&o&&(o.x<q.cam-4||o.x>q.cam+324)){   // out of the picture: an arrow at the edge says where and who
+  const ahead=o.x>q.cam,text=ahead?fren+' >':'< '+fren,w=text.length*7+8,x=ahead?q.cam+316-w:q.cam+4,y=lim(o.y-30,52,176);
+  tile(x,y,w,14,ink);label(text,x+w/2,y+4,1,ahead?'#ffadb2':gold);return
+ }
  if(!o||o.x<q.cam-12||o.x>q.cam+332||Math.hypot(o.x-q.p.x,o.y-q.p.y)<15)return;
- g.save();g.globalAlpha=.38;
+ const tag=fren||'PB',w=fren?tag.length*7+9:21,col=fren?gold:aqua;
+ g.save();g.globalAlpha=fren?.5:.38;
  gochi(o.x,o.y,1,o.face,o.air?1:0,t*145);
- g.globalAlpha=.83;tile(o.x-10,o.y-47,21,12,ink);label('PB',o.x,o.y-44,1,aqua);
- r(o.x-8,o.y,17,1,aqua);g.restore()
+ g.globalAlpha=.86;const y=Math.max(o.y-47,28);tile(o.x-w/2,y,w,12,ink);label(tag,o.x,y+3,1,col);
+ r(o.x-8,o.y,17,1,col);g.restore()
 }
 function flyHints(q){
  if(q.practice||q.boss?.active||q.won||q.wait)return;
@@ -1101,7 +1109,7 @@ function pausePanel(ctx,q,enabled){
  label('TIME '+q.elapsed.toFixed(2)+'S    RETRIES '+q.downs,160,91,1,snow);
  if(!q.practice){
   label('3 BROS     NO RETRY     '+targets[q.index]+'S',160,109,1,mint);
-  tile(50,128,220,28,'#28556c');label('GHOST  '+(enabled?'ON':'OFF')+'   /   TAP TO CHANGE',160,138,1,aqua)
+  tile(50,128,220,28,'#28556c');label(q.race?.name?'SHADOW OF '+q.race.name+'   '+q.race.seconds.toFixed(2)+'S':'GHOST  '+(enabled?'ON':'OFF')+'   /   TAP TO CHANGE',160,138,1,q.race?.name?gold:aqua)
  }else label('TAP B WHEN THE SHIELD DROPS',160,127,1,aqua);
  tile(50,166,220,24,mint);label('A  RESUME',160,175,1,ink,'center',1);
  label('MENU  EXIT',160,198,1,snow)
@@ -1944,10 +1952,11 @@ function result(ctx,q,clock,best,record,fastest){
  }
  let final=q.index===14;
  tile(9,7,302,108,ink);
- label(final?(record.every(x=>x>=0)?'POND SAVED!':'WHALE DOWN!'):'STAGE CLEAR!',160,21,2,gold,'center',1);
+ const v=q.verdict;
+ label(v?v.won?'YOU WIN!':'SHADOW WINS!':final?(record.every(x=>x>=0)?'POND SAVED!':'WHALE DOWN!'):'STAGE CLEAR!',160,21,2,v&&!v.won?'#ffadb2':gold,'center',1);
  label((q.newTime?'NEW BEST!  ':names[q.index]+'  ')+q.elapsed.toFixed(2)+'S   TIME BONUS '+q.bonus,160,45,1,q.newTime?gold:aqua,'center',1);
  label('PTS '+q.score+'  BEST '+best+'   PB '+fastest.toFixed(2)+'S',160,62,1,snow);
- label(record.every(x=>x===3)?'45/45   DIAMOND CROWN UNLOCKED!':final?'TOTAL BROS '+record.reduce((s,n)=>s+Math.max(0,n),0)+'/45':record.slice(0,6).every(x=>x===3)&&q.index===5?'18/18   GOLD CROWN UNLOCKED!':'BROS '+q.bros+'/3    PEP '+q.coins+'    RETRIES '+q.downs,160,78,1,mint);
+ label(v?v.text:record.every(x=>x===3)?'45/45   DIAMOND CROWN UNLOCKED!':final?'TOTAL BROS '+record.reduce((s,n)=>s+Math.max(0,n),0)+'/45':record.slice(0,6).every(x=>x===3)&&q.index===5?'18/18   GOLD CROWN UNLOCKED!':'BROS '+q.bros+'/3    PEP '+q.coins+'    RETRIES '+q.downs,160,78,1,mint);
  tile(247,13,57,18,aqua);label('TOP 10',276,19,1,ink,'center',1);
  challenges(100,q.awards??goals(q),q.index);
  gochi(105,166-abs(sin(t*5))*5,1.5,1,1);
@@ -1978,6 +1987,7 @@ const pbRaces=pbRecords.map((_,i)=>{
 });
 let pbGhost=read('pb4.ghost',true)!==false;
 function pbToggle(){
+ if(q?.race?.name)return;   // a race against a fren keeps its shadow
  pbGhost=!pbGhost;write('pb4.ghost',pbGhost);
  if(q&&!q.practice&&PB.is(n))q.race=pbGhost?pbRaces[q.index]:null;
  blip(pbGhost?600:290,.07)
@@ -2026,7 +2036,7 @@ function pbNext(){
  if(delay>0)return;
  if(n>=10018){n=pbOpponent=n===10022?10018:n+1;pbPlay();return}
  if(n===10017){n=pbLast=10003;menu();return}
- n++;rival=null;pbPlay()
+ n++;rival=null;ShadowRace.leave();pbPlay()
 }
 const inCatalog=n=>Number.isInteger(n)&&(n>0&&n<=9999||extraCarts.has(n));
 const catalogSize=()=>9999+extraIds.length;
@@ -2730,6 +2740,7 @@ function pepeFrame(key,seconds){
 // The standard build shares links locally and never connects to chat.
 const challengeShare={
  offer(run){
+  $('shareNote').hidden=true;$('copy').disabled=false;
   $('proposal').hidden=!run;
   $('sender').src=faces[run&&run.result!=='won'?'moody':'idle'].src;
   $('shareTitle').textContent=run?'Challenge a fren':'PondOS challenge';
@@ -3118,8 +3129,13 @@ function sync(){
   if(menu||scene==='info')sayFren('wave',n>=10018?'Dodge first. Tap B on green!':PB.tips[n-10003]);
   if(menu)$('hint').textContent=n>=10018?'← →  Boss    /    A Fight    /    B Help':'← →  Stage    /    A Play    /    B Help';
   if(n>=10018&&scene==='play')$('hint').textContent='A Jump    /    Green = tap B to hit';
+  document.body.classList.toggle('lab',n>=10018);
+  if(scene==='info'&&ShadowRace.card()){sayFren(ShadowRace.ready()?'cool':'wave',ShadowRace.words());$('hint').textContent=ShadowRace.ready()?'A  Race     /     B  Back':'B  Back'}
   if(scene==='result'&&n>=10018){$('hint').textContent='A  Next boss   /   B  Rematch';sayFren('star','GG, fren! Ready for another?')}
-  else if(scene==='result')sayFren('star',q.reward||q.bros===3?(q.reward||'All three! Nobody left behind.'):'There are more bros to find.');
+  else if(scene==='result'){
+   $('legend').hidden=true;$('again').textContent=q.verdict?'RACE AGAIN':'PLAY AGAIN';
+   $('hint').textContent=q.news||q.verdict?.line||q.reward||(q.bros===3?'All three! Nobody left behind.':'There are more bros to find.')
+  }
  }else if(menu)pageNumbers(id.page).forEach((num,i)=>{
   let b=document.createElement('button');b.className='tap';b.style.top=(id.addon?73+i*42:75+i*22)/2.4+'%';b.style.height=id.addon?'16%':'9.16%';
   b.textContent=cart(num).name;b.onclick=()=>load(num);$('screen').append(b)
@@ -3135,8 +3151,8 @@ function recordKey(){return PB.is(n)&&n<10018&&(n-10002)%3===0?'pb3.'+n:'v2.'+n}
 function setMode(mode){scene=mode;keys={};tapped={};lastHeld='';document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));sync()}
 function load(num,target=null){if(!inCatalog(num))return;rival=target;n=num;setMode('info');tune([330,493,660])}
 function start(){q=traceGame(n);
- if(PB.is(n)&&!q.practice){q.race=pbGhost?pbRaces[q.index]:null;q.owned=PB.totalStars(pbStars)}acc=0;runDay=pondDay();setMode('play');tune([392,523,659,784])}
-function menu(){q=null;rival=null;setMode('menu');blip(325)}
+ if(PB.is(n)&&!q.practice){q.race=ShadowRace.track(q.index)??(pbGhost?pbRaces[q.index]:null);q.owned=PB.totalStars(pbStars)}acc=0;runDay=pondDay();setMode('play');tune([392,523,659,784])}
+function menu(){q=null;rival=null;ShadowRace.leave();setMode('menu');blip(325)}
 function scrollCart(k){
  rival=null;
  n=navigateCart(n,k);blip(462,.065);sync()
@@ -3183,6 +3199,7 @@ function press(k){
   if(scene==='result'){if(k==='a'||k==='start')pbNext();else if(k==='b')pbPlay();else menu();return}
   if(scene==='menu'&&k==='down'){pbMap();return}
   if(scene==='menu'&&k==='up'){pbMode(n<10018);return}
+  if(scene==='info'&&ShadowRace.card()){if((k==='a'||k==='start')&&ShadowRace.ready())pbPlay();else if('ab'.includes(k)||k==='menu'||k==='start')menu();return}
   if(k==='a'||k==='start')pbPlay();
   else if(k==='b'){if(scene==='menu')setMode('info');else menu()}
   else if(['left','right','up','down'].includes(k))pbPick(k==='left'||k==='up'?-1:1);
@@ -3254,17 +3271,18 @@ $('form').onsubmit=e=>{
  if(!d){$('badCode').hidden=false;$('num').select();return}
  $('dialog').close();load(d.cart,d.target)
 };
-$('send').onclick=()=>{if(!PB.is(n))challengeShare.offer(q)};
+$('send').onclick=()=>{if(PB.is(n))ShadowRace.offer(q);else challengeShare.offer(q)};
 // In a PondOS window a result can go to the LAN Party chat as one line with a button. PondOS writes the message.
 const inPond=(()=>{try{return window.parent!==window&&!!window.parent.Meme}catch{return false}})();
 let postWait=0;
 $('post').onclick=()=>{
- if(PB.is(n)||!q||scene!=='result'||q.posted)return;
+ if(!q||scene!=='result'||q.posted||PB.is(n)&&!q.shadow)return;
  $('post').disabled=true;$('post').textContent='POSTING...';
  clearTimeout(postWait);
  postWait=setTimeout(()=>{   // PondOS was opened before an update: the result stays in the link
   $('post').disabled=false;$('post').textContent='PONDOS IS OUT OF DATE. COPY THE LINK, THEN REFRESH THE PAGE'
  },4000);
+ if(PB.is(n)){window.parent.postMessage({type:'pondos-open',open:'pepbros-post',id:q.shadow,stage:q.index+1,ms:Math.round(q.elapsed*1000),bros:q.bros,beat:q.verdict?.won?ShadowRace.id():''},location.origin);return}
  window.parent.postMessage({type:'pondos-open',open:'pepboy-post',cart:n,score:q.score,beat:rival!==null&&q.score>rival?rival:0},location.origin)
 };
 addEventListener('message',e=>{
@@ -3327,16 +3345,17 @@ const AllTime=(()=>{
   if(!inPond||scene!=='result'||!run||run!==q||clock-resultStart<.8||document.querySelector('dialog[open]')||!why&&(me()||!data||skipped>=run.score))return;
   const r=rows(n),place=1+r.filter(x=>x.score>=run.score).length;
   if(!has(n)||place>10)return;
-  $('signText').textContent='#'+place+' of all time in '+cart(n).name+' with '+run.score.toLocaleString('en-US')+' points.';
+  $('signTitle').textContent='You made the top 10';$('signText').textContent='#'+place+' of all time in '+cart(n).name+' with '+run.score.toLocaleString('en-US')+' points.';
   $('signNote').textContent=why;$('signSave').disabled=false;$('nick').value=nick();$('sign').showModal();$('nick').focus()
  }
  $('signForm').onsubmit=e=>{
   e.preventDefault();const v=$('nick').value.trim().replace(/\s+/g,' ');
   if(!/^[A-Za-z0-9 _.\-]{2,20}$/.test(v)){$('signNote').textContent='2 to 20 letters, digits, spaces, _ . -';return}
   try{localStorage.setItem('pepgry-nick',v)}catch{}
+  if(ShadowRace.signed())return;
   $('signNote').textContent='';$('signSave').disabled=true;busy=0;flush();BrosTop.flush(true)
  };
- $('signSkip').onclick=()=>{if(run)skipped=run.score;BrosTop.skip();$('sign').close()};
+ $('signSkip').onclick=()=>{if(run)skipped=run.score;BrosTop.skip();ShadowRace.skip();$('sign').close()};
  addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==window.parent)return;
   const m=e.data||{};
@@ -3422,7 +3441,7 @@ const BrosTop=(()=>{
  function offer(why=''){
   if(!inPond||scene!=='result'||!last||last!==q||document.querySelector('dialog[open]')||!why&&(me()||!data||skipped))return;
   const r=runOf(q),place=1+rows(q.index+1).filter(x=>!better(r,x)).length;if(place>10)return;
-  $('signText').textContent='#'+place+' of all time in '+PB.names[q.index]+' with '+r.score.toLocaleString('en-US')+' points in '+time(r.ms)+'.';
+  $('signTitle').textContent='You made the top 10';$('signText').textContent='#'+place+' of all time in '+PB.names[q.index]+' with '+r.score.toLocaleString('en-US')+' points in '+time(r.ms)+'.';
   $('signNote').textContent=why;$('signSave').disabled=false;$('nick').value=nick();$('sign').showModal();$('nick').focus()
  }
  addEventListener('message',e=>{
@@ -3438,7 +3457,7 @@ const BrosTop=(()=>{
    const sent=kept('sent');const got={score:Number(m.score),ms:Number(m.ms)};sent[stage]={who:me(),...got,place:Number(m.place)};write('pb5.sent',sent);
    if(w[stage]&&!better(w[stage],got)){delete w[stage];write('pb5.wait',w)}
    if($('sign').open)$('sign').close();
-   if(last&&last===q&&scene==='result'&&stage===q.index+1&&q.score===got.score&&runOf(q).ms===got.ms)sayFren('star',m.place<=10?'#'+m.place+' of all time on this stage!':'You are #'+m.place+' on this stage.');
+   if(last&&last===q&&scene==='result'&&stage===q.index+1&&q.score===got.score&&runOf(q).ms===got.ms)$('hint').textContent=q.news=m.place<=10?'#'+m.place+' of all time on this stage!':'You are #'+m.place+' on this stage.';
    ask(true);flush();return
   }
   const why=String(m.error||'Try again').slice(0,90);
@@ -3447,11 +3466,111 @@ const BrosTop=(()=>{
   if($('sign').open){$('signNote').textContent=why;$('signSave').disabled=false}
  });
  $('closeBros').onclick=()=>$('brosWin').close();$('btPrev').onclick=()=>turn(-1);$('btNext').onclick=()=>turn(1);
- $('btPlay').onclick=()=>{$('brosWin').close();if(page!=='all')n=pbLast=10002+page;else if(!PB.is(n)||n>=10018)n=pbLast;rival=null;pbPlay()};
+ $('btPlay').onclick=()=>{$('brosWin').close();if(page!=='all')n=pbLast=10002+page;else if(!PB.is(n)||n>=10018)n=pbLast;rival=null;ShadowRace.leave();pbPlay()};
  let from=null;
  $('brosWin').addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY]});
  $('brosWin').addEventListener('pointerup',e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];from=null;if(Math.abs(x)>45&&Math.abs(x)>2*Math.abs(y))turn(x<0?1:-1)});
  return {open,turn,add,flush,time,here:()=>open(n>=10018?'all':n-10002),skip:()=>{skipped=true},page:()=>page,face:()=>page==='all'?'star':'cool'}
+})();
+// SHADOW RACE (owner, 2026-12-26): a finished stage of Pepe Bros becomes a link. The fren who opens it runs against the shadow
+// of that run: first to the bell wins, with at least as many bros saved. The console has no network, so PondOS keeps and
+// fetches the shadow (brosShadow, brosShadowSave in games/meme-src/10-pond-news-duels.js; games/supabase/update_pepbros_shadows.sql).
+const ShadowRace=(()=>{
+ const post=m=>window.parent.postMessage({type:'pondos-open',...m},location.origin);
+ const sec=ms=>(ms/1000).toFixed(2)+' s',short=s=>String(s).replace(/ł/gi,'L').normalize('NFD').toUpperCase().replace(/[^A-Z0-9 _.-]/g,'').replace(/ +/g,' ').trim().slice(0,12).trim()||'FREN';
+ let duel=null,wait=0,run=null,signing=null;
+ // the race somebody sent you
+ function invite(id){
+  if(!/^[0-9a-f]{12}$/.test(id||'')||!nyOpen)return false;
+  duel={id,state:inPond?'load':'away'};n=pbLast;setMode('info');
+  if(inPond){post({open:'pepbros-shadow',id});wait=setTimeout(()=>{if(duel?.state==='load'){duel.state='old';sync()}},12000)}
+  return true
+ }
+ function arrived(m){
+  if(!duel||m.id!==duel.id||duel.state==='ready')return;
+  clearTimeout(wait);
+  const d=m.data,ok=d&&Number.isInteger(d.stage)&&d.stage>=1&&d.stage<=15&&d.ms>0&&Array.isArray(d.path)&&d.path.length>10&&d.path.length<=9001&&d.path.every(x=>Number.isSafeInteger(x)&&x>=0&&x<9000000);
+  if(!ok)duel.state=m.error?'down':'gone';
+  else{
+   duel={id:duel.id,state:'ready',stage:d.stage,ms:d.ms,bros:clamp(Number(d.bros)||0,0,3),nick:String(d.nick).slice(0,32),name:short(d.nick),seconds:d.ms/1000,path:d.path,mine:!!d.mine};
+   if(scene==='info')n=pbLast=10002+d.stage;
+  }
+  if(scene==='info')sync()
+ }
+ const on=i=>duel?.state==='ready'&&duel.stage===i+1;
+ const words=()=>({ready:duel.mine?'Your own shadow. Fair fight.':'Ready? The shadow is.',load:'One moment, fren.',gone:'Ask your fren for a new one.'}[duel.state]||'Give it another try, fren.');
+ const card=()=>!!duel,ready=()=>duel?.state==='ready';
+ function track(i){return on(i)?{seconds:duel.seconds,path:duel.path,name:duel.name}:null}
+ function watch(q){
+  if(q.race?.name&&!q.late&&!q.won&&q.elapsed>q.race.seconds){q.late=true;q.line=duel.nick.slice(0,16)+' rang the bell!';q.say=2.6;blip(240,.3,'triangle',120)}
+ }
+ function judge(q){
+  if(!q.race?.name||!on(q.index))return;
+  const ms=Math.round(q.elapsed*1000),gap=Math.abs(ms-duel.ms),by=(gap/1000).toFixed(2)+'S',few=q.bros<duel.bros;
+  const won=ms<duel.ms&&!few;
+  q.verdict={won,text:won?'YOU BEAT '+duel.name+' BY '+by+'!':few&&ms<duel.ms?duel.name+' SAVED '+duel.bros+' BROS. YOU SAVED '+q.bros:gap?duel.name+' WAS '+by+' FASTER':'SAME TIME AS '+duel.name+'. AGAIN!',
+   line:won?'Now send your own shadow back!':few&&ms<duel.ms?'Save as many bros as the shadow.':'So close. Race again?'}
+ }
+ function draw(){
+  box(0,0,320,240,'#152139');
+  txt('SHADOW RACE',160,16,3,green,'center',1);
+  if(!ready()){
+   txt({load:'LOOKING FOR THE SHADOW...',away:'OPEN THIS LINK IN PONDOS',old:'REFRESH PONDOS AND TRY AGAIN',down:'NO ANSWER. TRY AGAIN SOON',gone:'THIS SHADOW HAS LEFT THE POND'}[duel.state],160,104,1,cream,'center',1);
+   txt('B  BACK',160,222,1,cream);return
+  }
+  txt(PB.names[duel.stage-1].toUpperCase(),160,52,2,honey,'center',1);
+  txt('STAGE '+duel.stage,160,74,1,ice,'center',1);
+  box(34,90,252,46,'#2c6580');box(36,92,248,42,'#0e1830');
+  txt(duel.name,160,99,2,cream,'center',1);
+  txt(duel.seconds.toFixed(2)+'S    '+duel.bros+(duel.bros===1?' BRO':' BROS')+' SAVED',160,120,1,ice,'center',1);
+  txt('RING THE BELL BEFORE THE SHADOW',160,148,1,cream,'center',1);
+  txt(duel.bros?'AND SAVE AT LEAST '+duel.bros+(duel.bros===1?' BRO':' BROS'):'ANY WAY YOU LIKE',160,164,1,cream,'center',1);
+  txt('A  RACE',160,192,2,honey,'center',1);txt('B  BACK',160,222,1,cream)
+ }
+ // your own run as a link
+ const status=(text,done=false)=>{$('shareNote').textContent=text;$('shareNote').hidden=false;$('copy').disabled=$('post').disabled=!done};
+ function link(){
+  $('msg').value='https://pepecoinhub.com/meme/#bros='+run.shadow;$('msg').hidden=false;
+  $('post').disabled=!!run.posted;$('copy').disabled=false;$('msg').focus();$('msg').select();
+  $('shareNote').textContent='Your fren races your shadow. First to the bell wins.'
+ }
+ function sign(why=''){
+  signing=run;$('signTitle').textContent='Sign your shadow';$('signText').textContent='So your fren knows who to beat.';
+  $('signNote').textContent=why;$('signSave').disabled=false;$('nick').value=AllTime.nick();if(!$('sign').open)$('sign').showModal();$('nick').focus()
+ }
+ function save(){
+  status('Saving your shadow...');
+  clearTimeout(wait);wait=setTimeout(()=>status('No answer. Refresh PondOS and try again.'),15000);
+  post({open:'pepbros-shadow-save',stage:run.index+1,nick:AllTime.nick(),score:run.score,ms:Math.round(run.elapsed*1000),bros:run.bros,path:run.path})
+ }
+ function offer(q){
+  if(!q||q.practice||scene!=='result')return;
+  run=q;
+  $('proposal').hidden=false;$('sender').src=faces.idle.src;$('shareTitle').textContent='Send your shadow';
+  $('yourScore').textContent=PB.names[q.index]+' · '+sec(q.elapsed*1000)+' · '+q.bros+(q.bros===1?' bro':' bros');
+  $('copy').textContent='COPY LINK';$('post').hidden=!inPond;$('post').textContent=q.posted?'POSTED':'POST IN LAN PARTY';$('msg').hidden=true;$('msg').value='';
+  if(inPond&&q.path?.length&&!q.shadow&&!AllTime.me()){sign();return}
+  $('share').showModal();status('');
+  if(!inPond)status('Play it in PondOS to send your shadow.');
+  else if(q.shadow)link();
+  else if(!q.path?.length)status('That run was too long for a shadow. Try a quicker one!');
+  else save()
+ }
+ function signed(){
+  if(!signing)return false;
+  signing=null;$('sign').close();BrosTop.flush(true);if(scene==='result'&&q===run)offer(run);return true
+ }
+ addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==window.parent)return;
+  const m=e.data||{};
+  if(m.type==='pepbros-shadow')arrived(m);
+  if(m.type!=='pepbros-shadow-saved'||!run||run!==q)return;
+  clearTimeout(wait);
+  if(/^[0-9a-f]{12}$/.test(m.id||'')){run.shadow=m.id;if($('share').open)link();return}
+  const why=String(m.error||'Try again').slice(0,90);
+  if(/nickname/i.test(why)&&!discordId()){$('share').close();sign(why)}else status(why)
+ });
+ return {invite,track,watch,judge,draw,card,ready,words,offer,signed,skip:()=>{signing=null},id:()=>duel?.id||'',leave:()=>{clearTimeout(wait);duel=null}}
 })();
 $('copy').onclick=async()=>{
  const input=$('msg'),s=input.value;
@@ -3687,7 +3806,7 @@ tv.onclick=ev=>{
    if(x<62)pbPick(-1);else if(x>258)pbPick(1);else pbPlay();return
   }
   if(scene==='result'){if(delay>0)return;if(!q.practice&&x>238&&y<37){BrosTop.here();return}if(y>208&&x<150)pbPlay();else if(y>208)menu();else pbNext();return}
-  if(scene==='info'){pbPlay();return}
+  if(scene==='info'){if(ShadowRace.card()&&!ShadowRace.ready())menu();else pbPlay();return}
  }
  if(scene==='info'||scene==='result'&&delay<=0)start();else if(scene==='play')setMode('paused');else if(scene==='paused')setMode('play')};
 function band(y,col){for(let j=0;j<4;j++)box(0,y+j*3,320,2,col[j])}
@@ -3858,6 +3977,7 @@ function pane(x,y,w,h,title,bar,col=cream){
 function keyCap(x,y,t){c.fillStyle='#d8264c';c.beginPath();c.arc(x,y,7,0,7);c.fill();say(c,t,x,y+3.7,10,'#fff','center')}
 function info(){
  if(PB.is(n)){
+  if(ShadowRace.card()){ShadowRace.draw();return}
   box(0,0,320,240,'#152139');
   txt('PEPE BROS',160,17,3,green,'center',1);
   (n>=10018?['TRAINING / NO STAGE RECORDS','BLUE SHIELD BLOCKS YOUR TONGUE','A TO JUMP LOW SHOTS AND RUSHES','RUN UNDER HIGH SHOTS AND LEAPS','WHEN GREEN FACE THE BOSS AND TAP B','ONE HIT PER OPENING / DO NOT HOLD B','MOVE BACK FOR THE NEXT VOLLEY']:['FIND 3 BROS AND RING THE BELL','HOLD A TO JUMP HIGH / STOMP BUGS','B ATTACKS AND GRABS PEP','FACE A DRAGONFLY AND HOLD B TO FLY','PINK FLOWERS BOUNCE / BLUE LEAVES SINK','15 PEP HEAL / LANTERNS AND PCS SAVE','BOSS / DODGE THEN TAP B ON GREEN']).forEach((s,j)=>txt(s,160,58+18*j,1,j%2?ice:cream,'center',1));
@@ -3975,7 +4095,7 @@ function wrapRun(){
  if(PB.is(n)){
   if(q.practice){q.fastest=q.elapsed;setMode('result');delay=.35;blip(520,.26,'triangle',1100);return}
   record=q.score>best;best=Math.max(best,q.score);write(recordKey(),best);
-  pbProgress();
+  ShadowRace.judge(q);pbProgress();
   pbRecords[q.index]=Math.max(q.bros,pbRecords[q.index]);write('pb.bros.'+q.index,pbRecords[q.index]);
   write('pb.last',Math.min(n+1,10017));CartShelf.earn(10003);
   setMode('result');BrosTop.add(q);delay=.35;blip(520,.26,'triangle',1100);return
@@ -3998,6 +4118,7 @@ function gameplay(){
  const extension=cart(n).addon;
  if(extension){
   if(!PB.is(n)&&scene==='play'&&q.fx.length&&q.fx.at(-1)!==q.heard){q.heard=q.fx.at(-1);blip(q.heard.points?590:145,.09,'triangle',q.heard.points?910:76)}
+  if(PB.is(n)&&scene==='play')ShadowRace.watch(q);
   if(scene==='play')sayFren(playerFace(q.kind),q.line||extension.intro||extension.name);
   c.save();try{extension.draw(q,{ctx:c,box,txt,royal:PB.is(n)?(pbRecords.every(x=>x===3)?2:pbRecords.slice(0,6).every(x=>x===3)?1:0):0,pepe:(x,y,s=1.3,dir=1)=>actor(c,x,y,s,dir)})}finally{c.restore()}
  }else{
@@ -4071,6 +4192,7 @@ setInterval(()=>{if($('board').open&&!$('dayMeta').textContent.startsWith(pondDa
 function openInvite(){
  const params=new URLSearchParams(location.search);
  const d=parseDuel(params.get('duel')||params.get('cart')||'');
+ if(ShadowRace.invite(params.get('shadow')))return;
  if(d){n=d.cart;rival=d.target;setMode('info')}
  else sync()
 }
