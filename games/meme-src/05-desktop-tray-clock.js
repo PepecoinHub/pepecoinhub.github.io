@@ -13,7 +13,7 @@
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'], FG_ONLINE ? ['#frog', 'FROGAGEDDON', 'pondwars'] : ['#paint', 'PEPaint', 'pepaint'],
-        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'Community Arcade', 'fren-arcade']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
+        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'PEPSTATION', 'pep-console']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],

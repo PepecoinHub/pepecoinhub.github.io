@@ -56,9 +56,10 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
       assert.throws(() => send(3, { url }), /link to the game|has to live on/, url);
     for (const url of ['https://stephan1993.itch.io/pep-army', 'https://itch.io/embed/5666396', 'https://html-classic.itch.zone/html/1/index.html']) assert.throws(() => send(3, { url }), /Distribute, then Embed game/, url);
     assert.throws(() => send(3, { title: 'x' }), /3 to 40/); assert.throws(() => send(3, { pitch: 'see https://evil.com now' }), /no links/);
-    assert.throws(() => send(3, { address: '0xabc' }), /PEP address/); assert.throws(() => send(3, { pic: 'PHN2Zz4=' }), /picture could not be read/);
-    assert.throws(() => send(3, { pic: null }), /Add a picture/); assert.throws(() => send(3, { title: 'badword game' }), /filter/);
-    const a = send(3, { url: 'https://itch.io/embed-upload/123456?color=333333', address: 'P' + 'a'.repeat(33), ai: true });
+    assert.throws(() => send(3, { address: '0xabc' }), /PEP address/); assert.throws(() => send(3, { size: '21:9' }), /from the list/); assert.throws(() => send(3, { shape: 'javascript' }), /from the list/);
+    assert.throws(() => send(3, { title: 'badword game' }), /filter/);
+    const a = send(3, { url: 'https://itch.io/embed-upload/123456?color=333333', address: 'P' + 'a'.repeat(33), ai: true, size: '4:3', shape: 'disc', pic: '/9j/AAAA', pic_path: 'arcade-1-evil.jpg', how_to: 'x' });
+    assert.deepEqual([a.size, a.shape, a.pic_path, a.pic, a.how_to], ['4:3', 'disc', null, undefined, undefined], 'words and a link only: a picture from the creator is ignored');
     assert.equal(a.status, 'pending'); assert.equal(a.contest, true);
     assert.throws(() => send(3, { url: 'https://other.github.io/' }), /One game per person/);
     assert.throws(() => send(4, { url: 'https://itch.io/embed-upload/123456?color=333333' }), /already sent/);
@@ -67,20 +68,22 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     // a waiting game is seen by its creator and the reviewers only
     assert.equal(list(0).items.length, 0); assert.equal(list(4).queue.length, 0); assert.equal(list(3).mine.length, 1);
     assert.equal(list(1).queue.length, 1); assert.equal(list(2).queue.length, 1);
-    assert.equal(as(4, `select public.gry_ca_pic(${a.id}) is null`), 't'); assert.equal(as(2, `select public.gry_ca_pic(${a.id}) is not null`), 't');
     // sent back with a note, fixed, approved. Moderators cannot approve.
     assert.throws(() => as(2, `select public.gry_ca_host('approve',${a.id},'arcade-12-abcd.jpg')`), /Only the host/);
     as(1, `select public.gry_ca_host('changes',${a.id},'Please add instructions')`); assert.equal(list(3).mine[0].note, 'Please add instructions');
     assert.throws(() => send(4, { id: a.id, url: 'https://x.github.io/' }), /cannot be changed/, 'nobody edits another fren\'s game');
-    assert.equal(send(3, { id: a.id, pic: null, title: 'Lily Jump II' }).status, 'pending');
-    assert.throws(() => as(1, `select public.gry_ca_host('approve',${a.id},'../../x.svg')`), /picture was not saved/);
-    as(1, `select public.gry_ca_host('approve',${a.id},'arcade-12-abcd.jpg')`);
-    assert.equal(list(3).mine[0].status, 'live'); assert.equal(list(0).items[0].title, 'Lily Jump II'); assert.equal(sql(`select pic is null from games.ca_games where id=${a.id}`), 't');
-    assert.match(sql('select body from games.lobby_chat'), /Community Arcade: Lily Jump II/);
+    assert.equal(send(3, { id: a.id, url: 'https://itch.io/embed-upload/123456?color=333333', title: 'Lily Jump II' }).status, 'pending');
+    // the picture: only the host's own, taken while he played. A new link needs a new picture.
+    assert.throws(() => as(1, `select public.gry_ca_host('picture',${a.id},'../../x.svg')`), /picture was not saved/); assert.throws(() => as(2, `select public.gry_ca_host('picture',${a.id},'arcade-12-abcd.jpg')`), /Only the host/);
+    as(1, `select public.gry_ca_host('picture',${a.id},'arcade-12-abcd.jpg')`); assert.equal(list(1).queue[0].pic_path, 'arcade-12-abcd.jpg');
+    assert.equal(send(3, { id: a.id, url: 'https://other.github.io/', title: 'Lily Jump II' }).pic_path, null); as(1, `select public.gry_ca_host('picture',${a.id},'arcade-15-abcd.jpg')`);
+    as(1, `select public.gry_ca_host('approve',${a.id})`);
+    assert.equal(list(3).mine[0].status, 'live'); assert.equal(list(0).items[0].title, 'Lily Jump II'); assert.equal(list(0).items[0].pic_path, 'arcade-15-abcd.jpg');
+    assert.match(sql('select body from games.lobby_chat'), /PEPSTATION: Lily Jump II/);
     assert.throws(() => send(3, { id: a.id }), /cannot be changed/, 'a live game cannot swap its link');
-    const b = send(4); as(1, `select public.gry_ca_host('approve',${b.id},'arcade-13-abcd.jpg')`);
+    const b = send(4); as(1, `select public.gry_ca_host('approve',${b.id})`);
     // the host may show a game outside the contest
-    const h = send(1, { title: 'Host pick' }); assert.equal(h.contest, false); as(1, `select public.gry_ca_host('approve',${h.id},'arcade-14-abcd.jpg')`);
+    const h = send(1, { title: 'Host pick' }); assert.equal(h.contest, false); as(1, `select public.gry_ca_host('approve',${h.id})`);
     assert.throws(() => as(1, `select public.gry_ca_host('contest',${h.id})`), /cannot enter/);
 
     // the jury: owner adds by nick, no entrants, scores are secret
@@ -112,7 +115,10 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     as(7, `select public.gry_ca_report(${a.id},'asks for a seed phrase')`); assert.deepEqual(list(1).items[0].reports, ['asks for a seed phrase']); assert.equal(list(5).items[0].reports, undefined);
     assert.throws(() => as(5, `select public.gry_ca_host('off',${a.id})`), /Only the host/); as(2, `select public.gry_ca_host('off',${a.id},'broken')`);
     assert.equal(list(0).items.some(x => x.id === a.id), false); assert.equal(sql('select action from games.mod_log'), 'arcade game off');
-    assert.throws(() => as(2, `select public.gry_ca_host('on',${a.id})`), /Only the host/); as(1, `select public.gry_ca_host('on',${a.id})`);
+    assert.throws(() => as(2, `select public.gry_ca_host('on',${a.id})`), /Only the host/); as(1, `select public.gry_ca_host('on',${a.id})`); assert.deepEqual(list(1).items[0].reports, []);
+    // five different Discord frens: off until the host looks. Guests cannot do that.
+    for (const n of [7, 10, 11, 4, 5, 6, 8]) as(n, `select public.gry_ca_report(${a.id},'wants my wallet')`); assert.equal(list(0).items.some(x => x.id === a.id), true);
+    as(2, `select public.gry_ca_report(${a.id},'wants my wallet')`); assert.equal(list(0).items.some(x => x.id === a.id), false); as(1, `select public.gry_ca_host('on',${a.id})`);
 
     // results: only after the vote, then everybody sees votes and awards, and the network marks are gone
     assert.throws(() => as(1, `select public.gry_ca_host('results')`), /after the voting ends/);

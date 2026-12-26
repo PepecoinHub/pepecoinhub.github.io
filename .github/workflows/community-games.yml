@@ -1,5 +1,5 @@
-name: Community Arcade check
-# Once a day: are the frens' games still online? A red run means GitHub mails the owner. Free minutes, no secrets.
+name: PEPSTATION check
+# Once a day: are the frens' games still online, and still the same games? A red run means GitHub mails the owner. Free minutes, no secrets.
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -15,4 +15,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/cache/restore@v4
+        with:
+          path: games-seen.json
+          key: games-seen-${{ github.run_id }}
+          restore-keys: games-seen-
       - run: node scripts/check_community_games.mjs
+        env:
+          GAMES_SEEN: games-seen.json
+      - if: always() && hashFiles('games-seen.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: games-seen.json
+          key: games-seen-${{ github.run_id }}
