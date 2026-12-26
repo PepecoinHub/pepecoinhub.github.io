@@ -1,7 +1,7 @@
 {
  "pools": {
   "main": {
-   "copies": 16,
+   "copies": 15,
    "tickets": [
     {
      "n": 1,
@@ -1012,5 +1012,5 @@
   }
  },
  "block_height": 1351100,
- "fingerprint": "b47675c56908ed10303bf39e98f116994efa036d23d3394726d21be7f1729933"
+ "fingerprint": "f7d84b189fee5d4d72bd2debd6f0d6eb65c3c317ef4be6f3859a5d7d6d889ca0"
 }
