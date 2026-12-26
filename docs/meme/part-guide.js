@@ -17,6 +17,8 @@
   var NYCARTS = NYE || +NOW >= new Date(2026, 11, 27).getTime();   // the New Year cartridges come out on 27 December and stay
   // PEP Boy is out (the present, 21 Dec); its icon stands on this desktop once the present is opened, on everyone's from Pepmas Eve
   var BOYOUT = !!document.querySelector('[data-id="PEP Boy"]') || +NOW >= Date.UTC(2026, 11, 23, 23);
+  // the Community Arcade opens on 1 January 2027 (CA_ON in games/meme-src/01-base.js); its contest ends with the results on the 30th
+  var ARCADE = OS.CA_ON || +NOW >= Date.UTC(2027, 0, 1), CONTEST = +NOW < Date.UTC(2027, 0, 31);
   var DISCORD = 'Log on with Discord', ANYONE = 'Everyone, guests too';
   var E = [
     // ------------------------------------------------------------------ start here
@@ -218,10 +220,19 @@
       t: ['Any fren with a linked wallet can start one:<ul><li><b>Timed airdrop</b>: press Join before the time is up.</li><li><b>Trivia</b>: answer the question with /answer.</li><li><b>Say the word</b>: be among the first to type it.</li></ul>',
         'A 🎁 next to the chat title means one is live. The host pays from their own wallet when the round is over.'], f: [['Who', DISCORD + ' and a linked Haze wallet. Guests can watch']], go: [['Open LAN Party', '#lan']], see: ['tips'] },
     { id: 'polls', n: 'Polls', i: 'math', c: 'pond', s: 'Ask the pond a question. Pizza or tacos?', k: 'poll vote voting question ankieta glosowanie',
-      t: ['In {lan|LAN Party} press 📊, write a question and two to four answers. {gazette|The Pond Gazette} has its own polls too.'], f: [['Who', DISCORD + ' to start one']], go: [['Open LAN Party', '#lan']] },
+      t: ['In {lan|LAN Party} press 📊, write a question and two to four answers. {gazette|The Pond Gazette} has its own polls too. The big questions go to a {pondvote|Pond Vote}.'], f: [['Who', DISCORD + ' to start one']], go: [['Open LAN Party', '#lan']] },
+    { id: 'pondvote', n: 'Pond Vote', i: 'frog-mail', c: 'pond', s: 'The big questions. A ballot in every Frog Mail, about three days to answer.', k: 'pond vote ballot referendum big question survey feedback results decide glosowanie referendum ankieta wyniki',
+      t: ['When there is something important to ask, a letter with a ballot lands in everybody’s {gazette|Frog Mail}. The red number on the mailbox tells you. Pick your answer, or a few if the letter says so. You can change it until the end.',
+        'Nobody sees the result before the end, not even me. Then everybody does. Your answer is not on the list? <b>Write me a letter</b> is right under the ballot.',
+        '<b>One fren, one vote.</b> With Discord: an account older than the letter. As a guest: at least 5 PEP Drops before the letter, one vote per network. Guest votes are counted apart.'],
+      f: [['Who', 'Discord frens and regular guests'], ['Open for', 'About 3 days']], go: [['Open Frog Mail', 'pondvote']], see: ['letter', 'polls', 'notify'] },
     { id: 'spotted', n: 'PEP SPOTTED', i: 'mentioned', c: 'pond', s: 'Help the pond in 3 minutes: raids, daily votes, links worth a tip.', k: 'spotted raid mention x twitter reddit article vote votes coingecko coinmarketcap help promote link rajd glosuj',
       t: ['<b>Raids:</b> somebody wrote about Pepecoin. Open the link, like it, say something <i>of your own</i>, then press I raided. A raid is up for 24 hours.', '<b>Daily votes:</b> a few clicks on Capitoday, CoinMarketCap, CoinGecko and Blockspot.', '<b>Seen PEP in the wild?</b> Pin the link. Frens tip the best finds. Links from guests go live after a quick check.'],
       f: [['Who', ANYONE + ' (log on to pin)'], ['Votes reset', '00:00 UTC']], go: [['Help the pond', '#spotted']], see: ['tips', 'social'] },
+    { id: 'frenarcade', n: 'Community Arcade', i: 'fren-arcade', c: 'pond', on: function () { return ARCADE; }, s: 'Browser games made by frens. Play them, tip the makers, add your own.', k: 'community arcade contest game jam creators indie frens games submit send vote jury itch konkurs gry glosowanie zglos',
+      t: ['Every game here was made by a fren. We play each one before it goes on the shelf. The game runs on <b>its creator’s own server</b>, PondOS only gives it a window, so never connect a wallet, type a seed phrase or log in inside a game.',
+        '<b>Made one yourself?</b> Open the arcade, pick “Send your game”, test it in the window and send it. One game per fren.'].concat(CONTEST ? ['<b>The January contest:</b> send your game from 1 to 26 January, frens vote from 27 to 29 January, winners on 30 January. The ballot comes to every Frog Mail: play a game for a minute and give it a 👍. You can like as many games as you want.'] : []),
+      f: [['Play', ANYONE], ['Send a game' + (CONTEST ? ' or vote' : ''), DISCORD]].concat(CONTEST ? [['Times', 'UTC']] : []), go: [['Open the arcade', '#frenarcade'], ['Read the rules', 'url:https://pepecoinhub.com/arcade/']], see: ['tips', 'safety'] },
     { id: 'gazette', n: 'The Pond Gazette', find: 'Frog Mail', i: 'newspaper-still', c: 'pond', s: 'The pond’s own newspaper. About once a week in your Frog Mail.', k: 'gazette newspaper news frog mail newsletter issue archive gazeta poczta',
       t: ['Pond news, champions, records, letters from frens. The mailbox in the corner lights up when a new one is out. Tap the issue number to open the archive.'], go: [['Read the latest', 'gazette']], see: ['letter', 'notify'] },
     { id: 'letter', n: 'Write a letter', i: 'frog-mail', c: 'pond', s: 'An idea, a wish or a bug? It goes straight to the builder.', k: 'letter contact feedback bug report idea suggestion editor support kontakt blad pomysl list',

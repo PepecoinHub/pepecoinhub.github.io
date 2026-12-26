@@ -50,7 +50,7 @@
     if (!force && gzRemote.t && Date.now() - gzRemote.t < 6e5) return Promise.resolve(gzRemote);
     return rpc('gry_gazette_list', {}).then(function (j) {
       if (!j || !Array.isArray(j.issues)) return gzRemote;
-      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], t: Date.now() };
+      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], ballots: Array.isArray(j.ballots) ? j.ballots : [], t: Date.now() };
       try { localStorage.setItem(GZ_CACHE, JSON.stringify(gzRemote)); } catch (e) {}
       gzAddAds(); paintMail();
       if (apps.mail && apps.mail.paintDial) apps.mail.paintDial();
@@ -198,15 +198,17 @@
     }, function () { balloon('Newsroom', 'The Newsroom did not load. Check the connection and try again.', 'frog-mail'); });
   }
   function frogMail(view) {
-    try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {}
-    paintMail();
+    if (typeof view !== 'string') view = '';   // the tray icon hands over its click
+    if (!view && ballotsNew()) view = 'votes';   // a waiting ballot comes first; the Gazette stays unread until somebody opens it
+    var first = /^votes/.test(view || '') ? view : 'gz', built = false;
     var A = openApp('mail', 'Frog Mail - Inbox', 'frog-mail', function (A) {
       // Letter to the Editor, the owner's desk, then the issue counter: ◀ / ▶ step through the issues,
       // a tap on the number opens the whole archive (a scrolling list, newest first)
       A.body.innerHTML = '<div class="mail"><div class="mail-top"><ul class="mail-list">' +
         '<li><button type="button" data-v="write" title="Ideas, bugs, wishes, notices">✏️ Letter to the Editor</button></li>' +
         '<li class="ml-owner" hidden><button type="button" data-v="box" title="Editor\'s desk: only you can see these" aria-label="Editor\'s desk">📥 <span class="ml-n"></span></button></li>' +
-        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li></ul>' +
+        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li>' +
+        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Pond Vote: big questions for the whole pond">🗳️ Pond Vote <span class="ml-n ml-vn"></span></button></li></ul>' +
         '<div class="gz-dial" role="group" aria-label="The Pond Gazette issues"><button type="button" class="gz-step gz-older" aria-label="Older issue" title="Older issue">◀</button>' +
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +
@@ -249,16 +251,30 @@
       A.body.querySelector('.gz-dial').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); step(1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(-1); } });
       A.body.querySelector('.ml-news').addEventListener('click', function () { newsroom(); });
       A.paintDial = paintDial;
+      var paintVotes = A.paintVotes = function () {
+        var n = ballotsNew(); A.body.querySelector('.ml-votes').hidden = !(ballots().length || letterBox || pane.dataset.v === 'votes');
+        A.body.querySelector('.ml-vn').textContent = n || '';
+      };
       var stopClock = function () { clearInterval(ct); ct = 0; };
       A.stop = stopClock;
       var paintOwner = function () {
         A.body.querySelectorAll('.ml-owner').forEach(function (li) { li.hidden = !letterBox; });
-        if (letterBox) A.body.querySelector('.ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
+        paintVotes();
+        if (letterBox) A.body.querySelector('.ml-owner .ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
       };
       var show = function (v) {
         stopClock();
-        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+        var vote = /^votes(?:=(.+))?$/.exec(v); pane.dataset.v = vote ? 'votes' : v;
+        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === pane.dataset.v); });
+        paintVotes();
         A.body.querySelector('.gz-dial').classList.toggle('on', /^gz/.test(v));
+        if (vote) {
+          toggleArch(false); paintDial(); pane.innerHTML = '<article class="gazette"><p class="gz-foot">Opening the ballot box…</p></article>';
+          loadPart('referendum').then(function (r) { if (pane.dataset.v === 'votes') r.referendumPage(pane, vote[1]); },
+            function () { if (pane.dataset.v === 'votes') pane.innerHTML = '<article class="gazette"><p class="gz-foot">The ballot box did not open. Check your connection and try again.</p></article>'; });
+          return;
+        }
+        try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {} paintMail();
         if (v === 'write' || v === 'box') { toggleArch(false); return v === 'write' ? writeLetter(pane) : letterInbox(pane, paintOwner); }
         var issue = +String(v).replace(/^gz/, '') || gzLatest();
         if (issue < 2) issue = gzLatest();
@@ -342,9 +358,9 @@
       A.show = show;
       paintOwner();
       checkLetters().then(paintOwner);
-      show('gz');
+      built = true; show(first);
     }, 760);
-    if (view && A && A.show) A.show(view);
+    if (view && A && A.show && !(built && view === first)) A.show(view);
   }
   function writeLetter(pane) {
     var me = whoAmI(), nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}

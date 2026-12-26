@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- csp:begin (managed by scripts/add_csp.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://challenges.cloudflare.com 'sha256-zdsOIKUPj8m3bxH5mxAWGsuCm+eGQsprX9TsuSPYhlE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gc.zgo.at https://pepecoinhub.goatcounter.com https://tile.openstreetmap.org https://server.arcgisonline.com https://azbwciqfbsdpwubznncg.supabase.co https://static.klipy.com; media-src 'self' blob:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co https://pepecoinhub.goatcounter.com https://api.coingecko.com https://www.deribit.com https://stablecoins.llama.fi https://coins.llama.fi https://api.alternative.me https://challenges.cloudflare.com; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- csp:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community Arcade Contest: make a game, win PEP | Pepecoin Hub</title>
+<meta name="description" content="Make a browser game about Pepe or Pepecoin, host it yourself, and frens play it in PondOS. Send it by 26 January 2027. Results on 30 January, the chain's third birthday.">
+<link rel="canonical" href="https://pepecoinhub.com/arcade/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pepecoin Hub">
+<meta property="og:title" content="Community Arcade Contest: made a game? Bring it to the pond 🕹️">
+<meta property="og:description" content="Browser games by frens, for frens. Send yours from 1 to 26 January, the pond votes from 27 to 29, winners on 30 January.">
+<meta property="og:url" content="https://pepecoinhub.com/arcade/">
+<meta property="og:image" content="https://pepecoinhub.com/assets/arcade/og.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Community Arcade Contest: an old homepage from the 2000s with Pepe in a yellow hard hat and a burned disc. Made a game? Bring it to the pond. Send it 1 to 26 January, vote 27 to 29, winners 30 January.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pepecoinhub.com/assets/arcade/og.jpg?v=2">
+<link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../facts.css?v=20261125mm">
+<script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
+<style>
+/* Community Arcade Contest: the public rules (the working copy with a Polish translation lives in the owner's doc) */
+.ar { display: grid; gap: 40px; max-width: 760px; min-width: 0; }
+.ar > section { display: grid; gap: 12px; min-width: 0; }
+.ar h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.08; }
+.ar h2 { margin: 0; font-size: 1.4rem; }
+.ar p, .ar ul, .ar ol { margin: 0; }
+.ar ul, .ar ol { padding-left: 22px; display: grid; gap: 7px; }
+.ar .art { width: 100%; height: auto; border-radius: 12px; }
+.ar table { width: 100%; border-collapse: collapse; }
+.ar th, .ar td { padding: 9px 10px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.ar .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.ar .btn { display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+.ar .btn.ghost { background: transparent; color: var(--accent); }
+.ar code { overflow-wrap: anywhere; }
+.ar .note { color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand brand-hub-link" href="../" aria-label="Pepecoin Hub"><img class="lockup on-light" src="../assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="../assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
+  <nav class="site-nav" aria-label="Pages"><a href="#dates">Dates</a><a href="#send">How to send</a><a href="#vote">Vote</a><a href="#prizes">Prizes</a></nav>
+</header>
+
+<main class="wrap" id="main">
+<div class="ar">
+  <section>
+    <img class="art" src="../assets/arcade/og.jpg?v=2" width="1200" height="630" alt="">
+    <h1>Community Arcade Contest</h1>
+    <p>Make a browser game about Pepe or Pepecoin, keep it online yourself, and frens play it inside PondOS. The best games win PEP on 30 January 2027, the third birthday of the Pepecoin chain. Entering is free.</p>
+    <div class="cta"><a class="btn" href="../meme/#frenarcade">Open the Community Arcade</a><a class="btn ghost" href="../meme/#frenarcade=send">Send your game</a></div>
+  </section>
+
+  <section>
+    <h2 id="dates">Dates</h2>
+    <table><thead><tr><th>What</th><th>When (UTC)</th></tr></thead><tbody>
+      <tr><td>Send your game</td><td>1 January 00:00 to 26 January 23:59</td></tr>
+      <tr><td>We check games</td><td>Every few days, as they come in</td></tr>
+      <tr><td>Community vote</td><td>27 January 00:00 to 29 January 23:59</td></tr>
+      <tr><td>Results</td><td>30 January</td></tr></tbody></table>
+    <p>Send your game by 24 January if you can. A game that comes in later may not get a second check if something needs fixing.</p>
+  </section>
+
+  <section>
+    <h2>Who can enter</h2>
+    <ul>
+      <li>Anyone with a Discord account, alone or as a team. One game per person or team.</li>
+      <li>Under 18? Ask a parent or guardian before you enter.</li>
+      <li>New games and games you released earlier are both welcome.</li>
+      <li>The host and the jury cannot enter.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What the game must do</h2>
+    <ol>
+      <li>Run in a normal computer browser, with no download and no sign-up. Working on phones is a bonus.</li>
+      <li>Live on your side: itch.io, GitHub Pages, Netlify, Cloudflare Pages or Vercel (all have free plans). We do not host games or take files.</li>
+      <li>Open inside a window on our site. The form has a test button, so you can see it before you send.</li>
+      <li>Stay online until at least 28 February 2027.</li>
+      <li>Have something to do with Pepe or Pepecoin.</li>
+      <li>Explain how to play in a few sentences.</li>
+      <li>Give a few minutes of real play and not crash in the first five.</li>
+    </ol>
+    <p>High scores and saves are up to you. We do not keep them, and player scores do not count in the contest.</p>
+  </section>
+
+  <section>
+    <h2 id="send">How to send your game</h2>
+    <ol>
+      <li>Open <a href="../meme/">PondOS</a>, log on with Discord and open Community Arcade.</li>
+      <li>Pick “Send your game”, fill in the form and add one picture.</li>
+      <li>Press “Test it in the window”, then “Send it”.</li>
+    </ol>
+    <p>On itch.io, copy the link from Edit game → Distribute → Embed game. It starts with <code>https://itch.io/embed-upload/</code>. The normal game page does not work inside other sites.</p>
+    <p>The host plays every game before it goes live. You get one of three answers in the same window: it is live, it needs a fix (with a note), or not this time (with a reason). You can fix and send again until 26 January. After a game is live its link stays the same. You may keep fixing bugs, but not swap it for another game.</p>
+  </section>
+
+  <section>
+    <h2 id="vote">Community vote</h2>
+    <ul>
+      <li>Log on with Discord, play a game for at least a minute, then give it a thumbs up. You can like as many games as you want, once each.</li>
+      <li>Your Discord account must have been created before 1 January 2027.</li>
+      <li>During the three voting days the ballot (Pond Vote) is also in Frog Mail, the mailbox in PondOS.</li>
+      <li>Guests who joined at least 5 PEP Drops before 1 January 2027 can vote too, once per network, from the browser they used for the drops. Their votes are shown as an opinion. Only Discord votes decide the prize.</li>
+      <li>You cannot vote for your own game. The host and the jury do not vote.</li>
+      <li>Counts stay secret until the results. Asking your frens to play and vote is fine. Fake accounts, bots and paid votes are not, and the host may remove such votes or the game.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Jury</h2>
+    <p>Each juror scores every game from 1 to 10 for fun, quality, idea and pond spirit. A juror who knows a creator closely skips that game.</p>
+  </section>
+
+  <section>
+    <h2 id="prizes">Prizes</h2>
+    <table><thead><tr><th>Prize</th><th>Decided by</th><th>PEP</th></tr></thead><tbody>
+      <tr><td>Jury Pick</td><td>Highest average jury score</td><td data-prize="jury">Up to 300,000</td></tr>
+      <tr><td>Community Choice</td><td>Most thumbs up from Discord accounts</td><td data-prize="community">Up to 100,000</td></tr></tbody></table>
+    <p>The prize depends on the winner’s average jury score:</p>
+    <ul><li>7 or more: the full prize</li><li>5 to 6.9: half of it</li><li>below 5: no PEP prize</li></ul>
+    <p>One game can win both. On a tie, the higher jury score wins the Community Choice, and the jury picks between games with the same score. If fewer than three games reach the vote, the host may move the dates.</p>
+    <p>Prizes go to the PEP address from the form within 7 days of the results. Every accepted game also stays in the Community Arcade with its creator’s name, a link and a tip button.</p>
+  </section>
+
+  <section>
+    <h2>Not allowed in a game</h2>
+    <ul>
+      <li>Connecting a wallet, asking for a seed phrase, a password or a login</li>
+      <li>Payments, betting, ads, miners, or links that sell a token</li>
+      <li>Hate, harassment, sexual content, or real people as targets</li>
+      <li>Art, music or code you have no right to use</li>
+      <li>Anything that collects personal data or harms a player’s device</li>
+    </ul>
+    <p>Made it with AI? Fine, just tick the box so players know.</p>
+  </section>
+
+  <section>
+    <h2>Your rights</h2>
+    <p>The game stays yours. By entering you let Pepecoin Hub show it in a window on the site, and use its name, picture and short clips to promote the contest and the arcade. You can take your game back at any time in the same window, but then it leaves the contest.</p>
+  </section>
+
+  <section>
+    <h2>If something goes wrong</h2>
+    <ul>
+      <li>A game that is offline during the vote or breaks these rules can be switched off and lose its place.</li>
+      <li>You are responsible for your game. Pepecoin Hub only shows it and does not promise it will work.</li>
+      <li>We keep your Discord ID, nick, the form and the votes. To see if a guest may vote, we use the list of past PEP Drops. A scrambled form of a voter’s network address helps us spot fake votes and is deleted when the results are published.</li>
+      <li>If a rule has to change, we say so on this page. Prizes and dates do not get worse for games that are already in, except for the case of fewer than three games.</li>
+    </ul>
+    <p class="note">Pepecoin Hub is a community site, not the Pepecoin project itself. PEP has no fixed value.</p>
+  </section>
+</div>
+</main>
+<script src="../prices.js?v=20261104lazy" defer></script>
+<script src="../chrome.js?v=20261125mm" defer></script>
+</body>
+</html>
