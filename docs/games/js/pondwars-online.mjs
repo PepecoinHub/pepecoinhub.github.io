@@ -47,9 +47,9 @@ export function transport(code, onJoin, onState) {
   return t;
 }
 
-// The address a fren opens: PondOS with the game window and the room, or the plain page outside PondOS.
+// The address a fren opens: a page with the picture of the game that sends on to PondOS and the room (/play/go.js).
 export function inviteUrl(code) {
-  return location.origin + new URL('../meme/', location.href).pathname + '#frog=' + code;
+  return location.origin + new URL('../play/frogageddon/', location.href).pathname + '?' + code;
 }
 export function logOn() {
   let framed = false; try { framed = window.self !== window.top; } catch { framed = true; }

@@ -290,7 +290,7 @@
         var post = addBtn('📣 Challenge the chat', function () { challenge(rd, post); }, true);
         addBtn('↺ Practice again', function () { startRound(); });
         addBtn('🏆 Leaderboard', function () { tab('board'); });
-        if (!N.framed) $('end-act').appendChild(N.shareRow({ text: 'I shot ' + rd.strokes + ' on today’s Pond Golf (par ' + course.par + '). Beat me, fren ⛳', url: 'https://pepecoinhub.com/meme/#golf=' + rd.id }, 'Share the challenge'));
+        if (!N.framed) $('end-act').appendChild(N.shareRow({ text: 'I shot ' + rd.strokes + ' on today’s Pond Golf (par ' + course.par + '). Beat me, fren ⛳', url: N.PLAY + 'golf/?' + rd.id }, 'Share the challenge'));
         loadBoard();
       }, function (err) {
         status('Not saved.'); $('end-msg').textContent = err.message;
@@ -304,7 +304,7 @@
       b.disabled = true; b.textContent = '✓ Posted to LAN Party';
       return;
     }
-    N.copy('https://pepecoinhub.com/meme/#golf=' + rd.id).then(function () { b.textContent = 'Link copied ✓'; }, function () { b.textContent = 'Copy failed'; });
+    N.copy(N.PLAY + 'golf/?' + rd.id).then(function () { b.textContent = 'Link copied ✓'; }, function () { b.textContent = 'Copy failed'; });
   }
 
   // ---------- leaderboard ----------

@@ -36,7 +36,7 @@
   function gzShare(pane, num) {
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
     var it = gzInfo(num);
-    var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
+    var url = 'https://pepecoinhub.com/play/gazette/?' + num;
     var text = (it.leaf ? 'Pepmas leaflet ' + it.label.replace('🎄 ', '') + ' from The Pond Gazette' : 'The Pond Gazette ' + it.label + ', news from the Pepecoin pond') + (it.title ? ': ' + it.title : '') + (it.leaf ? ' 🎄🐸' : ' 🐸📰');
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +

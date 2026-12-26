@@ -72,7 +72,7 @@
         var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
         var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: priv, p_spectators: true }); };
         make('').catch(function (err) { if (/nickname/i.test(err.message || '')) return make(nick || 'Frog'); throw err; }).then(function (code) {
-          var link = 'https://pepecoinhub.com/games/table.html?t=' + encodeURIComponent(code);
+          var link = 'https://pepecoinhub.com/play/table/?' + encodeURIComponent(code);
           if (!phone) big(true);
           A.body.querySelector('.bg-msg').innerHTML = '<b>Send this link to your fren:</b>';
           A.body.querySelector('.bg-stage').innerHTML = '<div class="app-row bg-link"><input class="ac-in" readonly value="' + esc(link) + '" aria-label="Invite link"><button type="button" class="app-btn go bg-copy">Copy link</button></div>' +

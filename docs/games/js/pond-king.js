@@ -167,10 +167,10 @@
     if (k.you) store.set('pk-my-reign', String(k.id));   // PondOS tells you later if this reign has ended (meme.js pondNews)
     var ks = $('king-share');
     ks.textContent = '';
-    if (k.you) ks.appendChild(N.shareRow({ text: 'I rule the Pepecoin pond in POND KING (' + plural(k.defenses, 'defence', 'defences') + ' so far). Think you can dethrone me? 🐸👑', url: N.SITE + '#king' }, 'Dare a fren: dethrone me'));
+    if (k.you) ks.appendChild(N.shareRow({ text: 'I rule the Pepecoin pond in POND KING (' + plural(k.defenses, 'defence', 'defences') + ' so far). Think you can dethrone me? 🐸👑', url: N.PLAY + 'pond-king/' }, 'Dare a fren: dethrone me'));
     var ws = $('wait-share');
     ws.textContent = '';
-    if (!k.you) ws.appendChild(N.shareRow({ text: k.nick + ' rules the Pepecoin pond in POND KING. I can’t challenge again: take the throne for me 🐸', url: N.SITE + '#king' }, 'Send a fren'));
+    if (!k.you) ws.appendChild(N.shareRow({ text: k.nick + ' rules the Pepecoin pond in POND KING. I can’t challenge again: take the throne for me 🐸', url: N.PLAY + 'pond-king/' }, 'Send a fren'));
     $('duel').hidden = !s.can_challenge || showResult;
     $('waitpanel').hidden = k.you || s.can_challenge || showResult;
     if (k.you) {
@@ -305,7 +305,7 @@
       var brag = r.won
         ? { label: 'Share your crown 👑', text: 'I just took the POND KING throne from ' + kingNick + ' in the Pepecoin arcade. Rock, paper, scissors: come and dethrone me 🐸👑' }
         : { label: 'Send a fren ⚔', text: kingNick + ' just beat me in POND KING, the Pepecoin arcade throne game. You know the moves now: avenge me 🐸' };
-      var share = N.shareRow({ text: brag.text, url: N.SITE + '#king' }, brag.label);
+      var share = N.shareRow({ text: brag.text, url: N.PLAY + 'pond-king/' }, brag.label);
       share.classList.add(r.won ? 'brag' : 'avenge');
       after.appendChild(share);
       busy = false;

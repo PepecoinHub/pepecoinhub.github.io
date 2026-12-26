@@ -144,7 +144,7 @@
   // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
   // Pond Curling, Pond Golf, PEP Boy and Pepe Bros shadows; the player's own words stay. Anything else goes out unchanged and the server
   // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
-  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(?:(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|bros=([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#|play\/)(?:(curling|golf)(?:=|\/\?)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|(?:bros=|pepe-bros\/\?)([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
   function chatLink(t) {
     var m = OUR_LINK.exec(t); if (!m) return t;
     var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
