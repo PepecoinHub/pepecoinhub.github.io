@@ -3733,7 +3733,7 @@
   // a picture: one of this site's own images, or one the owner uploaded to the "gazette" bucket
   function gzImg(src) {
     src = String(src || '');
-    if (/^(?:ico\/|chars\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
+    if (/^(?:ico\/|chars\/|nye\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
     if (src.indexOf(GZ_STORE) === 0 && /^[A-Za-z0-9_-]+\.(?:webp|png|gif|jpe?g)$/.test(src.slice(GZ_STORE.length))) return src;
     return '';
   }
@@ -6559,8 +6559,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261222eve'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261224guide'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261226party'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261226party'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

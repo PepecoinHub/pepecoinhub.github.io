@@ -27,12 +27,17 @@
   // Nothing saved = "Pond's pick": the season's wallpaper, else the living sky that follows the clock.
   // Only the owner's pictures: no drawn ones, and frens cannot add their own (owner, 22 Dec 2026). A new one: a picture up to 1920x1080 under 150 KB, a small
   // one in img/wall/t-ID.webp (320x180), and a line here: [id, name, note, picture, place on a computer, place on a phone,
-  // status bar colour, tone, first day].
+  // status bar colour, tone, first day, its own tall picture for a phone].
   var WALLS = [
     ['aurora', 'Northern lights', 'Pepmas over the fjord', 'img/wall-aurora.webp', '80% 30%', '96% 20%', '#0b1a33', 'night'],
     // together with the New Year look and the New Year games of PEP Boy: 27 December by the visitor's calendar
-    ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', new Date(2026, 11, 27).getTime()]
-  ].filter(function (w) { return !w[8] || Date.now() >= w[8] || season === 'nye'; });
+    ['fireworks', 'Fireworks', "Frog Year's Eve over the fjord", 'img/wall-fireworks.webp', '70% 30%', '90% 20%', '#0b1a33', 'night', new Date(2026, 11, 27).getTime()],
+    // two more pictures from the owner (23 Dec 2026), same day
+    ['rocket', 'Rocket Pepe', 'hold on to your hat', 'img/wall-rocket.webp', '45% 40%', '50% 100%', '#0d101c', 'night', new Date(2026, 11, 27).getTime(), 'img/wall-rocket-tel.webp'],
+    ['cozy', 'Cozy night in', 'a blanket, a cocoa and the fireworks outside', 'img/wall-cozy.webp', '70% 40%', '50% 100%', '#5a5a74', 'night', new Date(2026, 11, 27).getTime(), 'img/wall-cozy-tel.webp'],
+    // from January (owner, 23 Dec 2026): the snowy night of the season without the Santa hat, next to Summer Pepe and Night Pepe
+    ['winter', 'Winter Pepe', 'snow on the pines, no hat', 'img/wall-night-snow.webp', '88% 30%', '96% 12%', '#263451', 'night', new Date(2027, 0, 1).getTime()]
+  ].filter(function (w) { return !w[8] || Date.now() >= w[8] || (season === 'nye' && w[0] !== 'winter'); });
   var SKIES = ['auto', 'day', 'night', 'still'];
   var store = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var DEF = { pepmas: 'aurora', nye: 'fireworks' }[season] || 'auto';
@@ -50,7 +55,7 @@
     var w = wallOf(id);
     r.classList.toggle('sky-pic', !!w);
     if (!w) return false;
-    r.style.setProperty('--pic', 'url("' + new URL(w[3], document.baseURI).href + '")'); r.style.setProperty('--pic-pos', w[4]); r.style.setProperty('--pic-pos-m', w[5]);
+    r.style.setProperty('--pic', 'url("' + new URL(w[3], document.baseURI).href + '")'); r.style.setProperty('--pic-m', 'url("' + new URL(w[9] || w[3], document.baseURI).href + '")'); r.style.setProperty('--pic-pos', w[4]); r.style.setProperty('--pic-pos-m', w[5]);
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }

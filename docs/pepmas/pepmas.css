@@ -111,3 +111,5 @@ a { color: #9fe8a0; }
 .pd-eve-list b { color: #ffd76a; } .pd-eve-list span { font-size: 13px; opacity: .9; }
 .pd-eve-list a:hover b { text-decoration: underline; }
 @media (max-width: 640px) { .pd-eve-list img { height: 96px; } .pd-eve-list span { font-size: 12px; } }
+.pd-step-pic { flex: none; width: 150px; height: 100px; margin-left: auto; object-fit: cover; border: 2px solid #ffd54a; }
+@media (max-width: 640px) { .pd-steps li:has(.pd-step-pic) { flex-wrap: wrap; } .pd-steps li:has(.pd-step-pic) > p { flex: 1; min-width: 0; } .pd-step-pic { width: 100%; height: 150px; margin: 0; } }

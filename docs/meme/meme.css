@@ -3536,7 +3536,7 @@ footer.foot a { color: #edf3e3; }
 /* a picture from the Wallpapers folder (owner, 22 Dec 2026), the festive ones too: boot.js POND_WALLS sets --pic and where
    it stands on a computer and on a phone. The repeated class wins over every season's --wall above. */
 :root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall: var(--pic); --wall-pos: var(--pic-pos, center); }
-@media (max-width: 760px) { :root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall-pos: var(--pic-pos-m, center); } }
+@media (max-width: 760px) { :root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall: var(--pic-m, var(--pic)); --wall-pos: var(--pic-pos-m, center); } }
 .season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
 .season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
 /* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
