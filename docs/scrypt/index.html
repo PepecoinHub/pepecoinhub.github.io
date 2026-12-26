@@ -288,7 +288,7 @@ form { display: grid; gap: 16px; }
   <h2 id="draw">How the draw works</h2>
   <ol class="steps">
     <li><div><h3>Block height announced now</h3><p>The winners come from Pepecoin block <b>#1,351,100</b>, expected a few hours after entries close. Nobody knows its hash until it's mined: the block does the picking.</p></div></li>
-    <li><div><h3>Every ticket gets a number</h3><p>Entries close on <span data-close-day>the last day</span>. <a href="tickets.json">The full numbered list</a> is public: 47 tickets for 16 books, and 153 for the Pepmas drop book. Its fingerprint is <code style="overflow-wrap:anywhere">b47675c56908ed10303bf39e98f116994efa036d23d3394726d21be7f1729933</code>, so nobody can change it after the block. chromatic gets a copy of every entry.</p></div></li>
+    <li><div><h3>Every ticket gets a number</h3><p>Entries close on <span data-close-day>the last day</span>. <a href="tickets.json">The full numbered list</a> is public: 47 tickets for 16 books, and 153 for the Pepmas drop book. Its fingerprint is <code style="overflow-wrap:anywhere">b47675c56908ed10303bf39e98f116994efa036d23d3394726d21be7f1729933</code>, so any later change would show. chromatic gets a copy of every entry.</p></div></li>
     <li><div><h3>The hash picks</h3><p>The block hash, turned into a number, points at the winning tickets, one book per person. The <a href="draw.py">draw script</a> is public, so anyone can re-run it.</p></div></li>
   </ol>
 </section>
