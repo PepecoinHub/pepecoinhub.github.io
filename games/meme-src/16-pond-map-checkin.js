@@ -121,7 +121,10 @@
           '</div></div>' +
           '<div class="app-row">' + (me && me.discord ? '' : '<a class="app-btn logon-discord" href="' + signInHref() + '">' + (me ? 'Log in with Discord' : 'Log in with Discord or as a guest') + '</a>') +
           (me ? '<button type="button" class="app-btn logon-out">Log off</button>' : '') + '</div>' +
-          '<p class="hs-note">You sign in on the PEP Games page and come straight back here. Discord shares your username and email with our login service (Supabase); the site does not show or use the email. PondOS never asks for a seed phrase or a password.</p>';
+          // the community server (owner, 23 Dec 2026): logging in here does not make you a member there, so everyone gets the button.
+          // What Discord shares at login is on the PEP Games privacy page (linked where you log in); no small print here (owner)
+          '<a class="logon-join" target="_blank" rel="noopener noreferrer" href="https://discord.gg/pepecoin"><img src="' + ico('discord') + '" alt="" width="52" height="52">' +
+          '<span><b>Join the Pepecoin Discord</b><small>' + (me && me.discord ? 'One more hop! Logging in here does not add you to the server.' : 'Real frens, pond news first, gm at any hour.') + '</small></span><i aria-hidden="true">→</i></a>';
         var out = A.body.querySelector('.logon-out');
         if (out) out.addEventListener('click', function () {
           try { Object.keys(localStorage).forEach(function (k) { if (/^sb-azbwciqfbsdpwubznncg-auth-token/.test(k)) localStorage.removeItem(k); }); } catch (e) {}

@@ -25,7 +25,7 @@ jobs:
       - run: docker run --rm -d --name haze-ph-qa-ci --tmpfs /var/lib/postgresql/data:rw -e POSTGRES_PASSWORD=disposable-haze-ci postgres:17-alpine
       - run: |
           for i in {1..30}; do docker exec haze-ph-qa-ci pg_isready -U postgres && break; sleep 1; done
-          HAZE_SQL_DOCKER=haze-ph-qa-ci node --test tests/haze-sql.test.mjs tests/haze-groups-sql.test.mjs tests/wp-haze-payout-sql.test.mjs tests/chat-moderators-sql.test.mjs tests/bug-reports-sql.test.mjs tests/community-arcade-sql.test.mjs tests/referendums-sql.test.mjs
+          HAZE_SQL_DOCKER=haze-ph-qa-ci node --test tests/haze-sql.test.mjs tests/haze-groups-sql.test.mjs tests/wp-haze-payout-sql.test.mjs tests/chat-moderators-sql.test.mjs tests/bug-reports-sql.test.mjs tests/community-arcade-sql.test.mjs tests/referendums-sql.test.mjs tests/pepboy-scores-sql.test.mjs
       - if: always()
         run: docker rm -f haze-ph-qa-ci || true
       - run: python -m unittest discover -s tests -p 'test_*.py'
@@ -41,6 +41,7 @@ jobs:
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/community-arcade-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/referendum-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/meme-on-demand-browser.cjs
+          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pond-guide-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-frame-persist-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-coins-browser.cjs
           PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-test-pondos-browser.cjs
@@ -61,7 +62,7 @@ jobs:
           mkdir -p "$PEPEGOCHI_QA_SCREENSHOTS"
           export HAZE_CHROMIUM="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"
           status=0
-          for test_file in tests/pepegochi-room-browser.cjs tests/pepegochi-room-interactions-browser.cjs tests/pepegochi-desktop-browser.cjs tests/pepegochi-companion-browser.cjs tests/pepegochi-playtest-browser.cjs tests/pepboy-gift-browser.cjs tests/pepboy-duel-browser.cjs tests/bulletin-duels-browser.cjs tests/pepboy-exit-browser.cjs; do
+          for test_file in tests/pepegochi-room-browser.cjs tests/pepegochi-room-interactions-browser.cjs tests/pepegochi-desktop-browser.cjs tests/pepegochi-companion-browser.cjs tests/pepegochi-playtest-browser.cjs tests/pepboy-gift-browser.cjs tests/pepboy-duel-browser.cjs tests/bulletin-duels-browser.cjs tests/pepboy-exit-browser.cjs tests/pepboy-rotate-browser.cjs tests/pepboy-alltime-browser.cjs tests/home-gm-book-browser.cjs; do
             echo "Running $test_file"
             node "$test_file" || status=1
           done

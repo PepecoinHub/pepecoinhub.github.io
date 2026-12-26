@@ -16,7 +16,7 @@
     try { sz = (/[?&]season=(pepmas|nye|none)\b/.exec(location.search) || [])[1] || sessionStorage.getItem('pondos-season') || sz; } catch (e) {}
     if (sz === 'nye') {
       root.classList.add('season-nye');
-      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261222newyear'; document.head.appendChild(ny);
+      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261224guide'; document.head.appendChild(ny);
     }
   }
   var NYE = root.classList.contains('season-nye'), PAPERS = ['#ffd54a', '#ff7ab8', '#8ff0c0', '#6dd9ff', '#c29bff'];
@@ -64,9 +64,17 @@
     return function () { cancelAnimationFrame(raf); clearTimeout(raf); window.removeEventListener('resize', size); };
   }
 
+  // The New Year days (owner, 23 Dec 2026): a different Pepe on the page every day, the owner's own pictures.
+  var PARTY = {
+    26: ['balloon', 'Pepe with a party hat, a balloon and confetti', 'The party is on!'],
+    27: ['lights', 'Pepes walking through a tunnel of party lights', 'Follow the lights, fren'],
+    28: ['clown', 'Pepe in a rainbow wig blowing a party horn', 'Dress code: yes'],
+    29: ['rocket', 'Pepe flying up with a firework rocket, his hat falls off', 'Hold on to your hat'],
+    30: ['2027', 'Pepe in a Happy New Year hat, fireworks and the year 2027', 'Happy Frog Year!']
+  };
   function mount(host, opt) {
     opt = opt || {};
-    var day = dayNow(), eve = day === 23, stats = null, st = null, tick = 0, stops = [];
+    var day = dayNow(), eve = day === 23, pty = PARTY[Math.max(26, Math.min(30, day))], stats = null, st = null, tick = 0, stops = [];
     var bulbs = ''; for (var i = 0; i < 24; i++) bulbs += '<i style="--d:' + (i % 4) + '"></i>';
     var gifts = '';
     for (var k = 1; k <= DAYS; k++) {
@@ -77,13 +85,13 @@
         '</button><b>' + dd + '</b></li>';
     }
     host.innerHTML = '<div class="pms' + (eve ? ' is-eve' : '') + '">' +
-      '<div class="pms-scene"><canvas class="pms-snow" aria-hidden="true"></canvas><div class="pms-lights" aria-hidden="true">' + bulbs + '</div>' +
-        '<img class="pms-santa" src="' + ROOT + (NYE ? 'meme/avatar-assets/layers/special_party.webp" alt="Pepe in a party hat with a balloon' : 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa') + '" width="360" height="351">' +
+      '<div class="pms-scene' + (NYE ? ' is-party' : '') + '"><canvas class="pms-snow" aria-hidden="true"></canvas><div class="pms-lights" aria-hidden="true">' + bulbs + '</div>' +
+        (NYE ? '<figure class="pms-photo"><img src="' + ROOT + 'meme/img/nye/' + (still && pty[0] === 'clown' ? 'clown-still' : pty[0]) + '.webp" alt="' + pty[1] + '"><figcaption>' + pty[2] + '</figcaption></figure>' : '<img class="pms-santa" src="' + ROOT + 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">') +
         '<div class="pms-main"><p class="pms-kick">✦ ' + (eve ? 'Today only. The big one.' : opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>' + (eve ? 'Pepmas Eve' : 'Happy') + '</em><span>' + (eve ? '250,000' : NYE ? '2027' : 'PEPMAS') + '</span></h2>' +
           '<p class="pms-sub">' + (eve ? '<b>PEP for the whole pond.</b><br>Split equally between every fren who joins. Guests too.' : '<b>1,250,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.') + '</p>' +
           '<div class="pms-stage">' + (day >= 1 && day <= DAYS
             ? '<button type="button" class="pms-gift" aria-label="Open your Pepmas gift"><span class="pms-lid"></span><span class="pms-box"></span><span class="pms-bow"></span></button><p class="pms-hint">Psst, fren. This one has your name on it. <b>Click the gift.</b></p>'
-            : '<p class="pms-hint">' + (day < 1 ? 'The first drop opens on 2 December at midnight (Warsaw time).' : 'Pepmas is over. Thank you, frens! 💚') + '</p>') + '</div>' +
+            : '<p class="pms-hint">' + (day < 1 ? 'The first drop opens on 2 December.' : 'Pepmas is over. Thank you, frens! 💚') + '</p>') + '</div>' +
         '</div><div class="pms-burst" aria-hidden="true"></div></div>' +
       '<div class="pms-cal"><div class="pms-cal-h"><b>' + (NYE ? '🎆' : '🎄') + ' Pepmas calendar</b><span>' + (day >= 1 && day <= DAYS ? 'day ' + day + ' of 30 · ' : '') + (eve ? 'today is the biggest one' : day > 23 ? 'a new gift every day' : 'every gift a bit bigger than the last') + '</span></div>' +
         '<ol class="pms-gifts">' + gifts + '</ol><p class="pms-cal-info" aria-live="polite">Tap a gift to peek inside.</p></div></div>';

@@ -30,6 +30,26 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
+    // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
+    { file: 'the_great_book.mpg', added: '2026-12-23', look: 'book', ms: 5200, title: 'The Great Book of Pond Awareness', nfa: 'A real guide. The professors are drawn.', ch: 'CH XCVIII \u00b7 SCHOLARS', icon: 'guide', scenes: [
+      '<p class="ad-kick">Since the dawn of time, mankind had questions</p><h3 class="ad-big">Then a frog<br><em>wrote it all down.</em></h3><p class="ad-sub">Please sit up straight. Put on your monocle. This is an educational programme.</p>',
+      '<p class="ad-kick">Presenting the complete works</p><div class="ad-shelf" aria-label="Four volumes: what you should know, what you may want to know, what you never thought you would want to know, and one that is locked"><span><i>I</i><b>What you should know</b></span><span><i>II</i><b>What you may want to know</b></span><span><i>III</i><b>What you never thought you would want to know</b></span><span class="is-lock"><i>IV</i><b>What you really should not know</b></span></div><h3 class="ad-big ad-mid">The Great Book of <em>Pond Awareness</em></h3>',
+      '<div class="ad-row"><img class="ad-tome" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">Other encyclopaedias need a shelf</p><h3 class="ad-big">Over 80 pages.<br><em>0 kilograms.</em></h3><p class="ad-sub">No ladder. No butler. No salesman with his foot in your door. Double-click, and you are an intellectual.</p></div></div>',
+      adTesti(adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_none'), 'I hold three doctorates. I typed \u201cgolf\u201d. It told me about golf. I wept, quietly, into my cravat.', 'Prof. em. Sir Ribbit Croaksworth III, Lily Pad University*') + '<p class="ad-fine">*A drawing. The university is a puddle.</p>',
+      '<p class="ad-kick">It answers the great questions of our age</p><ul class="ad-wise"><li>Can paper beat a king?</li><li>When exactly does the free PEP arrive?</li><li>Why is my frog packing a suitcase?</li><li>Where are the secrets?*</li></ul><p class="ad-fine">*It knows. It will not say. We asked twice, and it blushed.</p>',
+      '<p class="ad-kick">Critics are speechless</p><div class="ad-laurels"><span>Winner<b>of nothing</b></span><span>Read by<b>some frogs</b></span><span>Best book<b>in this window</b></span></div><h3 class="ad-big ad-mid">12 easy payments of <em>0 PEP</em></h3><p class="ad-sub">Order in the next 400 years and get the entire A\u2013Z, absolutely free. It was free anyway.</p>',
+      '<p class="ad-kick">Knowledge is power</p><h3 class="ad-big">Power is<br><em>a double-click.</em></h3><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#guide">Open the Great Book</button><button type="button" class="ad-cta is-quiet" data-any="#find">I have a question</button></div><p class="ad-fine">Not a real academy. No trees, monocles or professors were harmed. Nothing to buy, ever.</p>'
+    ] },
+    // Wallpapers and the Pond Guide (22 December 2026): a home makeover show. Real: the folder, the wallpaper kept in
+    // your browser, the guide's search. The makeover team is not.
+    { file: 'extreme_desktop_makeover.mpg', added: '2026-12-22', look: 'shop', kitsch: true, ms: 4600, title: 'Extreme Desktop Makeover', ch: 'CH 68k \u00b7 POND HOME & GARDEN', icon: 'walls-folder', scenes: [
+      adBurst('NEW!!', 'b-br', 'b-pink') + '<p class="ad-kick ad-blink">Still staring at the same wall?</p><h3 class="ad-big ad-3d">Extreme Desktop<br><em>Makeover!</em></h3><p class="ad-sub">One frog. One folder. One click. The neighbours will talk.</p>',
+      '<img class="ad-pic" src="img/wall/t-day.webp" alt="Pepe behind the green hill"><h3 class="ad-big ad-3d">Pick your <em>Pepe!</em></h3><p class="ad-sub">Summer Pepe. Night Pepe. Pepe with the northern lights. Click one and it is on your wall.</p>',
+      adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
+      adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
+      adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
+    ] },
     // Community Arcade and its contest (owner, January 2027): shown from 1 January by itself. Real facts only, the rules are on /arcade/.
     { file: 'insert_game_here.mpg', added: '2027-01-01', from: '2027-01-01T00:00:00Z', ms: 4600, title: 'The arcade that is missing YOUR game', ch: 'CH 8 · THE MIDNIGHT ARCADE', icon: 'fren-arcade', scenes: [
       adBurst('NEW!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, game makers!</p><img class="ad-pic" src="img/ico/fren-arcade.svg" alt=""><h3 class="ad-big">This arcade<br>is <em>hungry!</em></h3>',
@@ -349,6 +369,7 @@
       var wb = A.body.querySelector('.ad-wpbtn'); if (wb) wb.addEventListener('click', function () { wheresPepe(); });
       var yb = A.body.querySelector('.ad-yeetbtn'); if (yb) yb.addEventListener('click', function () { yeetApp(); });
       var lnb = A.body.querySelector('.ad-lanbtn'); if (lnb) lnb.addEventListener('click', function () { lanParty(); });
+      A.body.querySelectorAll('[data-any]').forEach(function (b) { b.addEventListener('click', function () { openAny(b.getAttribute('data-any')); }); });
       var gcb = A.body.querySelector('.ad-gochibtn'); if (gcb) gcb.addEventListener('click', function () { pepegochiApp(); });
       var spb = A.body.querySelector('.ad-spotbtn'); if (spb) spb.addEventListener('click', function () { pepSpotted(); });
       var mlb = A.body.querySelector('.ad-mailbtn'); if (mlb) mlb.addEventListener('click', function () { frogMail('write'); });

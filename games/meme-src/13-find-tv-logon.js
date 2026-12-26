@@ -1,4 +1,22 @@
   // ---------- Games folder ----------
+  // ---------- the Wallpapers folder and the Pond Guide (owner, 22 Dec 2026): part-walls.js, part-guide.js ----------
+  function wallsApp() { openPart('walls', 'wallsApp', arguments); }
+  function guideApp() {
+    try { localStorage.setItem('pondos-guide-open', '1'); } catch (e) {}
+    document.querySelectorAll('.guide-badge').forEach(function (b) { b.remove(); });
+    openPart('guide', 'guideApp', arguments);
+  }
+  // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
+  var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
+    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
+    chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
+    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
+    '#home': function () { location.href = './'; } };
+  function openAny(k) {
+    if (DESK_ACT[k]) DESK_ACT[k](); else if (OPENERS[k]) OPENERS[k]();
+    else if (k.indexOf('page:') === 0) location.href = href(k.slice(5)); else if (k.indexOf('url:') === 0) window.open(k.slice(4), '_blank', 'noopener');
+  }
   // ---------- Find: type a word, get the games, pages and tools that match ----------
   function findIndex() {
     var act = function (k) { return function () { if (DESK_ACT[k]) DESK_ACT[k](); }; };
@@ -36,9 +54,12 @@
       ['How to link Haze', 'Step by step: link your wallet for tips', 'haze-folder', 'haze link linked linking connect wallet tips tip help howto keys', hazeHowto],
       ['Discord', 'The Pepecoin Discord', 'discord', 'discord chat community server invite', act('#discord')],
       ['About me', 'Who builds this pond (and how to support it)', 'night-shift', 'about me byl author tip donate support', aboutMe],
+      ['Pond Vote', 'Big questions for the whole pond, and the results', 'frog-mail', 'pond vote ballot referendum question survey results glosowanie', function () { frogMail('votes'); }],
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
+      ['Pond Guide', '(Almost) everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
+      ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
       ['Fren Passport', 'Your Fren, achievements and secrets', 'pep-logo', 'passport profile achievements badges secrets items account', function () { frenPassport(); }],
@@ -50,22 +71,38 @@
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
   }
+  // The best match shows as a card: its picture, one good line and "Read more" (the Pond Guide's own words, part-guide.js).
+  // Until that file is there, or without it, Find works as a plain list.
   function finder(q0) {
     var A = openApp('find', 'Find: games, pages and tools', 'search', function (A) {
-      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word: chess, price, faucet, whales…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
-        '<ul class="find-list" role="listbox" aria-label="Results"></ul><p class="bin-tip find-tip"></p>';
-      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), tip = A.body.querySelector('.find-tip'), hits = [];
-      var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word: golf, chess, wallet, secrets…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
+        '<div class="find-card" hidden></div><ul class="find-list" role="listbox" aria-label="Results"></ul><p class="bin-tip find-tip"></p>' +
+        '<div class="app-row"><span class="grow">Rather look through everything?</span><button type="button" class="app-btn find-guide">📖 Open the Pond Guide</button></div>';
+      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), card = A.body.querySelector('.find-card'), tip = A.body.querySelector('.find-tip'), hits = [];
+      var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0142/g, 'l'); };
+      // how well a line fits: the whole name, the start of the name, words in the name, then everything else
+      var rank = function (x, q, words) { var n = norm(x.name); return n === q ? 4 : n.indexOf(q) === 0 ? 3 : words.every(function (w) { return n.indexOf(w) >= 0; }) ? 2 : x.g && words.every(function (w) { return (' ' + norm(x.g.kw)).indexOf(' ' + w) >= 0; }) ? 1 : 0; };
       var run = function () {
-        var words = norm(inp.value).split(/\s+/).filter(Boolean);
+        var q = norm(inp.value).trim(), words = q.split(/\s+/).filter(Boolean);
         hits = words.length ? IDX.filter(function (x) { var hay = norm(x.name + ' ' + x.desc + ' ' + x.kw); return words.every(function (w) { return hay.indexOf(w) >= 0; }); })
-          .sort(function (a, b) { var w = words[0]; return (norm(b.name).indexOf(w) === 0) - (norm(a.name).indexOf(w) === 0); }).slice(0, 14)
+          .map(function (x, i) { return [x, rank(x, q, words), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).map(function (r) { return r[0]; }).slice(0, 14)
           : IDX.slice(0, 8);
-        ul.innerHTML = hits.map(function (x, i) { return '<li><button type="button" data-i="' + i + '"><img src="' + ico(x.icon) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.desc) + '</small></span></button></li>'; }).join('');
+        var top1 = words.length && hits[0] && hits[0].g ? hits[0] : null;
+        card.hidden = !top1;
+        if (top1) card.innerHTML = '<img src="' + esc(top1.g.pic) + '" alt=""><div><b>' + esc(top1.name) + '</b><p>' + esc(top1.g.desc) + '</p></div><div class="app-row">' +
+          (top1.guide ? '<button type="button" class="app-btn go" data-more="1">Read about it</button>' + (top1.g.go ? '<button type="button" class="app-btn" data-go="1">' + esc(top1.g.go[0]) + '</button>' : '')
+            : '<button type="button" class="app-btn go" data-open="1">▶ Open</button><button type="button" class="app-btn" data-more="1">Read more</button>') + '</div>';
+        ul.innerHTML = hits.map(function (x, i) { return top1 && !i ? '' : '<li><button type="button" data-i="' + i + '"><img src="' + (x.guide ? x.g.pic : ico(x.icon)) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.g ? x.g.desc : x.desc) + '</small></span></button></li>'; }).join('');
+        ul.hidden = !ul.firstChild;
         tip.textContent = words.length ? (hits.length ? hits.length + (hits.length === 1 ? ' match' : ' matches') + '. Enter opens the first one.' : 'Nothing found. Try another word: game, chat, price, mining, wallet…') : 'Popular right now. Type to find anything in the pond.';
       };
       var open = function (x) { if (x) { discoverSecret('find_fren'); x.go(); } };
       ul.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) open(hits[+b.getAttribute('data-i')]); });
+      card.addEventListener('click', function (e) {
+        var b = e.target.closest('button'), x = hits[0]; if (!b || !x || !x.g) return;
+        if (b.hasAttribute('data-more')) { discoverSecret('find_fren'); guideApp(x.g.to); } else if (b.hasAttribute('data-go')) { discoverSecret('find_fren'); openAny(x.g.go[1]); } else open(x);
+      });
+      A.body.querySelector('.find-guide').addEventListener('click', function () { guideApp(); });
       A.body.querySelector('.find-form').addEventListener('submit', function (e) {
         e.preventDefault();
         var q = norm(inp.value).trim();
@@ -77,7 +114,14 @@
       });
       inp.addEventListener('input', run);
       A.run = function (q) { if (q != null) inp.value = q; run(); setTimeout(function () { inp.focus(); }, 30); };
-    }, 460);
+      loadPart('guide').then(function (part) {
+        part.guideEntries().forEach(function (g) {
+          var x = IDX.filter(function (y) { return norm(y.name) === norm(g.find); })[0];
+          if (x) { x.g = g; x.kw += ' ' + g.kw; } else IDX.push({ name: g.name, desc: g.desc, icon: g.icon, kw: g.kw, g: g, guide: true, go: function () { guideApp(g.to); } });
+        });
+        if (A.host.isConnected) run();
+      }, function () {});
+    }, 480);
     A.run(q0);
   }
 
@@ -106,7 +150,7 @@
       ['FROGAGEDDON', 'pondwars', function () { pondWarsApp(); }], ['YEET THE PEP', 'yeet', function () { yeetApp(); }], ['PEPE SWEEPER', 'pepesweeper', function () { pepeSweeperApp(); }],
       ['FUD Invaders', 'gif-008-still', invaders], ['PEP Snake', 'gif-027-still', snake], ['Pepe Miner', 'pickaxe', minerApp],
       ['Pepe Pictures', 'unclesam', pepePictures]].concat(GOLDHOOK ? [['Pepe Gold Hook', 'goldhook', function () { goldHookApp(); }]] : []),
-      'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop.');
+      'Games you play alone. Click one to open it. 🏆 LEADERS has every top 10. The games with frens sit right on the desktop, the board games are in Start.');
   }
   // BOARD GAMES: with a fren (a link) or against the bot
   function boardsFolder() {

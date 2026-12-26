@@ -15,7 +15,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
   const sql = (text, database = db) => { try { return execFileSync('docker', ['exec', '-i', container, 'psql', '-U', 'postgres', '-d', database, '-XAtq', '-v', 'ON_ERROR_STOP=1'], { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim(); } catch (e) { throw new Error(String(e.stderr || e.message)); } };
   const as = (n, text, net = 'net' + n) => sql(`begin;set local role ${n ? 'authenticated' : 'anon'};set local test.net=${q(net)};${n ? `set local request.jwt.claim.sub=${q(uid(n))};` : ''}${text};commit;`).split('\n').at(-1);
   const list = n => JSON.parse(as(n, 'select public.gry_referendums()')), top = n => list(n).items[0];
-  const vote = (n, c, net, id = R) => JSON.parse(as(n, `select public.gry_referendum_vote(${id},${q(c)})`, net));
+  const vote = (n, c, net, id = R) => JSON.parse(as(n, `select public.gry_referendum_vote(${id},array[${[...c].map(q)}]::text[])`, net));   // 'ac' = the answers a and c
   const host = (n, action, p) => JSON.parse(as(n, `select public.gry_referendum_host(${q(action)},${q(JSON.stringify(p))}::jsonb)`));
   let R = 0;
   sql('create database ' + db, 'postgres');
@@ -53,7 +53,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     assert.throws(() => vote(2, 'z'), /Pick one/); assert.throws(() => vote(2, 'd'), /Pick one/);
 
     // one vote each, it can be changed, nobody sees the split
-    assert.equal(vote(2, 'a').mine, 'a'); assert.equal(vote(2, 'b').mine, 'b'); vote(3, 'b'); vote(4, 'a', 'net3'); const g = vote(6, 'c', 'home');
+    assert.deepEqual(vote(2, 'a').mine, ['a']); assert.deepEqual(vote(2, 'b').mine, ['b']); assert.throws(() => vote(2, 'ab'), /Pick up to 1/); assert.throws(() => vote(2, ''), /Pick one/); assert.throws(() => as(2, `select public.gry_referendum_vote(${R},array['a',null])`), /Pick one/); vote(3, 'b'); vote(4, 'a', 'net3'); const g = vote(6, 'c', 'home');
     assert.equal(g.discord_n, 3); assert.equal(g.guest_n, 1);
     for (const n of [0, 1, 2, 6]) assert.ok(top(n).options.every(o => o.discord === undefined && o.guests === undefined), 'secret for ' + n);
     assert.equal(top(1).shared_net, 1, 'the host hears that two Discord votes share a network'); assert.equal(top(2).shared_net, undefined);
@@ -68,6 +68,15 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     const later = host(1, 'create', { ...L, question: 'A later one, fren?', only_discord: true, opens_at: new Date(Date.now() + 5 * 864e5).toISOString() });
     assert.equal(later.can, 'host'); assert.equal(list(2).items.length, 1); assert.equal(list(1).items.length, 2); assert.throws(() => vote(2, 'a', 'x', later.id), /not here/); assert.equal(sql('select count(*) from games.push_test'), '1');
     assert.throws(() => host(1, 'delete', { id: R }), /voted already/); host(1, 'delete', { id: later.id }); assert.equal(list(1).items.length, 1);
+
+    // up to three answers in one vote: still one fren, one vote; the order and doubles do not matter
+    assert.equal(r.picks, 1); for (const k of [0, 3, 9]) assert.throws(() => host(1, 'create', { ...L, picks: k }), /can pick 1 to 2/);
+    const M = host(1, 'create', { question: 'What keeps you away?', options: 'pqrstu'.split(''), picks: 3 }); assert.equal(M.picks, 3);
+    assert.deepEqual(vote(2, 'cac', undefined, M.id).mine, ['a', 'c']); assert.throws(() => vote(2, 'abcd', undefined, M.id), /Pick up to 3/); assert.throws(() => vote(2, 'aaaaaaa', undefined, M.id), /Pick one/);
+    vote(3, 'abf', undefined, M.id); assert.equal(vote(6, 'f', 'home', M.id).discord_n, 2); assert.throws(() => vote(7, 'abc', 'vpn-9', M.id), /already voted/);
+    sql(`update games.referendums set opens_at=now()-interval '3 days',closes_at=now()-interval '1 minute' where id=${M.id}`);
+    assert.deepEqual(list(0).items.find(x => x.id === M.id).options.map(o => [o.discord, o.guests]), [[2, 0], [1, 0], [1, 0], [0, 0], [0, 0], [1, 1]]);
+    sql(`delete from games.referendums where id=${M.id};delete from games.push_test where url like '%=${M.id}'`);
 
     // the end: no more votes, both results for everybody, one notification, network marks go after a week
     sql(`update games.referendums set opens_at=now()-interval '3 days',closes_at=now()-interval '1 minute'`);

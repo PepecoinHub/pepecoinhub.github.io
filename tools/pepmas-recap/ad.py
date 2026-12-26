@@ -27,6 +27,12 @@ def build(day):
     if day == 23:  # Pepmas Eve has its own card (owner, 2026-12-22)
         import eve
         return eve.build()
+    if day in (24, 25):  # 25 and 26 December: the Santa hat (owner, 2026-12-23)
+        import xmas
+        return xmas.build(day)
+    if day >= 26:  # 27 to 31 December: the New Year party
+        import nye
+        return nye.build(day)
     L = json.loads((HERE / 'assets/lights.json').read_text())
     random.seed(5)
     bars = ''

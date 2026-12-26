@@ -91,6 +91,7 @@
   }
   function closeEntry() { if (box && box.open) box.close(); }
   document.querySelectorAll('[data-open-entry]').forEach(function (b) { b.addEventListener('click', openEntry); });
+  if (location.hash === '#enter') setTimeout(openEntry, 0);   // the "Enter the draw" bar in PEPMAS.EXE
   var xb = document.querySelector('[data-close-entry]');
   if (xb) xb.addEventListener('click', closeEntry);
   if (box) box.addEventListener('click', function (e) { if (e.target === box) closeEntry(); });

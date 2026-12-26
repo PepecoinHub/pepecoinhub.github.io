@@ -11,6 +11,7 @@
 --    guest get nothing. One vote per network, and guests who ever shared a network or an address in the drops count as
 --    one. An address that a Discord account also used votes through that account. Guest votes are counted apart.
 --  • "PEP is at stake" (only_discord): the Discord result decides, the guest result is shown as an opinion.
+--  • The host says how many answers a fren may pick (picks, 1 to 5). One fren is one vote, however many answers it holds.
 --  • A vote can be changed until the end. Nobody sees the split before the end, the host included; how many voted is public.
 --  • Discord votes that share a network are never blocked, only counted for the host. Network marks go 7 days after the end.
 begin;
@@ -20,6 +21,7 @@ create table if not exists games.referendums (
   question text not null check (char_length(question) between 5 and 140),
   body     text not null default '' check (char_length(body) <= 900),
   options  jsonb not null check (jsonb_typeof(options) = 'array' and jsonb_array_length(options) between 2 and 6),   -- [{"id":"a","label":"…"}]
+  picks    int not null default 1 check (picks between 1 and 5),   -- up to this many answers in one vote
   only_discord boolean not null default false,
   opens_at  timestamptz not null default now(),
   closes_at timestamptz not null,
@@ -33,7 +35,7 @@ create table if not exists games.referendums (
 create table if not exists games.referendum_votes (
   ref_id  bigint not null references games.referendums(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  choice  text not null check (choice ~ '^[a-f]$'),
+  choice  text[] not null check (cardinality(choice) between 1 and 5 and choice <@ array['a','b','c','d','e','f']),   -- sorted, no answer twice
   verified boolean not null,       -- Discord at the time of the vote
   ip_hash text,                    -- salted hash, wiped 7 days after the end
   at timestamptz not null default now(),
@@ -78,17 +80,17 @@ $$;
 create or replace function games.referendum_row(r games.referendums, me uuid) returns jsonb
 language sql stable security definer set search_path = '' as $$
   with s as (select now() >= r.closes_at as over)
-  select jsonb_build_object('id', r.id, 'question', r.question, 'body', r.body, 'only_discord', r.only_discord,
+  select jsonb_build_object('id', r.id, 'question', r.question, 'body', r.body, 'picks', r.picks, 'only_discord', r.only_discord,
       'opens_at', r.opens_at, 'closes_at', r.closes_at, 'open', now() >= r.opens_at and not s.over, 'over', s.over,
       'known_before', r.known_before, 'guest_drops', r.guest_drops,
       'discord_n', (select count(*) from games.referendum_votes v where v.ref_id = r.id and v.verified),
       'guest_n', (select count(*) from games.referendum_votes v where v.ref_id = r.id and not v.verified),
-      'mine', (select v.choice from games.referendum_votes v where v.ref_id = r.id and v.user_id = me),
+      'mine', (select to_jsonb(v.choice) from games.referendum_votes v where v.ref_id = r.id and v.user_id = me),
       'can', case when s.over then 'over' when r.only_discord and me is not null and games.is_owner(me) then 'host'
                   else games.vote_right(me, r.known_before, r.guest_drops) end,
       'options', (select jsonb_agg(o || case when s.over then jsonb_build_object(
-                     'discord', (select count(*) from games.referendum_votes v where v.ref_id = r.id and v.choice = o->>'id' and v.verified),
-                     'guests', (select count(*) from games.referendum_votes v where v.ref_id = r.id and v.choice = o->>'id' and not v.verified)) else '{}'::jsonb end order by n)
+                     'discord', (select count(*) from games.referendum_votes v where v.ref_id = r.id and o->>'id' = any(v.choice) and v.verified),
+                     'guests', (select count(*) from games.referendum_votes v where v.ref_id = r.id and o->>'id' = any(v.choice) and not v.verified)) else '{}'::jsonb end order by n)
                   from jsonb_array_elements(r.options) with ordinality as x(o, n)))
     || case when me is not null and games.is_owner(me) then jsonb_build_object('shared_net',
          (select count(*) - count(distinct v.ip_hash) from games.referendum_votes v where v.ref_id = r.id and v.verified and v.ip_hash is not null)) else '{}'::jsonb end
@@ -127,14 +129,18 @@ begin
     from (select r.* from games.referendums r where own or r.opens_at <= now() order by r.opens_at desc, r.id desc limit 12) x), '[]'::jsonb));
 end $$;
 
-create or replace function public.gry_referendum_vote(p_id bigint, p_choice text) returns jsonb
+create or replace function public.gry_referendum_vote(p_id bigint, p_choice text[]) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare u uuid := auth.uid(); r games.referendums; can text; ip text := games.client_ip_hash();
+declare u uuid := auth.uid(); r games.referendums; can text; ip text := games.client_ip_hash(); pick text[];
 begin
   select * into r from games.referendums where id = p_id and opens_at <= now();
   if r.id is null then raise exception 'That Pond Vote is not here.'; end if;
   if now() >= r.closes_at then raise exception 'This Pond Vote is closed.'; end if;
-  if p_choice is null or not exists (select 1 from jsonb_array_elements(r.options) o where o->>'id' = p_choice) then raise exception 'Pick one of the answers.'; end if;
+  if coalesce(cardinality(p_choice), 0) not between 1 and 6 then raise exception 'Pick one of the answers.'; end if;
+  pick := array(select distinct c from unnest(p_choice) c order by 1);
+  if exists (select 1 from unnest(pick) c where not exists (select 1 from jsonb_array_elements(r.options) o where o->>'id' = c)) or array_position(pick, null) is not null then
+    raise exception 'Pick one of the answers.'; end if;
+  if cardinality(pick) > r.picks then raise exception 'Pick up to %.', r.picks; end if;
   can := games.referendum_row(r, u)->>'can';
   if can = 'logon' then raise exception 'Log on first to vote.'; end if;
   if can = 'host' then raise exception 'The host does not vote when PEP is at stake.'; end if;
@@ -148,15 +154,15 @@ begin
        or games.guest_twin(u, array(select v.user_id from games.referendum_votes v where v.ref_id = r.id and not v.verified)) then
       raise exception 'A guest from your network has already voted. Log on with Discord to vote too.'; end if;
   end if;
-  insert into games.referendum_votes (ref_id, user_id, choice, verified, ip_hash) values (r.id, u, p_choice, can = 'discord', ip)
+  insert into games.referendum_votes (ref_id, user_id, choice, verified, ip_hash) values (r.id, u, pick, can = 'discord', ip)
     on conflict (ref_id, user_id) do update set choice = excluded.choice, verified = excluded.verified, ip_hash = excluded.ip_hash, at = now();
   return games.referendum_row(r, u);
 end $$;
 
--- The host's desk. create: {question, body, options:[…], days, opens_at, only_discord}. delete: only while nobody has voted.
+-- The host's desk. create: {question, body, options:[…], picks, days, opens_at, only_discord}. delete: only while nobody has voted.
 create or replace function public.gry_referendum_host(p_action text, p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare me uuid := auth.uid(); r games.referendums; q text; b text; o text; opts jsonb := '[]'::jsonb; i int := 0; d int; f timestamptz;
+declare me uuid := auth.uid(); r games.referendums; q text; b text; o text; opts jsonb := '[]'::jsonb; i int := 0; d int; k int; f timestamptz;
 begin
   if me is null or not games.is_owner(me) then raise exception 'Only the host can do that.'; end if;
   if p_action = 'delete' then
@@ -176,12 +182,14 @@ begin
     opts := opts || jsonb_build_object('id', chr(96 + i), 'label', o);
   end loop;
   if i < 2 then raise exception 'Give at least 2 answers.'; end if;
+  k := coalesce((p->>'picks')::int, 1);
+  if k < 1 or k >= i then raise exception 'With % answers a fren can pick 1 to %.', i, i - 1; end if;
   d := coalesce((p->>'days')::int, 3);
   if d not between 1 and 14 then raise exception 'A Pond Vote is open for 1 to 14 days.'; end if;
   f := greatest(coalesce((p->>'opens_at')::timestamptz, now()), now());
   if f > now() + interval '90 days' then raise exception 'That start is too far away.'; end if;
-  insert into games.referendums (question, body, options, only_discord, opens_at, closes_at, created_by)
-    values (q, b, opts, coalesce((p->>'only_discord')::boolean, false), f, f + make_interval(days => d), me) returning * into r;
+  insert into games.referendums (question, body, options, picks, only_discord, opens_at, closes_at, created_by)
+    values (q, b, opts, k, coalesce((p->>'only_discord')::boolean, false), f, f + make_interval(days => d), me) returning * into r;
   perform games.referendum_tick();
   return games.referendum_row(r, me);
 end $$;
@@ -211,8 +219,8 @@ $$;
 
 revoke all on function games.discord_born(uuid), games.vote_right(uuid, timestamptz, int), games.guest_twin(uuid, uuid[]), games.arcade_ballot(), games.ballots_out(),
   games.referendum_row(games.referendums, uuid), games.referendum_tick() from public, anon, authenticated;
-revoke all on function public.gry_referendums(), public.gry_referendum_vote(bigint, text), public.gry_referendum_host(text, jsonb), public.gry_gazette_list() from public, anon, authenticated;
+revoke all on function public.gry_referendums(), public.gry_referendum_vote(bigint, text[]), public.gry_referendum_host(text, jsonb), public.gry_gazette_list() from public, anon, authenticated;
 grant execute on function public.gry_referendums(), public.gry_gazette_list() to anon, authenticated;
-grant execute on function public.gry_referendum_vote(bigint, text), public.gry_referendum_host(text, jsonb) to authenticated;
+grant execute on function public.gry_referendum_vote(bigint, text[]), public.gry_referendum_host(text, jsonb) to authenticated;
 
 commit;

@@ -7,3 +7,11 @@
 #ht-gate h1{margin:0;font-size:24px}
 #ht-gate p{margin:0;max-width:34em}
 #ht-gate button{font:600 16px system-ui,sans-serif;padding:12px 20px;border:0;border-radius:10px;background:#c4b5fd;color:#1b1630;cursor:pointer}
+#ht-panel{position:fixed;left:50%;top:30px;transform:translateX(-50%);z-index:2147482500;box-sizing:border-box;width:min(400px,96vw);max-height:75vh;overflow:auto;padding:12px 14px;background:#fff3d6;color:#2b1c00;font:14px/1.45 system-ui,sans-serif;border:1px solid #2b1c00;border-radius:0 0 10px 10px}
+#ht-panel[hidden]{display:none}
+#ht-panel p{margin:0 0 8px}
+#ht-panel h2{margin:12px 0 4px;font:600 14px system-ui,sans-serif;color:inherit}
+#ht-panel ul{list-style:none;margin:0;padding:0}
+#ht-panel li{padding:6px 0;border-top:1px solid #d9b972}
+#ht-panel button{font:600 13px system-ui,sans-serif;padding:7px 10px;margin:3px 6px 3px 0;border:1px solid #2b1c00;border-radius:6px;background:#ffd98a;color:#2b1c00;cursor:pointer}
+#ht-panel button:disabled{opacity:.55;cursor:default}

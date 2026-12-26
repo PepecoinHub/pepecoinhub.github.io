@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-vU2aqlgeAP1hbGt2faIGNaB3Dn0I35heTxOO4YhntEQ='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-CScZoUf1wQJo6fgq50y7E3Hb0EWPFyS/++R2JfCTVI4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:grid;place-items:center;height:100dvh;background:radial-gradient(ellipse at 50% 30%,#295454a6,#0b2029aa),repeating-linear-gradient(45deg,#24474c 0 2px,#163138 2px 6px);font:700 14px Arial,sans-serif;color:#32323e;overflow:hidden}
-main{width:min(calc(100vw - 12px),calc((100dvh - 28px)*.727),660px);container-type:inline-size}
+main{width:min(calc(100vw - 12px),calc((100dvh - var(--gap))*var(--r)),660px);container-type:inline-size}
 .case{border-radius:4cqw 4cqw 10cqw 4cqw;background:linear-gradient(120deg,#f6efd9,#d4d0be 72%,#c2beaf);box-shadow:inset 0 .7cqw .15cqw #fffced,inset .6cqw 0 .24cqw #fcfae899,inset -.6cqw -.8cqw .3cqw #908e81,0 1.3cqw #858274,0 1.7cqw #151b26,0 4cqw 7cqw #061017af;padding:2.6cqw 3.2cqw 2.8cqw}
 header,footer,.row{display:flex;align-items:center;justify-content:space-between}
 header{height:6cqw;margin:0 1cqw 1.8cqw}
@@ -16,7 +16,7 @@ button:active,.pressed{filter:brightness(.85);transform:translateY(.45cqw)}
 #screen{position:relative;overflow:hidden;border-radius:1.5cqw;background:#0d0a23;box-shadow:0 0 0 .55cqw #171923;cursor:pointer}
 canvas{image-rendering:pixelated;width:100%;display:block}
 #screen:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 3cqw #0a082275}
-#screen.crt:after{background:repeating-linear-gradient(transparent 0 2px,#08051f35 2px 3px)}
+#screen.crt:after{background:repeating-linear-gradient(transparent 0 2px,#08051f1c 2px 3px)}
 #screen .tap{position:absolute;background:transparent;left:5%;width:90%;height:12%;color:transparent}
 #screen .tap:focus-visible{outline:2px solid #fff}
 #hint{color:#f4f5ea;font:700 max(3.1cqw,12px) monospace;text-align:center;padding:1.7cqw 0 .1cqw;letter-spacing:.04cqw}
@@ -36,18 +36,12 @@ canvas{image-rendering:pixelated;width:100%;display:block}
 footer{margin:1cqw 3cqw 0 1cqw;font:700 2.15cqw monospace;color:#575865}
 footer:before{content:"";background:#65ea75;width:1.7cqw;height:1.7cqw;border:.4cqw solid #575865;box-shadow:0 0 1cqw #affe76;border-radius:50%}
 footer:after{content:"";height:3.9cqw;width:16cqw;transform:skew(-18deg);background:repeating-linear-gradient(90deg,#383b45 0 1cqw,#faf5dd 1cqw 1.4cqw,transparent 1.4cqw 3cqw)}
-dialog{background:#161733;color:#fff4d8;border:.6cqw solid #facc5a;border-radius:8px;box-shadow:0 8px #090719;padding:18px;text-align:center;font:bold 16px monospace;max-width:90vw}
-dialog::backdrop{background:#041323b5}input{display:block;user-select:text;touch-action:auto;margin:14px auto;padding:10px;font:bold 22px monospace;text-align:center;width:180px;background:#fcf2d9;color:#251a40}dialog button{background:#ffcf5c;padding:11px 16px;color:#190d33;border-radius:4px}dialog button[type=button]{background:#aaa1cf}
 @media(max-width:500px){.util{font-size:max(2.9cqw,11px)}#shortcuts .util{font-size:max(3.2cqw,11px)}.mid{font-size:2.8cqw}#hint{font-size:max(3.2cqw,12px)}}@media (max-aspect-ratio:3/5){main{width:calc(100vw - 6px)}.case{padding:4cqw 2cqw}#control{margin-top:6cqw;margin-bottom:4cqw}#shortcuts{margin-top:5cqw}.util{padding:2.2cqw 1.45cqw}header{margin-bottom:3.5cqw}}
 #center{left:40%;width:15%}#center .mid{width:100%;padding:1cqw 0}
 #home{background:#803446;color:#fff4e7;box-shadow:0 .5cqw #4c2233,inset 0 .35cqw #db8991}
 #home:disabled{background:#ccc9bd;color:#706b65;box-shadow:inset 0 .5cqw #b5b19e;cursor:default}
 header .util{padding:1.6cqw 1.1cqw;font-size:max(2.75cqw,10px)}
 .brand{font-size:4.15cqw}
-#exit{width:min(310px,88vw);padding:19px 12px}
-#exit img{width:95px;display:block;margin:auto;image-rendering:pixelated}#exit p{font-size:14px;color:#ddd5ec}
-#exit button{width:100%;margin-top:8px}#exit #stay{background:#a6f977}
-#exit #leave{color:#ffd2ce;background:#542946}#exit button b{display:inline-block;min-width:1.7em;margin-right:.5em;padding:.15em 0;border-radius:1em;background:#d8264c;color:#fff}
 /* Two separate driving pads, each suitable for a thumb. */
 .steer{display:none}
 #control.race #dpad{display:none}
@@ -87,65 +81,14 @@ header .util{padding:1.6cqw 1.1cqw;font-size:max(2.75cqw,10px)}
 #legend[data-hit=yes]{font-size:2.9cqw}
 #legend span{white-space:nowrap}
 #legend:not([data-hit=yes]) span{color:#154438}
-.frenbox{width:min(360px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;padding:15px 16px;font:700 14px monospace;border:3px solid #ffd862;background:linear-gradient(155deg,#292151,#10112b);color:#fff3d4}
-.frenbox *{touch-action:pan-y}
-.frenbox h2{color:#ffda65;font:bold 19px monospace;margin:4px auto 8px}
-.frenbox p{font:14px/1.35 Arial,sans-serif;color:#d9dbef;margin:9px auto}
-.frenbox button{width:100%;margin-top:8px;min-height:42px}
-.frenbox button.main{background:#affe60;color:#13132c}
-.frenbox .mini{width:68px;height:68px;object-fit:contain;image-rendering:pixelated}
-#num,#msg{display:block;width:100%;padding:11px 9px;border-radius:4px;background:#fff3d4;font:bold 16px/1.4 monospace;color:#17112c;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}
-#msg{height:120px}#badCode{color:#ff91a2}#dayName{font-size:16px;color:#8ef6f7}
-#ranks{list-style:none;padding:0;margin:10px 0}
-#ranks li{display:grid;grid-template-columns:1fr 2fr 2fr 2fr;background:#0e1028;padding:8px 6px;margin:3px auto;font:700 14px monospace}
-#ranks li:first-child{background:#ffda65;color:#17132a}
-#ranks span:last-child{text-align:right}
-#dayMeta{font-size:12px}
 #shortcuts #daily:active,#shortcuts #send:active{filter:brightness(.91)}
-@media(max-height:610px){#board .mini{width:46px;height:46px}#ranks li{padding:6px}#board p{margin:6px auto}}
-@media(max-height:520px){.frenbox .mini{display:none}.frenbox{padding:9px 14px}.frenbox p{margin:4px 0}#ranks li{padding:3px}.frenbox button{min-height:32px;padding:7px}.frenbox h2{font-size:15px}}
 #legend canvas{height:9cqw;width:9cqw;flex-shrink:0}
 #openCam{position:absolute;top:0;left:0;width:67%;height:24%;background:transparent}
 #openCam:focus-visible{outline:2px solid #fff;outline-offset:-3px}
-#cam{width:min(94vw,410px);max-width:96vw;padding:12px;overscroll-behavior:contain}
-#cam h2{margin:0;letter-spacing:1px}
-#cam .row{padding-bottom:9px;color:#88e6ed;font-size:13px}
-#closeCam{width:68px;min-height:36px;margin:0;padding:4px 8px}
-#preview{display:grid;grid-template-columns:46% 1fr;align-items:center;text-align:left;background:repeating-linear-gradient(#18204a 0 2px,#161d41 2px 4px);border:2px solid #46497b;border-radius:6px;padding-right:10px}
-#closeUp{max-height:24dvh;object-fit:contain}
-#moodName{color:#affe60;font-size:clamp(14px,4vw,18px)}
-#cam p{margin:6px 0 0;color:#ffefce;font:600 clamp(12px,3.8vw,15px)/1.3 monospace}
-#portraits{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
-#portraits button{min-width:0;margin:0;display:grid;justify-items:center;gap:2px;padding:2px 0 5px;background:#323263;color:#f8eaca;border:2px solid #56527f;font:bold clamp(8px,2.52vw,11px) monospace}
-#portraits canvas{width:min(15vw,9dvh,68px);height:min(15vw,9dvh,68px)}
-#portraits button[aria-pressed=true]{color:#ffda65;background:#55294e;border-color:#ffda65}
-#portraits button:focus-visible{outline:2px solid white;outline-offset:1px}
-@media(max-height:590px){#cam{padding:7px}#portraits{gap:3px}#closeUp{max-height:21dvh}}
 #shortcuts #daily{display:grid;align-content:center;flex:1.9;gap:.45cqw;min-height:8.4cqw;padding:.55cqw;font-size:2.55cqw}
 #shortcuts #daily[hidden]{display:none}
 #daily span{font-size:max(2.8cqw,11px);color:#ffeb92;letter-spacing:.08cqw}
 #daily b{font:800 max(3.1cqw,11px) monospace}
-#dayName{padding:10px 0 5px}
-#dayMeta{padding-bottom:10px;border-bottom:1px solid #67628b}
-#board h3{color:#ffda65;font:700 12px monospace;margin:14px 0 4px;letter-spacing:1px}
-#board .mini{width:80px;height:80px;margin:auto}
-#board #dayIntro{margin-bottom:0}
-#board #dayTip{color:#affe60;font:700 12px monospace}
-#cam{display:none}
-#cam[open]{display:flex;flex-direction:column;gap:6px}
-#cam .row{padding-bottom:0}
-#cam #portraits{margin-top:0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-#cam .wear{display:flex;gap:6px}
-#cam .wear button{min-height:40px;padding:5px 2px;font:700 clamp(11px,3vw,13px) monospace;margin:0}
-#cam .wear #autoFace{width:36%;color:#fff4d5;background:#48426d}
-#cam .wear #autoFace[aria-pressed=true]{box-shadow:inset 0 0 0 2px #affe60;color:#affe60}
-#cam #portraits button.equipped{box-shadow:inset 0 -3px #affe60}
-#cam #preview{flex-shrink:0}
-#cam #closeUp{max-height:min(20dvh,152px)}
-#cam #portraits canvas{width:min(14vw,8dvh,68px);height:min(14vw,8dvh,68px)}
-@media(max-height:460px){#cam[open]{display:block}#cam #portraits{overflow:visible;margin:6px 0}}
-@media(max-height:700px){#board{padding:9px 12px}#board .mini{width:50px;height:50px}#board h2{margin-bottom:4px}#board p{font-size:12px;margin:5px auto}#board h3{margin:8px 0 2px}#board #ranks{margin:4px 0}#board #ranks li{padding:4px}#board #dayName{padding:4px}#board #dayMeta{padding-bottom:4px}#board button{margin-top:5px;min-height:40px}}
-#shareTitle:focus{outline:none}
 /* Phones (owner, 2026-12-21): a taller console with bigger pad and buttons, easier to hit with a thumb */
 @media (pointer:coarse) and (max-width:620px){
  #control{height:47cqw;margin-top:4.5cqw}
@@ -153,7 +96,6 @@ header .util{padding:1.6cqw 1.1cqw;font-size:max(2.75cqw,10px)}
  #dpad button{font-size:5.4cqw}
  .ab{width:20.5cqw;font-size:8.4cqw}
  #A{right:0;top:2%}#B{right:23.5%;top:42%}
- main{width:min(calc(100vw - 12px),calc((100dvh - 16px)*.58),660px)}
  #center{left:48%;width:10.5%;top:4%}
  #center .mid{font-size:2.9cqw}.mid:before{height:6cqw}
  #control.race{height:47cqw}
@@ -166,26 +108,13 @@ header .util{padding:1.6cqw 1.1cqw;font-size:max(2.75cqw,10px)}
  header .util{padding:2.2cqw 1.2cqw}
 }
 .framed body{background:none!important}.framed body::before,.framed body::after{display:none}
-#keys [hidden]{display:none!important}
-#keys .keyrow{display:flex;gap:6px}#keys .keyrow button{flex:1;margin-top:6px}
-#keys button[aria-pressed=true]{background:#affe60;color:#13132c}
-#keyList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#keyList button{margin:0;text-align:left;padding:10px 8px}
-#keyNote{color:#ffda65;min-height:1.2em}#keys .keyhint{font-size:12px;color:#b9c3d6}
-.frenbox button:focus-visible{outline:3px solid #ffda65;outline-offset:2px}
-#share [hidden]{display:none}
-
-
-#yourScore{color:#fff3d4;border:2px solid #625488;background:#0d0e25;padding:11px;margin:9px auto 13px}
-#nick{width:100%;margin:5px auto 12px;color:#14132d;font:700 16px monospace;background:#fff3d4;padding:8px;touch-action:auto;user-select:text;-webkit-user-select:text}
-
-#destination{font-size:13px;color:#83f5dc}
-#post:disabled{opacity:.6;cursor:default}
-#postNote:empty{display:none}
 
 
 
 
-.shareTools{display:flex;gap:7px}.shareTools #copy{width:165%}.shareTools button{padding:9px 5px}
+
+
+
 body{background:radial-gradient(ellipse at 50% 40%,#1b6661,#10233b 73%);isolation:isolate}
 body::before,body::after{content:"";position:fixed;inset:-120px 0 0;pointer-events:none;z-index:-1;background-image:radial-gradient(circle,#e5faff9e 1px,transparent 2px),radial-gradient(circle,#f9f8ff66 1.3px,transparent 2px);background-position:0 0,32px 36px;background-size:77px 120px,115px 120px;animation:drift 10s linear infinite}
 body::after{opacity:.55;background-position:21px 17px,12px 8px;animation-duration:16s}
@@ -197,10 +126,7 @@ body::after{opacity:.55;background-position:21px 17px,12px 8px;animation-duratio
 footer .edition{color:#8f1436;font:bold italic 3.1cqw Arial,sans-serif;letter-spacing:-.09cqw;text-shadow:0 1px #fff}
 footer:after{background:repeating-linear-gradient(90deg,#165a51 0 1cqw,#f4f2dc 1cqw 1.4cqw,#9b2b45 1.4cqw 2.4cqw,transparent 2.4cqw 3cqw)}
 #shortcuts #daily,#shortcuts #send{background:#125d4e;box-shadow:0 .55cqw #103c37,inset 0 .4cqw #4aa580}
-.frenbox{background:linear-gradient(145deg,#134f4b,#0d2434 68%);border-color:#ffcd69}
 html:not(.packs) #packs{display:none}
-.packs main{width:min(calc(100vw - 12px),calc((100dvh - 28px)*.685),660px)}
-@media(pointer:coarse) and (max-width:620px){.packs main{width:min(calc(100vw - 12px),calc((100dvh - 16px)*.55),660px)}}
 #packs{display:flex;gap:1cqw;margin:1cqw 0 2cqw}
 #packs button{flex:1;background:#605c71;box-shadow:0 .6cqw #252238,inset 0 .45cqw #ffffff40;border:0;border-radius:.9cqw;padding:1.75cqw .15cqw;min-height:30px;font:700 max(10px,2.85cqw) monospace;color:#fff4d8;white-space:nowrap;touch-action:manipulation;cursor:pointer}
 #packs button[aria-pressed=true]{color:#241834;background:#ffcd5e;box-shadow:0 .6cqw #945228,inset 0 .5cqw #fff0a8}
@@ -219,40 +145,129 @@ body.ny .brand,body.ny footer .edition{color:#412453}
 #roomArt img{position:absolute;image-rendering:pixelated;max-width:none;pointer-events:none}
 #roomDemo .bottom{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px}
 #shelfText{font:13px Arial;text-align:center;padding:5px}
+/* Windows of the console (owner, 2026-12-23): the same grey window with a green bar as everywhere in PondOS, light or dark
+   like the desktop behind it (phw-theme). Text fields stay bright in the dark one. */
+:root{--wc:#c3c3bd;--whi:#fff;--wlo:#808080;--wdk:#0a0a0a;--wface:#dfdfdf;--t1:#0c4a24;--t2:#3f9c5c;--pane:#fff;--wink:#111;--wsoft:#3d453f;--line:#dfe5dd;--me:#d3f0c8;--gold:#ffe9a8;--good:#1c6b2c;--bad:#a3182f;--wf:Tahoma,Verdana,"Segoe UI",system-ui,sans-serif}
+:root[data-theme=dark]{--wc:#3c403c;--whi:#6a706a;--wlo:#1c1e1c;--wdk:#000;--wface:#4a4f4a;--t1:#1f7a40;--t2:#4fb36d;--pane:#17211a;--wink:#eef6e8;--wsoft:#c3d0c3;--line:#2a372d;--me:#23512f;--gold:#544614;--good:#8fe08a;--bad:#ff9d9d}
+dialog::backdrop{background:#04132399}
+.frenbox{width:min(370px,94vw);max-width:96vw;max-height:94dvh;overflow:auto;touch-action:pan-y;padding:3px;border:0;border-radius:0;background:var(--wc);color:var(--wink);font:400 14px/1.4 var(--wf);text-align:center;
+ box-shadow:inset -1px -1px 0 var(--wdk),inset 1px 1px 0 var(--wface),inset -2px -2px 0 var(--wlo),inset 2px 2px 0 var(--whi),4px 5px 0 #0006}
+.frenbox *{touch-action:pan-y}.frenbox [hidden]{display:none!important}
+.wbar{display:flex;align-items:center;gap:6px;min-height:26px;padding:0 3px 0 6px;background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;font:700 13px/1 var(--wf);text-align:left;flex:none}
+.wbar::before{content:"";width:16px;height:16px;flex:none;background:url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPHBhdGggZmlsbD0iIzE3MTYzNCIgZD0iTTEwIDFoNDN2MmgzdjQ5aC0ydjVoLTR2M2gtNXYySDEwdi0ySDdWNGgzeiIvPgo8cGF0aCBmaWxsPSIjOTg5N2E2IiBkPSJNMTAgNGg0M3Y0NmgtMnY1aC00djNIMTB6Ii8+CjxwYXRoIGZpbGw9IiNlMWRlYzYiIGQ9Ik0xMCA0aDQwdjQ1aC0ydjRoLTV2MkgxMHoiLz4KPHBhdGggZmlsbD0iI2ZmZjlkZSIgZD0iTTEwIDRoNDB2MkgxMnY0OGgtMnoiLz4KPHBhdGggZmlsbD0iIzM1MzQ0YyIgZD0iTTE0IDloMzN2MjRIMTR6Ii8+CjxwYXRoIGZpbGw9IiMxOTI4NDQiIGQ9Ik0xNiAxMWgyOXYxOUgxNnoiLz4KPHBhdGggZmlsbD0iIzk0ZDI2MCIgZD0iTTE4IDEyaDI2djE2SDE4eiIvPgo8cGF0aCBmaWxsPSIjNDc3YTQ0IiBkPSJNMTggMjRoMjZ2NEgxOHoiLz4KPHBhdGggZmlsbD0iIzMzNDMyOSIgZD0iTTI0IDE2aDZ2Mmgydi0yaDZ2MmgydjdoLTN2MkgyNHYtMmgtMnYtN2gyeiIvPgo8cGF0aCBmaWxsPSIjYjllMzZlIiBkPSJNMjQgMTloMTR2NUgyNHoiLz4KPHBhdGggZmlsbD0iI2ZiZjRjNyIgZD0iTTI1IDE4aDV2NGgtNXptOCAwaDV2NGgtNXoiLz4KPHBhdGggZmlsbD0iIzI3MzgyYyIgZD0iTTI4IDE5aDJ2M2gtMnptOCAwaDJ2M2gtMnptLTkgNGg5djJoLTl6Ii8+CjxwYXRoIGZpbGw9IiNhMzI0NDUiIGQ9Ik0xNCAzNWgxM3YySDE0eiIvPgo8cGF0aCBmaWxsPSIjMjQyMjNhIiBkPSJNMTggMzloNXY0aDR2NWgtNHY0aC01di00aC00di01aDR6Ii8+CjxwYXRoIGZpbGw9IiM1YTU4NzIiIGQ9Ik0xNSA0M2g0di00aDN2MWgtMnY0aC01em0xMiA4aDZ2MmgtNnptOCAwaDZ2MmgtNnoiLz4KPHBhdGggZmlsbD0iIzcxMTg0MyIgZD0iTTMyIDQzaDd2N2gtN3ptOS00aDd2N2gtN3oiLz4KPHBhdGggZmlsbD0iI2UxNDQ1YyIgZD0iTTMyIDQyaDZ2NmgtNnptOS00aDZ2NmgtNnoiLz4KPHBhdGggZmlsbD0iI2ZmYjY5MyIgZD0iTTMzIDQzaDN2MWgtM3ptOS00aDN2MWgtM3oiLz4KPHBhdGggZmlsbD0iIzEyM2QzNiIgZD0iTTE1IDM1aDl2MmgtOXptMTIgMGg4djJoLTh6Ii8+CjxwYXRoIGZpbGw9IiM3MjFkMzQiIGQ9Ik0zOSA0aDZWMmg2djJoM3YzaDN2N2gtNVY5aC0zdjJIMzVWN2g0eiIvPgo8cGF0aCBmaWxsPSIjZTIzMDQ1IiBkPSJNNDAgNWg1VjNoNXYyaDN2M2gydjNoLTJWOGgtNXYxSDM4VjdoMnoiLz4KPHBhdGggZmlsbD0iI2ZmZmRkYiIgZD0iTTM1IDloMTV2M0gzNXptMTcgM2g2djVoLTZ6Ii8+Cjwvc3ZnPgo=") center/contain no-repeat}
+.wbar .wt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;outline:none;line-height:1.3}
+.wbar small{font:400 12px/1 var(--wf)}
+.wbody{padding:12px 12px 10px}
+.wbody p{margin:0 0 10px;color:var(--wsoft)}.wbody label{display:block;margin-bottom:6px;font-weight:700}
+.wbody h3{margin:12px 0 5px;font:700 13px var(--wf);text-align:left}
+.frenbox button{min-height:36px;padding:7px 12px;border:0;border-radius:0;background:var(--wc);color:var(--wink);font:700 14px/1.2 var(--wf);
+ box-shadow:inset -1px -1px 0 var(--wdk),inset 1px 1px 0 var(--wface),inset -2px -2px 0 var(--wlo),inset 2px 2px 0 var(--whi)}
+.frenbox button.main{background:#2e8a3a;color:#fff}
+.frenbox button:active,.frenbox button[aria-pressed=true]{transform:none;filter:none;box-shadow:inset -1px -1px 0 var(--whi),inset 1px 1px 0 var(--wdk),inset -2px -2px 0 var(--wface),inset 2px 2px 0 var(--wlo)}
+.frenbox button:disabled{opacity:.6;cursor:default}
+.frenbox button:focus-visible{outline:2px dotted currentColor;outline-offset:-6px}
+.frenbox .wx{flex:none;width:22px;min-height:18px;height:18px;padding:0;font:700 13px/1 var(--wf)}
+.wbtns{display:flex;gap:7px;margin-top:10px}.wbtns button{flex:1;min-width:0}
+.sunk{background:var(--pane);box-shadow:inset 1px 1px 0 var(--wlo),inset 2px 2px 0 var(--wdk),inset -1px -1px 0 var(--whi);padding:3px}
+#num,#msg,#nick{display:block;width:100%;margin:0 0 10px;padding:9px;border:0;border-radius:0;background:#fff;color:#111;font:700 16px/1.4 var(--wf);text-align:center;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto;box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #0a0a0a,inset -1px -1px 0 #fff}
+[data-theme=dark] :is(#num,#msg,#nick){background:#f3f6ee}
+#num::placeholder,#nick::placeholder{color:#666;font-weight:400}#num:focus,#nick:focus{outline:2px solid var(--t2);outline-offset:1px}
+#msg{height:84px;font-size:14px}
+.wbody #badCode,#signNote{color:var(--bad);font-weight:700}#signNote:empty{display:none}
+.frenbox .mini{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}
+#exit{width:min(330px,92vw)}#exit .ask{display:flex;align-items:center;gap:12px;text-align:left}#exit .ask img{width:76px;image-rendering:pixelated}#exit .ask p{margin:0}#exit .ask b{color:var(--wink);font-size:15px}
+#exit .wbtns b{display:inline-block;min-width:1.6em;margin-right:.45em;padding:.12em 0;border-radius:1em;background:#d8264c;color:#fff}
+#board .top{display:flex;align-items:center;gap:12px;text-align:left}#board .top p{margin:0}
+#dayName{font:700 16px/1.3 var(--wf)}#dayMeta,#dayTip{font-size:13px}
+#ranks,#atList{list-style:none;margin:0}
+#ranks li{display:grid;grid-template-columns:1fr 2fr 2fr 2fr;padding:4px 8px;text-align:left;font-variant-numeric:tabular-nums}
+#ranks li+li,#atList li+li{border-top:1px solid var(--line)}
+#ranks li:first-child{background:var(--gold);font-weight:700}#ranks span:last-child{text-align:right}
+#dailyNote{margin:7px 0 0!important;font-size:13px}
+#yourScore{padding:10px;margin-bottom:10px;font-weight:700}
+#post{overflow-wrap:anywhere}.shareTools{flex-wrap:wrap}.shareTools #post,.shareTools #copy{flex:1 1 40%}.shareTools #closeShare{flex:1 1 100%}
+#keys .keyrow{display:flex;gap:6px;margin-top:6px}#keys .keyrow button{flex:1}
+#keyList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#keyList button{text-align:left}#keyReset,#crt{width:100%}
+.wbody #keyNote{color:var(--good);font-weight:700;min-height:1.4em;margin:6px 0}#keys .keyhint{font-size:13px}
+#cam{width:min(94vw,410px);display:none;overscroll-behavior:contain}#cam[open]{display:flex;flex-direction:column}
+#cam .wbody{display:flex;flex-direction:column;gap:7px;min-height:0;padding:8px}
+#preview{flex:none;display:grid;grid-template-columns:42% 1fr;align-items:center;text-align:left;padding-right:10px}
+#closeUp{max-height:min(20dvh,152px);object-fit:contain}#moodName{font-size:16px}#preview p{margin:4px 0 0}
+#cam .wear{display:flex;gap:6px}#cam .wear button{flex:1}#cam .wear #autoFace{flex:0 0 32%}
+#portraits{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#portraits button{min-width:0;display:grid;justify-items:center;gap:1px;padding:3px 1px 5px;font:700 min(11px,2.55vw)/1.1 var(--wf);white-space:nowrap}
+#portraits canvas{width:min(14vw,8dvh,64px);height:min(14vw,8dvh,64px)}
+#portraits button[aria-pressed=true]{background:var(--gold)}#portraits button.equipped{color:var(--good)}
+/* ALL TIME: one top 10 for each game, turn the pages with the arrows, the D-pad or a swipe */
+#allTimeWin{width:min(390px,94vw)}
+#atGame{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:8px}
+#atGame button{height:52px;padding:0;font-size:17px}
+#atGame .who{display:flex;align-items:center;justify-content:center;gap:9px;text-align:left;min-width:0}
+#atFace{width:52px;height:52px;flex:none;image-rendering:pixelated}#atName{display:block;font:700 17px/1.2 var(--wf)}#atSub{font-size:13px;color:var(--wsoft)}
+#atList li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;height:26px;padding:0 9px;text-align:left}
+#atList li b,#atList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atList .n{color:var(--wsoft);font-variant-numeric:tabular-nums}#atList .s{font-weight:700;font-variant-numeric:tabular-nums}
+#atList li.gold{background:var(--gold)}#atList li.mine{background:var(--me)}#atList .none{color:var(--wsoft);opacity:.6}
+#atNote{margin:8px 0 0;min-height:1.4em;font-weight:700;color:var(--wink)}#atInfo{margin:2px 0 0;font-size:13px}
+@media(max-height:640px){.wbody{padding:8px 10px}.wbody p{margin-bottom:6px}.frenbox .mini{width:44px;height:44px}#atList li{height:22px}#atGame button,#atFace{height:42px}#atFace{width:42px}#atGame{margin-bottom:5px}.frenbox button{min-height:32px;padding:5px 9px}.wbtns{margin-top:7px}}
+@media(pointer:coarse){.wbar{min-height:34px}.frenbox .wx{width:36px;height:28px}.frenbox button{min-height:42px}#portraits button{min-height:0}}
+#tv{image-rendering:auto}
+/* Room (owner, 2026-12-23): in a PondOS window the console starts right under the title bar, and from 27 Dec the row of tabs
+   takes its place from the margins and the footer, so the screen and the buttons do not get smaller.
+   --gap: free height around the console, --r: its width / height. The script tells both to PondOS (data-gap, data-ratio). */
+:root{--gap:28px;--r:.727}
+.framed{--gap:12px}.framed body{place-items:start center;padding-top:3px}
+.packs{--r:.708}
+.packs header{margin-bottom:1.5cqw}
+.packs #packs{margin:0 0 1.5cqw}.packs #packs button{min-height:26px;padding:1.4cqw .15cqw}
+.packs #shortcuts{margin-top:1.6cqw}.packs #control{margin-top:1.8cqw}
+.packs footer{position:relative;height:3.2cqw;margin:-2.4cqw 1cqw 0 35cqw;pointer-events:none}.packs footer:before{display:none}.packs footer:after{height:3.2cqw;width:12cqw}
+@media(pointer:coarse) and (max-width:620px){
+ :root{--r:.58}:root:not(.framed){--gap:16px}.packs{--r:.58}
+ .packs header{margin-bottom:2.2cqw}.packs #packs button{min-height:30px}.packs #shortcuts{margin-top:2.6cqw}.packs #control{margin-top:2.6cqw;margin-bottom:1cqw}
+ .packs footer{margin:-3.4cqw 1cqw 0 45cqw}
+}
+/* short phones: without the tall margins the console is wider for the same height */
+@media(pointer:coarse) and (max-width:620px) and (min-aspect-ratio:3/5){:root{--r:.62}.packs{--r:.6}}
 </style>
-<main><div class="case"><header><div class="brand"><i></i>PEP Boy <b>98</b></div><button id="music" class="util">MUSIC OFF</button><button id="keysBtn" class="util" aria-haspopup="dialog">KEYS</button><button id="audio" class="util">SOUND ON</button><button class="util" id="home">MENU</button></header><nav id="packs" aria-label="Cartridges"><button id="basePack">Classic • 6</button><button id="nyePack">New Year • 3</button><button id="showShelf">Shelf</button></nav>
+<main><div class="case"><header><div class="brand"><i></i>PEP Boy <b>98</b></div><button class="util" id="home">MENU</button><button id="music" class="util">MUSIC OFF</button><button id="keysBtn" class="util" aria-haspopup="dialog">KEYS</button><button id="audio" class="util">SOUND ON</button></header><nav id="packs" aria-label="Cartridges"><button id="basePack">Classic • 6</button><button id="nyePack">New Year • 3</button><button id="showShelf">Shelf</button></nav>
 <div id="frame"><div id="screen" class="crt"><canvas width="320" height="240" id="tv" aria-label="Cartridge menu"></canvas><button id="openCam" aria-label="Open Pepe Cam to preview reactions"></button></div><div id="hint"></div></div>
-<div class="row" id="shortcuts"><div id="legend" hidden></div><button id="jump" class="util">CODE / #</button><button id="daily" class="util"><b>PONDOS CHALLENGE</b><span id="todayName"></span></button><button id="random" class="util">RANDOM</button><button id="send" class="util" hidden>CHALLENGE A FREN</button><button id="again" class="util" hidden>PLAY AGAIN</button></div>
+<div class="row" id="shortcuts"><div id="legend" hidden></div><button id="jump" class="util">CODE / #</button><button id="daily" class="util"><b>PONDOS CHALLENGE</b><span id="todayName"></span></button><button id="allTime" class="util" aria-haspopup="dialog">ALL TIME</button><button id="send" class="util" hidden>CHALLENGE A FREN</button><button id="again" class="util" hidden>PLAY AGAIN</button></div>
 <div id="control"><button id="steerL" class="steer" aria-label="Move one lane left"><span>◀</span> LEFT</button><button id="steerR" class="steer" aria-label="Move one lane right">RIGHT <span>▶</span></button><div id="dpad"><div></div><button data-k="up" style="top:0;left:31.5%" aria-label="Up">▲</button><button data-k="down" style="bottom:0;left:31.5%" aria-label="Down">▼</button><button data-k="left" style="top:31.5%;left:0" aria-label="Left">◀</button><button data-k="right" style="top:31.5%;right:0" aria-label="Right">▶</button></div>
 <div class="row" id="center"><button class="mid" data-k="start">START</button></div>
 <button class="ab" id="B" data-k="b">B</button><button class="ab" id="A" data-k="a">A</button></div>
 <footer><span class="edition">PEPmas Edition</span></footer></div></main>
 <dialog id="cam" class="frenbox" aria-labelledby="camTitle">
- <div class="row"><h2 id="camTitle">PEPE CAM</h2><span id="moodCount"></span><button id="closeCam" autofocus>BACK</button></div>
- <div id="preview"><canvas width="128" height="128" id="closeUp" aria-hidden="true"></canvas><div aria-live="polite"><strong id="moodName"></strong><p id="moodLine"></p></div></div>
+ <div class="wbar"><span class="wt" id="camTitle">Pepe Cam</span><small id="moodCount"></small><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div>
+ <div class="wbody"><div id="preview" class="sunk"><canvas width="128" height="128" id="closeUp" aria-hidden="true"></canvas><div aria-live="polite"><strong id="moodName"></strong><p id="moodLine"></p></div></div>
  <div class="wear"><button id="useFace" class="main">PLAY AS THIS PEPE</button><button id="autoFace">AUTO</button></div><div id="portraits" aria-label="Choose a reaction"></div>
+ <button id="closeCam" autofocus>Back</button></div>
 </dialog>
-<dialog id="dialog" class="frenbox"><form id="form"><h2>LOAD CARTRIDGE</h2><label for="num">Number or fren challenge</label><input required id="num" autocomplete="off" placeholder="0004 or PEP-0004-3465" maxlength="512">
-<p>Enter a cartridge number or paste a challenge from your fren.</p><p id="badCode" hidden>Check the cartridge number or code.</p>
-<button class="main" type="submit">LOAD</button><button type="button" id="cancel">BACK</button></form></dialog>
-<dialog id="board" class="frenbox" aria-labelledby="dailyTitle"><canvas id="dayFace" width="128" height="128" class="mini" aria-hidden="true"></canvas><h2 id="dailyTitle">PONDOS CHALLENGE</h2><p id="dayIntro">One game. Same stage for the whole pond.</p><div id="dayName"></div><p id="dayMeta"></p><p id="dayTip"></p><h3>TOP 5 ON THIS DEVICE</h3><ol id="ranks"></ol><p id="dailyNote"></p><p>Next game at midnight in Warsaw.</p><button class="main" id="playDay">PLAY CHALLENGE</button><button id="invite">COPY INVITE LINK</button><button id="closeBoard" type="button">BACK</button></dialog>
+<dialog id="dialog" class="frenbox" aria-labelledby="loadTitle"><div class="wbar"><span class="wt" id="loadTitle">Load a game</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><form id="form" class="wbody"><label for="num">Number or a fren’s challenge</label><input required id="num" autocomplete="off" placeholder="0004 or PEP-0004-3465" maxlength="512">
+<p id="badCode" hidden>No game with that number or code.</p><p>Any number from 1 to 9999, or paste the challenge you got.</p>
+<div class="wbtns"><button class="main" type="submit">Load</button><button type="button" id="cancel">Back</button></div></form></dialog>
+<dialog id="board" class="frenbox" aria-labelledby="dailyTitle"><div class="wbar"><span class="wt" id="dailyTitle">PondOS challenge</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><div class="wbody"><div class="top"><canvas id="dayFace" width="128" height="128" class="mini" aria-hidden="true"></canvas><div><div id="dayName"></div><p id="dayMeta"></p><p id="dayTip"></p></div></div><h3>Top 5 on this device</h3><ol id="ranks" class="sunk"></ol><p id="dailyNote"></p><p id="dayIntro">One game a day, the same for the whole pond.</p><button class="main" id="playDay" style="width:100%">Play the challenge</button><div class="wbtns"><button id="invite">Copy invite link</button><button id="closeBoard" type="button">Back</button></div></div></dialog>
+<dialog id="allTimeWin" class="frenbox" aria-labelledby="atTitle"><div class="wbar"><span class="wt" id="atTitle">All time top 10</span><small id="atPage"></small><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div>
+ <div class="wbody"><div id="atGame"><button type="button" id="atPrev" aria-label="Previous game">◀</button><div class="who"><canvas id="atFace" width="128" height="128" aria-hidden="true"></canvas><div aria-live="polite"><span id="atName"></span><span id="atSub"></span></div></div><button type="button" id="atNext" aria-label="Next game">▶</button></div>
+ <ol id="atList" class="sunk"></ol><p id="atNote"></p><p id="atInfo"></p>
+ <div class="wbtns"><button type="button" class="main" id="atPlay" autofocus>Play</button><button type="button" id="closeAllTime">Back</button></div></div></dialog>
+<dialog id="sign" class="frenbox" aria-labelledby="signTitle"><div class="wbar"><span class="wt" id="signTitle">You made the top 10</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><form id="signForm" class="wbody"><p id="signText"></p><label for="nick">Your nickname</label><input id="nick" autocomplete="nickname" maxlength="20" placeholder="2 to 20 letters"><p id="signNote" role="status"></p>
+ <div class="wbtns"><button class="main" type="submit" id="signSave">Sign it</button><button type="button" id="signSkip">Not now</button></div></form></dialog>
 <dialog id="share" class="frenbox" aria-labelledby="shareTitle">
- <img id="sender" class="mini" alt=""><h2 id="shareTitle" tabindex="-1" autofocus>CHALLENGE A FREN</h2>
- <div id="proposal"><div id="yourScore"></div>
-</div>
+ <div class="wbar"><span class="wt" id="shareTitle" tabindex="-1" autofocus>Challenge a fren</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div>
+ <div class="wbody"><img id="sender" class="mini" alt=""><div id="proposal"><div id="yourScore" class="sunk"></div></div>
  <textarea hidden readonly id="msg" aria-label="Challenge link"></textarea>
- <div class="shareTools"><button type="button" id="post" class="main" hidden>POST IN LAN PARTY</button><button type="button" id="copy">COPY DUEL LINK</button><button id="closeShare" type="button">BACK</button></div>
+ <div class="shareTools wbtns"><button type="button" id="post" class="main" hidden>POST IN LAN PARTY</button><button type="button" id="copy">COPY DUEL LINK</button><button id="closeShare" type="button">Back</button></div></div>
 </dialog>
-
-
-<dialog id="keys" class="frenbox" aria-labelledby="keysTitle"><h2 id="keysTitle">KEYS</h2><p id="keysWho"></p>
- <div id="keyLayouts" class="keyrow"><button type="button" data-layout="classic">ARROWS + X / Z</button><button type="button" data-layout="wasd">WASD + K / L</button></div>
- <div id="keyCustom"><div id="keyDirs" class="keyrow"><button type="button" data-dirs="arrows">MOVE: ARROWS</button><button type="button" data-dirs="wasd">MOVE: WASD</button></div><div id="keyList"></div><button type="button" id="keyReset">RESET</button></div>
+<dialog id="keys" class="frenbox" aria-labelledby="keysTitle"><div class="wbar"><span class="wt" id="keysTitle">Keys and screen</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><div class="wbody"><p id="keysWho"></p>
+ <div id="keyLayouts" class="keyrow"><button type="button" data-layout="classic">Arrows + X / Z</button><button type="button" data-layout="wasd">WASD + K / L</button></div>
+ <div id="keyCustom"><div id="keyDirs" class="keyrow"><button type="button" data-dirs="arrows">Move: arrows</button><button type="button" data-dirs="wasd">Move: WASD</button></div><div id="keyList"></div><button type="button" id="keyReset">Reset</button></div>
  <p id="keyNote" role="status"></p><p class="keyhint">Arrow keys always work in menus. Enter = Start, Esc = Menu unless you change them.</p>
- <button type="button" id="crt">SCREEN LINES: ON</button><button type="button" id="closeKeys" class="main" autofocus>DONE</button>
+ <div class="wbtns"><button type="button" id="crt">SCREEN LINES: ON</button><button type="button" id="closeKeys" class="main" autofocus>Done</button></div></div>
 </dialog>
-<dialog id="exit" aria-labelledby="exitTitle"><img id="leaving" alt=""><strong id="exitTitle">LEAVE THIS RUN?</strong><p>Pepe packed his bags.<br>Your run will end.</p><button id="stay" autofocus><b>A</b> KEEP PLAYING</button><button id="leave"><b>B</b> EXIT TO MENU</button></dialog>
+<dialog id="exit" class="frenbox" aria-labelledby="exitTitle"><div class="wbar"><span class="wt" id="exitTitle">Leave this run?</span><button type="button" class="wx" tabindex="-1" aria-label="Close">✕</button></div><div class="wbody"><div class="ask"><img id="leaving" alt=""><p><b>Pepe packed his bags.</b><br>Leave now and this run is over.</p></div><div class="wbtns"><button id="stay" class="main" autofocus><b>A</b>Keep playing</button><button id="leave"><b>B</b>Exit</button></div></div></dialog>
 <script>'use strict';
+const BACK='#closeCam,#cancel,#closeBoard,#closeShare,#closeKeys,#closeAllTime,#signSkip,#stay';
 const $=id=>document.getElementById(id),clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),pad=(v,n=2)=>(''+v).padStart(n,'0');
 function randomizer(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
 function read(k,d=0){try{return JSON.parse(localStorage.getItem('pond98.'+k))??d}catch{return d}}
@@ -274,8 +289,16 @@ const glyphs={};
 '0e11111f111111','1e11111e11111e','0f10101010100f','1e11111111111e','1f10101e10101f','1f10101e101010','0f10101711110f','1111111f111111','1f04040404041f','0702020212120c','11121418141211','1010101010101f','111b1515111111','11191915131311','0e11111111110e','1e11111e101010','0e11111115120d','1e11111e141211','0f10100e01011e','1f040404040404','1111111111110e','11111111110a04','1111111515150a','11110a040a1111','11110a04040404','1f01020408101f',
 '0e11131519110e','040c040404040e','0e11010204081f','1e01010e01011e','02060a121f0202','1f10101e01011e','0e10101e11110e','1f010204080808','0e11110e11110e','0e11110f01010e',
 '0000001f000000','0004041f040400','04040404040004','0e110102040004','00000000000606','01010204081010','00040000000400','0a0a1f0a1f0a0a','01020408040201','10080402040810','19190204081313','00150e1f0e1500'][i].match(/../g).map(a=>parseInt(a,16)));
+// Small text on the screen is a real font (owner, 2026-12-23: the 5 x 7 pixel letters were hard to read on a laptop).
+// It never takes more room than the pixel letters did, so no layout moves. The big titles stay pixels.
+const SMALL='Tahoma,Verdana,"Segoe UI",Roboto,"DejaVu Sans",sans-serif';
+function say(c,t,x,y,size=10,col='#fff4d5',align='left',room=0,weight=700){
+ c.font=weight+' '+size+'px '+SMALL;c.textAlign=align;c.textBaseline='alphabetic';c.fillStyle=col;
+ if(room)c.fillText(t,x,y,room);else c.fillText(t,x,y)
+}
 function pix(c,t,x,y,s,col,align='center',thick=0,stroke=0){
  let step=6*s+thick;
+ if(s===1&&!Array.isArray(col)&&c.canvas&&c.canvas.id==='tv'){say(c,t.toUpperCase(),Math.round(x),Math.round(y)+7,9.5,col,align,t.length*step);return}
  x=Math.round(x-(align==='center'?.5:align==='right'?1:0)*(t.length*step-s));y=Math.round(y);
  for(const ch of t.toUpperCase()){
   let rows=glyphs[ch];if(rows)rows.forEach((row,j)=>{c.fillStyle=Array.isArray(col)?col[j]:col;for(let i=0;i<5;i++)if(row&(16>>i))c.fillRect(x+i*s-stroke,y+j*s-stroke,s+thick+2*stroke,s+2*stroke)});x+=step
@@ -338,7 +361,7 @@ let pepmas=season==='pepmas',nye=season==='nye';
 function dressCart(special){if(season==='nye'){pepmas=!special;nye=special}}
 const nyOpen=seasonTest?seasonTest!=='pepmas':seasonNow>=new Date(2026,11,27);
 const openNY=nye&&nyOpen;
-try{if(nyOpen){document.documentElement.classList.add('packs');document.documentElement.dataset.ratio='0.685'}}catch{}
+try{if(nyOpen){document.documentElement.classList.add('packs');document.documentElement.dataset.ratio='0.708'}}catch{}
 const extraCarts=new Map(),extraIds=[];
 function registerCartridge(def){
  const {id,name,help,create,draw}=def;
@@ -760,6 +783,9 @@ function play(n){
   q.flash=1.6;q.life--;fx(q.x,q.y,'#ff746d');blip(215,.36,'sawtooth',55);
   if(q.life<=0)q.result='lost';return true
  }
+ // Duck Duty, every cartridge: seconds added for a solved puzzle. A minute at most, 25 at stage 14, then one less each
+ // stage down to 10 from stage 29 (owner, 2026-12-23: the late stages could be played forever)
+ const puzzleBonus=s=>s<14?Math.min(60,75-4*(s-1)):Math.max(10,39-s);
  const stageTime=()=>[95,110,n===9999?55:45,m===4?42:34,m===4?54:65,0][kind];
  let setup,tick;
  function begin(){
@@ -770,7 +796,7 @@ function play(n){
   if(q.result)return;
   if(RACE){q.result='won';q.score+=Math.ceil(q.time)*10+q.life*250;return}
   q.score+=(PUZZLE?0:Math.ceil(q.time)*10)+q.stage*250;
-  if(PUZZLE)q.time=Math.min(240,q.time+Math.max(25,75-4*(q.stage-1)));
+  if(PUZZLE)q.time=Math.min(240,q.time+puzzleBonus(q.stage));
   q.stage++;q.banner=1.6;q.bannerText='STAGE '+q.stage;tune([523,659,784,1047]);begin()
  }
  const d=()=>q.stage-1;
@@ -1405,7 +1431,7 @@ const challengeShare={
  offer(run){
   $('proposal').hidden=!run;
   $('sender').src=faces[run&&run.result!=='won'?'moody':'idle'].src;
-  $('shareTitle').textContent=run?'CHALLENGE A FREN':'PONDOS CHALLENGE';
+  $('shareTitle').textContent=run?'Challenge a fren':'PondOS challenge';
   $('copy').textContent=run?'COPY DUEL LINK':'COPY INVITE';
   $('post').hidden=!run||!inPond||!run.score;$('post').disabled=!!run?.posted;$('post').textContent=run?.posted?'POSTED':'POST IN LAN PARTY';
   if(run){
@@ -1551,9 +1577,18 @@ function floe(x,y,w){if(!pepmas){box(x,y,w,11,'#143e43');box(x+2,y,w-4,7,'#3ab86
 function seasonLabel(label){return pepmas&&label==='GEM RUSH'?'GIFT RUSH':label}
 
 ;
-try{if(window.parent!==window)document.documentElement.classList.add('framed')}catch{}   // in a PondOS window: only the console
+try{if(window.parent!==window){document.documentElement.classList.add('framed');document.documentElement.dataset.gap='12'}}catch{}   // in a PondOS window: only the console
 const tv=$('tv'),c=tv.getContext('2d'),cream='#fff4d5',honey='#ffda65',green='#affe60',ice='#7fecfc',peach='#ff7786';
 const box=(...a)=>rect(c,...a),txt=(t,x,y,s=1,col=cream,align='center',thick=0)=>pix(c,t,x,y,s,col,align,thick);
+// The screen keeps its 320 x 240 drawing units, but has as many real pixels as the window shows: square pixels of one
+// size on every laptop, and sharp small text.
+let sharp=0;
+function sharpen(){
+ const k=clamp(Math.ceil((tv.clientWidth||640)*(window.devicePixelRatio||1)/320),2,4);
+ if(k===sharp)return;
+ sharp=k;tv.width=320*k;tv.height=240*k;c.setTransform(k,0,0,k,0,0)
+}
+sharpen();if(typeof ResizeObserver==='function')new ResizeObserver(sharpen).observe(tv);
 let n=openNY?10000:1,scene='menu',q=null,clock=0,keys={},tapped={},best=0,delay=0,repeat=0,lastHeld='',scan=read('scan',true);
 const help=[
  ['REACH THE FLAG. NEXT STAGE IS HARDER','A   JUMP / DOUBLE JUMP','B   HOLD TO SPRINT',pepmas?'STOMP BUGS AND GRAB GIFTS':'STOMP BUGS AND GRAB COINS'],
@@ -1770,6 +1805,10 @@ function sync(){
   let b=document.createElement('button');b.className='tap';b.style.top=(id.addon?73+i*42:75+i*22)/2.4+'%';b.style.height=id.addon?'16%':'9.16%';
   b.textContent=cart(num).name;b.onclick=()=>load(num);$('screen').append(b)
  });
+ if(scene==='info'){   // the table on the game's page opens the whole top 10
+  const b=document.createElement('button');b.className='tap';b.style.cssText='left:50%;width:47.5%;top:28.3%;height:46.7%';
+  b.textContent='All time top 10';b.onclick=()=>AllTime.open(n);$('screen').append(b);AllTime.ask()
+ }
  best=read(recordKey());
 }
 // New records since runs became a series of stages (21 Dec 2026); the old ones stay untouched in storage.
@@ -1839,7 +1878,16 @@ function song(){
 }
 $('music').onclick=()=>{music=!music;if(music&&muted)toggleSound();write('stationMusic',music);sync()};
 $('audio').onclick=()=>{toggleSound();sync()};$('crt').onclick=()=>{scan=!scan;write('scan',scan);sync()};   // in the KEYS window
-$('random').onclick=()=>load(n>=10000?extraIds[Math.floor(Math.random()*extraIds.length)]:1+Math.floor(Math.random()*9999));
+// PondOS colours for the windows: its own switch (phw-theme), otherwise the system setting
+const darkMode=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):{matches:false};
+function dressWindows(){
+ let t='';try{t=localStorage.getItem('phw-theme')||''}catch{}
+ document.documentElement.dataset.theme=t==='dark'||t!=='light'&&darkMode.matches?'dark':'light'
+}
+dressWindows();darkMode.addEventListener?.('change',dressWindows);
+addEventListener('storage',e=>{if(!e.key||e.key==='phw-theme')dressWindows()});
+// the ✕ of a window does what its Back button does
+for(const x of document.querySelectorAll('.wx'))x.onclick=()=>{const d=x.closest('dialog');(d.querySelector(BACK)||d).click?.()};
 let rival=null,runDay='',record=false,lastQuip='',roundNo=0;
 function dailyLabel(){
  const j=cart(today());
@@ -1859,13 +1907,13 @@ function dailyPanel(){
  }
  $('dailyNote').textContent=rows.length?'Best five runs on this device.':'No runs yet. Set the first score!';
  $('dayTip').textContent=help[j.game][0];
- $('invite').textContent='COPY INVITE LINK';
+ $('invite').textContent='Copy invite link';
  if(!$('board').open)$('board').showModal()
 }
 $('daily').onclick=dailyPanel;
 $('invite').onclick=async()=>{
  const day=pondDay(),s=dayMessage(day,dailyCart(day));
- try{await navigator.clipboard.writeText(s);$('invite').textContent='INVITE COPIED!'}
+ try{await navigator.clipboard.writeText(s);$('invite').textContent='Invite copied!'}
  catch{$('board').close();$('msg').value=s;challengeShare.offer(null)}
 };
 $('closeBoard').onclick=()=>$('board').close();
@@ -1896,6 +1944,97 @@ addEventListener('message',e=>{
  $('post').disabled=false;$('post').textContent=String(e.data.error||'Try again').slice(0,60)
 });
 $('closeShare').onclick=()=>$('share').close();
+// ALL TIME (owner, 2026-12-23): a top 10 for each of the nine real games (#0001-0006 and, from 27 Dec, the three New Year
+// ones). This page may not talk to the network (CSP), so PondOS asks the server for it (pepTop, pepScore in
+// games/meme-src/10-pond-news-duels.js; games/supabase/update_pepboy_scores.sql). A score that could not be sent, also
+// from the page opened outside PondOS, waits in this browser and goes in the next time.
+const AllTime=(()=>{
+ const carts=()=>nyOpen?[1,2,3,4,5,6,10000,10001,10002]:[1,2,3,4,5,6],has=num=>carts().includes(num);
+ let data=null,at=0,state=inPond?'':'away',wait=0,num=1,busy=0,run=null,skipped=0;
+ const post=m=>window.parent.postMessage({type:'pondos-open',...m},location.origin);
+ function nick(){for(const k of ['pepgry-nick','pondos-nick'])try{const v=(localStorage.getItem(k)||'').trim();if(v.length>1)return v.slice(0,20)}catch{}return ''}
+ const me=()=>discordId()||(nick()?'n:'+nick().toLowerCase():'');
+ const queue=()=>{const w=read('alltime.wait',{});return w&&typeof w==='object'?w:{}};
+ const mine=id=>{   // your own place, also below the top 10
+  const d=discordId()&&data?.me?.[id];if(d)return d;
+  const s=read('alltime.sent',{})?.[id];return s&&s.who===me()?s:null
+ };
+ function ask(fresh=false){
+  if(!inPond||state==='loading'||!fresh&&data&&Date.now()-at<60000)return;
+  state='loading';post({open:'pepboy-top',fresh});
+  clearTimeout(wait);wait=setTimeout(()=>{state=data?'':'old';paint()},9000);paint()
+ }
+ const rows=id=>(data?.top?.[id]||[]).slice(0,10).map(r=>({nick:String(r.nick).slice(0,32),score:Number(r.score)||0,verified:!!r.verified,mine:!!r.mine||!r.verified&&!discordId()&&!!nick()&&String(r.nick).toLowerCase()===nick().toLowerCase()}));
+ const note=()=>data?'':{loading:'Loading...',away:'Open PondOS to see it',old:'Refresh PondOS to see it',down:'No answer. Try again soon'}[state]||'';
+ function paint(){
+  if(!$('allTimeWin').open)return;
+  const list=carts(),j=cart(num),r=rows(num),own=mine(num),why=note();
+  $('atPage').textContent=(list.indexOf(num)+1)+' / '+list.length;$('atName').textContent=j.name;$('atSub').textContent='#'+pad(num,4)+(num>9999?'  New Year':'');
+  $('atList').replaceChildren(...Array.from({length:10},(_,i)=>{
+   const x=r[i],li=document.createElement('li'),cell=(tag,cls,t)=>{const e=document.createElement(tag);e.className=cls;e.textContent=t;li.append(e)};
+   li.className=x?(x.mine?'mine':i?'':'gold'):'none';
+   cell('span','n',(i+1)+'.');cell(x&&x.verified?'b':'span','',x?x.nick:'free');cell('span','s',x?x.score.toLocaleString('en-US'):'');return li
+  }));
+  $('atNote').textContent=why||(own?'You: #'+own.place+' with '+Number(own.score).toLocaleString('en-US'):r.length?'You are not here yet, fren.':'Nobody here yet. Be the first!');
+  $('atInfo').textContent=inPond?'Your best run goes in by itself. Bold names are on Discord.':'Play it in PondOS and your best run goes in.';
+  $('atPlay').textContent='Play '+j.name.toLowerCase().replace(/\b[a-z]/g,x=>x.toUpperCase())
+ }
+ function turn(d){const list=carts();num=list[(list.indexOf(num)+d+list.length)%list.length];blip(462,.065);paint()}
+ function open(id){num=has(id)?id:id<=9999?(id-1)%6+1:1;if(!$('allTimeWin').open)$('allTimeWin').showModal();ask();paint()}
+ function add(id,q){
+  if(!has(id)||!(q.score>0))return;
+  run=q;const s=read('alltime.sent',{})?.[id];if(s&&s.who===me()&&s.best>=q.score)return;
+  const w=queue();if(!w[id]||w[id].score<q.score){w[id]={score:q.score,ms:Math.round(q.t*1000),stage:q.stage||1};write('alltime.wait',w)}
+  if(me())flush();else{ask();setTimeout(()=>offer(),950)}
+ }
+ function flush(){
+  if(!inPond||busy&&Date.now()-busy<20000||!me())return;
+  const id=Object.keys(queue()).map(Number).find(has);if(!id)return;
+  busy=Date.now();post({open:'pepboy-score',cart:id,nick:nick(),...queue()[id]})
+ }
+ // a guest without a nickname signs only a run that makes the top 10
+ function offer(why=''){
+  if(!inPond||scene!=='result'||!run||run!==q||clock-resultStart<.8||document.querySelector('dialog[open]')||!why&&(me()||!data||skipped>=run.score))return;
+  const r=rows(n),place=1+r.filter(x=>x.score>=run.score).length;
+  if(!has(n)||place>10)return;
+  $('signText').textContent='#'+place+' of all time in '+cart(n).name+' with '+run.score.toLocaleString('en-US')+' points.';
+  $('signNote').textContent=why;$('signSave').disabled=false;$('nick').value=nick();$('sign').showModal();$('nick').focus()
+ }
+ $('signForm').onsubmit=e=>{
+  e.preventDefault();const v=$('nick').value.trim().replace(/\s+/g,' ');
+  if(!/^[A-Za-z0-9 _.\-]{2,20}$/.test(v)){$('signNote').textContent='2 to 20 letters, digits, spaces, _ . -';return}
+  try{localStorage.setItem('pepgry-nick',v)}catch{}
+  $('signNote').textContent='';$('signSave').disabled=true;busy=0;flush()
+ };
+ $('signSkip').onclick=()=>{if(run)skipped=run.score;$('sign').close()};
+ addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==window.parent)return;
+  const m=e.data||{};
+  if(m.type==='pepboy-top'){
+   clearTimeout(wait);if(m.data&&m.data.top){data=m.data;at=Date.now();state=''}else state='down';
+   paint();offer();return
+  }
+  if(m.type!=='pepboy-score')return;
+  busy=0;const w=queue(),id=Number(m.cart),was=w[id];
+  if(m.ok){
+   const sent=read('alltime.sent',{})||{};sent[id]={who:me(),best:Number(m.best),score:Number(m.best),place:Number(m.place)};write('alltime.sent',sent);
+   if(was&&was.score<=m.best){delete w[id];write('alltime.wait',w)}
+   if(run&&run===q&&id===n&&run.score===m.best)run.place=Number(m.place);
+   if($('sign').open)$('sign').close();
+   ask(true);flush();return
+  }
+  const why=String(m.error||'Try again').slice(0,90);
+  if(/nickname/i.test(why)){if($('sign').open){$('signNote').textContent=why;$('signSave').disabled=false}else if(run&&id===n)offer(why);return}
+  if(/add up|too short|Nothing|No table/i.test(why)){delete w[id];write('alltime.wait',w);flush()}
+  if($('sign').open){$('signNote').textContent=why;$('signSave').disabled=false}
+ });
+ $('allTime').onclick=()=>open(n);$('closeAllTime').onclick=()=>$('allTimeWin').close();
+ $('atPrev').onclick=()=>turn(-1);$('atNext').onclick=()=>turn(1);$('atPlay').onclick=()=>{$('allTimeWin').close();load(num)};
+ let from=null;
+ $('allTimeWin').addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY]});
+ $('allTimeWin').addEventListener('pointerup',e=>{if(!from)return;const x=e.clientX-from[0],y=e.clientY-from[1];from=null;if(Math.abs(x)>45&&Math.abs(x)>2*Math.abs(y))turn(x<0?1:-1)});
+ return {open,turn,ask,add,flush,rows,note,has,page:()=>num}
+})();
 $('copy').onclick=async()=>{
  const input=$('msg'),s=input.value;
  let ok=false;
@@ -2021,11 +2160,12 @@ addEventListener('keydown',e=>{
 },true);
 // in any open window of the console: arrows move between its buttons, A presses, B or MENU goes back
 function dialogKeys(e,dlg){
+ if(dlg===$('allTimeWin')){const k=map[e.code];if(k==='left'||k==='right'){e.preventDefault();AllTime.turn(k==='left'?-1:1);return}}
  const tag=e.target.tagName;
  if(dlg===$('exit')){const k=map[e.code]||(e.code==='Escape'?'menu':'');if(k&&!['left','right','up','down'].includes(k)){e.preventDefault();if(!e.repeat)exitKey(k);return}}
  if(tag==='INPUT'||tag==='TEXTAREA'||dlg===cam)return;
  const k=map[e.code],arrow={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.code];
- const items=[...dlg.querySelectorAll('button,[href]')].filter(b=>!b.disabled&&!b.hidden&&b.offsetParent!==null);
+ const items=[...dlg.querySelectorAll('button,[href]')].filter(b=>!b.disabled&&!b.hidden&&!b.classList.contains('wx')&&b.offsetParent!==null);
  if(arrow&&items.length){
   e.preventDefault();const i=items.indexOf(document.activeElement);
   items[(i<0?(arrow>0?0:items.length-1):(i+arrow+items.length)%items.length)].focus();return
@@ -2034,7 +2174,7 @@ function dialogKeys(e,dlg){
  if(k==='a'&&items.includes(document.activeElement)){e.preventDefault();document.activeElement.click()}
  else if(k==='b'||k==='menu'){
   e.preventDefault();
-  const back=dlg.querySelector('#closeCam,#cancel,#closeBoard,#closeShare,#closeKeys,#stay');
+  const back=dlg.querySelector(BACK);
   if(back)back.click();else dlg.close()
  }
 }
@@ -2233,12 +2373,58 @@ function duty(){
  txt('A  UNDO       B  RESET',160,219,1,cream,'center',1)
 }
 
+// how to play in a few words: the goal, A, B, one tip
+const quick=()=>[
+ ['Reach the flag','Jump, again in the air','Hold to sprint',pepmas?'Stomp bugs, grab gifts':'Stomp bugs, grab coins'],
+ ['Shoot down every drone','Hold to fire','Shield, clears shots','Break bricks for a clear shot'],
+ ['Catch the flies','Shoot the tongue','Hold to slow them down','Gold = 2. Wasp: -1 life'],
+ ['Get to the finish line','Turbo','Hold to brake','Red cans refill. Mind the oil'],
+ ['Bring up the pearls','Hold to dive','Bubble shield','Come up before the air ends'],
+ [pepmas?'Push ducks into wreaths':'Push ducks onto lilies','Undo a move','Start the board again','Solved = more time']
+];
+const quickNY={10000:['Break the whole wall','Launch, then shoot','Hold to move slower','Catch W and the extra ball'],
+ 10001:['Pop rockets on the line','Pop it','Hold to slow time','Red one alone? Let it pass'],
+ 10002:['Get home, six stages','Jump over the yellow','Hold to walk straight','Red things: go around']};
+function clip(t,room,size){   // a long name ends in …
+ c.font='700 '+size+'px '+SMALL;
+ const wide=x=>c.measureText?.(x)?.width||0;
+ if(wide(t)<=room)return t;
+ let x=[...t];while(x.length>1&&wide(x.join('')+'…')>room)x.pop();
+ return x.join('')+'…'
+}
+function pane(x,y,w,h,title,bar,col=cream){
+ box(x+2,y+3,w,h,'#05101c');box(x,y,w,h,'#5f8f86');box(x+1,y+1,w-2,h-2,'#0d2130');box(x+1,y+1,w-2,16,bar);
+ say(c,title,x+7,y+13,10.5,col,'left',w-12)
+}
+function keyCap(x,y,t){c.fillStyle='#d8264c';c.beginPath();c.arc(x,y,7,0,7);c.fill();say(c,t,x,y+3.7,10,'#fff','center')}
 function info(){
- let j=cart(n);
- sky();lily(39,71);puppet(playerFace(j.game),39,37,75);logo(j.name,181,20,j.name.length>11?2:3,[cream,cream,green,green,green,'#51de88','#4fc5a6']);
- box(86,51,190,15,'#201837');txt('#'+pad(n,4)+'   '+seasonLabel(j.label),181,55,1,cream,'center',1);
- ;(help[j.game]??j.addon.help).forEach((l,i)=>txt(l,160,95+i*19,1,i===0?honey:cream,'center',1));
- txt(rival!==null?'FREN CHALLENGE / BEAT '+rival+' PTS':(n===today()?'PONDOS CHALLENGE / ':'')+'BEST '+pad(best,6),160,173,1,rival!==null?honey:ice,'center',1);txt('A  PLAY',160,196,2,green,'center',1);txt('B  BACK TO MENU',160,222,1,'#c7a8f0','center',1)
+ const j=cart(n),how=quickNY[n]||quick()[j.game]||j.addon.help;
+ sky();lily(34,60);puppet(playerFace(j.game),34,28,62);
+ logo(j.name,184,8,j.name.length>11?2:3,[cream,cream,green,green,green,'#51de88','#4fc5a6']);
+ box(82,37,204,16,'#201837');say(c,'#'+pad(n,4)+'  '+seasonLabel(j.label),184,48.5,10.5,cream,'center',196);
+ pane(8,68,146,112,'How to play','#1d6b4a');
+ say(c,how[0],15,99,11,honey,'left',133);
+ keyCap(22,115,'A');say(c,how[1],34,119,10.5,cream,'left',114);
+ keyCap(22,133,'B');say(c,how[2],34,137,10.5,cream,'left',114);
+ say(c,how[3],15,155,10,ice,'left',133);
+ say(c,j.game===5?'One clock, harder puzzles':j.game===3||j.game===8?'':'Every stage is harder',15,170,10,ice,'left',133);
+ pane(160,68,152,112,AllTime.has(n)?'All time top 5':'Your best','#8a3350');
+ if(AllTime.has(n)){
+  const rows=AllTime.rows(n),note=AllTime.note();
+  if(note)say(c,note,236,130,10.5,ice,'center',138);
+  else for(let i=0;i<5;i++){
+   const r=rows[i],y=98.5+i*16;
+   if(r&&r.mine){box(161,y-11,150,15,'#1f5a3c')}
+   say(c,String(i+1),173,y,10.5,i?'#86b5ad':honey,'center');
+   if(r){say(c,String(r.score),306,y,10.5,i?cream:honey,'right');const w=c.measureText?.(String(r.score))?.width||0;say(c,clip(r.nick,120-w,10.5),182,y,10.5,r.verified?cream:'#b9cdd0','left')}
+   else say(c,rows.length||i?'...':'Free. Take it, fren!',182,y,10.5,'#6f918f','left',122)
+  }
+ }else{
+  txt(pad(best,5),236,103,3,honey,'center',1);
+  say(c,'The all time tables are for',236,148,10,ice,'center',140);say(c,'the games #0001 to #0006',236,161,10,ice,'center',140)
+ }
+ say(c,rival!==null?'Fren challenge: beat '+rival+' pts':(n===today()?'PondOS challenge. ':'')+'Your best: '+best,160,197,11,rival!==null?honey:ice,'center',300);
+ txt('A PLAY',160,206,3,green,'center',1)
 }
 function gem(x,y){giftToken(x,y)}
 function drone(x,y){sprite(c,['.o.....o.','..ooooo..','.orrrrro.','orwwowwro','oroooooro','.orrorro.','..o...o..'],{o:ink,r:'#fa596c',w:cream},x-9,y-7,2)}
@@ -2301,7 +2487,7 @@ function scoreCard(){
  txt(tag,213,66,1,honey,'center',1);
  txt(pad(q.score,5),213,82,3,cream,'center',1);
  txt(rival===null?'BEST '+pad(best,5):'TARGET '+rival+' / '+(q.score>rival?'+':'')+(q.score-rival),213,112,1,ice,'center',1);
- txt(rival!==null?(beat?'YOUR MOVE FREN':tie?'ONE MORE POINT!':'RUN IT BACK'):record?'PERSONAL BEST':won?'FEELS GOOD FREN':'F IN THE CHAT',213,131,1,honey,'center',1);
+ txt(q.place?'ALL TIME #'+q.place:rival!==null?(beat?'YOUR MOVE FREN':tie?'ONE MORE POINT!':'RUN IT BACK'):record?'PERSONAL BEST':won?'FEELS GOOD FREN':'F IN THE CHAT',213,131,1,honey,'center',1);
  const bob=Math.round(Math.sin(clock*3)*2);
  lily(58,148+bob);crowned=happy&&(nye||n>=10000);puppet(happy?(record?'star':'love'):tie?'sus':q.reason==='TIME UP'?'cry':q.reason==='WASP'||q.reason==='JELLY'?'ouch':roundNo%2?'rage':'cry',58,94+bob,111,clock-resultStart);crowned=false;
  if(happy){crown(57,25+bob);star(c,95,51+bob,3,cream)}
@@ -2328,7 +2514,7 @@ function wrapRun(){
  lastQuip=jokes[q.kind]?.[i+roundNo%2]??(i?'ONE MORE TRY FREN':'GG FREN');roundNo++;
  if(!pepmas&&q.kind<6)lastQuip=q.result==='won'?'NICE WORK FREN!':'JUST ONE MORE ROUND.';
  if(q.kind>=6)lastQuip=gained?'NEW CART ON YOUR SHELF!':(['WHO IS PAYING FOR THAT WALL?','I LIT UP THE POND.','NEVER AGAIN. SEE YOU NEXT YEAR.'][q.kind-6]);
- rankRun(runDay,n,q);setMode('result');delay=.4;
+ rankRun(runDay,n,q);AllTime.add(n,q);setMode('result');delay=.4;
  tune(q.result==='won'?[523,659,784,1047]:[349,294,220,175])
 }
 function gameplay(){
@@ -2394,6 +2580,7 @@ function loop(now){
   acc+=d;while(acc>=1/120){acc-=1/120;q.step(1/120,{...keys,...tapped},tapped.a,tapped.b);tapped={}}
   if(q.result)wrapRun()
  }
+ if($('allTimeWin').open){showFrame($('atFace'),playerFace(cart(AllTime.page()).game),clock);requestAnimationFrame(loop);return}
  if($('board').open){showFrame($('dayFace'),mascot(cart(today()).game),clock);requestAnimationFrame(loop);return}
  if(cam.open){animateCam();requestAnimationFrame(loop);return}
  if(scene==='menu')drawMenu();else if(scene==='info')info();else gameplay();
@@ -2408,5 +2595,5 @@ function openInvite(){
  if(d){n=d.cart;rival=d.target;setMode('info')}
  else sync()
 }
-openInvite();requestAnimationFrame(loop)
+openInvite();AllTime.flush();requestAnimationFrame(loop)
 </script></html>

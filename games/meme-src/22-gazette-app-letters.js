@@ -24,7 +24,8 @@
     laptop: ['Laptop Index', function () { laptop(); }], notify: ['Notifications', function () { notifyApp(); }],
     spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }], golf: ['Pond Golf', function () { golfApp(); }],
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
-    pepboy: ['PEP Boy 98', function () { pepstationApp(); }]
+    pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
+    guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -70,7 +71,7 @@
   // a picture: one of this site's own images, or one the owner uploaded to the "gazette" bucket
   function gzImg(src) {
     src = String(src || '');
-    if (/^(?:ico\/|chars\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
+    if (/^(?:ico\/|chars\/|nye\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
     if (src.indexOf(GZ_STORE) === 0 && /^[A-Za-z0-9_-]+\.(?:webp|png|gif|jpe?g)$/.test(src.slice(GZ_STORE.length))) return src;
     return '';
   }

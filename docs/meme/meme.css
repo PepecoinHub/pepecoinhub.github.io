@@ -1720,7 +1720,7 @@ footer.foot a { color: #edf3e3; }
   .desk .icon-group, .desk .icon-group .icons { display: contents; }
 }
 /* phones (owner, 2026-12-03): the groups of a big screen, in rows of 4. Games first, then the community,
-   then Internet / Pond TV / NERDS ONLY / Find, and Write a letter + Recycle Bin at the right end of the last row.
+   then Internet / Pond TV / NERDS ONLY / Find, and Pond Guide / Wallpapers / Write a letter / Recycle Bin.
    With "Show desktop" the last two rows stand on the taskbar, like the corners of a big screen. */
 @media (max-width: 760px) {
   .desk .icon-groups { display: flex; flex-direction: column; gap: 10px; }
@@ -1728,7 +1728,6 @@ footer.foot a { color: #edf3e3; }
   .desk .icon-group .icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   .desk .g-top { order: 1; } .desk .g-mid { order: 2; } .desk .g-low { order: 3; } .desk .g-corner { order: 4; margin-top: -8px; }
   .desk .g-mid .icons { padding-top: 8px; border-top: 1px dashed rgba(255,255,255,.28); }
-  .desk .g-corner .icons li:first-child { grid-column: 3; }
   .pondos.desk-view body .desk { min-height: calc(100dvh - 120px); display: flex !important; flex-direction: column; }
   .pondos.desk-view body .desk .icon-groups { flex: 1; }
   .pondos.desk-view body .desk .g-low { margin-top: auto; }
@@ -1836,7 +1835,7 @@ footer.foot a { color: #edf3e3; }
 /* Find window */
 .find-form { align-items: center; }
 .find-form .find-in { flex: 1; min-width: 0; font-size: 15px; padding: 6px 8px; }
-.find-list { list-style: none; margin: 0; padding: 4px; max-height: min(52vh, 420px); overflow: auto; background: #fff; color: #000; box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
+.find-list { list-style: none; margin: 0; padding: 4px; max-height: min(52vh, 420px); overflow: auto; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); }
 .find-list button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .find-list button:hover, .find-list button:focus-visible { background: var(--sel, #0c5a2c); color: #fff; outline: none; }
 .find-list img { flex: none; width: 28px; height: 28px; object-fit: contain; }
@@ -3215,18 +3214,54 @@ footer.foot a { color: #edf3e3; }
 :root.pondos[data-theme="dark"] .sp-link { color: #8cc4ff; }
 
 
-/* 25 Days of Pepmas (1-25 Dec 2026, Lily on r/pepecoin): the hero card takes the GIF's place until 26 Dec */
+/* 25 Days of Pepmas (1-25 Dec 2026, Lily on r/pepecoin): the hero card, until 26 Dec. Then #gm-fig: a gm GIF with the Great Book */
 .strip [hidden] { display: none !important; }
-.strip a.pepmas { color: var(--ink); text-decoration: none; cursor: pointer; align-content: start; }
+.strip a.p1 { color: var(--ink); text-decoration: none; cursor: pointer; align-content: start; }
 .strip a.pepmas img { background: #fbe6c8; }
 .strip .pm-t { display: block; font-size: 0.9rem; line-height: 1.35; }
 .strip .pm-t b { display: block; margin-bottom: 2px; font-size: 1.05rem; }
 .strip .pm-go { justify-self: start; padding: 4px 10px; background: #b8231f; color: #fff; font-weight: 700; font-size: 0.85rem; }
-.strip a.pepmas:hover .pm-go, .strip a.pepmas:focus-visible .pm-go { background: #1f6b35; }
-.strip a.pepmas:focus-visible { outline: 2px dotted currentColor; outline-offset: 3px; }
-.pondos body[data-page="index"] .hero .strip .pepmas .pm-t { font: 12px/1.35 var(--f-chrome); }
-.pondos body[data-page="index"] .hero .strip .pepmas .pm-t b { font-size: 14px; }
-.pondos body[data-page="index"] .hero .strip .pepmas .pm-go { font: 700 12px/1.2 var(--f-chrome); box-shadow: inset -1px -1px 0 #5c100e, inset 1px 1px 0 #e66; }
+.strip a.p1:hover .pm-go, .strip a.p1:focus-visible .pm-go { background: #1f6b35; }
+.strip a.p1:focus-visible { outline: 2px dotted currentColor; outline-offset: 3px; }
+.pondos body[data-page="index"] .hero .strip .p1 .pm-t { font: 12px/1.35 var(--f-chrome); }
+.pondos body[data-page="index"] .hero .strip .p1 .pm-t b { font-size: 14px; }
+.pondos body[data-page="index"] .hero .strip .p1 .pm-go { font: 700 12px/1.2 var(--f-chrome); box-shadow: inset -1px -1px 0 #5c100e, inset 1px 1px 0 #e66; }
+/* on the festive home page the card is festive too: cream letters on the grey window could not be read (owner, 23 Dec 2026) */
+.pondos.pm-home body[data-page="index"] .hero .strip a.p1 { background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid var(--pm-gold, #ffd54a) !important; color: #f6f0dc; box-shadow: 3px 4px 0 rgba(0,0,0,.2) !important; }
+.pondos.pm-home body[data-page="index"] .hero .strip a.p1 .pm-t b { color: #ffd54a; }
+.pondos.pm-home body[data-page="index"] .hero .strip a.p1 .cap { color: #cfe3d3; }
+/* the gm card: the GIF, and the book leaning on its corner */
+#gm-fig[hidden] { display: none !important; }
+#gm-fig { text-decoration: none; cursor: pointer; align-content: start; }
+#gm-fig .gm-shot { position: relative; display: block; margin-bottom: 14px; }
+#gm-fig .gm-shot .gm-tome { position: absolute; right: -4px; bottom: -20px; width: 88px; height: auto; border: 0 !important; background: none !important; box-shadow: none !important; transform: rotate(8deg); transform-origin: 60% 90%; filter: drop-shadow(0 4px 3px rgba(0,0,0,.45)); animation: gm-tome 3.2s ease-in-out 10; }   /* about half a minute, then it rests */
+@keyframes gm-tome { 0%, 62%, 100% { transform: rotate(8deg); } 70% { transform: rotate(-7deg) scale(1.1); } 78% { transform: rotate(13deg) scale(1.1); } 86% { transform: rotate(-3deg) scale(1.05); } }
+#gm-fig:hover .gm-shot .gm-tome, #gm-fig:focus-visible .gm-shot .gm-tome { animation: none; transform: rotate(-6deg) scale(1.15); }
+@media (prefers-reduced-motion: reduce) { #gm-fig .gm-shot .gm-tome { animation: none; } }
+#gm-fig .gm-text { display: grid; gap: 8px; align-content: start; }
+#gm-fig .cap { padding: 0; font: 11px/1.3 var(--f-chrome, var(--f-body)); opacity: .8; }
+/* wide screens in the festive days: the card stands beside the Pepmas scene, in the top right corner, as tall as the scene */
+.pmd-top.has-gm { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 14px; }
+.pmd-top #gm-fig { display: grid; grid-template-rows: minmax(178px, 1fr) auto; gap: 8px; margin: 0; padding: 9px; transform: none !important; background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a !important; color: #f6f0dc !important; box-shadow: 0 0 22px rgba(255,213,74,.2) !important; }
+.pmd-top #gm-fig .gm-shot { margin-bottom: 8px; min-height: 0; } .pmd-top #gm-pic { position: absolute; inset: 0; display: block; }
+.pmd-top #gm-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.pmd-top #gm-fig .pm-t { font-size: 13px; line-height: 1.35; color: #f6f0dc; } .pmd-top #gm-fig .pm-t b { display: block; margin-bottom: 4px; color: #ffd54a; font-size: 15px; line-height: 1.2; padding-right: 74px; }
+.pmd-top #gm-fig .pm-go { justify-self: stretch; padding: 9px 12px; text-align: center; background: #c62828; color: #fff; font-weight: 700; font-size: 14px; }
+.pmd-top #gm-fig .cap { color: #cfe3d3; }
+/* phones: a low card, the GIF on the left, over the doors */
+.pondos #gm-fig.gm-up { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 16px; align-items: center; margin: 14px 0; padding: 8px; transform: none !important; }
+#gm-fig.gm-up .gm-shot { margin: 0; } #gm-fig.gm-up #gm-pic img { display: block; width: 100%; height: 124px; object-fit: cover; object-position: 50% 0; }
+#gm-fig.gm-up .gm-shot .gm-tome { width: 58px; right: -14px; bottom: -8px; }
+#gm-fig.gm-up .gm-text { gap: 6px; } #gm-fig.gm-up .cap { color: var(--ink); } #gm-fig.gm-up .pm-t { display: block; font-size: 13px; line-height: 1.35; } #gm-fig.gm-up .pm-t b { display: block; margin-bottom: 3px; font-size: 15px; line-height: 1.2; }
+#gm-fig.gm-up .pm-go { justify-self: start; padding: 7px 12px; background: #b8231f; color: #fff; font-weight: 700; font-size: 13px; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up { background: linear-gradient(180deg, rgba(20,53,35,.96), rgba(14,38,24,.98)) !important; border: 2px solid #ffd54a !important; color: #f6f0dc; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .pm-t b { color: #ffd54a; }
+.pondos.pm-home body[data-page="index"] #gm-fig.gm-up .cap { color: #cfe3d3; }
+.pmd-lily > .pmd-how:only-child { grid-column: 1 / -1; }
+/* a laptop: the scene gives its room to the card, so the frog in the scene steps aside */
+@media (max-width: 1500px) { .pondos.pm-home body[data-page="index"] .pmd-top.has-gm h1 { font-size: 31px; } }
+@media (max-width: 1700px) { .pmd-top.has-gm .pmd-santa { display: none; } .pmd-top.has-gm .pmd-right { grid-template-columns: minmax(0, 1fr); } .pmd-top.has-gm .pmd-scene { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding-left: 20px; padding-right: 16px; } }
+@media (max-width: 1280px) { .pondos.pm-home body[data-page="index"] .pmd-top.has-gm h1 { font-size: 26px; } .pmd-top.has-gm .pmd-t { font-size: 32px; } .pmd-top.has-gm .pmd-grab { padding: 10px; font-size: 15px; } }
 
 /* PEP SPOTTED stage 1 (29 Nov 2026): raids. "I raided ✅" on fresh finds, a raid counter, a red RAID badge on the icon */
 .sp-head .sp-how { margin-top: 4px; color: var(--ink); }
@@ -3380,13 +3415,6 @@ footer.foot a { color: #edf3e3; }
 .pondos .sm-item.sm-pepmas:hover, .pondos .sm-item.sm-pepmas:focus-visible { background: linear-gradient(90deg, #a51818, #c62828 55%, #2e7d32); color: #fff; }
 .pondos .sm-setlist { display: grid; }
 
-/* PEPMAS.EXE: the Log on with Discord strip, only for guests, under the gift (owner, 2026-12-06) */
-.pmx-logon { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #143523; color: #f6f0dc; border-top: 1px solid rgba(255,213,74,.35); border-bottom: 1px solid rgba(255,213,74,.35); }
-.pmx-logon img { flex: none; }
-.pmx-logon p { margin: 0; flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; }
-.pmx-logon p b { display: block; font-size: 14px; color: #ffd54a; }
-.pmx-logon .pms-btn { flex: none; }
-@media (max-width: 560px) { .pmx-logon { flex-wrap: wrap; } .pmx-logon .pms-btn { width: 100%; } }
 
 /* LAN Party polls (games/supabase/update_chat_polls.sql): the ballot under a "📊 Poll:" line, and the 📊 form */
 .lan-msg.lan-pollrow { margin-top: 4px; margin-bottom: 4px; padding-top: 4px; padding-bottom: 4px; border-left: 3px solid #2e8a3a; padding-left: 6px; background: color-mix(in srgb, #2e8a3a 8%, transparent); }
@@ -3505,14 +3533,10 @@ footer.foot a { color: #edf3e3; }
 :root.pondos.season-winter.sky-night { --wall: url("img/wall-night-snow.webp"); }
 :root.pondos.season-pepmas.sky-day { --wall: url("img/wall-day-hat.webp"); }
 :root.pondos.season-pepmas.sky-night { --wall: url("img/wall-night-winter.webp"); }
-/* festive defaults (owner 2026-12-20): Pepmas the northern lights over the fjord (Santa-hat Pepe up right),
-   Frog Year's Eve the fireworks over the fjord (party-hat Pepe up right) */
-:root.pondos.season-pepmas.sky-night.sky-festive { --wall: url("img/wall-aurora.webp"); --wall-pos: 80% 30%; }
-:root.pondos.season-nye.sky-night.sky-festive { --wall: url("img/wall-fireworks.webp"); --wall-pos: 70% 30%; }
-@media (max-width: 760px) {
-  :root.pondos.season-pepmas.sky-night.sky-festive { --wall-pos: 96% 20%; }
-  :root.pondos.season-nye.sky-night.sky-festive { --wall-pos: 90% 20%; }
-}
+/* a picture from the Wallpapers folder (owner, 22 Dec 2026), the festive ones too: boot.js POND_WALLS sets --pic and where
+   it stands on a computer and on a phone. The repeated class wins over every season's --wall above. */
+:root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall: var(--pic); --wall-pos: var(--pic-pos, center); }
+@media (max-width: 760px) { :root.pondos.sky-pic.sky-pic.sky-pic.sky-pic { --wall: var(--pic-m, var(--pic)); --wall-pos: var(--pic-pos-m, center); } }
 .season-pepmas .scene-day .sky-pepe { top: 1.905%; height: 61.746%; transform: translateY(calc(var(--day-down, 0) * 115.7%)); }
 .season-pepmas .scene-night .sky-pepe { top: 0.6%; height: 51.247%; transform: translateY(calc(var(--night-down, 0) * 103.2%)); }
 /* the hats stick out above the Pepes: in Pepmas the scenes are cut less (or not at all) at the top, so no hat is cut */
@@ -3702,6 +3726,210 @@ footer.foot a { color: #edf3e3; }
 .app-win.pst-win .app-body { padding: 0; gap: 0; background: var(--chrome); }
 .app-win .pst-frame { background: transparent; box-shadow: none; }
 
+/* ================================================================ Wallpapers folder + Pond Guide (owner, 22 Dec 2026)
+   Both follow the light / dark windows by themselves: --chrome is the window, --pane the panel, --ink the text. */
+.walls { display: grid; gap: 8px; }
+.walls-list { max-height: min(56vh, 470px); overflow: auto; list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; background: var(--pane); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.walls-list button { width: 100%; height: 100%; display: grid; align-content: start; gap: 3px; padding: 5px; border: 2px solid transparent; background: none; color: var(--ink); font: 400 11px/1.25 var(--f-chrome); text-align: left; cursor: pointer; }
+.walls-list b { font: 700 12px/1.25 var(--f-chrome); }
+.walls-list small { color: var(--muted); font-size: 11px; }
+.walls-pic { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #24382c center / cover; border: 1px solid var(--chrome-dk); }
+.walls-pic.is-duo { background: linear-gradient(100deg, transparent 50%, rgba(0,0,0,.001) 50%); position: relative; }
+.walls-pic.is-duo i { position: absolute; inset: 0; background: center / cover; }
+.walls-pic.is-duo i + i { clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+.walls-list button:hover, .walls-list button:focus-visible { border-color: var(--muted); outline: none; }
+.walls-list button[aria-checked="true"] { border-color: #2e8a3a; background: color-mix(in srgb, #2e8a3a 16%, transparent); }
+.walls-list button[aria-checked="true"] b::before { content: "✓ "; color: color-mix(in srgb, #2e8a3a 60%, var(--ink)); }
+.walls-msg { min-height: 2.6em; margin: 0; }
+@media (max-width: 480px) { .walls-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 6px; } }
+
+.pgd-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pgd-q { flex: 1 1 200px; min-width: 0; font-size: 14px; }
+.pgd-by { display: flex; }
+.pgd { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 8px; height: min(64vh, 540px); }
+.pgd-toc, .pgd-art { min-height: 0; overflow: auto; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.pgd-toc { padding: 6px; font: 400 12px/1.3 var(--f-chrome); }
+.pgd-toc h4 { margin: 10px 4px 3px; font: 700 11px/1.2 var(--f-chrome); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pgd-toc h4:first-child { margin-top: 2px; }
+.pgd-toc ul { list-style: none; margin: 0; padding: 0; }
+.pgd-toc button { width: 100%; display: flex; align-items: center; gap: 7px; padding: 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pgd-toc img { flex: none; width: 20px; height: 20px; object-fit: contain; }
+.pgd-toc button:hover { background: color-mix(in srgb, var(--sel) 22%, transparent); }
+.pgd-toc button[aria-current="true"], .pgd-toc button:focus-visible { background: var(--sel); color: #fff; outline: none; }
+.pgd-art { padding: 14px 16px 18px; font: 400 14px/1.5 var(--f-chrome); }
+.pgd-h { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.pgd-h img { flex: none; width: 64px; height: 64px; object-fit: contain; }
+.pgd-h h3 { margin: 0; font: 700 20px/1.2 var(--f-chrome); }
+.pgd-h p { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+.pgd-art > p { margin: 0 0 9px; max-width: 62ch; }
+.pgd-art ul, .pgd-art ol { margin: 0 0 10px; padding-left: 20px; max-width: 62ch; }
+.pgd-art li { margin-bottom: 4px; }
+.pgd-art a, .pgd-link { padding: 0; border: 0; background: none; color: color-mix(in srgb, var(--sel) 50%, var(--ink)); font: inherit; text-decoration: underline; cursor: pointer; }
+.pgd-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0 0 12px; padding: 8px 10px; max-width: 62ch; border: 1px solid var(--chrome-lo); font-size: 13px; }
+.pgd-facts dt { font-weight: 700; }
+.pgd-facts dd { margin: 0; }
+.pgd-art .pgd-tab { width: 100%; background: none !important; box-shadow: none !important; max-width: 62ch; border-collapse: collapse; margin: 0 0 12px; font-size: 13px; }
+.pgd-art .pgd-tab th, .pgd-art .pgd-tab td { padding: 6px 10px 6px 0; border: 0; border-bottom: 1px solid var(--chrome-lo); text-align: left; vertical-align: top; text-transform: none; letter-spacing: 0; font: inherit; color: inherit; background: none !important; box-shadow: none !important; white-space: normal; }
+.pgd-art .pgd-tab th { width: 1%; padding-right: 18px; font-family: inherit !important; font-weight: 700; white-space: nowrap; }
+.pgd-art .pgd-tab th .pgd-link { font-weight: 700; }
+.pgd-art .pgd-how th { width: 38%; white-space: normal; }
+@media (max-width: 640px) { .pgd-art .pgd-tab th { white-space: normal; } }
+/* the first page of the book */
+.pgd-art.is-home { padding: 0 0 16px; }
+.pgd-cover { position: relative; display: flex; align-items: center; min-height: 213px; padding: 18px 22px; overflow: hidden; background: #eee8d6 url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAADVCAIAAAAZ2A3nAAABD0lEQVR4Xr2SS07DQAxA7ZekpRGL0gXsmmNxApbcjjMgEBskNrBvhSKxaaqUQCZjlOZDG/GTKqHRjMfy2H4eW9YvD4jIdmOCWnM3M97V2FDh1AicEXgjGIFXEKL6QJwQekNbfzH6eF3cn2Sd5yu714ajk9bqHV/PrLrnP7T/heGQNx2/DjkGevenu/KQvP/ha+Z/5TX/2T/f9vK7nja1Vz271kuNqnKUpcOVJbITr5nJwTz5/X6LNIz9PACL5ULOYmE+P5Xl4zV5npOtM4rXAu89Ss3sEPUUxYbpdMbd7b3EIlxenMvTzRWuXPFWrDiOJ0xGY9LnlHh8xGx6UqcgyzLSNCUMQ5Ik2eaIoqiu/QPYqn1COqGLNgAAAABJRU5ErkJggg==) 0 0 / 1px 100% repeat-x; color: #fff; }
+/* the waving Pepe (owner, 23 Dec 2026): the picture stands on the right, its wall goes on to the left */
+.pgd-cover > img { position: absolute; right: 0; top: 0; width: auto; height: 100%; max-width: none; }
+.pgd-cover > div { position: relative; max-width: 48%; padding: 12px 16px; background: rgba(6, 22, 14, .9); border-left: 4px solid #ffd54a; }
+.pgd-cover small { display: block; margin-bottom: 5px; color: #ffd54a; font: 700 11px/1.3 var(--f-chrome); letter-spacing: .05em; text-transform: uppercase; }
+.pgd-cover h3 { margin: 0; color: #fff; font: 700 28px/1.1 var(--f-chrome); }
+.pgd-cover p { margin: 6px 0 0; font-size: 15px; }
+.pgd-hi, .pgd-sec, .pgd-cards, .pgd-letter { margin-left: 18px; margin-right: 18px; }
+.pgd-hi { padding-top: 14px; }
+.pgd-hi p { margin: 0 0 9px; max-width: 66ch; }
+.pgd-hi .pgd-lead { font-size: 16px; font-weight: 700; line-height: 1.45; }
+.pgd-sec { margin-top: 16px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 2px solid color-mix(in srgb, var(--sel) 60%, transparent); font: 700 14px/1.2 var(--f-chrome); }
+.pgd-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 8px; }
+.pgd-card { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 10px; background: var(--chrome); color: var(--ink); font: 400 12px/1.3 var(--f-chrome); text-align: left; cursor: pointer; border: 0; box-shadow: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-hi), inset -2px -2px 0 var(--chrome-lo); }
+.pgd-card:hover, .pgd-card:focus-visible { background: color-mix(in srgb, var(--sel) 24%, var(--chrome)); outline: none; }
+.pgd-card img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.pgd-card b { display: block; font-size: 13px; }
+.pgd-card small { display: block; margin-top: 2px; font-size: 12px; opacity: .85; }
+.pgd-letter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 10px 12px; border: 1px dashed var(--muted); }
+.pgd-letter img { flex: none; width: 40px; height: 40px; }
+.pgd-letter p { flex: 1 1 180px; margin: 0; }
+.pgd-go { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.pgd-see { font-size: 13px; color: var(--muted); }
+.pgd-none { padding: 8px 6px; }
+.pgd-back { display: none; }
+@media (max-width: 640px) {
+  .pgd { display: block; height: auto; }
+  .pgd-toc, .pgd-art { max-height: calc(100dvh - 225px); }
+  .pgd .pgd-art { display: none; } .pgd.is-art .pgd-art { display: block; } .pgd.is-art .pgd-toc { display: none; }
+  .pgd-back { display: inline-block; margin: 0 0 10px; }
+  .is-home .pgd-back { margin: 8px 10px; }
+  .pgd-cover { display: block; min-height: 0; padding: 0; } .pgd-cover > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 320 / 168; max-height: 270px; object-fit: cover; object-position: 50% 0; }   /* always from the top: the whole head shows, only the feet may be cut (owner) */ .pgd-cover > div { max-width: none; padding: 10px 14px; background: #0b2417; } .pgd-cover h3 { font-size: 23px; }
+  .pgd-hi, .pgd-sec, .pgd-cards, .pgd-letter { margin-left: 12px; margin-right: 12px; }
+  .pgd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pgd-card { padding: 7px; gap: 7px; } .pgd-card img { width: 34px; height: 34px; }
+  .pgd-toc { font-size: 14px; } .pgd-toc button { padding: 8px 4px; } .pgd-toc img { width: 24px; height: 24px; }
+}
+/* Find: the first match shows its picture, one good line and what to do next */
+.find-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); font: 400 13px/1.4 var(--f-chrome); }
+.find-card[hidden] { display: none; }
+.find-card > img { width: 72px; height: 72px; object-fit: contain; grid-row: span 2; }
+.find-card b { font-size: 16px; }
+.find-card p { margin: 2px 0 0; }
+.find-card .app-row { margin-top: 4px; }
+/* dark windows: the box you type in is clearly lighter than the window around it (owner, 2026-11-14 rule) */
+@media (prefers-color-scheme: dark) { :root.pondos:not([data-theme="light"]) :is(.pgd-q, .find-in) { background: #59625a !important; color: #fff !important; caret-color: #fff; } :root.pondos:not([data-theme="light"]) :is(.pgd-q, .find-in)::placeholder { color: #d3dad0; opacity: 1; } }
+:root.pondos[data-theme="dark"] :is(.pgd-q, .find-in) { background: #59625a !important; color: #fff !important; caret-color: #fff; }
+:root.pondos[data-theme="dark"] :is(.pgd-q, .find-in)::placeholder { color: #d3dad0; opacity: 1; }
+/* the Great Book on the home screen (December layout: a strip over the games) */
+.pmd-book { display: flex; align-items: center; gap: 14px; width: 100%; margin: 14px 0 0; padding: 10px 16px; border: 2px solid #ffd54a; background: linear-gradient(90deg, #123a26, #1d5a39 60%, #123a26); color: #f6f0dc; font: 400 14px/1.35 var(--f-body); text-align: left; cursor: pointer; }
+.pmd-book:hover, .pmd-book:focus-visible { background: linear-gradient(90deg, #185034, #27754a 60%, #185034); outline: none; }
+.pmd-book img { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.pmd-book span { flex: 0 1 auto; min-width: 0; max-width: 470px; }   /* the button stays next to the words, clear of the POND DUELS window on the right */
+.pmd-book b { display: block; color: #ffd54a; font: 700 18px/1.2 var(--f-body); }
+.pmd-book small { display: block; margin-top: 2px; font-size: 14px; }
+.pmd-book em { flex: none; font-style: normal; padding: 9px 14px; background: #ffd54a; color: #1a1204; font: 700 14px/1 var(--f-body); }
+.pd-door.pd-book { grid-column: 1 / -1; }
+.pd-door.pd-book img { object-fit: contain; }
+@media (max-width: 560px) { .pd-door.pd-book small { display: block; } }
+/* the_great_book.mpg: a leather-armchair encyclopaedia commercial. Plain serif only, no script fonts (owner's rule) */
+.look-book { background: #1a0f09; font-family: Georgia, "Times New Roman", serif; }
+.look-book .ptv-top { background: #120a06; border-bottom: 1px solid #b98d3a; }
+.look-book .ptv-top b { color: #f3d58a; }
+.look-book .ptv-stage { background: radial-gradient(110% 90% at 50% 0%, #6b3b1f 0%, #3a1e10 46%, #1a0d07 100%); }
+.look-book .ptv-stage::before { content: ""; position: absolute; inset: 8px; border: 2px solid #b98d3a; box-shadow: inset 0 0 0 4px #1a0d07, inset 0 0 0 5px #8a6a2c; pointer-events: none; }
+.look-book .ptv-scene { padding: 34px 38px; gap: 12px; }
+.look-book .ad-kick { margin: 0; color: #e9c877; font: 700 14px/1.3 var(--f-body); letter-spacing: .14em; text-transform: uppercase; text-shadow: none; }
+.look-book .ad-big { font: 700 clamp(30px, 5.4vw, 52px)/1.06 Georgia, "Times New Roman", serif; letter-spacing: 0; text-transform: none; color: #fff8e6; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.look-book .ad-big.ad-mid { font-size: clamp(22px, 3.7vw, 34px); }
+.look-book .ad-big em { color: #ffd66b; font-style: normal; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.look-book .ad-sub { max-width: 34em; color: #f3e8d2; font: 500 16px/1.45 var(--f-body); text-shadow: none; }
+.look-book .ad-fine { color: #d9c6a4; }
+.look-book .ad-cta { padding: 12px 20px; font: 700 16px/1 var(--f-body); text-transform: none; color: #1a1204 !important; background: linear-gradient(#fbe9b4, #d2a24a); border: 1px solid #fff0c4; }
+.look-book .ad-cta.is-quiet { color: #f6e3b0 !important; background: #2b160c; border-color: #b98d3a; }
+.look-book .ad-testi-q { color: #fff8e6; font: 700 20px/1.35 Georgia, "Times New Roman", serif; text-shadow: none; }
+.look-book .ad-testi-who { color: #e9c877; }
+.look-book .ad-tome { flex: none; width: 128px; height: 128px; object-fit: contain; filter: drop-shadow(0 10px 18px #000a); }
+.ad-shelf { display: flex; align-items: flex-end; gap: 6px; width: 100%; max-width: 520px; padding: 0 12px; border-bottom: 10px solid #6e4322; box-shadow: 0 6px 12px #0008; }
+.ad-shelf span { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 150px; padding: 10px 8px; background: linear-gradient(90deg, #0d3a22, #1f6a3f 45%, #0d3a22); border: solid #d2a24a; border-width: 2px 0; color: #ffe7a8; box-shadow: inset 0 14px 0 -10px #d2a24a, inset 0 -14px 0 -10px #d2a24a; }
+.ad-shelf span:nth-child(2) { min-height: 162px; background: linear-gradient(90deg, #4a1212, #8a2626 45%, #4a1212); }
+.ad-shelf span:nth-child(3) { min-height: 156px; background: linear-gradient(90deg, #14264f, #2a4a8c 45%, #14264f); }
+.ad-shelf .is-lock { background: linear-gradient(90deg, #111, #333 45%, #111); }
+.ad-shelf i { font: 700 22px/1 Georgia, serif; text-align: center; }
+.ad-shelf b { font: 700 13px/1.25 var(--f-body); text-align: center; }
+.ad-shelf .is-lock i::after { content: " \1F512"; font-size: 15px; }
+.ad-wise { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; color: #fff8e6; font: 700 clamp(18px, 3vw, 25px)/1.25 Georgia, "Times New Roman", serif; }
+.ad-wise li::before { content: "\00A7  "; color: #ffd66b; }
+.ad-laurels { display: flex; flex-wrap: wrap; gap: 12px; }
+.ad-laurels span { display: grid; place-content: center; width: 124px; height: 92px; border: 3px double #e2b65a; border-radius: 50%; color: #e9c877; font: 500 13px/1.3 var(--f-body); text-align: center; }
+.ad-laurels b { color: #fff8e6; font-size: 14px; }
+@media (max-width: 560px) { .look-book .ptv-scene { padding: 28px 22px; } .ad-shelf { gap: 3px; padding: 0 4px; } .ad-shelf span { padding: 10px 4px; } .ad-shelf b { font-size: 11px; } .look-book .ad-tome { width: 84px; height: 84px; } .ad-laurels { flex-wrap: nowrap; gap: 6px; } .ad-laurels span { width: 33%; height: 78px; font-size: 11px; } .ad-laurels b { font-size: 12px; } .look-book .ad-testi-q { font-size: 17px; } }
+/* Log On: the way to the community server, one big button in Discord's blue */
+.pondos a.logon-join { display: flex; align-items: center; gap: 14px; margin: 16px 0 6px; padding: 12px 16px; background: linear-gradient(#5b67f0, #4350cf); color: #fff; text-decoration: none; box-shadow: inset 2px 2px 0 #939cff, inset -2px -2px 0 #2b3595, 0 3px 0 #1d2569; }
+.pondos a.logon-join:hover, .pondos a.logon-join:focus-visible { background: linear-gradient(#6b76ff, #4f5ce0); color: #fff; }
+.pondos a.logon-join:focus-visible { outline: 2px dotted #fff; outline-offset: -6px; }
+.pondos a.logon-join:active { transform: translateY(2px); box-shadow: inset 2px 2px 0 #2b3595, inset -2px -2px 0 #939cff, 0 1px 0 #1d2569; }
+.logon-join img { flex: none; width: 52px; height: 52px; }
+.logon-join span { flex: 1; min-width: 0; }
+.logon-join b { display: block; font-size: 18px; line-height: 1.2; }
+.logon-join small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; color: #fff; }
+.logon-join i { flex: none; font: 700 24px/1 var(--f-body); transition: transform .15s; }
+.logon-join:hover i { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .logon-join i { transition: none; } .logon-join:hover i { transform: none; } }
+/* the drop: one thin line to the community server, under "You are in" */
+.lan-drop .drop-guide { display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 4px 6px 4px 9px; border-left: 4px solid #e8b923; background: rgba(232, 185, 35, .12); font-size: 13px; line-height: 1.3; }
+.drop-guide img { flex: none; width: 22px; height: 22px; object-fit: contain; }
+.drop-guide span { flex: 1; min-width: 0; }
+.lan-drop .drop-guide .app-btn { flex: none; padding: 6px 12px; }
+.lan-drop .drop-dc { display: flex; align-items: center; gap: 8px; margin: -4px 0 8px; padding: 4px 6px 4px 9px; border-left: 4px solid #5865f2; background: rgba(88, 101, 242, .16); font-size: 13px; line-height: 1.3; }
+.drop-dc img { flex: none; width: 22px; height: 22px; }
+.drop-dc span { flex: 1; min-width: 0; }
+.pondos .drop-dc a.drop-dc-go { flex: none; padding: 6px 12px; background: #5865f2; color: #fff; font: 700 13px/1.1 var(--f-chrome); text-decoration: none; }
+.pondos .drop-dc a.drop-dc-go:hover, .pondos .drop-dc a.drop-dc-go:focus-visible { background: #4350cf; color: #fff; }
+.drop-dc .drop-dc-ok { flex: none; padding: 6px; border: 0; background: none; color: inherit; font: 400 13px/1.1 var(--f-chrome); cursor: pointer; opacity: .85; }
+.drop-dc .drop-dc-ok:hover, .drop-dc .drop-dc-ok:focus-visible { opacity: 1; text-decoration: underline; }
+@media (max-width: 560px) { .lan-drop .drop-dc { gap: 6px; padding-right: 2px; } .pondos .drop-dc a.drop-dc-go { padding: 6px 10px; } .drop-dc span { white-space: nowrap; } }
+/* phones: the label folds to two lines, without "Drop", so the book cover no longer covers the seconds; "You are in" is two lines at most */
+@media (max-width: 560px) {
+  .lan-drop .pm-clock { gap: 7px; padding: 3px 7px; }
+  .lan-drop .pm-clock small { max-width: 48px; white-space: normal; }
+  .pm-clock .pm-wide { display: none; }
+  .lan-drop .drop-youin { flex-wrap: wrap; column-gap: 5px; }
+  .lan-drop .drop-youin span { white-space: nowrap; }
+}
+.drop-dc i { font-style: normal; }
+@media (max-width: 389px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
+/* PEPMAS.EXE: the Great Book right under the scene, then the last call for the free ebooks, then the calendar (owner, 23 Dec 2026) */
+.pmx-bar { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: #fff8e6; text-align: left; }
+.pmx-bar img { flex: none; object-fit: cover; }
+.pmx-bar p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; }
+.pmx-bar b { display: block; color: #ffd54a; font-size: 16px; line-height: 1.25; }
+.pmx-bar .pms-btn { flex: none; }
+.pmx-guide { background: linear-gradient(90deg, #1d5a39, #123a26); border-top: 2px solid #ffd54a; border-bottom: 2px solid #ffd54a; }
+.pmx-guide img { width: 96px; height: 64px; border: 2px solid #ffd54a; }
+.pmx-book { margin: 8px 0; border: 2px solid #e8b923; border-radius: 4px; background: linear-gradient(90deg, #7a1d12, #8a5a14); }
+.pmx-book img { width: 40px; height: 60px; box-shadow: 0 0 0 2px #f3e6c0; transform: rotate(-3deg); }
+.pmx-book b em { display: inline-block; margin-left: 6px; padding: 1px 7px; background: #ffd54a; color: #4a1006; font: 700 12px/1.5 var(--f-body); vertical-align: 1px; white-space: nowrap; }
+.pmx-bar .pms-btn.is-hot { background: #ffd54a; border-color: #fff0b0; color: #1a1204; }
+.pmx-bar .pms-btn.is-hot:hover, .pmx-bar .pms-btn.is-hot:focus-visible { background: #ffe48a; color: #1a1204; }
+@media (max-width: 560px) { .pmx-bar { flex-wrap: wrap; } .pmx-bar .pms-btn { width: 100%; justify-content: center; text-align: center; } }
+/* the guide's desktop icon says NEW? until it has been opened once on this device */
+.pondos body[data-page="index"] .desk .icons a .guide-badge { position: absolute; top: 0; left: calc(50% + 8px); padding: 2px 5px; background: #ffd54a; color: #1a1204; font: 700 10px/1.2 var(--f-chrome); letter-spacing: .03em; text-shadow: none; box-shadow: 1px 1px 0 #0008; }
+.pmd-book img { width: 108px; height: 72px; object-fit: cover; border: 2px solid #ffd54a; }
+.pmd-book b { font-size: 21px; }
+.pmd-book em { padding: 12px 18px; font-size: 16px; }
+.pd-door.pd-book { border: 2px solid #ffd54a; }
+.pondos .pd-door.pd-book img { width: 84px; height: 56px; object-fit: cover; }
+@media (max-width: 560px) {
+  .pmx-foot .pms-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pondos body .pond-do .pd-door.pd-book img { width: 72px; height: 48px; object-fit: cover; }
+  .pondos body .pond-do .pd-door.pd-book small { display: block; }
+}
+@media (max-width: 420px) { .pmx-book b em { margin-left: 0; } }
+/* tablets: the guide's words go under the waving Pepe, like on a phone, so they never cover him */
+@media (min-width: 641px) and (max-width: 860px) { .pgd-cover { display: block; min-height: 0; padding: 0; } .pgd-cover > img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 320 / 168; max-height: 270px; object-fit: cover; object-position: 50% 0; } .pgd-cover > div { max-width: none; background: #0b2417; } }
 /* ---------- COMMUNITY ARCADE (part-community-arcade.js): games made by frens ---------- */
 .ca-body { font: 400 13px/1.45 var(--f-chrome); color: var(--ink); }
 .ca-body p, .ca-body h3 { margin: 0; }
@@ -3784,6 +4012,17 @@ footer.foot a { color: #edf3e3; }
 .rf-o:has(input:focus-visible) { outline: 3px solid #000080; outline-offset: 2px; }
 .rf-o:has(input:disabled) { cursor: default; color: #55524a; border-color: #8d8878; }
 .rf-ballot .app-btn, .rf-form .app-btn.go { min-height: 40px; font-size: 14px; }
+/* results: the answers are whole sentences here, so each one stands over its own bar, all in one size */
+.rf .gz-bars { display: block; margin: 8px 0 14px; }
+.rf .gz-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; margin-bottom: 10px; }
+.rf .gz-bars li > * { font-size: 15px; line-height: 1.3; opacity: 1 !important; }
+.rf .gz-bars li > b { grid-column: 1 / -1; font-weight: 700; overflow-wrap: anywhere; }
+.rf .gz-bars .gz-bar { height: 16px; }
+.rf .gz-bars li > span:last-child { min-width: 76px; text-align: right; white-space: nowrap; }
+.rf-hint { margin: 0; font: 700 13px/1.4 var(--f-chrome); color: #1b6a2a; }
+.rf-other { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin: 12px 0; padding: 8px 10px; background: #fffbe0; border: 1px dashed #b9a24a; font: 400 14px/1.4 var(--f-chrome); }
+.rf-other p { margin: 0; }
+.rf-other .app-btn { min-height: 40px; }
 .rf-done { margin: 6px 0; font: 700 13px/1.4 var(--f-chrome); color: #1b6a2a; }
 .rf-note { margin: 8px 0; padding: 8px 10px; background: #fffbe0; border-left: 4px solid #c98a2b; font: 400 13px/1.45 var(--f-chrome); }
 .rf-say { margin: 6px 0; font: 700 13px/1.4 var(--f-chrome); color: #8a1c1c; }

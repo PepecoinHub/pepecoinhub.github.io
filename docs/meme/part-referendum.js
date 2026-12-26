@@ -26,12 +26,14 @@
       linked: 'Your PEP address belongs to a Discord fren. Log on with that Discord account to vote.',
       host: 'You are the host. When PEP is at stake, the host does not vote.' }[can] || '';
   }
+  function mineHas(r, id) { return (r.mine || []).indexOf(id) >= 0; }
+  var drafts = {};   // answers ticked but not sent yet: they are still there after a letter to the editor
   function bars(r, key, total) {
     var ul = OS.el('ul', { class: 'gz-bars' }), top = Math.max.apply(null, r.options.map(function (o) { return o[key] || 0; }));
     r.options.forEach(function (o) {
       var n = o[key] || 0, pc = total ? Math.round(n * 100 / total) : 0, li = OS.el('li', { style: '--s:' + (total ? n / total : 0).toFixed(3) });
-      if (top && n === top) li.classList.add('lead'); if (o.id === r.mine) li.classList.add('mine');
-      li.appendChild(text('b', '', o.label + (o.id === r.mine ? ' ✓' : '')));
+      if (top && n === top) li.classList.add('lead'); if (mineHas(r, o.id)) li.classList.add('mine');
+      li.appendChild(text('b', '', o.label + (mineHas(r, o.id) ? ' ✓' : '')));
       li.appendChild(OS.el('span', { class: 'gz-bar' }, '<i style="width:' + pc + '%"></i>')); li.appendChild(text('span', '', pc + '% (' + OS.fmt.int(n) + ')')); ul.appendChild(li);
     });
     return ul;
@@ -55,20 +57,29 @@
       if (r.over) {
         a.appendChild(text('h4', 'rf-h', 'Discord frens · ' + many(r.discord_n, 'vote', 'votes'))); a.appendChild(bars(r, 'discord', r.discord_n));
         if (r.guest_n) { a.appendChild(text('h4', 'rf-h', 'Guests · ' + many(r.guest_n, 'vote', 'votes'))); a.appendChild(bars(r, 'guests', r.guest_n)); }
+        if (r.picks > 1) a.appendChild(text('p', 'rf-body', 'Frens could pick up to ' + r.picks + ' answers, so the numbers add up to more than 100%.'));
         a.appendChild(text('p', 'gz-fine', r.only_discord ? 'PEP was at stake, so the Discord result decides. The guests’ result is an opinion.' : 'Two results, counted apart: one Discord account, one vote. Guests: one vote per network.'));
       } else if (r.open) {
-        var may = r.can === 'discord' || r.can === 'guest', f = OS.el('form', { class: 'rf-ballot' }), pick = r.mine;
+        var may = r.can === 'discord' || r.can === 'guest', f = OS.el('form', { class: 'rf-ballot' }), many1 = r.picks > 1, mine = (r.mine || []).slice().sort().join(), pick = may && drafts[r.id] || (r.mine || []).slice(), boxes = [], hint = null;
+        var tick = function () {   // the send button and, with more than one pick, the counter; a full ballot locks the rest
+          var now = pick.slice().sort().join(); send.disabled = !now || now === mine; if (now === mine) delete drafts[r.id]; else drafts[r.id] = pick;
+          if (!many1) return;
+          hint.textContent = pick.length >= r.picks ? 'That is ' + r.picks + ' of ' + r.picks + '. Untick one to swap it.' : pick.length ? pick.length + ' of ' + r.picks + ' picked.' : 'Pick up to ' + r.picks + '.';
+          boxes.forEach(function (b) { b.disabled = !may || (!b.checked && pick.length >= r.picks); });
+        };
+        if (many1) { hint = text('p', 'rf-hint', 'Pick up to ' + r.picks + '.'); hint.setAttribute('role', 'status'); f.appendChild(hint); }
         r.options.forEach(function (o) {
-          var l = OS.el('label', { class: 'rf-o' }), i = OS.el('input', { type: 'radio', name: 'rf' + r.id, value: o.id });
-          i.checked = o.id === r.mine; i.disabled = !may; i.addEventListener('change', function () { pick = o.id; send.disabled = pick === r.mine; });
+          var l = OS.el('label', { class: 'rf-o' }), i = OS.el('input', { type: many1 ? 'checkbox' : 'radio', name: 'rf' + r.id, value: o.id });
+          i.checked = pick.indexOf(o.id) >= 0; i.disabled = !may; boxes.push(i);
+          i.addEventListener('change', function () { pick = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); tick(); });
           l.appendChild(i); l.appendChild(text('span', '', o.label)); f.appendChild(l);
         });
         var send = OS.el('button', { type: 'submit', class: 'app-btn go' }); send.textContent = r.mine ? 'Change my vote' : 'Cast my vote'; send.disabled = true;
-        if (may) f.appendChild(row(send));
+        if (may) { f.appendChild(row(send)); tick(); }
         f.addEventListener('submit', function (e) {
-          e.preventDefault(); if (!pick || send.disabled) return; send.disabled = true; say.textContent = 'Counting…';
+          e.preventDefault(); if (!pick.length || send.disabled) return; send.disabled = true; say.textContent = 'Counting…';
           OS.chatRpc('gry_referendum_vote', { p_id: r.id, p_choice: pick }).then(function (x) {
-            OS.ballotMark('r' + r.id, 'v'); D.items = D.items.map(function (y) { return y.id === x.id ? x : y; }); if (alive()) paint();
+            delete drafts[r.id]; OS.ballotMark('r' + r.id, 'v'); D.items = D.items.map(function (y) { return y.id === x.id ? x : y; }); if (alive()) paint();
           }, function (e2) { send.disabled = false; say.textContent = e2.message; });
         });
         a.appendChild(f);
@@ -76,6 +87,12 @@
         if (r.can === 'guest') a.appendChild(text('p', 'rf-note', 'You vote as a guest. Guest votes are counted apart' + (r.only_discord ? ' and shown as an opinion. Log on with Discord to make it decide.' : '.')));
         if (!may) { a.appendChild(text('p', 'rf-note', whyNot(r.can, r.guest_drops))); if (/^(logon|guest_new|linked)$/.test(r.can)) a.appendChild(row(btn('Log on with Discord', 'go', function () { OS.logOn(); }))); }
         a.appendChild(say);
+        // something that is not on the list goes to the editor's desk as a letter (owner, 26 Dec 2026)
+        var other = OS.el('div', { class: 'rf-other' }); other.appendChild(text('p', '', 'Not on the list? Tell me in your own words.'));
+        other.appendChild(btn('✉️ Write me a letter', '', function () {
+          OS.frogMail('write'); var b = pane.querySelector('.lt-body');
+          if (b && !b.value) { b.value = 'About the Pond Vote “' + r.question + '”:\n\n'; b.dispatchEvent(new Event('input')); setTimeout(function () { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }, 60); }
+        })); a.appendChild(other);
         a.appendChild(text('p', 'gz-fine', many(r.discord_n + r.guest_n, 'fren has', 'frens have') + ' voted. The result stays secret until ' + utc(r.closes_at) + ', then everybody sees it here.' + (r.only_discord ? ' PEP is at stake: only Discord votes decide.' : '')));
         OS.ballotMark('r' + r.id, r.mine ? 'v' : may ? 'o' : 'x');
       } else a.appendChild(text('p', 'gz-fine', 'Only you can see this letter until it opens.'));
@@ -97,7 +114,8 @@
       f.innerHTML = '<label>The question<input class="ac-in" name="question" maxlength="140" required placeholder="What should we do about…?"></label>' +
         '<label>The letter <i>(optional: why you ask, what each answer means)</i><textarea class="ac-in" name="body" rows="4" maxlength="900"></textarea></label>' +
         '<fieldset><legend>Answers, 2 to 6</legend></fieldset>' +
-        '<div class="rf-two"><label>Opens (UTC, empty = now)<input class="ac-in" name="opens" type="datetime-local"></label><label>Open for<select class="ac-in" name="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></label></div>' +
+        '<div class="rf-two"><label>Opens (UTC, empty = now)<input class="ac-in" name="opens" type="datetime-local"></label><label>Open for<select class="ac-in" name="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></label>' +
+        '<label>A fren can pick<select class="ac-in" name="picks"><option value="1">1 answer</option><option value="2">up to 2</option><option value="3">up to 3</option><option value="4">up to 4</option><option value="5">up to 5</option></select></label></div>' +
         '<label class="rf-ck"><input type="checkbox" name="pep"> PEP is at stake: only Discord votes decide, guests are an opinion</label>';
       var set = f.querySelector('fieldset');
       for (var i = 1; i <= 6; i++) set.appendChild(OS.el('input', { class: 'ac-in', name: 'o', maxlength: '60', 'aria-label': 'Answer ' + i, placeholder: i < 3 ? 'Answer ' + i : 'Answer ' + i + ' (optional)' }));
@@ -105,7 +123,7 @@
       f.appendChild(row(go, btn('Back', '', function () { open = null; paint(); }))); f.appendChild(say); f.appendChild(text('p', 'gz-fine', 'Everybody gets the letter and a notification when it opens. It cannot be changed after that.'));
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if (!go.dataset.sure) { go.dataset.sure = '1'; go.textContent = 'Sure? Send it'; return; }
-        var E = f.elements, p = { question: E.question.value, body: E.body.value, options: [].map.call(f.querySelectorAll('[name=o]'), function (x) { return x.value; }), days: +E.days.value, only_discord: E.pep.checked };
+        var E = f.elements, p = { question: E.question.value, body: E.body.value, options: [].map.call(f.querySelectorAll('[name=o]'), function (x) { return x.value; }), picks: +E.picks.value, days: +E.days.value, only_discord: E.pep.checked };
         if (E.opens.value) p.opens_at = E.opens.value + ':00Z';
         go.disabled = true;
         OS.chatRpc('gry_referendum_host', { p_action: 'create', p: p }).then(function (r) { open = r.id; OS.ballotsReload(); return load(); }).then(paint, function (er) { go.disabled = false; go.dataset.sure = ''; go.textContent = 'Send it to every mailbox'; say.textContent = er.message; });

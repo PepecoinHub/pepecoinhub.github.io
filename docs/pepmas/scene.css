@@ -142,3 +142,9 @@
 .is-eve .pms-lid { width: 112px; height: 24px; bottom: 72px; }
 .is-eve .pms-bow { bottom: 94px; } .is-eve .pms-bow::before, .is-eve .pms-bow::after { border-color: #e23a34; }
 @media (max-width: 640px) { .pms.is-eve .pms-title { font-size: 62px; } }
+
+/* The New Year days: a photo of the day instead of the Santa Pepe (owner, 23 Dec 2026) */
+.pms-photo { position: relative; z-index: 2; flex: none; width: 270px; margin: 18px 0 26px 14px; padding: 10px 10px 0; background: #fff6da; transform: rotate(-4deg); box-shadow: 0 10px 22px rgba(0,0,0,.5); align-self: center; }
+.pms-photo img { display: block; width: 100%; aspect-ratio: 1.12; object-fit: cover; }
+.pms-photo figcaption { padding: 7px 4px 9px; text-align: center; font-weight: 800; font-size: 16px; line-height: 1.2; color: #3b1a78; }
+@media (max-width: 640px) { .pms-photo { width: 210px; margin: 14px auto 0; } .pms-photo figcaption { font-size: 14px; } }

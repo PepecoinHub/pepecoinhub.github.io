@@ -29,14 +29,14 @@
   // Opens by itself once, on the first visit to the desktop (not when a link opens something, not for frens who were
   // here before: any PondOS setting in this browser counts). The tick at the bottom brings it back on every visit.
   // Start ▸ Welcome opens it any time. Buttons: today's free PEP (in December the Pepmas drop), a game, what PEP is,
-  // and WELCOME.TXT, the map of the desktop. "Next tip" answers the questions people ask in the chat.
+  // and the Pond Guide, everything explained. "Next tip" answers the questions people ask in the chat.
   var WEL_KEY = 'pondos-welcome';
   var WEL_TIPS = [
     'Pepecoin (PEP) has its own blockchain. It is not the PEPE token on Ethereum, and it is not any of the 30+ other Pepe tokens.',
     'PEP is mined together with Litecoin and Dogecoin. Same Scrypt work, three chains, more security for all of them.',
     'Log on with Discord? Only if you want. Guests can play and join drops. Discord keeps your passport, stamps, avatars and ranks.',
     'PondOS only ever asks for a PEP address (it starts with P). Never type your seed phrase. Not here, not anywhere. Ever.',
-    'Lost? Start ▸ Find… finds every game, page and tool in the pond.',
+    'Lost? The Pond Guide on the desktop explains (almost) everything, and Start ▸ Find… finds it.',
     'Some icons hide secrets. Curious frogs who find them get stamps in their Fren Passport.',
     'No wallet yet? The Wallets page shows where PEP lives. Haze Wallet works right in your browser.',
     'Right-click the wallpaper. We will say no more.',
@@ -57,7 +57,7 @@
           (pepmas ? '<button type="button" class="app-btn go" data-w="drop">🪂 Grab free PEP<small>Pepmas Drop, every day</small></button>' : '<button type="button" class="app-btn go" data-w="lan">💬 Say gm<small>LAN Party chat</small></button>') +
           '<button type="button" class="app-btn" data-w="play">🔎 Play a game<small>find Pepe on the map</small></button>' +
           '<button type="button" class="app-btn" data-w="pep">🐸 What is PEP?<small>60 seconds, promise</small></button>' +
-          '<button type="button" class="app-btn" data-w="txt">📄 WELCOME.TXT<small>what is where</small></button>' +
+          '<button type="button" class="app-btn" data-w="guide">📖 Pond Guide<small>(almost) everything, explained</small></button>' +
           '<button type="button" class="app-btn" data-w="tip">Next tip</button>' +
           '<button type="button" class="app-btn" data-w="x">Close</button>' +
         '</div></div>' +
@@ -70,7 +70,7 @@
         var b = e.target.closest('[data-w]'); if (!b) return;
         var w = b.getAttribute('data-w');
         if (w === 'tip') { tip++; showTip(); return; }
-        if (w === 'txt') { welcomeTxt(); return; }
+        if (w === 'guide') { guideApp(); return; }
         A.close();
         if (w === 'drop' || w === 'lan') lanParty();
         else if (w === 'play') wheresPepe();

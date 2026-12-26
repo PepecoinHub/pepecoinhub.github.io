@@ -1,5 +1,6 @@
   // ---------- windows loaded on demand: docs/meme/part-*.js, fetched the first time somebody opens one ----------
-  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders and the old
+  // Pepe Guesser, the Fren Passport, the Avatar Maker, PEP Spotted, the Hall of Fame, Snake, FUD Invaders, the Pond Guide,
+  // the Wallpapers folder and the old
   // Gazette issues (owner, 22 Dec 2026): the desktop starts lighter, and a broken game no longer stops the chat or the drop.
   // They sit next to meme.js on purpose: import() counts relative paths from the file it is in.
   // A part gets everything it needs from this file as OS.name (PARTS_API below). The ?v= is the one meme.js itself has.
@@ -23,7 +24,7 @@
   }
   // read when used, never copied: these names can change while the page is open
   var PARTS_API = {
-    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get FA_EVENT() { return FA_EVENT; },
+    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get CA_ON() { return CA_ON; }, get FA_EVENT() { return FA_EVENT; },
     get FA_ICONS() { return FA_ICONS; }, get FA_ROWS() { return FA_ROWS; }, get FA_SECRET() { return FA_SECRET; }, get FA_SOUV() { return FA_SOUV; },
     get FA_UNLOCK() { return FA_UNLOCK; }, get FA_V() { return FA_V; }, get FREN() { return FREN; }, get FREN_BETA() { return FREN_BETA; },
     get FREN_ID() { return FREN_ID; }, get FREN_TEST() { return FREN_TEST; }, get GAME_NAME() { return GAME_NAME; }, get GOCHI() { return GOCHI; },
@@ -39,7 +40,7 @@
     get countOpen() { return countOpen; }, get discoverSecret() { return discoverSecret; }, get el() { return el; }, get esc() { return esc; },
     get fmt() { return fmt; }, get frenMissing() { return frenMissing; }, get frenPassport() { return frenPassport; },
     get frenRpc() { return frenRpc; }, get frenTestAuthorize() { return frenTestAuthorize; }, get frenTestChange() { return frenTestChange; },
-    get freshSession() { return freshSession; }, get guestSignIn() { return guestSignIn; }, get hazeInvoke() { return hazeInvoke; },
+    get freshSession() { return freshSession; }, get frogMail() { return frogMail; }, get guestSignIn() { return guestSignIn; }, get hazeInvoke() { return hazeInvoke; },
     get helpBadge() { return helpBadge; }, get helpGet() { return helpGet; },
     get helpServer() { return helpServer; }, set helpServer(v) { helpServer = v; }, get highScores() { return highScores; },
     get hostHidden() { return hostHidden; }, get ico() { return ico; }, get lanHaze() { return lanHaze; }, get lanParty() { return lanParty; },
@@ -52,5 +53,6 @@
     get postTips() { return postTips; }, set postTips(v) { postTips = v; }, get ppSprite() { return ppSprite; }, get ppStamp() { return ppStamp; },
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
+    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get openAny() { return openAny; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };

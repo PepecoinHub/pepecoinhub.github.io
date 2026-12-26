@@ -59,7 +59,7 @@ body{{background:#04140f url({IMG}wall-aurora.webp) 50% 42%/cover}}
 .until{{position:absolute;left:826px;top:446px;padding:8px 13px 9px;background:#c62828;box-shadow:0 0 0 3px #ffd54a,0 6px 14px rgba(0,0,0,.45);font:900 23px/1.15 Nun;transform:rotate(-4deg);z-index:4}} .until b{{display:block;font:700 14px Silk;color:#ffd54a}}
 </style></head><body>{dots(26,800,1195,420,570,3)}
 <section class="win main gold"><div class="bar">PEPMAS EVE.EXE{C}</div><div class="bd"><div class="lights">{L}</div>
-<p class="kick">DAY 23 OF 30 · TODAY ONLY · THE BIGGEST GIFT OF PEPMAS</p><p class="big gt">250,000 <b>PEP</b></p><p class="sub">Free, split equally between every fren who joins</p>
+<p class="kick">DEC 24 · TODAY ONLY · THE BIGGEST GIFT OF PEPMAS</p><p class="big gt">250,000 <b>PEP</b></p><p class="sub">Free, split equally between every fren who joins</p>
 <svg class="rays"><defs><linearGradient id="ry" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe27a" stop-opacity=".75"/><stop offset=".48" stop-color="#ffe27a" stop-opacity="0"/></linearGradient></defs>{rays}</svg>
 {dots(34,10,770,240,500,8)}<div class="snowb"></div><img class="bk" src="{IMG}dogecoin-tricks.jpg"><img class="pb" src="{IMG}pepboy-98.webp"><div class="gift">{GIFT}</div>
 <p class="cap" style="left:38px">Last call: free ebook draw</p><p class="cap" style="right:20px">PEP Boy for everyone</p></div></section>

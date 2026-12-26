@@ -2,40 +2,26 @@
   // the middle shows one button per window on this page, the tray holds price, mode, theme and clock.
   var top = document.querySelector('header.top');
   var setOpen = function () {}, themeBtn = null;
-  // wallpaper modes (the living sky further down does the work; boot.js reads the same localStorage key)
-  var WALL_MODES = [['auto', 'Clock', 'changes with the time of day'], ['day', 'Day', 'always the green hill'],
-    ['night', 'Night', 'always the mountains'], ['still', 'Still', 'nothing moves']];
+  // Wallpapers: the list and what this fren picked live in boot.js (POND_WALLS); the living sky further down draws the clock ones.
   var markWall = function () {}, sky = null;
   // the season (boot.js decides it: Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, ?season= to preview)
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   // the Pepmas pieces (home page, Start menu, the drop) change with it by themselves on 27 December (owner, 2026-12-22)
   var NYE = SEASON === 'nye', PM_PIC = NYE ? 'avatar-assets/layers/special_party.webp' : 'img/pepmas-santa.webp';
   var PM_ALT = NYE ? 'Pepe in a party hat with a balloon' : 'Pepe in a Santa hat with a hot cocoa', PM_ICON = NYE ? '\ud83c\udf86' : '\ud83c\udf84';
-  // Festive wallpapers (owner 2026-12-20): Pepmas has the northern lights over the fjord (Pepe in a Santa hat),
-  // Frog Year's Eve the fireworks (Pepe in a party hat); each is everyone's default in its season and the living
-  // sky stays one click away. A saved festive one from another season falls back to the default (boot.js agrees).
-  var FEST_WALL = { pepmas: ['aurora', 'Northern lights', 'the Pepmas wallpaper'], nye: ['fireworks', 'Fireworks', "the Frog Year's Eve wallpaper"] }[SEASON];
-  var FEST = FEST_WALL ? FEST_WALL[0] : '';
-  var WALL_DEFAULT = FEST || 'auto';
-  if (FEST_WALL) WALL_MODES.unshift(FEST_WALL);
-  var WALL_NAMES = { aurora: 'northern lights', fireworks: 'fireworks', auto: 'follows the clock', day: 'always day', night: 'always night', still: 'still' };
-  function wallMode() {
-    var m = ''; try { m = localStorage.getItem('pondos-sky') || ''; } catch (e) {}
-    if (!m || ((m === 'aurora' || m === 'fireworks') && m !== FEST)) m = WALL_DEFAULT;
-    return m;
-  }
-  function saveWallMode(m) { try { if (m === WALL_DEFAULT) localStorage.removeItem('pondos-sky'); else localStorage.setItem('pondos-sky', m); } catch (e) {} }
+  // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
+  // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).
+  var WALLS = window.POND_WALLS;
+  var SKY_NAMES = { auto: ['Living sky', 'follows your clock'], day: ['Summer Pepe', 'the green hill, no hat'], night: ['Night Pepe', 'over the mountains'], still: ['Still sky', 'day or night, nothing moves'] };
+  function wallName(m) { var w = WALLS.of(m); return SKY_NAMES[m] ? SKY_NAMES[m][0] : w ? w[1] : ''; }
+  // m: '' = Pond's pick, or a mode from boot.js. false when the browser could not keep it (private mode, full storage).
   function setWallMode(m) {
-    if (sky) sky.setMode(m);
-    else {
-      saveWallMode(m);
-      var rt = document.documentElement;
-      rt.classList.toggle('sky-festive', !!FEST && m === FEST);
-      if (FEST && m === FEST) { rt.classList.add('sky-night'); rt.classList.remove('sky-day'); }
-    }
+    var kept = true;
+    try { if (m) localStorage.setItem('pondos-sky', m); else localStorage.removeItem('pondos-sky'); } catch (e) { kept = false; }
+    var now = m || WALLS.def;
+    if (sky) sky.setMode(now); else if (!WALLS.show(now)) root.classList.add(now === 'night' ? 'sky-night' : 'sky-day');
     markWall();
-    balloon('Wallpaper', ({ aurora: 'Northern lights over the fjord. Happy Pepmas!', fireworks: 'Fireworks over the fjord. Happy Frog Year!', auto: 'Back on the clock: Pepe sets at 18:00 and the moon frog rises at 20:00.', day: 'Always day. Pepe stays up and grins.',
-      night: 'Always night. The moon frog stays up and broods.', still: 'A still picture: day or night by the clock, and nothing on it moves.' })[m], 'pep-logo');
+    return kept;
   }
   if (top) {
     var bar = el('div', { class: 'bar' });
@@ -146,25 +132,20 @@
     setList.appendChild(themeItem);
     var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
-    // Wallpaper: the same four choices as the desktop's right-click menu, here so a phone can reach them too
-    var wpList = el('div', { role: 'group', 'aria-label': 'Wallpaper' });
-    WALL_MODES.forEach(function (m) {
-      var it = el('button', { type: 'button', class: 'sm-item', 'data-wall': m[0], role: 'menuitemradio' }, '<span class="sm-ico" aria-hidden="true"></span><span><b>' + m[1] + '</b> <small>' + m[2] + '</small></span>');
-      it.addEventListener('click', function () { setOpen(false); setWallMode(m[0]); });
-      wpList.appendChild(it);
-    });
+    // Wallpaper: opens the Wallpapers folder (also on the desktop, and a right click on the wallpaper)
+    var wpItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('walls-folder') + '" alt="" width="24" height="24"><span><b>Wallpaper…</b> <small class="sm-wall"></small></span>');
+    wpItem.addEventListener('click', function () { setOpen(false); wallsApp(); });
     markWall = function () {
-      var cur = wallMode();
-      wpList.querySelectorAll('[data-wall]').forEach(function (b) {
-        var on = b.getAttribute('data-wall') === cur;
-        b.setAttribute('aria-checked', String(on)); b.firstChild.textContent = on ? '✓' : '';
-      });
+      wpItem.querySelector('.sm-wall').textContent = wallName(WALLS.mode()).toLowerCase();
+      if (apps.walls && apps.walls.mark) apps.walls.mark();
     };
-    markWall();
-    setList.appendChild(el('p', { class: 'mega-h' }, 'Wallpaper'));
-    setList.appendChild(wpList);
+    setTimeout(markWall, 0);
+    setList.insertBefore(wpItem, setList.firstChild);
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
+    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
+    guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
+    smMain.appendChild(guideItem);
     smMain.appendChild(findItem);
     if (!PEPMAS_MENU) smMain.appendChild(welItem);
     var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
