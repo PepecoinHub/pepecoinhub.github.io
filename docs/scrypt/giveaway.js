@@ -91,7 +91,7 @@
   }
   function closeEntry() { if (box && box.open) box.close(); }
   document.querySelectorAll('[data-open-entry]').forEach(function (b) { b.addEventListener('click', openEntry); });
-  if (location.hash === '#enter') setTimeout(openEntry, 0);   // the "Enter the draw" bar in PEPMAS.EXE
+  if (location.hash === '#enter' && store('scrypt-code')) setTimeout(openEntry, 0);   // the "Enter the draw" bar in PEPMAS.EXE
   var xb = document.querySelector('[data-close-entry]');
   if (xb) xb.addEventListener('click', closeEntry);
   if (box) box.addEventListener('click', function (e) { if (e.target === box) closeEntry(); });
@@ -218,7 +218,7 @@
   if (mine && box) {
     box.setAttribute('data-state', 'done');
     box.querySelector('.ref input').value = SHARE + '?' + mine;
-    document.querySelectorAll('.hero [data-open-entry]').forEach(function (b) { b.textContent = 'You\'re in: see your tickets'; });
+    document.querySelectorAll('.hero [data-open-entry]').forEach(function (b) { b.disabled = false; b.textContent = 'You\'re in: see your tickets'; });
     dropLive();
     rpc('scrypt_my', { p_code: mine }).then(function (m) { if (m && m.tickets) showTickets(m.tickets, m.referrals || 0); });
     setTimeout(function () { if (window.scryptShowNudge) window.scryptShowNudge(true); }, 0);

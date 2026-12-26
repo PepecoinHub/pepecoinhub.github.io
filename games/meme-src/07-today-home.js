@@ -117,6 +117,8 @@
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
     var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
     if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
+    var bsh = /^#bros=([0-9a-f]{12})$/i.exec(location.hash);   // a Pepe Bros shadow race: #bros=<shadow id>
+    if (bsh) setTimeout(function () { brosOpen(bsh[1].toLowerCase()); }, 0);
     var gdh = /^#guide(?:=([a-z0-9]{2,20}))?$/.exec(location.hash);   // the Pond Guide, or one page of it: #guide=drop
     if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
     if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
@@ -254,6 +256,7 @@
         msgs.addEventListener('click', function (e) {
           var cb = e.target.closest('.lan-curl'); if (!cb) return;
           if (cb.getAttribute('data-pep')) { var pl = cb.closest('li'), pb = pl && pl.querySelector('b'); pepDuelOpen(+cb.getAttribute('data-pep').split(':')[0], +cb.getAttribute('data-pep').split(':')[1], pb ? pb.textContent.replace(' ✓', '') : ''); }
+          else if (cb.getAttribute('data-bros')) brosOpen(cb.getAttribute('data-bros'));
           else if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
           else if (cb.getAttribute('data-table')) gameTable('table', cb.getAttribute('data-table'));
           else if (cb.getAttribute('data-curl')) curlingApp(cb.getAttribute('data-curl'));

@@ -17,6 +17,9 @@ MAP = {
     '#0e1f0e': '#100e30', '#2a3a2e': '#2b2856', '#9fb7a5': '#a9a4d6', '#cfe3d3': '#d5d0f2', '#9fdcb0': '#b9a8ff', '#6f8f77': '#857fb8', '#dfeee2': '#e4e0ff',
     '#e4f0d8': '#e8e4ff', '#b9cfae': '#c3bce8', '#1d2a1d': '#2a2550', '#5dff7a': '#c29bff', '#ff4d4d': '#ff7ab8', '#1f6b35': '#383291', '#eef6ff': '#2b2166',
     '#e9f2fb': '#3a2f78', '#36506b': '#e8e4ff', '#9fe07c': '#8ff0c0', 'rgba(20,53,35,': 'rgba(30,27,82,', 'rgba(14,38,24,': 'rgba(20,18,58,',
+    # the bulbs and the wire in the LAN Party drop, the payout table and the Pond Guide bar in PEPMAS.EXE (owner, 26 Dec 2026)
+    '#e8483f': '#ff7ab8', '#6fd06b': '#c29bff', '#2a3a28': '#2a2550', '#3e6b34': '#5a50b8',
+    '#1b4429': '#3b1a78', '#06140c': '#0c0a24', '#1d3d29': '#2d2873', '#1d5a39': '#4a2494', '#123a26': '#1f2f78',
     'rgba(255,255,255,.35)': 'rgba(150,120,255,.4)', 'rgba(255,90,79,': 'rgba(255,138,194,', 'rgba(198,40,40,': 'rgba(122,69,214,',
 }
 PICK = re.compile(r'pm-|pmd|pmx|sm-pepmas|lan-drop\.pepmas|\.pms|\.pmg|#pepmas')

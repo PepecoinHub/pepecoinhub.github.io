@@ -20,6 +20,7 @@ const G = '00000000-0000-4000-8000-0000000000aa', C = '00000000-0000-4000-8000-0
         gry_curl_open: [{ id: C, creator: 'Lemon', created_at: ago(30), expires_at: new Date(+now + 864e5).toISOString() }],
         gry_fg_open: [{ code: 'ABCDEF', host: 'Tank', created_at: ago(5) }],
         gry_open_duels: { pep: [{ cart: 10001, score: 24770, nick: '<i>Naux</i>', n: 3, mine: false, at: ago(10) }, { cart: 7, score: 900, nick: 'Me', n: 1, mine: true, at: ago(60) }, { cart: 77777, score: 5, nick: 'Odd', n: 1, at: ago(1) }],
+          bros: [{ id: '0123456789ab', stage: 3, ms: 41250, bros: 3, nick: 'Lily', mine: false, at: ago(5) }],
           golf: [{ id: G, strokes: 7, nick: 'Putter', mine: false, at: ago(20) }] }
       };
       const page = await browser.newPage({ viewport: { width, height: 850 } }); page.on('pageerror', e => errors.push(e.message));
@@ -34,13 +35,14 @@ const G = '00000000-0000-4000-8000-0000000000aa', C = '00000000-0000-4000-8000-0
       await page.goto(base + '/meme/#bulletin');
       const b = page.frameLocator('iframe[src*="bulletin.html"]'); await b.locator('#open .note-bar').first().waitFor({ timeout: 15000 });
       const files = await b.locator('#open .note-bar').allTextContents(), nye = date > '2026-12-27';
-      assert.deepEqual(files, !sql ? ['FROGAGEDDON.TXT', 'CURLING.TXT'] : nye ? ['FROGAGEDDON.TXT', 'PEPBOY.TXT', 'GOLF.TXT', 'CURLING.TXT', 'PEPBOY.TXT'] : ['FROGAGEDDON.TXT', 'GOLF.TXT', 'CURLING.TXT', 'PEPBOY.TXT'], width + ' ' + date);
+      assert.deepEqual(files, !sql ? ['FROGAGEDDON.TXT', 'CURLING.TXT'] : nye ? ['SHADOW.TXT', 'FROGAGEDDON.TXT', 'PEPBOY.TXT', 'GOLF.TXT', 'CURLING.TXT', 'PEPBOY.TXT'] : ['FROGAGEDDON.TXT', 'GOLF.TXT', 'CURLING.TXT', 'PEPBOY.TXT'], width + ' ' + date);
       if (sql && nye) {
-        assert.equal(await b.locator('#open i').count(), 0, 'names are text'); assert.match(await b.locator('#open').textContent(), /24,770 pts in Firework Fren\. Best of 3/);
+        assert.equal(await b.locator('#open i').count(), 0, 'names are text'); assert.match(await b.locator('#open').textContent(), /24,770 pts in Firework Fren\. Best of 3/); assert.match(await b.locator('#open').textContent(), /LilyPepe Bros stage 3 in 41\.25 s, 3 bros saved\. Outrun the shadow\./);
         const wide = await b.locator('body').evaluate(x => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, 'no sideways scroll');
         if (process.env.SHOTS) { await page.waitForTimeout(6000); await page.screenshot({ path: process.env.SHOTS + '/bul-' + width + '.png' }); }
         const press = async (label, sel) => { await b.getByRole('button', { name: label, exact: true }).dispatchEvent('click'); await page.locator(sel).waitFor({ state: 'attached' }); };
         await press('Beat 24770', 'iframe[src="/pepboy/?duel=PEP-10001-24770"]');
+        await press('Race the shadow', 'iframe[src$="shadow=0123456789ab"]');
         await press('Play the same holes', 'iframe[src*="golf.html"][src*="' + G + '"]');
         await press('Play Curling', 'iframe[src*="curling.html"][src*="' + C + '"]');
         await press('Join the battle', 'iframe[src*="online=ABCDEF"]');

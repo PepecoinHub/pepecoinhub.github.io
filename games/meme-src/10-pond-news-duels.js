@@ -147,9 +147,9 @@
   }
   function pepDuelOpen(id, score, nick) {
     if (!pepCart(id)) return;
-    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    pepDuel = score ? { cart: id, target: score, nick: nick || '', at: Date.now() } : null;   // no score: an invite to a stage
     var A = pepstationApp(), f = A && A.body.querySelector('iframe');
-    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+    if (f) f.setAttribute('src', '/pepboy/?' + (score ? 'duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score : 'cart=' + id));
   }
   function pepPost(m, frame) {
     var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
@@ -190,6 +190,70 @@
     freshSession().then(function () {
       return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
     }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS TOP 10 (owner, 2026-12-26): the same for its 15 stages, points and time. games/supabase/update_pepbros_scores.sql
+  var brosTopWait = null, brosTopAt = 0;
+  function brosTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-top' }, x), location.origin); } catch (e) {} };
+    if (!brosTopWait || m.fresh || Date.now() - brosTopAt > 60000) {
+      brosTopAt = Date.now();
+      brosTopWait = freshSession().then(function () { return rpc('gry_pepbros_top', {}); });
+    }
+    var mine = brosTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (brosTopWait === mine) brosTopWait = null; say({ data: null }); });
+  }
+  function brosScore(m, frame) {
+    var stage = Math.floor(Number(m.stage)) || 0;
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-score', stage: stage }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepbros_submit', { p_stage: stage, p_nick: String(m.nick || '').slice(0, 20), p_score: Math.floor(Number(m.score)) || 0, p_ms: Math.floor(Number(m.ms)) || 0 });
+    }).then(function (r) { brosTopWait = null; say({ ok: true, score: r.score, ms: r.ms, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS SHADOW RACES (owner, 2026-12-26): a run kept as a shadow (games/supabase/update_pepbros_shadows.sql) and sent as a
+  // link, meme/#bros=<id>, or a button in LAN Party, [bros:<id>]. The fren runs against it in PEP Boy.
+  var BROS_ID = /^[0-9a-f]{12}$/, brosRace = null;   // { id, nick, stage, ms, at }: the shadow you took last, to answer it by name
+  function brosOpen(id) {
+    if (!BROS_ID.test(id || '')) return;
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe');
+    // who has the link gets in before 27 December too
+    if (f) f.setAttribute('src', '/pepboy/?' + (SEASON !== 'nye' && Date.now() < new Date(2026, 11, 27).getTime() ? 'season=nye&' : '') + 'shadow=' + id);
+  }
+  function brosShadow(m, frame) {
+    var id = String(m.id || ''), say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-shadow', id: id }, x), location.origin); } catch (e) {} };
+    if (!BROS_ID.test(id)) return;
+    freshSession().then(function () { return rpc('gry_pepbros_shadow', { p_id: id }); }).then(function (r) {
+      if (r) brosRace = { id: id, nick: r.nick, stage: r.stage, ms: r.ms, at: Date.now() };
+      say({ data: r });
+    }, function (e) { say({ data: null, error: e.message || 'No answer' }); });
+  }
+  function brosShadowSave(m, frame) {
+    var n = function (x) { return Math.floor(Number(x)) || 0; };
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-shadow-saved' }, x), location.origin); } catch (e) {} };
+    if (!Array.isArray(m.path) || m.path.length > 9001) return;
+    freshSession().then(function () {
+      return rpc('gry_pepbros_shadow_save', { p_stage: n(m.stage), p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_bros: n(m.bros), p_path: m.path.map(n) });
+    }).then(function (r) { brosTopWait = null; say({ id: r.id }); }, function (e) { say({ error: e.message }); });
+  }
+  function brosPost(m, frame) {
+    var id = String(m.id || ''), stage = Math.floor(m.stage), ms = Math.floor(m.ms), bros = Math.floor(m.bros), cn = '';
+    if (!BROS_ID.test(id) || !(stage >= 1 && stage <= 15) || !(ms > 0)) return;
+    var d = brosRace && m.beat === brosRace.id && brosRace.stage === stage && brosRace.ms > ms && Date.now() - brosRace.at < 7200000 ? brosRace : null;
+    try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+    var sec = function (x) { return (x / 1000).toFixed(2) + ' s'; };
+    var t = d ? '@' + d.nick + ' \ud83d\udc7b I beat your shadow on Pepe Bros stage ' + stage + ' by ' + sec(d.ms - ms) + '. Your move, fren! [bros:' + id + ']'
+      : '\ud83d\udc7b Race my shadow! Pepe Bros stage ' + stage + ' in ' + sec(ms) + ', ' + bros + (bros === 1 ? ' bro' : ' bros') + ' saved. [bros:' + id + ']';
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-posted' }, x), location.origin); } catch (e) {} };
+    say({ got: true });
+    Promise.race([freshSession().then(function () { return chatRpc('gry_lobby_say', { p_text: t, p_nick: cn }); }),
+      new Promise(function (x, no) { setTimeout(function () { no(new Error('NO ANSWER. CHECK THE CHAT')); }, 15000); })]).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      if (d) brosRace = null;
+      say({ ok: true });
+    }).catch(function (e) {
+      var g = /nickname/i.test(e.message);
+      say({ error: g ? 'PICK A NICKNAME IN LAN PARTY FIRST' : e.message });
+      if (g) lanParty();
+    });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post

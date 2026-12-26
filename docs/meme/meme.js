@@ -1580,6 +1580,8 @@
     if (ch) setTimeout(function () { curlingApp(ch[1]); }, 0);
     var gh = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(location.hash);   // a shared Pond Golf challenge: #golf=<round id>
     if (gh) setTimeout(function () { golfApp(gh[1]); }, 0);
+    var bsh = /^#bros=([0-9a-f]{12})$/i.exec(location.hash);   // a Pepe Bros shadow race: #bros=<shadow id>
+    if (bsh) setTimeout(function () { brosOpen(bsh[1].toLowerCase()); }, 0);
     var gdh = /^#guide(?:=([a-z0-9]{2,20}))?$/.exec(location.hash);   // the Pond Guide, or one page of it: #guide=drop
     if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
     if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
@@ -1717,6 +1719,7 @@
         msgs.addEventListener('click', function (e) {
           var cb = e.target.closest('.lan-curl'); if (!cb) return;
           if (cb.getAttribute('data-pep')) { var pl = cb.closest('li'), pb = pl && pl.querySelector('b'); pepDuelOpen(+cb.getAttribute('data-pep').split(':')[0], +cb.getAttribute('data-pep').split(':')[1], pb ? pb.textContent.replace(' ✓', '') : ''); }
+          else if (cb.getAttribute('data-bros')) brosOpen(cb.getAttribute('data-bros'));
           else if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
           else if (cb.getAttribute('data-table')) gameTable('table', cb.getAttribute('data-table'));
           else if (cb.getAttribute('data-curl')) curlingApp(cb.getAttribute('data-curl'));
@@ -2207,9 +2210,9 @@
   }
   function pepDuelOpen(id, score, nick) {
     if (!pepCart(id)) return;
-    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    pepDuel = score ? { cart: id, target: score, nick: nick || '', at: Date.now() } : null;   // no score: an invite to a stage
     var A = pepstationApp(), f = A && A.body.querySelector('iframe');
-    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+    if (f) f.setAttribute('src', '/pepboy/?' + (score ? 'duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score : 'cart=' + id));
   }
   function pepPost(m, frame) {
     var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
@@ -2250,6 +2253,70 @@
     freshSession().then(function () {
       return rpc('gry_pepboy_submit', { p_cart: cart, p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_stage: n(m.stage) });
     }).then(function (r) { pepTopWait = null; say({ ok: true, best: r.best, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS TOP 10 (owner, 2026-12-26): the same for its 15 stages, points and time. games/supabase/update_pepbros_scores.sql
+  var brosTopWait = null, brosTopAt = 0;
+  function brosTop(m, frame) {
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-top' }, x), location.origin); } catch (e) {} };
+    if (!brosTopWait || m.fresh || Date.now() - brosTopAt > 60000) {
+      brosTopAt = Date.now();
+      brosTopWait = freshSession().then(function () { return rpc('gry_pepbros_top', {}); });
+    }
+    var mine = brosTopWait;
+    mine.then(function (r) { say({ data: r }); }, function () { if (brosTopWait === mine) brosTopWait = null; say({ data: null }); });
+  }
+  function brosScore(m, frame) {
+    var stage = Math.floor(Number(m.stage)) || 0;
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-score', stage: stage }, x), location.origin); } catch (e) {} };
+    freshSession().then(function () {
+      return rpc('gry_pepbros_submit', { p_stage: stage, p_nick: String(m.nick || '').slice(0, 20), p_score: Math.floor(Number(m.score)) || 0, p_ms: Math.floor(Number(m.ms)) || 0 });
+    }).then(function (r) { brosTopWait = null; say({ ok: true, score: r.score, ms: r.ms, place: r.place, nick: r.nick }); }, function (e) { say({ error: e.message }); });
+  }
+  // PEPE BROS SHADOW RACES (owner, 2026-12-26): a run kept as a shadow (games/supabase/update_pepbros_shadows.sql) and sent as a
+  // link, meme/#bros=<id>, or a button in LAN Party, [bros:<id>]. The fren runs against it in PEP Boy.
+  var BROS_ID = /^[0-9a-f]{12}$/, brosRace = null;   // { id, nick, stage, ms, at }: the shadow you took last, to answer it by name
+  function brosOpen(id) {
+    if (!BROS_ID.test(id || '')) return;
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe');
+    // who has the link gets in before 27 December too
+    if (f) f.setAttribute('src', '/pepboy/?' + (SEASON !== 'nye' && Date.now() < new Date(2026, 11, 27).getTime() ? 'season=nye&' : '') + 'shadow=' + id);
+  }
+  function brosShadow(m, frame) {
+    var id = String(m.id || ''), say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-shadow', id: id }, x), location.origin); } catch (e) {} };
+    if (!BROS_ID.test(id)) return;
+    freshSession().then(function () { return rpc('gry_pepbros_shadow', { p_id: id }); }).then(function (r) {
+      if (r) brosRace = { id: id, nick: r.nick, stage: r.stage, ms: r.ms, at: Date.now() };
+      say({ data: r });
+    }, function (e) { say({ data: null, error: e.message || 'No answer' }); });
+  }
+  function brosShadowSave(m, frame) {
+    var n = function (x) { return Math.floor(Number(x)) || 0; };
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepbros-shadow-saved' }, x), location.origin); } catch (e) {} };
+    if (!Array.isArray(m.path) || m.path.length > 9001) return;
+    freshSession().then(function () {
+      return rpc('gry_pepbros_shadow_save', { p_stage: n(m.stage), p_nick: String(m.nick || '').slice(0, 20), p_score: n(m.score), p_ms: n(m.ms), p_bros: n(m.bros), p_path: m.path.map(n) });
+    }).then(function (r) { brosTopWait = null; say({ id: r.id }); }, function (e) { say({ error: e.message }); });
+  }
+  function brosPost(m, frame) {
+    var id = String(m.id || ''), stage = Math.floor(m.stage), ms = Math.floor(m.ms), bros = Math.floor(m.bros), cn = '';
+    if (!BROS_ID.test(id) || !(stage >= 1 && stage <= 15) || !(ms > 0)) return;
+    var d = brosRace && m.beat === brosRace.id && brosRace.stage === stage && brosRace.ms > ms && Date.now() - brosRace.at < 7200000 ? brosRace : null;
+    try { cn = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
+    var sec = function (x) { return (x / 1000).toFixed(2) + ' s'; };
+    var t = d ? '@' + d.nick + ' \ud83d\udc7b I beat your shadow on Pepe Bros stage ' + stage + ' by ' + sec(d.ms - ms) + '. Your move, fren! [bros:' + id + ']'
+      : '\ud83d\udc7b Race my shadow! Pepe Bros stage ' + stage + ' in ' + sec(ms) + ', ' + bros + (bros === 1 ? ' bro' : ' bros') + ' saved. [bros:' + id + ']';
+    var say = function (x) { try { frame.postMessage(Object.assign({ type: 'pepboy-posted' }, x), location.origin); } catch (e) {} };
+    say({ got: true });
+    Promise.race([freshSession().then(function () { return chatRpc('gry_lobby_say', { p_text: t, p_nick: cn }); }),
+      new Promise(function (x, no) { setTimeout(function () { no(new Error('NO ANSWER. CHECK THE CHAT')); }, 15000); })]).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      if (d) brosRace = null;
+      say({ ok: true });
+    }).catch(function (e) {
+      var g = /nickname/i.test(e.message);
+      say({ error: g ? 'PICK A NICKNAME IN LAN PARTY FIRST' : e.message });
+      if (g) lanParty();
+    });
   }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
@@ -2399,6 +2466,12 @@
     else if (m.open === 'pepboy-post') pepPost(m, e.source);
     else if (m.open === 'pepboy-top') pepTop(m, e.source);
     else if (m.open === 'pepboy-score') pepScore(m, e.source);
+    else if (m.open === 'pepbros-top') brosTop(m, e.source);
+    else if (m.open === 'pepbros-score') brosScore(m, e.source);
+    else if (m.open === 'pepbros-shadow') brosShadow(m, e.source);
+    else if (m.open === 'pepbros-shadow-save') brosShadowSave(m, e.source);
+    else if (m.open === 'pepbros-post') brosPost(m, e.source);
+    else if (m.open === 'bros') brosOpen(String(m.id || ''));
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
     else if (m.open === 'golf-post' && /^[0-9a-f-]{36}$/i.test(m.id || '') && m.strokes > 0 && m.strokes <= 30) golfPost(m.id, Math.round(m.strokes)).catch(function () {});
@@ -4315,7 +4388,7 @@
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
-    { file: 'free_book_for_frens.mpg', added: '2026-12-18', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
+    { file: 'free_book_for_frens.mpg', added: '2026-12-18', until: '2026-12-26T04:00:00Z', ms: 4600, title: 'Free books for the whole Scrypt family', ch: 'CH 101 · THE MIDNIGHT BOOK CLUB', iconSrc: 'img/dogecoin-tricks.jpg', scenes: [
       adBurst('FREE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Calling all Scrypt frens!</p><img class="ad-pic" src="img/dogecoin-tricks.jpg" alt=""><h3 class="ad-big">16 free<br><em>ebooks!</em></h3>',
       '<p class="ad-kick">Written by chromatic, a Dogecoin Core dev</p><h3 class="ad-big">Dogecoin<br><em>Tricks!</em></h3><p class="ad-sub">101 short, practical tricks: run your own node, keep your wallet safe, tip, build, even make art. Most of them work on every Scrypt coin.</p>',
       '<p class="ad-kick">LTC? DOGE? PEP? BELLS? You too!</p><h3 class="ad-big">2 copies for<br><em>every community!</em></h3><p class="ad-coins"><img src="../assets/coins/ltc.png" alt=""><img src="../assets/coins/doge.png" alt=""><img src="img/pep-logo.webp" alt=""><img src="../assets/coins/bells.png" alt=""><img src="../assets/coins/lky.png" alt=""><img src="../assets/coins/jkc.png" alt=""><img src="../assets/coins/dingo.png" alt=""><img src="../assets/coins/shic.png" alt=""></p><p class="ad-sub">Pick your coin and watch the leaderboard: which family shows up the most?</p>',
@@ -4549,11 +4622,12 @@
     '<div class="gala-row"><div><p class="ad-kick">Last call</p><h3 class="ad-big gala-book">101 tricks.<br><em>16 free ebooks.</em></h3><p class="ad-sub"><b>Dogecoin Tricks</b> by chromatic.<br>Closes 26 December, 04:00 UTC.</p><div class="ad-ctas"><a class="ad-cta" href="/scrypt/">Enter the draw</a></div></div><span class="gala-pack is-book"><img src="img/dogecoin-tricks.jpg" alt="The cover of Dogecoin Tricks"></span></div>',
     '<div class="gala-frens">' + adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_shades') + adFren('clothing_blue', 'mouth_smile', 'eyes_happy', 'hat_beanie', 'accessory_none') + adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_classic', 'hat_crown', 'accessory_none') + adFren('clothing_purple_hoodie', 'mouth_tongue', 'eyes_side', 'hat_bucket', 'accessory_none') + adFren('clothing_camo', 'mouth_open', 'eyes_hearts', 'hat_explorer', 'accessory_none') + '</div><p class="ad-kick">The guest list is open</p><h3 class="ad-big">Bring<br><em>your frens.</em></h3><p class="ad-sub">All they need is a PEP address.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-invite">Copy the invitation</button><button type="button" class="ad-cta is-quiet ad-lanbtn">See you inside</button></div><p class="ad-fine">Nobody here ever asks for a seed phrase.</p>'
   ] };
+  if (Date.now() >= Date.UTC(2026, 11, 26, 4)) EVE_AD.scenes = EVE_AD.scenes.filter(function (s) { return s.indexOf('gala-book') < 0; });   // the book draw is closed
   ADS.unshift(EVE_AD);
   var adSeen = function () { try { return JSON.parse(localStorage.getItem('pondos-ads-seen') || '[]'); } catch (e) { return []; } };
   // /meme/?adpreview shows ads that are scheduled for later (for the editor; nothing is stored)
   var AD_PREVIEW = /[?&]adpreview\b/.test(location.search);
-  ADS = ADS.filter(function (ad) { return (!ad.from || AD_PREVIEW || Date.now() >= Date.parse(ad.from)) && (FREN || !ad.fren) && (GOLDHOOK || !ad.goldhook); });
+  ADS = ADS.filter(function (ad) { return (!ad.from || AD_PREVIEW || Date.now() >= Date.parse(ad.from)) && (!ad.until || Date.now() < Date.parse(ad.until)) && (FREN || !ad.fren) && (GOLDHOOK || !ad.goldhook); });
   (function airEve() {   // a page left open over midnight gets the ad (and its red dot) without a refresh
     var wait = Date.parse(EVE_AT) - Date.now();
     if (ADS.indexOf(EVE_AD) >= 0) return;
@@ -4900,9 +4974,36 @@
       return '<button type="button" class="lan-curl lan-golf" data-golf="' + id.toLowerCase() + '">⛳ Play the same holes</button>';
     }).replace(/\[pep:(\d{1,5}):(\d{1,6})\]/g, function (m, id, score) {   // a PEP Boy challenge (owner, 2026-12-22)
       return pepCart(+id) && +score ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':' + (+score) + '">🎮 Beat ' + (+score) + '</button>' : '';
+    }).replace(/\[cart:(\d{1,5})\]/g, function (m, id) {   // a PEP Boy game with no score to beat: a pasted invite link (owner, 2026-12-26)
+      return pepCart(+id) ? '<button type="button" class="lan-curl lan-pep" data-pep="' + (+id) + ':0">🎮 Play this stage</button>' : '';
+    }).replace(/\[bros:([0-9a-f]{12})\]/g, function (m, id) {   // a Pepe Bros shadow race (owner, 2026-12-26)
+      return '<button type="button" class="lan-curl lan-pep lan-bros" data-bros="' + id + '">👻 Race the shadow</button>';
     }).replace(/\[table:([A-Za-z0-9]{3,12})\]/g, function (m, code) {   // a duel from the fren card in LAN Party (owner, 2026-12-05)
       return '<button type="button" class="lan-curl lan-duel" data-table="' + code + '">⚔ Sit down</button>';
     });
+  }
+  // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
+  // Pond Curling, Pond Golf, PEP Boy and Pepe Bros shadows; the player's own words stay. Anything else goes out unchanged and the server
+  // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(?:(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|bros=([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  function chatLink(t) {
+    var m = OUR_LINK.exec(t); if (!m) return t;
+    var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
+    var game = (m[2] || '').toLowerCase(), id = (m[3] || '').toLowerCase(), bros = (m[4] || '').toLowerCase(), cart = +(m[5] || m[7] || 0), score = +(m[6] || 0), line, tag;
+    if (game === 'curling') {
+      if (/^I slid a frog at the lily pad and hid the shot\./.test(own)) own = '';   // the text of the Share button (games/js/curling.js)
+      line = at ? '🥌 I challenge you to Pond Curling!' : '🥌 Pond Curling challenge: who takes it?'; tag = '[curl:' + id + ']';
+    } else if (game === 'golf') {
+      line = '⛳ Pond Golf challenge: ' + (at ? 'beat this round, fren!' : 'who beats this round?'); tag = '[golf:' + id + ']';
+    } else if (bros) {
+      line = '👻 Pepe Bros shadow race: ' + (at ? 'beat this one, fren!' : 'who is faster?'); tag = '[bros:' + bros + ']';
+    } else {
+      var name = pepCart(cart); if (!name) return t;
+      if (/^PondOS Challenge \| /.test(own)) own = '';   // the text PEP Boy copies with its daily invite
+      line = '🎮 ' + (score ? score + ' pts in ' + name + '. ' + (at ? 'Beat that, fren!' : 'Who beats that?') : name + '. Same stage for everyone, fren!');
+      tag = score ? '[pep:' + cart + ':' + score + ']' : '[cart:' + cart + ']';
+    }
+    return (own && !at ? own : at + line) + ' ' + tag;
   }
   // a message of one to three emotes and nothing else is drawn big, like in the old messengers
   function emoOnly(t) {
@@ -5056,7 +5157,7 @@
           '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div>' +
           // wallet tip and "bring a fren" right by the totals and every payout (owner, 17 Dec 2026)
           '<div class="drop-pm-more"><p class="drop-line">👛 <b>No wallet yet?</b> <a href="https://hazewallet.com" target="_blank" rel="noopener">Haze Wallet ↗</a> is free and works with tips here. Or pick <a href="wallets.html#wl-h">another PEP wallet</a>.</p>' +
-          (PEPMAS_ON ? '<p class="drop-line drop-bring"><span>🎄 <b>Bring a fren:</b> free PEP is better with frens.</span><button type="button" class="app-btn drop-share-l">🎁 Copy the Pepmas link</button></p>' : '') + '</div></div>';
+          (PEPMAS_ON ? '<p class="drop-line drop-bring"><span>' + PM_ICON + ' <b>Bring a fren:</b> free PEP is better with frens.</span><button type="button" class="app-btn drop-share-l">🎁 Copy the Pepmas link</button></p>' : '') + '</div></div>';
       }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
@@ -5609,6 +5710,7 @@
       log.addEventListener('click', function (e) {
         var stb = e.target.closest('.lan-st'); if (stb) { e.preventDefault(); e.stopPropagation(); note.textContent = stb.getAttribute('title'); return; }
         var cu = e.target.closest('.lan-curl'); if (cu && cu.getAttribute('data-golf')) { golfApp(cu.getAttribute('data-golf')); return; }
+        if (cu && cu.getAttribute('data-bros')) { brosOpen(cu.getAttribute('data-bros')); return; }
         if (cu && cu.getAttribute('data-pep')) { var pr = cu.closest('.lan-msg'), pd = cu.getAttribute('data-pep').split(':'); pepDuelOpen(+pd[0], +pd[1], pr && pr._m ? pr._m.nick : ''); return; }
         if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
         var r = e.target.closest('.lan-msg'), m = r && r._m;
@@ -6051,7 +6153,7 @@
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' + stSlot(m.user_id) : '') + ': ' + chatBody(m.body));
             var golfB = row.querySelector('.lan-golf'), gses = golfB && anySession();
             if (golfB && gses && gses.user && gses.user.id === m.user_id) golfB.textContent = '⛳ My round';
-            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf):not(.lan-pep)');
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf):not(.lan-pep):not(.lan-bros)');
             if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
               var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
               if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }
@@ -6130,7 +6232,7 @@
           try { localStorage.setItem('pepgry-nick', nick); } catch (err) {}
         }
         var b = form.querySelector('[type=submit]'); b.disabled = true;
-        chatRpc('gry_lobby_say', { p_text: t, p_nick: nick }).then(function (r) {
+        chatRpc('gry_lobby_say', { p_text: chatLink(t), p_nick: nick }).then(function (r) {   // our own challenge links turn into a button
           if (r && r.error) note.textContent = r.error; else { inp.value = ''; paintNote(); paintCount(); chatSecretCheck(t); }
           if (r && r.error && /nickname/i.test(r.error)) { nickIn.hidden = false; nickIn.focus(); }
           poll();
@@ -6623,8 +6725,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261226party'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261226party'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227shadow'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227shadow'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
