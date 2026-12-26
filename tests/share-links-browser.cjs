@@ -4,6 +4,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.join(__dirname, '../docs'), ID = '0b9f7c52-1111-4222-8333-444455556666';
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x').pathname;
+  if (u === '/count.js') { res.setHeader('Content-Type', 'text/javascript'); return res.end(); }
   if (!u.startsWith('/play/')) { res.setHeader('Content-Type', 'text/html'); return res.end('<title>landed</title>'); }   // where a link lands is what counts here
   let f = path.join(root, u); if (f.endsWith('/')) f += 'index.html';
   if (!f.startsWith(root) || !fs.existsSync(f)) { res.statusCode = 404; return res.end(); }

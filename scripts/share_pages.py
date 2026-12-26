@@ -99,6 +99,7 @@ def play_page(name):
 <meta name="description" content="{e(text)}">
 <meta name="robots" content="noindex">
 {tags(name, title, text)}
+<script src="/count.js?v=20261223all"></script>
 <script src="../go.js"></script>
 </head>
 <body style="background:#1c4a38;color:#fff;font:18px sans-serif;text-align:center;padding-top:20vh">
