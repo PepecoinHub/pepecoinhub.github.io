@@ -28,7 +28,7 @@ const tape=require('./runs.cjs')[0];
     const b=await page.locator(selector).boundingBox();
     assert(b&&b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,selector+' outside '+width+'x'+height+' '+JSON.stringify(b))
    }
-   await tv(145,12);await state('map');await tv(160,220);
+   await tv(117,12);await state('map');await tv(160,220);
    assert.equal(await page.evaluate('pbGhost'),false);await tv(160,220);await hit('#A');await state('play');
    await hit('[data-k="start"]');await state('paused');await hit('#A');await state('play');
    await page.evaluate(masks=>{
@@ -41,7 +41,7 @@ const tape=require('./runs.cjs')[0];
    for(let i=0;i<100&&!await page.evaluate('scene==="result"&&delay<=0');i++)await page.waitForTimeout(50);
    assert(await page.evaluate('scene==="result"&&delay<=0'),'no result screen');
    assert(await page.evaluate('CartShelf.has(10003)&&pbStars[0]===7'));
-   await page.reload();await hit('#brosPack');await tv(145,12);await tv(36,51);await hit('#A');await state('play');assert(await page.evaluate('q.race?.path.length>0'));
+   await page.reload();await hit('#brosPack');await tv(117,12);await tv(36,51);await hit('#A');await state('play');assert(await page.evaluate('q.race?.path.length>0'));
    await hit('#home');await page.locator('#leave').click();await state('menu');await hit('#nyePack');assert.equal(await page.evaluate('n'),10000);
    await hit('#basePack');assert.equal(await page.evaluate('n'),1);
    assert.deepEqual(errors,[]);await ctx.close();console.log('PASS browser',width,height)

@@ -70,7 +70,7 @@ assert.equal(CartShelf.count(),2);assert.equal(store.get('pond98.collection.v1.1
 assert(![...store.keys()].some(k=>k.includes('alltime')||k.includes('daily.')));
 assert(!posts.some(p=>p.open==='pepboy-score'||p.open==='pepboy-post'));
 assert(pbRaces.every(z=>z.path.length>0));
-tap(148,10);assert.equal(scene,'map');tap(159,222);assert(!pbGhost);tap(159,222);key('a');assert(q.race);assert.equal(q.owned,45);
+tap(117,10);assert.equal(scene,'map');tap(159,222);assert(!pbGhost);tap(159,222);key('a');assert(q.race);assert.equal(q.owned,45);
 key('start');gameplay();tap(136,142);assert(!q.race);key('a');assert.equal(scene,'play');
 let ev={button:0,pointerId:1,preventDefault:()=>{},clientX:30,clientY:30};
 $('A').onpointerdown(ev);assert(keys.a);$('A').onpointermove(ev);assert(!keys.a&&keys.b);
