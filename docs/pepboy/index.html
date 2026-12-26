@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-edZ84jDWoDr+Z2qgrENmpDJL8CnP99rdtb2/gHBr2nU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-U3lvp7KoOBtk6SkN6nK/edKBdJTL8wN8t2ph3n7Gl9U='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <!-- share:begin (managed by scripts/share_pages.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PondOS 98 · Pepecoin Hub">
@@ -3519,6 +3519,7 @@ const ShadowRace=(()=>{
   if(!q.race?.name||!on(q.index))return;
   const ms=Math.round(q.elapsed*1000),gap=Math.abs(ms-duel.ms),by=(gap/1000).toFixed(2)+'S',few=q.bros<duel.bros;
   const won=ms<duel.ms&&!few;
+  if(inPond)post({open:'duel-result',tag:'bros:'+duel.id,nick:AllTime.nick(),value:ms,ms,stage:duel.stage,bros:q.bros});   // the line under the challenge in LAN Party
   q.verdict={won,text:won?'YOU BEAT '+duel.name+' BY '+by+'!':few&&ms<duel.ms?duel.name+' SAVED '+duel.bros+' BROS. YOU SAVED '+q.bros:gap?duel.name+' WAS '+by+' FASTER':'SAME TIME AS '+duel.name+'. AGAIN!',
    line:won?'Now send your own shadow back!':few&&ms<duel.ms?'Save as many bros as the shadow.':'So close. Race again?'}
  }
@@ -4118,6 +4119,8 @@ function wrapRun(){
  lastQuip=jokes[q.kind]?.[i+roundNo%2]??(i?'ONE MORE TRY FREN':'GG FREN');roundNo++;
  if(!pepmas&&q.kind<6)lastQuip=q.result==='won'?'NICE WORK FREN!':'JUST ONE MORE ROUND.';
  if(q.kind>=6)lastQuip=gained?'NEW CART ON YOUR SHELF!':(['WHO IS PAYING FOR THAT WALL?','I LIT UP THE POND.','NEVER AGAIN. SEE YOU NEXT YEAR.'][q.kind-6]);
+ // a fren's challenge: LAN Party shows how many tried and who beat it (PondOS sends it, duelResult)
+ if(rival!==null&&inPond)window.parent.postMessage({type:'pondos-open',open:'duel-result',tag:'pep:'+n+':'+rival,nick:AllTime.nick(),value:q.score,ms:Math.round(q.t*1000),stage:q.stage||1,bros:0},location.origin);
  rankRun(runDay,n,q);AllTime.add(n,q);setMode('result');delay=.4;
  tune(q.result==='won'?[523,659,784,1047]:[349,294,220,175])
 }

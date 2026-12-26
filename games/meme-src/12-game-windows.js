@@ -62,6 +62,7 @@
     else if (m.open === 'pepbros-shadow') brosShadow(m, e.source);
     else if (m.open === 'pepbros-shadow-save') brosShadowSave(m, e.source);
     else if (m.open === 'pepbros-post') brosPost(m, e.source);
+    else if (m.open === 'duel-result') duelResult(m);
     else if (m.open === 'bros') brosOpen(String(m.id || ''));
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));

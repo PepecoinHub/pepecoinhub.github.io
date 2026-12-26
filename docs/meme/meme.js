@@ -2297,6 +2297,48 @@
       if (g) lanParty();
     });
   }
+  // HOW DID IT GO (owner, 2026-12-26): a finished run against somebody's challenge goes to the server by itself, won or lost, and
+  // the message in LAN Party gets one line: "⚔ 4 frens tried · 👑 Byl beat it: 9640". Who lost is counted, never named. The
+  // challenger (Discord) gets one push at the first win. games/supabase/update_duel_results.sql. For fun, never for PEP.
+  function duelResult(m) {
+    var n = function (x) { return Math.max(0, Math.floor(Number(x)) || 0); }, tag = String(m.tag || '');
+    if (!/^(pep:\d{1,5}:\d{1,6}|bros:[0-9a-f]{12})$/.test(tag)) return;
+    freshSession().then(function () {
+      return chatRpc('gry_duel_result', { p_tag: tag, p_nick: String(m.nick || '').slice(0, 20), p_value: n(m.value), p_ms: n(m.ms), p_stage: n(m.stage), p_bros: n(m.bros) });
+    }).then(function (r) { if (r) paintDuels([r]); }, function () {});   // no chat, no line: the game goes on
+  }
+  var duelAt = 0;
+  function duelLine(x) {
+    var bros = /^bros:/.test(x.tag), n = Number(x.n) || 0, won = x.result != null;
+    return '\u2694 ' + n + (n === 1 ? ' fren' : ' frens') + ' tried \u00b7 ' + (won ? '\ud83d\udc51 <b>' + esc(x.nick || 'A guest') + '</b> beat it' + (bros ? ' by ' + (Number(x.by) / 1000).toFixed(2) + ' s' : ': ' + Number(x.result)) : 'still standing');
+  }
+  function paintDuels(list) {
+    var by = {}; list.forEach(function (x) { by[x.id] = x; });
+    document.querySelectorAll('.lan-log .lan-msg').forEach(function (row) {
+      var x = row._m && by[row._m.id]; if (!x) return;
+      var l = row.querySelector('.lan-tries'), log = row.parentNode, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (!l) { l = el('div', { class: 'lan-tries' }); row.appendChild(l); }
+      l.innerHTML = duelLine(x);
+      if (low) log.scrollTop = log.scrollHeight;
+    });
+    duelNews(list);
+  }
+  function loadDuels() { duelAt = Date.now(); return chatRpc('gry_duel_lines', {}).then(function (r) { paintDuels(Array.isArray(r) ? r : []); }, function () {}); }
+  // my challenge was beaten: one balloon per challenge on this device (the phone gets its own push)
+  function duelNews(list) {
+    var K = 'pondos-duel-seen', seen = []; try { seen = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) {} if (!Array.isArray(seen)) seen = [];
+    list.forEach(function (x) {
+      if (!x.mine || x.result == null || seen.indexOf(x.id) >= 0 || !verifiedHere()) return;
+      seen.push(x.id); try { localStorage.setItem(K, JSON.stringify(seen.slice(-40))); } catch (e) {}
+      try { if (localStorage.getItem(LAN_ALERTS) === 'mute') return; } catch (e) {}
+      var p = x.tag.split(':'), bros = p[0] === 'bros';
+      autoNotice(5, function () {
+        var b = balloon(esc(x.nick || 'A guest') + ' beat your ' + (bros ? 'shadow' : p[2]), (bros ? 'Pepe Bros, ' + (Number(x.by) / 1000).toFixed(2) + ' s faster. ' : esc(pepCart(+p[1])) + ': ' + Number(x.result) + ' pts. ') + 'Your move, fren!<br><u>Open the LAN Party chat</u>', 'pepstation');
+        b.style.cursor = 'pointer';
+        b.addEventListener('click', function (e) { if (!e.target.closest('button')) { lanParty(); b.remove(); } });
+      });
+    });
+  }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
   function golfPost(id, strokes) {
@@ -2447,6 +2489,7 @@
     else if (m.open === 'pepbros-shadow') brosShadow(m, e.source);
     else if (m.open === 'pepbros-shadow-save') brosShadowSave(m, e.source);
     else if (m.open === 'pepbros-post') brosPost(m, e.source);
+    else if (m.open === 'duel-result') duelResult(m);
     else if (m.open === 'bros') brosOpen(String(m.id || ''));
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
@@ -6069,6 +6112,7 @@
         note.innerHTML = s ? '' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
       };
+      var duelRing = false;
       var poll = function () {
         clearTimeout(timer);
         if (!alive) return;
@@ -6121,6 +6165,8 @@
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
           if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
+          // how the challenges went: when the chat opens, when one is beaten (the server rings), otherwise every 3 minutes while you look
+          if ((initial || duelRing || Date.now() - duelAt > 180000 && !document.hidden && !isMinimized()) && log.querySelector('.lan-pep')) { duelRing = false; loadDuels(); }
           if (newPolls.length) loadPolls(newPolls).then(function () { if (atBottom || initial) log.scrollTop = log.scrollHeight; });
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
@@ -6154,7 +6200,7 @@
         var spread = Math.min(12000, Math.max(700, (Number(onlineN) || 0) * 20));
         if (!ringT) ringT = setTimeout(function () { ringT = 0; if (alive && (force || want > last)) { force = false; poll(); } }, 300 + Math.random() * spread);
       };
-      var stopBell = lobbyBell(function (ev, p) { if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
+      var stopBell = lobbyBell(function (ev, p) { if (ev === 'duel') duelRing = true; if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
         function (ok) { var was = live; live = ok; if (ok && !was) ring(); else if (!ok && was && alive) poll(); });
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -6204,6 +6250,8 @@
         });
       }, function () {});
     }, 6000);
+    // a challenge of mine that was beaten while I was away
+    setTimeout(function () { if (verifiedHere() && !apps.lan) loadDuels(); }, 6500);
     every(45000, function () { if (!document.hidden && !apps.lan) pingOnline(); });
     var trayEl2 = document.querySelector('.tray');
     if (trayEl2) {
@@ -6661,8 +6709,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227share'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227share'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227duels'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227duels'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
