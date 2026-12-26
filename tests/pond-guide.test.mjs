@@ -114,8 +114,10 @@ test('a picked wallpaper is up before the page is drawn, on every visit and in e
 });
 
 test('the fireworks wait for their day, and every wallpaper has its picture and its thumbnail', () => {
-  assert.ok(!boot().W.of('fireworks')); assert.ok(boot({ now: MAR }).W.of('fireworks'));
-  const L = boot({ now: MAR }).W.list; assert.equal(L.map(w => w[0]).join(), 'aurora,fireworks', 'only the owner\'s pictures');
-  for (const w of L) for (const f of [w[3], 'img/wall/t-' + w[0] + '.webp']) assert.ok(existsSync(new URL(f, dir)), f);
+  for (const id of ['fireworks', 'rocket', 'cozy']) { assert.ok(!boot().W.of(id)); assert.ok(boot({ now: Date.UTC(2026, 11, 28, 12) }).W.of(id)); }
+  // Winter Pepe comes in January, not with the New Year look (owner, 23 Dec 2026)
+  assert.ok(!boot({ now: Date.UTC(2026, 11, 28, 12) }).W.of('winter')); assert.ok(boot({ now: Date.UTC(2027, 0, 2, 12) }).W.of('winter'));
+  const L = boot({ now: MAR }).W.list; assert.equal(L.map(w => w[0]).join(), 'aurora,fireworks,rocket,cozy,winter', 'only the owner\'s pictures');
+  for (const w of L) for (const f of [w[3], w[9] || w[3], 'img/wall/t-' + w[0] + '.webp']) assert.ok(existsSync(new URL(f, dir)), f);
   for (const t of ['day', 'night']) assert.ok(existsSync(new URL('img/wall/t-' + t + '.webp', dir)));
 });

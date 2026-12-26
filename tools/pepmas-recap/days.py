@@ -61,7 +61,7 @@ def page(day, csp):
         title = f'Dec {day + 1}: {pool} PEP today'
         desc = (f'{pool} PEP, free, split equally between every fren who joins. Open until Dec {day + 1}, 23:00 UTC. '
                 'Paste your PEP address, press Join. Never type a seed phrase.')
-        look = 'Pepe in a Santa hat behind a pile of gifts' if day < 26 else 'Pepe in a party hat and shades'
+        look = 'Pepe in a Santa hat behind a pile of gifts' if day < 26 else 'a party Pepe under the fireworks'
         alt = (f'PondOS 98: {look}, {pool} PEP split equally between every fren who joins, '
                f'open until Dec {day + 1}, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
         head = (f'Happy Pepmas! {pool} PEP for the whole pond' if day < 26 else

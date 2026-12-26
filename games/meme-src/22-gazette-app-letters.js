@@ -71,7 +71,7 @@
   // a picture: one of this site's own images, or one the owner uploaded to the "gazette" bucket
   function gzImg(src) {
     src = String(src || '');
-    if (/^(?:ico\/|chars\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
+    if (/^(?:ico\/|chars\/|nye\/)?[a-z0-9_-]+\.(?:webp|png|gif|jpg)$/.test(src)) return 'img/' + src;
     if (src.indexOf(GZ_STORE) === 0 && /^[A-Za-z0-9_-]+\.(?:webp|png|gif|jpe?g)$/.test(src.slice(GZ_STORE.length))) return src;
     return '';
   }

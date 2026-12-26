@@ -7,6 +7,10 @@
   var scene = P.mount($('pd-scene'), { kicker: 'Pepecoin · PondOS 98', joinHref: '/meme/#lan' });
   P.snow(document.querySelector('.pd-snow'), document.documentElement, 70);
   var EVE = P.dayNow() === 23;
+  if (document.documentElement.classList.contains('season-nye')) {   // the New Year days: a picture for every step (owner, 23 Dec 2026)
+    var PICS = [['cozy', 'Pepe in a blanket with a hot cocoa, fireworks outside the window'], ['rocket', 'Pepe flying up with a firework rocket'], ['coin', 'Two Pepes under the fireworks, one with a coin, one with cash']];
+    document.querySelectorAll('.pd-steps li').forEach(function (li, i) { if (PICS[i]) li.insertAdjacentHTML('beforeend', '<img class="pd-step-pic" src="/meme/img/nye/' + PICS[i][0] + '.webp" alt="' + PICS[i][1] + '" loading="lazy">'); });
+  }
   if (EVE) {   // Pepmas Eve (owner, 2026-12-22): what else is under the tree today; gone by itself at midnight
     var box = document.createElement('div'); box.className = 'pd-panel pd-eve';
     box.innerHTML = '<h2>🎅 Also under the tree today</h2><ul class="pd-eve-list">' +
