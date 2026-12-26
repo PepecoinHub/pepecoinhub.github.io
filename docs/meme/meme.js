@@ -4993,7 +4993,7 @@
           '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div>' +
           // wallet tip and "bring a fren" right by the totals and every payout (owner, 17 Dec 2026)
           '<div class="drop-pm-more"><p class="drop-line">👛 <b>No wallet yet?</b> <a href="https://hazewallet.com" target="_blank" rel="noopener">Haze Wallet ↗</a> is free and works with tips here. Or pick <a href="wallets.html#wl-h">another PEP wallet</a>.</p>' +
-          (PEPMAS_ON ? '<p class="drop-line drop-bring"><span>🎄 <b>Bring a fren:</b> free PEP is better with frens.</span><button type="button" class="app-btn drop-share-l">🎁 Copy the Pepmas link</button></p>' : '') + '</div></div>';
+          (PEPMAS_ON ? '<p class="drop-line drop-bring"><span>' + PM_ICON + ' <b>Bring a fren:</b> free PEP is better with frens.</span><button type="button" class="app-btn drop-share-l">🎁 Copy the Pepmas link</button></p>' : '') + '</div></div>';
       }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
@@ -6560,8 +6560,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261226party'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261226party'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261226glow'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261226glow'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
