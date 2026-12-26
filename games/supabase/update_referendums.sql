@@ -13,6 +13,8 @@
 --  • "PEP is at stake" (only_discord): the Discord result decides, the guest result is shown as an opinion.
 --  • The host says how many answers a fren may pick (picks, 1 to 5). One fren is one vote, however many answers it holds.
 --  • A vote can be changed until the end. Nobody sees the split before the end, the host included; how many voted is public.
+--  • A letter may carry a GOAL (owner, 26 Dec 2026): "at 200 votes the New Year's Eve drop grows". Discord and guest votes
+--    both count towards it, everybody sees the bar. It is a promise only: the host changes the drop by hand, no PEP moves here.
 --  • Discord votes that share a network are never blocked, only counted for the host. Network marks go 7 days after the end.
 begin;
 
@@ -32,6 +34,8 @@ create table if not exists games.referendums (
   rang_open boolean not null default false, rang_end boolean not null default false,   -- the two notifications, once each
   check (closes_at > opens_at and closes_at <= opens_at + interval '14 days')
 );
+alter table games.referendums add column if not exists goal int check (goal between 5 and 5000);   -- votes needed, null: no goal
+alter table games.referendums add column if not exists goal_text text not null default '' check (char_length(goal_text) <= 140);   -- what happens then
 create table if not exists games.referendum_votes (
   ref_id  bigint not null references games.referendums(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -82,7 +86,7 @@ language sql stable security definer set search_path = '' as $$
   with s as (select now() >= r.closes_at as over)
   select jsonb_build_object('id', r.id, 'question', r.question, 'body', r.body, 'picks', r.picks, 'only_discord', r.only_discord,
       'opens_at', r.opens_at, 'closes_at', r.closes_at, 'open', now() >= r.opens_at and not s.over, 'over', s.over,
-      'known_before', r.known_before, 'guest_drops', r.guest_drops,
+      'known_before', r.known_before, 'guest_drops', r.guest_drops, 'goal', r.goal, 'goal_text', r.goal_text,
       'discord_n', (select count(*) from games.referendum_votes v where v.ref_id = r.id and v.verified),
       'guest_n', (select count(*) from games.referendum_votes v where v.ref_id = r.id and not v.verified),
       'mine', (select to_jsonb(v.choice) from games.referendum_votes v where v.ref_id = r.id and v.user_id = me),
@@ -159,10 +163,10 @@ begin
   return games.referendum_row(r, u);
 end $$;
 
--- The host's desk. create: {question, body, options:[…], picks, days, opens_at, only_discord}. delete: only while nobody has voted.
+-- The host's desk. create: {question, body, options:[…], picks, days, opens_at, only_discord, goal, goal_text}. delete: only while nobody has voted.
 create or replace function public.gry_referendum_host(p_action text, p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare me uuid := auth.uid(); r games.referendums; q text; b text; o text; opts jsonb := '[]'::jsonb; i int := 0; d int; k int; f timestamptz;
+declare me uuid := auth.uid(); r games.referendums; q text; b text; o text; opts jsonb := '[]'::jsonb; i int := 0; d int; k int; f timestamptz; g int; gt text;
 begin
   if me is null or not games.is_owner(me) then raise exception 'Only the host can do that.'; end if;
   if p_action = 'delete' then
@@ -188,8 +192,12 @@ begin
   if d not between 1 and 14 then raise exception 'A Pond Vote is open for 1 to 14 days.'; end if;
   f := greatest(coalesce((p->>'opens_at')::timestamptz, now()), now());
   if f > now() + interval '90 days' then raise exception 'That start is too far away.'; end if;
-  insert into games.referendums (question, body, options, picks, only_discord, opens_at, closes_at, created_by)
-    values (q, b, opts, k, coalesce((p->>'only_discord')::boolean, false), f, f + make_interval(days => d), me) returning * into r;
+  g := nullif(trim(coalesce(p->>'goal', '')), '')::int; gt := trim(regexp_replace(coalesce(p->>'goal_text', ''), '\s+', ' ', 'g'));
+  if g is not null and g not between 5 and 5000 then raise exception 'A goal is 5 to 5000 votes.'; end if;
+  if (g is null) <> (gt = '') then raise exception 'A goal needs both: how many votes and what happens then.'; end if;
+  if char_length(gt) > 140 then raise exception 'The goal text can have up to 140 characters.'; end if;
+  insert into games.referendums (question, body, options, picks, only_discord, opens_at, closes_at, created_by, goal, goal_text)
+    values (q, b, opts, k, coalesce((p->>'only_discord')::boolean, false), f, f + make_interval(days => d), me, g, gt) returning * into r;
   perform games.referendum_tick();
   return games.referendum_row(r, me);
 end $$;

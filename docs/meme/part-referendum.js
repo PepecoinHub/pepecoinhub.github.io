@@ -39,6 +39,15 @@
     return ul;
   }
 
+  // a goal for the whole pond (owner, 26 Dec 2026): every vote counts, Discord or guest, whatever the answer
+  function goalBar(r) {
+    var n = r.discord_n + r.guest_n, hit = n >= r.goal, g = OS.el('div', { class: 'rf-goal' + (hit ? ' is-hit' : '') });
+    g.appendChild(text('b', '', hit ? '🎁 Goal reached: ' + many(n, 'vote', 'votes') : '🎁 ' + OS.fmt.int(n) + ' of ' + OS.fmt.int(r.goal) + ' votes' + (r.over ? '. So close, frens.' : '')));
+    var bar = OS.el('span', { class: 'rf-goalbar', role: 'progressbar', 'aria-label': 'Votes towards the goal', 'aria-valuemin': '0', 'aria-valuemax': String(r.goal), 'aria-valuenow': String(Math.min(n, r.goal)) });
+    bar.appendChild(OS.el('i', { style: 'width:' + Math.min(100, n * 100 / r.goal).toFixed(1) + '%' })); g.appendChild(bar);
+    g.appendChild(text('p', '', r.goal_text)); return g;
+  }
+
   // the whole "Pond Vote" page of Frog Mail
   function referendumPage(pane, want) {
     var D = null, open = null, alive = function () { return pane.isConnected && pane.dataset.v === 'votes'; };
@@ -53,6 +62,7 @@
     function letter(r) {
       var a = paper(r.over ? 'The pond has spoken' : r.open ? 'Pond Vote' : 'Waiting for its day', r.over ? 'Closed ' + utc(r.closes_at) : r.open ? left(r.closes_at) : 'Opens ' + utc(r.opens_at), r.question);
       r.body.split(/\n+/).forEach(function (t) { if (t.trim()) a.appendChild(text('p', 'rf-body', t)); });
+      if (r.goal) a.appendChild(goalBar(r));
       var say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
       if (r.over) {
         a.appendChild(text('h4', 'rf-h', 'Discord frens · ' + many(r.discord_n, 'vote', 'votes'))); a.appendChild(bars(r, 'discord', r.discord_n));
@@ -116,6 +126,8 @@
         '<fieldset><legend>Answers, 2 to 6</legend></fieldset>' +
         '<div class="rf-two"><label>Opens (UTC, empty = now)<input class="ac-in" name="opens" type="datetime-local"></label><label>Open for<select class="ac-in" name="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></label>' +
         '<label>A fren can pick<select class="ac-in" name="picks"><option value="1">1 answer</option><option value="2">up to 2</option><option value="3">up to 3</option><option value="4">up to 4</option><option value="5">up to 5</option></select></label></div>' +
+        '<div class="rf-two"><label>Goal, in votes <i>(optional)</i><input class="ac-in" name="goal" type="number" inputmode="numeric" min="5" max="5000" placeholder="200"></label>' +
+        '<label>What happens at the goal<input class="ac-in" name="goal_text" maxlength="140" placeholder="At 200 votes the next drop grows to…"></label></div>' +
         '<label class="rf-ck"><input type="checkbox" name="pep"> PEP is at stake: only Discord votes decide, guests are an opinion</label>';
       var set = f.querySelector('fieldset');
       for (var i = 1; i <= 6; i++) set.appendChild(OS.el('input', { class: 'ac-in', name: 'o', maxlength: '60', 'aria-label': 'Answer ' + i, placeholder: i < 3 ? 'Answer ' + i : 'Answer ' + i + ' (optional)' }));
@@ -123,7 +135,7 @@
       f.appendChild(row(go, btn('Back', '', function () { open = null; paint(); }))); f.appendChild(say); f.appendChild(text('p', 'gz-fine', 'Everybody gets the letter and a notification when it opens. It cannot be changed after that.'));
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if (!go.dataset.sure) { go.dataset.sure = '1'; go.textContent = 'Sure? Send it'; return; }
-        var E = f.elements, p = { question: E.question.value, body: E.body.value, options: [].map.call(f.querySelectorAll('[name=o]'), function (x) { return x.value; }), picks: +E.picks.value, days: +E.days.value, only_discord: E.pep.checked };
+        var E = f.elements, p = { question: E.question.value, body: E.body.value, options: [].map.call(f.querySelectorAll('[name=o]'), function (x) { return x.value; }), picks: +E.picks.value, days: +E.days.value, only_discord: E.pep.checked, goal: E.goal.value, goal_text: E.goal_text.value };
         if (E.opens.value) p.opens_at = E.opens.value + ':00Z';
         go.disabled = true;
         OS.chatRpc('gry_referendum_host', { p_action: 'create', p: p }).then(function (r) { open = r.id; OS.ballotsReload(); return load(); }).then(paint, function (er) { go.disabled = false; go.dataset.sure = ''; go.textContent = 'Send it to every mailbox'; say.textContent = er.message; });

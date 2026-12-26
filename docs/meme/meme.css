@@ -4005,6 +4005,10 @@ footer.foot a { color: #edf3e3; }
 :root.pondos[data-theme="dark"] .gz-step:disabled { color: #8f978f; text-shadow: none; }
 .rf-q { font-size: clamp(20px, 4.6vw, 27px) !important; line-height: 1.2 !important; text-wrap: balance; }
 .rf-body { margin: 8px 0; }
+.rf-goal { display: grid; gap: 6px; margin: 14px 0; padding: 10px 12px; background: #fff3c4; border: 2px solid #1b1b1b; color: #1b1b1b; font: 400 14px/1.4 var(--f-chrome); }
+.rf-goal b { font-size: 16px; } .rf-goal p { margin: 0; }
+.rf-goalbar { display: block; height: 14px; background: #fffdf4; border: 1px solid #1b1b1b; } .rf-goalbar i { display: block; height: 100%; background: #2e8a3a; }
+.rf-goal.is-hit { background: #dff1da; }
 .rf-ballot { display: grid; gap: 7px; margin: 14px 0 8px; }
 .rf-o { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 6px 12px; box-sizing: border-box; background: #fffdf4; border: 2px solid #1b1b1b; font: 700 15px/1.3 var(--f-chrome); cursor: pointer; overflow-wrap: anywhere; }
 .rf-o input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #2e8a3a; }
