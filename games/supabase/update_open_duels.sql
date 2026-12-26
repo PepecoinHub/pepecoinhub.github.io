@@ -2,6 +2,7 @@
 -- no tables and no changes to existing data.
 -- PEP Boy and Pond Golf challenges live in the LAN Party chat ([pep:cart:score], [golf:round id]) for 24 hours. The board
 -- shows them from there, so deleting the message in the chat also takes the challenge off the board.
+-- update_pepbros_shadows.sql (26 Dec 2026) has the newer version of this function: after running this file run that one too.
 begin;
 create or replace function public.gry_open_duels() returns jsonb
 language sql stable security definer set search_path = '' as $$
