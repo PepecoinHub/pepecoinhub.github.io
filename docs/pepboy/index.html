@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-sVU+IQeebpZ4g74gsmK/NyOB5s9ZBbYCulTUiC6gdRc='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-edZ84jDWoDr+Z2qgrENmpDJL8CnP99rdtb2/gHBr2nU='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <!-- share:begin (managed by scripts/share_pages.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PondOS 98 · Pepecoin Hub">
@@ -1634,7 +1634,6 @@ function backdrop(i,cam){
    for(let j=0;j<3;j++){r(x+81+j*8,124+j*9,6,82,trees);r(x+82+j*8,127+j*9,2,80,rock)}
   }
   r(0,200,320,42,water);
-  for(let j=0;j<45;j++){let x=wrap(47*j+cam*.5,324)-3;r(x,232-wrap(17*j+t*23,80),2,3,lit)}
  }else{
   for(let k=0;k<97;k++){let x=wrap(79*k-cam*.07,340)-10,y=k*103%172;if(sin(k+t*2)>.93)spark(x,y,snow,1);else r(x,y,1,1,shade)}
   let x=225-34*sin(cam*.001),y=78;
@@ -1746,7 +1745,7 @@ function scenery(i,cam,clock){
  }
  r(0,194,320,48,water);r(0,194,320,2,shade);
  for(let j=0;j<50;j++){let x=(j*43+3948-cam*.65+t*7)%352-16;r(x,196+(j*97)%43,3+j%19,1,j%2?'#ffffff64':trees)}
- for(let j=0;j<24;j++){let x=(j*73+3900-cam*.66+t*9)%354-15,y=90+(j*97)%130+sin(t+j)*8;if(sin(t*2+j)>.5)spark(x,y,night?gold:snow,1);else r(x,y,2,1,lit)}
+ // nothing small drifts through the air at frog height: it looked like something to catch or dodge (owner, 2026-12-26)
 }
 function platform(l){
  let {x,y,w,k}=l,[,,,,,woods,trunk,base,leaf,hi]=theme;
