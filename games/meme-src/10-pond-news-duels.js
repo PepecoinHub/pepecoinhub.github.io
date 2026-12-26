@@ -147,9 +147,9 @@
   }
   function pepDuelOpen(id, score, nick) {
     if (!pepCart(id)) return;
-    pepDuel = { cart: id, target: score, nick: nick || '', at: Date.now() };
+    pepDuel = score ? { cart: id, target: score, nick: nick || '', at: Date.now() } : null;   // no score: an invite to a stage
     var A = pepstationApp(), f = A && A.body.querySelector('iframe');
-    if (f) f.setAttribute('src', '/pepboy/?duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score);
+    if (f) f.setAttribute('src', '/pepboy/?' + (score ? 'duel=PEP-' + ('000' + id).slice(-Math.max(4, String(id).length)) + '-' + score : 'cart=' + id));
   }
   function pepPost(m, frame) {
     var id = Math.floor(m.cart), score = Math.floor(m.score), name = pepCart(id), cn = '';
