@@ -3946,7 +3946,7 @@ footer.foot a { color: #edf3e3; }
 .ps-con .ps-gl, .app-win.is-max .ps-con .ps-gl { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; display: block; }
 .ps-con.no-gl .ps-gl { display: none; }
 .ps-v { position: absolute; inset: 0; display: flex; flex-direction: column; min-width: 0; }
-.ps-con h2, .ps-con h3, .ps-con p { margin: 0; color: inherit; } .ps-con h2 { font: 300 clamp(26px, 4vw, 44px)/1.05 Oxanium, Saira, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; } .ps-con a { color: inherit; }
+:where(.ps-con) h2, :where(.ps-con) h3, :where(.ps-con) p { margin: 0; color: inherit; } .ps-con h2 { font: 300 clamp(26px, 4vw, 44px)/1.05 Oxanium, Saira, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; } .ps-con a { color: inherit; }
 .ps-con :focus-visible { outline: 2px solid #57f294; outline-offset: 2px; }
 .ps-dim { color: #a9b8c5; } .ps-aw { color: #e8b454; font-weight: 600; }
 .ps-b { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid #51616f; border-radius: 0; background: #0b1118; color: #e6edf3; font: inherit; font-size: 15px; text-decoration: none; cursor: pointer; }
