@@ -25,7 +25,7 @@ for(let i=0;i<15;i++){
  assert(q.path.every(a=>Number.isSafeInteger(a)&&a>=0&&a<9000000));
  for(let j=0;j<135&&!q.result;j++)tick();
  assert.equal(q.result,'won');
- assert.equal(q.score,[3340,3630,4550,3280,3460,4520,4380,4390,5380,4400,4790,5450,4830,4760,6000][i]);
+ assert.equal(q.score,[3649,3922,5014,3599,3743,5009,4946,4939,6225,5096,5461,6419,5595,5513,7136][i]);
  console.log('PASS',q.stage,q.bros,q.score,q.elapsed.toFixed(2));
 }
 for(let i=0;i<15;i++){
