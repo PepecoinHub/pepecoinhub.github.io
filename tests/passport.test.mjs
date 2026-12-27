@@ -229,6 +229,9 @@ test('Passport booklet art: small transparent WebPs with the sizes the page layo
   assert.match(js, /if \(earned && x\.id === 'pond_pioneer'\)/, 'Pond Pioneer uses the exclusive new art');
   assert.doesNotMatch(js, /PP_LILY/, 'No old Lily sprite fallback');
   const css = readFileSync(new URL('../docs/meme/passport.css', import.meta.url), 'utf8');
+  // a new sheet changes passport.css too: its own version must move with it, or a returning fren keeps the old tile positions
+  const v = js.match(/passport\.css\?v=(\d{8})/)[1], sheet = css.match(/stamps-v3\.webp\?v=(\d{8})/)[1];
+  assert.ok(v >= sheet, 'passport.css is served fresh with the newest sheet');
   assert.match(css, /\.pp-art-stamp\.is-pioneer/, 'Pond Pioneer class has its own stamp art');
   assert.doesNotMatch(css, /\.pp-art-stamp\.is-lily|stamps-lily\.webp/, 'No runtime CSS dependency on Lily');
   const v3 = readFileSync(new URL('../scripts/build_v3_stamps.py', import.meta.url), 'utf8').match(/V3 = \[([^\]]*)\]/)[1].match(/'([a-z_0-9]+)'/g).join();

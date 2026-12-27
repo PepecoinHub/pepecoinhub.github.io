@@ -7,19 +7,20 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // and the hop out of the PEPEGOCHI.EXE window.
 import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261205notes';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
-import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261220tricks';
+import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261227party';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
 import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
 
 import { createBond } from './pepegochi-bond.mjs?v=20261120notes3';
-import { createNotebook } from './pepegochi-notes.mjs?v=20261219wave';
+import { createNotebook } from './pepegochi-notes.mjs?v=20261227party';
 
 import { EXPRESSIONS, expressionFrames, expressionFor } from './pepegochi-expressions.mjs?v=20261202curl';
 // A12 life of its own (owner spec 2026-11-21): habits on the taskbar, the diary, the day's rare event.
 import { pickHabit, habitSequence, HABITS } from './pepegochi-habits.mjs?v=20261123calm';
 import { createDiary, sameBook, adoptedMs } from './pepegochi-diary.mjs?v=20261124day2';
 import { tripState, formatLeft } from './pepegochi-trips.mjs?v=20261219wave';
+import { partyOf, untilChange } from './pepegochi-party.mjs?v=20261227party';
 import { rareOfDay, localDay } from './pepegochi-rare.mjs?v=20261121a12';
 // Frog Post + the morning note (update_pepegochi_post.sql): parcels for tips received, a once-a-day short note.
 import { createPost, parcelLine, parcelSummary, briefItems, briefOpener, pep } from './pepegochi-post.mjs?v=20261211nolily';
@@ -79,7 +80,7 @@ const POSE_OF = { egg_idle: 'tb_egg', tadpole_idle: 'tb_tadpole', froglet_idle: 
 // a young frog has no state poses: its stage pose
 export const poseFor = roomSprite => POSE_OF[roomSprite] || POSE_OF[roomSprite.split('_')[0] + '_idle'] || 'tb_adult_sit';
 
-export function describeTaskbarFrog(state, life = null) {
+export function describeTaskbarFrog(state, life = null, t = Date.now()) {
   const p = state && state.pet;
   if (!p) return {
     sprite: pose('tb_egg'), label: 'Adopt me?',
@@ -100,12 +101,16 @@ export function describeTaskbarFrog(state, life = null) {
       : { sprite: pose('tb_postcard'), label: 'Postcard!', title: who + ' is back from a trip. Click to open the postcard.',
           warning: true, hasPet: false, motion: 'letter', away: true };
   }
+  // New Year's night (pepegochi-party.mjs): nowhere to be found until 6 in the morning, then very tired for a day
+  const party = partyOf(p, t);
+  if (party === 'out') return { sprite: pose('tb_postcard'), label: '...', title: 'Nobody here. Click to look for your Fren in the room.',
+    warning: false, hasPet: false, motion: 'letter', away: true, gone: true };
   const stage = VALID_STAGE.has(p.stage) ? p.stage : 'adult';
   const status = STATUS.has(p.status) ? p.status : 'healthy';
   const needs = Object.entries(p.needs || {})
     .filter(([need, val]) => NEEDS.has(need) && Number.isFinite(Number(val)))
     .map(([need, val]) => ({ need, value: Number(val) }));
-  const sprite = frogLook({ stage, status, needs }).sprite;
+  const sprite = frogLook({ stage, status, needs: party ? [{ need: 'energy', value: 1 }] : needs }).sprite;
   const low = needs.filter(n => n.value < LOOK_BELOW).sort((a,b) => a.value-b.value)[0];
   const name = String(p.name || 'Your Fren').slice(0, 18);
   const remarks = {
@@ -122,7 +127,8 @@ export function describeTaskbarFrog(state, life = null) {
     sprite: pose(poseFor(sprite)), label: name, adult: stage === 'adult',
     playReady: stage !== 'egg' && status === 'healthy' && needs.length === NEEDS.size && !low,
     needAttention: low?.need || null,
-    title: name + ' · ' + remarks[status] + ' Click to talk, double-click to visit.',
+    ...(party ? { party } : {}),
+    title: name + ' · ' + (party ? 'Shhh. It came home at six.' : remarks[status]) + ' Click to talk, double-click to visit.',
     warning: status === 'packing' || status === 'neglected', hasPet: true,
     motion: status !== 'healthy' ? status : (sprite === 'adult_tired' ? 'sleepy' : stage),
   };
@@ -462,6 +468,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     hint.textContent = view.label;
     notice.hidden = !view.warning;
     slot.classList.toggle('pg-companion-empty', !view.hasPet);
+    img.style.opacity = view.gone ? '0' : '';
     sleep.hidden = view.motion !== 'sleepy';
     if (currentMood !== view.motion) { currentMood = view.motion; queueMotion(); }
   }
@@ -757,14 +764,15 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   let careBusy = false;
   const CARE_REACTION = { feed: 'fed', clean: 'clean', play: 'played', rest: 'rested' };
   let lifeState = null;   // gry_pepegochi_life(): trip, diary, golden lemon (update_pepegochi_life.sql); null when not installed
+  let lastState = null, partyTimer = null;
   function acceptState(state, { keepConversation = false } = {}) {
-    confirmedAt = now();
+    confirmedAt = now(); lastState = state;
     const life = state?.pet?.life_id || null;
     if (lastLife !== life) {
       desktop?.reset();
       conversation?.close({ reset: true }); rumors.invalidate(); arcade.reset(); siteEvents.reset(); clearToy(); lastLife = life;
     }
-    const view = describeTaskbarFrog(state, lifeState);
+    const view = describeTaskbarFrog(state, lifeState, now());
     if (shownView?.sprite !== view.sprite || shownView?.label !== view.label || shownView?.playReady !== view.playReady || shownView?.needAttention !== view.needAttention) {
       desktop?.stop(); clearToy();
       if (!keepConversation) conversation?.close();
@@ -783,6 +791,18 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
     hatched = !!(state?.pet?.stage && state.pet.stage !== 'egg');
     if (hatched !== was) refreshFacts(true);
     return event;
+  }
+  // An open page follows New Year's night by itself, with what it already knows (no question to the server).
+  function watchParty() {
+    clearTimeout(partyTimer);
+    partyTimer = setTimeout(() => {
+      if (disposed) return;
+      if (lastState && lastUser && confirmedAt !== null) {
+        const view = describeTaskbarFrog(lastState, lifeState, now());
+        if (!!view.gone !== !!shownView?.gone || view.party !== shownView?.party) { desktop?.stop(); clearToy(); conversation?.close(); setAct(null); cancelMotion(); paint(view); queueMotion(); }
+      }
+      watchParty();
+    }, Math.min(untilChange(now()), 6 * 3600000));
   }
   // The diary (A12): a living, hatched frog writes 0-3 pages about the time the owner was away. Browser-local,
   // read in the room (pepegochi-live.mjs). The day's rare event is decided here too (same owner + day = same event).
@@ -851,7 +871,7 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
       desktop?.reset();
       lastUser = id;
       lastAt = 0;
-      confirmedAt = null;
+      confirmedAt = null; lastState = null;
       generation++;
       cancelQuiz();               // the old account's question or ranking must not stay on screen
       rumors.invalidate();
@@ -948,8 +968,9 @@ export function mountTaskbarFrog({ bar, open, session, rpc, commands = {}, base 
   window.addEventListener('online', onOnline);
   refresh(true);
   queueMotion();
+  watchParty();
   return () => {
-    disposed = true; clearTimeout(underTimer); generation++; quizIntent++; if (briefTimer) clearTimeout(briefTimer); rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
+    disposed = true; clearTimeout(partyTimer); clearTimeout(underTimer); generation++; quizIntent++; if (briefTimer) clearTimeout(briefTimer); rumors.invalidate(); bond.touch(); arcade.reset(); siteEvents.reset(); unsubscribeSiteEvents(); clearToy();
     desktop?.dispose();
     window.removeEventListener('offline', onOffline);
     window.removeEventListener('online', onOnline);
