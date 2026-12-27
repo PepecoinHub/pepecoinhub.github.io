@@ -23,8 +23,8 @@
     put('#snake', 'PEP Snake', 'gif-027-still', G); put('miner', 'Pepe Miner', 'pickaxe', G);
     if (GOLDHOOK) put('goldhook', 'Pepe Gold Hook', 'goldhook', G);
     if (GOCHI) put('gochi', 'PepeGochi', 'pep-logo', G);
-    ['#lan', '#bulletin', '#tv', '#ads'].forEach(function (k) { own(k, L); });
-    put('mail', 'Frog Mail', 'frog-mail', L); put('gazette', 'Pond Gazette', 'newspaper-still', L); put('leaders', 'Leaders', 'leaders', L);
+    ['#lan', '#bulletin', '#gazette', '#tv', '#ads'].forEach(function (k) { own(k, L); });
+    put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
     if (FREN) put('passport', 'Fren Passport', 'passport', L);
     ['#spotted', '#shop', '#haze', '#kraken', '#twitter', '#reddit', '#discord'].forEach(function (k) { own(k, C); });
     own('#nerds', P); put('#addr', 'AddressCheck.exe', 'pepe-search', P);
@@ -78,7 +78,7 @@
     ['classic', 'Classic', 'everything, the way the pond made it', 'pep-logo', null],
     ['gamer', 'Gamer', 'all the games in reach, the rest is one Start away', 'games-folder', ['#logon', '#wp', '#curling', '#golf', '#king', '#bulletin', '/pepboy/', '#games', '#frenarcade', '#frog', '#paint', '#boards', 'yeet', 'sweeper', 'miner', 'goldhook', 'gochi', 'leaders']],
     ['nerd', 'Nerd', 'price, charts, whales and mining', 'nerds-folder', ['./', '#nerds', '#find', '#kraken', '#haze', 'page:price', 'page:calculator', 'page:rich-list', 'page:network', 'page:supply', 'page:mining', 'page:wallets', '#addr']],
-    ['socials', 'Socials', 'chat, news and the places where frens meet', 'discord', ['#logon', '#bulletin', '#spotted', '#twitter', '#reddit', '#discord', '#haze', '#mail', 'mail', 'gazette', 'passport', 'leaders', '#shop']],
+    ['socials', 'Socials', 'chat, news and the places where frens meet', 'discord', ['#logon', '#bulletin', '#spotted', '#twitter', '#reddit', '#discord', '#haze', '#mail', 'mail', '#gazette', 'passport', 'leaders', '#shop']],
     ['clean', 'Clean desk', 'just the wallpaper and what you add yourself', 'walls-folder', []]
   ];
   function mdUse(id) {

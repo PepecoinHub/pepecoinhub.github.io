@@ -116,7 +116,7 @@
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
       ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }, '#lan'],
-      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, 'gazette'],
+      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, '#gazette'],
       ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }, '#bulletin'],
       ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }, '#spotted'],
       ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }, 'leaders']])));
