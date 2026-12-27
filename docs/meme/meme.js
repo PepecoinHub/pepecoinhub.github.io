@@ -4406,7 +4406,7 @@
   var ADS = [
     // The first Pond Vote (owner, 27 December 2026): election night on late-night TV. Real: the question, the goal, the PEP and
     // the closing time. Airs with the letter and ends with it.
-    { file: 'decision_night.mpg', added: '2026-12-28', from: '2026-12-27T23:00:00Z', until: '2026-12-30T23:00:00Z', look: 'telethon', ms: 5000, title: 'Decision Night in the Pond', nfa: 'A real vote. The news team is drawn.', ch: 'CH 200 · LILY PAD NEWS, LIVE', icon: 'frog-mail', scenes: [
+    { file: 'decision_night.mpg', added: '2026-12-27', until: '2026-12-30T23:00:00Z', look: 'telethon', ms: 5000, title: 'Decision Night in the Pond', nfa: 'A real vote. The news team is drawn.', ch: 'CH 200 · LILY PAD NEWS, LIVE', icon: 'frog-mail', scenes: [
       adBurst('LIVE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">We interrupt this swamp</p><h3 class="ad-big">The pond<br><em>is voting!</em></h3><p class="ad-sub">One letter in every Frog Mail. One question. Zero yard signs.</p>',
       '<p class="ad-kick">The question everybody is croaking about</p><h3 class="ad-big ad-mid">What keeps you from hanging out in the pond <em>more?</em></h3><p class="ad-sub">Pick up to three answers. Be honest. Your frog will not be told.</p>',
       '<p class="ad-kick">Our map wall says it all</p><div class="ad-tote"><span>2</span><span>0</span><span>0</span></div><h3 class="ad-big">frens vote =<br><em>+100,000 PEP</em></h3><p class="ad-sub">Added to the New Year\u2019s Eve PEP Drop, on top of the 71,600 already in it.</p>',
