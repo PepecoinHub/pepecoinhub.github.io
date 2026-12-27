@@ -39,11 +39,11 @@
     return ul;
   }
 
-  // a goal for the whole pond (owner, 26 Dec 2026): every vote counts, Discord or guest, whatever the answer
+  // a goal for the whole pond (owner, 26 and 27 Dec 2026), counted in frens: one fren is one, Discord or guest, whatever the answer
   function goalBar(r) {
     var n = r.discord_n + r.guest_n, hit = n >= r.goal, g = OS.el('div', { class: 'rf-goal' + (hit ? ' is-hit' : '') });
-    g.appendChild(text('b', '', hit ? '🎁 Goal reached: ' + many(n, 'vote', 'votes') : '🎁 ' + OS.fmt.int(n) + ' of ' + OS.fmt.int(r.goal) + ' votes' + (r.over ? '. So close, frens.' : '')));
-    var bar = OS.el('span', { class: 'rf-goalbar', role: 'progressbar', 'aria-label': 'Votes towards the goal', 'aria-valuemin': '0', 'aria-valuemax': String(r.goal), 'aria-valuenow': String(Math.min(n, r.goal)) });
+    g.appendChild(text('b', '', hit ? '🎁 Goal reached: ' + OS.fmt.int(n) + ' frens voted' : '🎁 ' + OS.fmt.int(n) + ' of ' + OS.fmt.int(r.goal) + ' frens voted' + (r.over ? '. So close, frens.' : '')));
+    var bar = OS.el('span', { class: 'rf-goalbar', role: 'progressbar', 'aria-label': 'Frens who voted, towards the goal', 'aria-valuemin': '0', 'aria-valuemax': String(r.goal), 'aria-valuenow': String(Math.min(n, r.goal)) });
     bar.appendChild(OS.el('i', { style: 'width:' + Math.min(100, n * 100 / r.goal).toFixed(1) + '%' })); g.appendChild(bar);
     g.appendChild(text('p', '', r.goal_text)); return g;
   }
@@ -126,8 +126,8 @@
         '<fieldset><legend>Answers, 2 to 6</legend></fieldset>' +
         '<div class="rf-two"><label>Opens (UTC, empty = now)<input class="ac-in" name="opens" type="datetime-local"></label><label>Open for<select class="ac-in" name="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3" selected>3 days</option><option value="5">5 days</option><option value="7">7 days</option></select></label>' +
         '<label>A fren can pick<select class="ac-in" name="picks"><option value="1">1 answer</option><option value="2">up to 2</option><option value="3">up to 3</option><option value="4">up to 4</option><option value="5">up to 5</option></select></label></div>' +
-        '<div class="rf-two"><label>Goal, in votes <i>(optional)</i><input class="ac-in" name="goal" type="number" inputmode="numeric" min="5" max="5000" placeholder="200"></label>' +
-        '<label>What happens at the goal<input class="ac-in" name="goal_text" maxlength="140" placeholder="At 200 votes the next drop grows to…"></label></div>' +
+        '<div class="rf-two"><label>Goal, in frens who vote <i>(optional)</i><input class="ac-in" name="goal" type="number" inputmode="numeric" min="5" max="5000" placeholder="200"></label>' +
+        '<label>What happens at the goal<input class="ac-in" name="goal_text" maxlength="140" placeholder="If 200 frens vote, we add 100,000 PEP to…"></label></div>' +
         '<label class="rf-ck"><input type="checkbox" name="pep"> PEP is at stake: only Discord votes decide, guests are an opinion</label>';
       var set = f.querySelector('fieldset');
       for (var i = 1; i <= 6; i++) set.appendChild(OS.el('input', { class: 'ac-in', name: 'o', maxlength: '60', 'aria-label': 'Answer ' + i, placeholder: i < 3 ? 'Answer ' + i : 'Answer ' + i + ' (optional)' }));

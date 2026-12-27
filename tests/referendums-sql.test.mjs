@@ -82,7 +82,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     for (const bad of [{ goal: 200 }, { goal_text: 'More PEP' }]) assert.throws(() => host(1, 'create', { ...L, ...bad }), /needs both/);
     assert.throws(() => host(1, 'create', { ...L, goal: 2, goal_text: 'x' }), /5 to 5000/); assert.throws(() => host(1, 'create', { ...L, goal: 9, goal_text: 'x'.repeat(141) }), /up to 140/);
     const Z = host(1, 'create', { ...L, question: 'One with a goal?', goal: '200', goal_text: 'At 200 votes the drop grows.' }); assert.deepEqual([Z.goal, Z.goal_text, r.goal, r.goal_text], [200, 'At 200 votes the drop grows.', null, '']);
-    vote(2, 'a', undefined, Z.id); const z = vote(6, 'b', 'home', Z.id); assert.deepEqual([z.goal, z.discord_n + z.guest_n], [200, 2]); assert.equal(list(0).items.find(x => x.id === Z.id).goal, 200);
+    vote(2, 'a', undefined, Z.id); const z = vote(6, 'b', 'home', Z.id); assert.deepEqual([z.goal, z.discord_n + z.guest_n], [200, 2]); const again = vote(2, 'b', undefined, Z.id); assert.equal(again.discord_n + again.guest_n, 2, 'the goal counts frens: a changed vote is still one'); assert.equal(list(0).items.find(x => x.id === Z.id).goal, 200);
     sql(`delete from games.referendums where id=${Z.id};delete from games.push_test where url like '%=${Z.id}'`);
 
     // the end: no more votes, both results for everybody, one notification, network marks go after a week
