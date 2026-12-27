@@ -16,6 +16,8 @@
         });
       }, function () {});
     }, 6000);
+    // a challenge of mine that was beaten while I was away
+    setTimeout(function () { if (verifiedHere() && !apps.lan) loadDuels(); }, 6500);
     every(45000, function () { if (!document.hidden && !apps.lan) pingOnline(); });
     var trayEl2 = document.querySelector('.tray');
     if (trayEl2) {

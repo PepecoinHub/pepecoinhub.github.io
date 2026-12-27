@@ -343,7 +343,7 @@
         show('mine');
         var box = $('posted'); box.textContent = ''; box.hidden = false;
         box.appendChild(mk('p', null, 'Challenge posted. Your round-1 shot is hidden for 48 hours. Close the window if you like: when a fren takes it, round 1 is played and you get the replay here.'));
-        box.appendChild(N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.SITE + '#curling=' + r.match.id }, 'Share my challenge'));
+        box.appendChild(N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.PLAY + 'curling/?' + r.match.id }, 'Share my challenge'));
         if (pingOk) box.appendChild(pingNode());
         status('Challenge posted. 48 hours on the clock.');
         // PondOS: a fren challenged from the LAN Party fren card gets an @mention in the chat (owner, 2026-12-05)
@@ -422,7 +422,7 @@
       led(G.names, [0, 0], 1, 1, ['you', 'anybody']);
       say('Your challenge is posted with a secret round-1 shot. ' + N.left(m.expires_at) + '.');
       status('Waiting for a brave fren.');
-      actions([{ node: N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.SITE + '#curling=' + m.id }, 'Share') },
+      actions([{ node: N.shareRow({ text: 'I slid a frog at the lily pad and hid the shot. POND CURLING in the Pepecoin arcade: take my challenge 🐸🥌', url: N.PLAY + 'curling/?' + m.id }, 'Share') },
         { label: 'Cancel challenge', go: function () { cancel(m.id); } }].concat(pingOk ? [{ node: pingNode() }] : []));
       watch(m);
     } else if (m.status === 'completed') {
@@ -444,7 +444,7 @@
       var brag = m.outcome === 'win' ? 'I just beat ' + other + ' ' + mine + ':' + theirs + ' at POND CURLING, down in the Pepecoin arcade. Who is next? 🐸🥌'
         : m.outcome === 'lose' ? other + ' just beat me ' + theirs + ':' + mine + ' at POND CURLING in the Pepecoin arcade. Rematch is on. Who slides for me? 🐸🥌'
           : mine + ':' + theirs + ' draw with ' + other + ' at POND CURLING in the Pepecoin arcade. Nobody blinked. Your turn? 🐸🥌';
-      acts.push({ node: N.shareRow({ text: brag, url: N.SITE + '#curling' }, m.outcome === 'win' ? 'Share your win' : 'Share') });
+      acts.push({ node: N.shareRow({ text: brag, url: N.PLAY + 'curling/' }, m.outcome === 'win' ? 'Share your win' : 'Share') });
       actions(acts);
     } else {
       G.mode = 'final'; led(G.names, m.score, m.round, -1);
@@ -578,7 +578,7 @@
         var acts = mk('div', 'acts');
         if (c.mine) {
           var sh = mk('button', 'small', 'Copy link'); sh.type = 'button';
-          sh.addEventListener('click', function () { N.copy('Take my POND CURLING challenge in the Pepecoin arcade 🐸🥌 ' + N.SITE + '#curling=' + c.id).then(function () { sh.textContent = 'Copied ✓'; setTimeout(function () { sh.textContent = 'Copy link'; }, 2000); }, function () {}); });
+          sh.addEventListener('click', function () { N.copy('Take my POND CURLING challenge in the Pepecoin arcade 🐸🥌 ' + N.PLAY + 'curling/?' + c.id).then(function () { sh.textContent = 'Copied ✓'; setTimeout(function () { sh.textContent = 'Copy link'; }, 2000); }, function () {}); });
           acts.appendChild(sh);
           var cx = mk('button', null, 'Cancel'); cx.type = 'button'; cx.addEventListener('click', function () { cancel(c.id); }); acts.appendChild(cx);
         } else {

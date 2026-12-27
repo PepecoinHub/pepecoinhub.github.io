@@ -1967,6 +1967,17 @@ footer.foot a { color: #edf3e3; }
 .app-win.is-max .gazette, .app-win.is-sized .gazette, .app-win.is-max .letters, .app-win.is-sized .letters,
 .app-win.is-max .wp-hostbody, .app-win.is-sized .wp-hostbody { max-height: none; }
 .app-win.is-max .mail > .gazette, .app-win.is-sized .mail > .gazette, .app-win.is-max .mail-pane > .gazette, .app-win.is-sized .mail-pane > .gazette { flex: 1; height: 100%; min-height: 0; }
+/* Text and list panes fill the window too (owner, 2026-12-26: README.TXT stretched only its grey background):
+   Notepad, folders, Recycle Bin, Find, Wallpapers, Hall of Fame and the Pond Guide. The pane takes the free height and
+   scrolls inside itself, so the hint or the buttons under it stay in sight. */
+.app-win.is-max .app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof), .app-win.is-sized .app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof) { flex: 1 1 0; min-height: 90px; max-height: none; overflow: auto; align-content: start; }
+.app-win.is-max .app-body > :is(.walls, .hof), .app-win.is-sized .app-body > :is(.walls, .hof) { display: flex; flex-direction: column; }
+.app-win.is-max :is(.walls-list, .hof-pane), .app-win.is-sized :is(.walls-list, .hof-pane) { flex: 1 1 0; min-height: 60px; max-height: none; align-content: start; }
+@media (min-width: 641px) { .app-win.is-max .app-body > .pgd, .app-win.is-sized .app-body > .pgd { flex: 1 1 0; min-height: 160px; height: auto; } }
+/* Every other window (a form, a message, a picture) has nothing to stretch: it can be made wider or shorter, but never
+   taller than what is in it, so no empty background shows under its last line (!important: PEPMAS.EXE sets its own). */
+.app-win.is-sized:not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) { max-height: fit-content !important; }
+.app-win.is-sized:not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) > .win { height: auto; max-height: calc(100vh - 56px); }
 /* The title bar stays put: a window taller than the screen (chat with Community drops, a game on a phone) scrolls
    its body, not the whole window, so the bar with minimize / close never scrolls away (Byl, 2026-11-20). */
 .app-win:not(.app-full):not(.is-max) { display: flex; flex-direction: column; }
@@ -2403,6 +2414,8 @@ footer.foot a { color: #edf3e3; }
 .drop-duel { margin: 6px 0; padding: 6px 8px; border: 1px dashed #d9a441; }
 .drop-duel-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
 .drop-duel-row .app-btn { flex: 1 1 180px; text-align: left; }
+/* how a challenge went, one line under it (owner, 2026-12-26) */
+.lan-tries { margin: 3px 0 2px 8px; padding-left: 7px; border-left: 2px solid #d9a441; font-size: 12px; line-height: 1.35; opacity: .88; }
 .lan-curl.watch { background: #2c4a25; border-color: #6f9a58; }
 .lan-duel-bar { gap: 6px; padding: 4px 0; font-size: 12px; }
 .lan-duel-q { flex-basis: 100%; margin: 0; font: 700 12px/1.3 var(--f-chrome); }
@@ -3900,6 +3913,11 @@ footer.foot a { color: #edf3e3; }
   .lan-drop .drop-youin span { white-space: nowrap; }
 }
 .drop-dc i { font-style: normal; }
+/* a Pond Vote with a goal, in the place of the Discord line (owner, 27 Dec 2026) */
+.lan-drop .drop-vote { display: flex; align-items: center; gap: 10px; margin: -4px 0 8px; padding: 7px 8px 8px 9px; border-left: 4px solid #2e8a3a; background: rgba(46, 138, 58, .16); font-size: 14px; line-height: 1.3; }
+.drop-vote > span { flex: 1; min-width: 0; display: block; } .drop-vote b, .drop-vote small { display: block; } .drop-vote small { font-size: 13px; line-height: 1.35; margin-top: 1px; }
+.drop-vote .drop-vote-bar { display: block; height: 6px; margin-top: 5px; background: rgba(127, 127, 127, .35); } .drop-vote .drop-vote-bar i { display: block; height: 100%; background: #2e8a3a; }
+.lan-drop .drop-vote .app-btn { flex: none; padding: 8px 16px; }
 @media (max-width: 389px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
 /* PEPMAS.EXE: the Great Book right under the scene, then the last call for the free ebooks, then the calendar (owner, 23 Dec 2026) */
 .pmx-bar { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: #fff8e6; text-align: left; }

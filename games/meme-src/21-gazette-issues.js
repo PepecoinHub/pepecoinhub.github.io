@@ -18,6 +18,7 @@
   function ballotMark(id, st) {
     var s = ballotNotes(); if (s[id] === st) return; s[id] = st;
     try { localStorage.setItem(BALLOT_KEY, JSON.stringify(s)); } catch (e) {} paintMail();
+    if (st === 'v') document.dispatchEvent(new Event('pond-ballot'));   // the drop window counts it at once
   }
   function ballotsNew() {
     var s = ballotNotes(), now = Date.now();
@@ -52,7 +53,7 @@
   function gzShare(pane, num) {
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
     var it = gzInfo(num);
-    var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
+    var url = 'https://pepecoinhub.com/play/gazette/?' + num;
     var text = (it.leaf ? 'Pepmas leaflet ' + it.label.replace('🎄 ', '') + ' from The Pond Gazette' : 'The Pond Gazette ' + it.label + ', news from the Pepecoin pond') + (it.title ? ': ' + it.title : '') + (it.leaf ? ' 🎄🐸' : ' 🐸📰');
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +
