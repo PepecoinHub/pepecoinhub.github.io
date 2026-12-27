@@ -165,7 +165,13 @@
     document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(bindDeskIcon);
     // the fren's own choice of icons goes on now; an icon that was dragged somewhere keeps its place when others come and go
     mdBind = bindDeskIcon;
-    mdLineUp = function () { iconPos = {}; try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdLineUp = function (dry) { iconPos = {}; if (!dry) try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdPlaces = function (v) {   // where the dragged icons stand: read it, or put it back
+      if (v === undefined) return JSON.stringify(iconPos);
+      iconPos = JSON.parse(v);
+      try { if (v === '{}') localStorage.removeItem('pondos-icons5'); else localStorage.setItem('pondos-icons5', v); } catch (e) {}
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) { var p = FINE && window.innerWidth > 1100 && iconPos[a.getAttribute('data-id')]; a.style.transform = p ? 'translate(' + p[0] + 'px,' + p[1] + 'px)' : ''; });
+    };
     mdMove = function (fn) {
       var was = [];
       document.querySelectorAll('.icons a[data-id]').forEach(function (a) { if (a.style.transform && a.offsetParent) { var r = a.getBoundingClientRect(); was.push([a, r.left, r.top]); } });

@@ -62,19 +62,29 @@ const SHOTS = process.env.SHOTS;
       const fy = (await page.locator('.g-fav').boundingBox()).y, ty = (await page.locator('.g-top').boundingBox()).y; assert.ok(fy < ty, 'favourites are on top');
       await menu(icon('#kraken')); await pick('Take out of favourites'); await menu(icon('page:wallets')); await pick('Move to Recycle Bin'); assert.equal(await page.locator('.g-fav').count(), 0); await shut();
 
-      // ready-made desktops, undo, and nothing sticks out of the screen
-      await open('#walls'); await page.locator('[data-t="icons"]').click(); await shot('5-icons');
+      // ready-made desktops: a look first. Go back, Escape and a reload change nothing; only Keep it saves. Nothing sticks out of the screen
+      const sets = async () => { await open('#walls'); await page.locator('[data-t="icons"]').click(); };
+      if (!phone) { const b = await icon('#reddit').boundingBox(); await page.mouse.move(b.x + 40, b.y + 20); await page.mouse.down(); await page.mouse.move(900, 300, { steps: 5 }); await page.mouse.up(); }
+      const place = () => page.evaluate(() => [localStorage.getItem('pondos-icons5'), localStorage.getItem('pondos-mydesk'), JSON.stringify([...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => { const r = a.getBoundingClientRect(); return [a.getAttribute('data-id'), Math.round(r.left), Math.round(r.top + scrollY)]; }))]);
+      await page.evaluate(() => scrollTo(0, 0)); const was = await place(); await sets(); await shot('5-icons');
+      await page.locator('[data-s="classic"]').click(); assert.equal(await page.locator('.desk-ask').count(), 0, 'the one you have needs no preview');
       for (const [id, has, not] of [['gamer', 'yeet', '#reddit'], ['nerd', 'page:price', '#golf'], ['socials', '#discord', '#curling'], ['clean', '#lan', '#kraken']]) {
-        await page.locator('[data-s="' + id + '"]').click(); assert.equal(await page.locator('[data-s="' + id + '"]').getAttribute('aria-pressed'), 'true');
-        assert.equal(await icon(not).isVisible(), false, id + ' has no ' + not); assert.equal(await icon(has).count(), 1, id + ' has ' + has);
-        for (const k of ['#lan', '#guide', '#walls', '#bin']) assert.equal(await icon(k).evaluate(a => a.closest('li').hidden), false, id + ' keeps ' + k);
-        await page.evaluate(() => document.querySelectorAll('.app-win .w-min').forEach(x => x.click()));
+        await page.locator('[data-s="' + id + '"]').click(); await page.locator('.desk-ask').waitFor();
+        assert.equal(await icon(not).isVisible(), false, id + ' has no ' + not); assert.equal(await icon(has).isVisible(), true, id + ' shows ' + has);
+        for (const k of ['#lan', '#guide', '#walls', '#bin']) assert.equal(await icon(k).isVisible(), true, id + ' keeps ' + k);
+        assert.equal(await page.locator('.app-win').first().isVisible(), false, 'the windows step aside'); assert.deepEqual((await place()).slice(0, 2), was.slice(0, 2), 'a look saves nothing');
         if (!phone) { const out = await page.evaluate(() => { const r = [...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => [a.innerText.trim(), a.getBoundingClientRect()]); return r.filter(([, b]) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight - 40).map(x => x[0]).concat(r.filter(([, b], i) => r.some(([, c], j) => j > i && b.left < c.right - 4 && c.left < b.right - 4 && b.top < c.bottom - 14 && c.top < b.bottom - 14)).map(x => 'on top of another: ' + x[0])); }); assert.deepEqual(out, [], id); }
-        await page.evaluate(() => scrollTo(0, 0)); await shot('6-' + id);
-        await open('#walls').catch(() => {}); if (!await page.locator('[data-t="icons"]').isVisible()) await page.locator('.task', { hasText: 'Personalize' }).first().click();
+        await shot('6-' + id);
+        if (id === 'nerd') await page.keyboard.press('Escape'); else await page.locator('.desk-no').click();
+        assert.equal(await page.locator('.desk-ask').count(), 0); assert.equal(await page.locator('[data-s="' + id + '"]').isVisible(), true, 'back in the window');
       }
-      await page.locator('.md-undo').click(); assert.equal(await page.locator('[data-s="socials"]').getAttribute('aria-pressed'), 'true', 'Undo goes one step back');
-      await page.locator('[data-s="classic"]').click(); assert.equal(await saved(), null, 'Classic = as the pond made it');
+      await shut(); await page.evaluate(() => scrollTo(0, 0)); assert.deepEqual(await place(), was, 'every icon stands exactly where it stood');
+      await sets(); await page.locator('[data-s="gamer"]').click(); await page.locator('.desk-ask').waitFor(); await load(); await shut(); assert.equal(await icon('#kraken').isVisible(), true, 'a reload in the middle: the old desktop');
+      await sets(); await page.locator('[data-s="gamer"]').click(); await page.locator('.desk-yes').click(); assert.equal(await icon('yeet').isVisible(), true); assert.equal(await page.locator('.app-win').count(), 0, 'the new desktop is in view');
+      await load(); await shut(); assert.equal(await icon('yeet').isVisible(), true, 'kept'); assert.equal(await icon('#reddit').isVisible(), false);
+      await sets(); assert.equal(await page.locator('[data-s="gamer"]').getAttribute('aria-pressed'), 'true');
+      await page.locator('[data-k="#fud"] input').check(); await page.locator('[data-s="classic"]').click(); assert.match(await page.locator('.desk-ask').innerText(), /replaces the icons you picked yourself/); await page.locator('.desk-yes').click(); assert.equal(await saved(), null, 'Classic = as the pond made it');
+      await shut(); await sets();
       // the list: a tick and a star
       await page.locator('[data-k="miner"] input').check(); assert.equal(await icon('miner').count(), 1); await page.locator('[data-k="miner"] input').uncheck(); assert.equal(await page.locator('.desk-mine').count(), 0);
       assert.equal(await page.locator('[data-k="#lan"] input').isDisabled(), true);

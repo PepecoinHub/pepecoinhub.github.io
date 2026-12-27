@@ -1037,7 +1037,7 @@
   // Kept in this browser ('pondos-mydesk'). Only the changes are saved, so an icon that joins PondOS later shows up for everybody.
   // off = taken off, bin = the ones thrown away by hand (they lie in the Recycle Bin), add = extra shortcuts, fav = favourites.
   var MD_STORE = 'pondos-mydesk', MD_STAY = ['#lan', '#guide', '#walls', '#bin'], MD_FAVS = 8;
-  var md = { off: [], add: [], fav: [], bin: [] }, mdBase = [], mdReady = false, mdMove = function (fn) { fn(); }, mdBind = function () {}, mdLineUp = function () {};
+  var md = { off: [], add: [], fav: [], bin: [] }, mdBase = [], mdReady = false, mdMove = function (fn) { fn(); }, mdBind = function () {}, mdLineUp = function () {}, mdPlaces = function () { return '{}'; }, mdTrial = null;
   try {
     var mdSaved = JSON.parse(localStorage.getItem(MD_STORE) || '{}');
     ['off', 'add', 'fav', 'bin'].forEach(function (k) { if (Array.isArray(mdSaved[k])) md[k] = mdSaved[k].filter(function (x, i, l) { return typeof x === 'string' && x.length < 60 && l.indexOf(x) === i; }).slice(0, 80); });
@@ -1079,6 +1079,7 @@
   // save, put the icons where they belong, tell the open windows. false = this browser would not keep it (a private window)
   function mdSave(fresh) {
     var kept = true;
+    if (mdTrial) mdTrialOff();   // a change of one's own while looking at a preview: that desktop is the fren's now
     try { if (md.off.length + md.add.length + md.fav.length + md.bin.length) localStorage.setItem(MD_STORE, JSON.stringify(md)); else localStorage.removeItem(MD_STORE); } catch (e) { kept = false; }
     if (fresh) { mdLineUp(); mdLay(); } else mdMove(mdLay);
     ['walls', 'bin'].forEach(function (a) { if (apps[a] && apps[a].desk) apps[a].desk(); });
@@ -1122,8 +1123,32 @@
       md.add = all.filter(function (k) { return !mdIsBase(k) && mdItem(k); });
     }
     md.fav = fav.filter(mdOn);
-    return mdSave(true);
   }
+  // A ready-made desktop is only shown first (owner, 27 Dec 2026): the windows step aside, the icons stand the new way and a bar asks
+  // "Keep it" or "Go back". Nothing is written before Keep it, so a reload in the middle brings the old desktop back too.
+  function mdTry(id) {
+    var s = MD_SETS.filter(function (x) { return x[0] === id; })[0], now = mdNow();
+    if (!s || mdTrial || now === id) return false;
+    var bar = el('div', { class: 'desk-ask', role: 'dialog', 'aria-label': 'Preview: ' + s[1] }, '<img src="' + ico(s[3]) + '" alt="" width="32" height="32"><p><b>' + s[1] + '</b> <span>Just a preview, nothing is saved yet.' + (now ? '' : ' Keep it replaces the icons you picked yourself.') + '</span></p>' +
+      '<div class="app-row"><button type="button" class="app-btn desk-no">↩ Go back</button><button type="button" class="app-btn go desk-yes">✓ Keep it</button></div>');
+    mdTrial = { md: mdCopy(), places: mdPlaces(), bar: bar, y: window.scrollY, name: s[1] };
+    mdUse(id); mdLineUp(true); root.classList.add('desk-try'); mdLay();
+    document.body.appendChild(bar); window.scrollTo(0, 0);
+    bar.querySelector('.desk-yes').addEventListener('click', function () { mdTryEnd(true); });
+    bar.querySelector('.desk-no').addEventListener('click', function () { mdTryEnd(false); });
+    bar.querySelector('.desk-yes').focus({ preventScroll: true });
+    return true;
+  }
+  function mdTrialOff() { mdTrial.bar.remove(); mdTrial = null; root.classList.remove('desk-try'); }
+  function mdTryEnd(keep) {
+    var t = mdTrial; if (!t) return;
+    mdTrialOff();
+    if (!keep) { md = t.md; mdLay(); mdPlaces(t.places); window.scrollTo(0, t.y); return; }
+    var kept = mdSave(true);
+    if (apps.walls) apps.walls.close();
+    balloon(t.name + ' is your desktop now', kept ? 'Everything else is still in the Start menu. Another one: Personalize, Icons.' : 'This browser would not save it (a private window?). It goes back when you leave.', 'walls-folder');
+  }
+  document.addEventListener('keydown', function (e) { if (mdTrial && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mdTryEnd(false); } }, true);
   function mdNow() {   // which ready-made set is this? '' = the fren's own
     for (var i = 0; i < MD_SETS.length; i++) {
       var all = MD_SETS[i][4], same = mdCatalog().every(function (x) { return mdOn(x[0]) === (MD_STAY.indexOf(x[0]) >= 0 || (all ? all.indexOf(x[0]) >= 0 : mdIsBase(x[0]))); });
@@ -1132,7 +1157,7 @@
     return '';
   }
   // what the Personalize window (part-walls.js) needs from here
-  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, use: mdUse, now: mdNow, copy: mdCopy, back: function (s) { md = s; mdSave(); } };
+  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow };
   // ---- putting the icons in their places ----
   function mdAddBase(li, group) {   // called for every icon PondOS puts on the desktop, in order
     var a = li.querySelector('a'), im = a.querySelector('img');
@@ -1375,7 +1400,13 @@
     document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(bindDeskIcon);
     // the fren's own choice of icons goes on now; an icon that was dragged somewhere keeps its place when others come and go
     mdBind = bindDeskIcon;
-    mdLineUp = function () { iconPos = {}; try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdLineUp = function (dry) { iconPos = {}; if (!dry) try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdPlaces = function (v) {   // where the dragged icons stand: read it, or put it back
+      if (v === undefined) return JSON.stringify(iconPos);
+      iconPos = JSON.parse(v);
+      try { if (v === '{}') localStorage.removeItem('pondos-icons5'); else localStorage.setItem('pondos-icons5', v); } catch (e) {}
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) { var p = FINE && window.innerWidth > 1100 && iconPos[a.getAttribute('data-id')]; a.style.transform = p ? 'translate(' + p[0] + 'px,' + p[1] + 'px)' : ''; });
+    };
     mdMove = function (fn) {
       var was = [];
       document.querySelectorAll('.icons a[data-id]').forEach(function (a) { if (a.style.transform && a.offsetParent) { var r = a.getBoundingClientRect(); was.push([a, r.left, r.top]); } });
