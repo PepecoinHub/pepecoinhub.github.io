@@ -28,9 +28,10 @@
         '<svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path class="mb-post" d="M11 13h2v7h-2z"/><path class="mb-box" d="M3 6a5 5 0 0 1 10 0v7H3zM8 1h8a5 5 0 0 1 5 5v7H13V6a5 5 0 0 0-5-5z"/><path class="mb-flag" d="M18 3h1v7h-1zM19 3h4l-1.5 1.5L23 6h-4z"/></svg><span class="mail-new mail-badge" hidden>1</span>');
       mb.addEventListener('click', frogMail);
       trayEl2.insertBefore(mb, trayEl2.firstChild);
-      var tb = el('button', { type: 'button', class: 'tray-tip', title: 'Did you know?', 'aria-label': 'Did you know? Tips about PondOS' }, '<span aria-hidden="true">💡</span>');
-      tb.addEventListener('click', function () { tipsApp(); });
-      trayEl2.insertBefore(tb, trayEl2.firstChild);
+      // not "tb": that is the light/dark button, and all parts share one scope
+      var tipBtn = el('button', { type: 'button', class: 'tray-tip', title: 'Did you know?', 'aria-label': 'Did you know? Tips about PondOS' }, '<span aria-hidden="true">💡</span>');
+      tipBtn.addEventListener('click', function () { tipsApp(); });
+      trayEl2.insertBefore(tipBtn, trayEl2.firstChild);
       setTimeout(tipGlow, 0);   // TIPS is set further down this file
       paintMail();
       if (!mailRead()) setTimeout(function () { if (!mailRead()) autoNotice(2, function () { if (mailRead()) return; var gzt = gzInfo(gzLatest()); balloon('You\u2019ve got frog mail!', (gzt.leaf ? 'A new Pepmas leaflet' : 'The Pond Gazette ' + gzt.label) + (gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); }); }, 4000);
