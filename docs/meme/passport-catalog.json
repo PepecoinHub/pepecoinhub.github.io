@@ -593,6 +593,14 @@
       "status": "live"
     },
     {
+      "id": "bali_nye_2027",
+      "title": "Bali 2027?",
+      "description": "Be in PondOS on New Year's Eve, 31 December 2026, between 22:00 and 02:00 your own time, logged on with Discord. Still waiting for Bali.",
+      "category": "community",
+      "status": "live",
+      "closes": "2027-01-01T14:00:00Z"
+    },
+    {
       "id": "pep_birthday",
       "title": "Pepecoin's Birthday",
       "description": "Visit PondOS on 30 January, Pepecoin's birthday (30 or 31 January, UTC). Unlocks a special avatar.",
