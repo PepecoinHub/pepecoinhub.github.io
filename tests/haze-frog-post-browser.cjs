@@ -14,7 +14,7 @@ const root=path.join(__dirname,'..','docs');let server,browser;
   const rpcFor=tag=>async(name,args)=>{calls.push([name,args,tag]);
     if(name==='gry_haze_status')return {enabled:true,address:'PAvt4R4pWiqwStNNSb4ZjUQXJN3mZCLqtX',pending:[]};
     if(name==='gry_haze_chat')return {linked_users:[jules],receipts:[]};
-    if(name==='gry_haze_tip_spotted')return {id:'00000000-0000-4000-8000-0000000000cc',sender:'PAvt4R4pWiqwStNNSb4ZjUQXJN3mZCLqtX',address:'PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t',recipient:'Guest-9',
+    if(name==='gry_haze_tip_spotted'||name==='gry_haze_tip_game')return {id:'00000000-0000-4000-8000-0000000000cc',sender:'PAvt4R4pWiqwStNNSb4ZjUQXJN3mZCLqtX',address:'PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t',recipient:'Guest-9',
       amount_atomic:args.p_amount,reaction:args.p_reaction,note:args.p_note,created_at:new Date().toISOString(),expires_at:new Date(Date.now()+1800000).toISOString()};
     if(name==='gry_haze_tip_to')return {id:'00000000-0000-4000-8000-0000000000bb',sender:'PAvt4R4pWiqwStNNSb4ZjUQXJN3mZCLqtX',address:'PBvt4R4pWiqwStNNSb4ZjUQXJN3mZCLqtX',recipient:'Mika',
       amount_atomic:args.p_amount,reaction:args.p_reaction,note:args.p_note,created_at:new Date().toISOString(),expires_at:new Date(Date.now()+1800000).toISOString()};
@@ -70,6 +70,16 @@ const root=path.join(__dirname,'..','docs');let server,browser;
   await open.getByRole('button',{name:'Review tip in Haze'}).click();
   await page.waitForFunction(()=>t.calls.some(c=>c[0]==='gry_haze_tip_spotted'));
   assert.deepEqual(await page.evaluate(()=>t.calls.find(c=>c[0]==='gry_haze_tip_spotted')[1]),{p_spot:8,p_amount:'10000000000',p_reaction:'heart',p_note:''});
+  // PEPSTATION (27 Dec 2026): the creator of a game is tipped by the id of the game, and no address leaves the page
+  await page.reload();await page.waitForFunction(()=>window.t);
+  assert.equal(await page.evaluate(()=>t.plain.tipGame('5','Maker')),false,'only a numeric game id');
+  assert.equal(await page.evaluate(()=>t.plain.tipGame(5,'Maker')),true);
+  await page.getByRole('heading',{name:'💚 Tip Maker for this game'}).waitFor();
+  assert.match(await open.locator('.haze-tip-body p').first().textContent(),/Maker, who made this game/);
+  await open.getByLabel('Tip amount in native PEP').fill('100');
+  await open.getByRole('button',{name:'Review tip in Haze'}).click();
+  await page.waitForFunction(()=>t.calls.some(c=>c[0]==='gry_haze_tip_game'));
+  assert.deepEqual(await page.evaluate(()=>t.calls.filter(c=>/^gry_haze_tip_/.test(c[0])).map(c=>[c[0],c[1]])),[['gry_haze_tip_game',{p_game:5,p_amount:'10000000000',p_reaction:'heart',p_note:''}]]);
   assert.deepEqual(errors,[]);
   console.log('PASS: Frog Post states, the gry_haze_tip_to intent (fren id, amount, note), no message, no drop polling, chat tips unchanged; PEP Spotted guest find tips by find id.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});

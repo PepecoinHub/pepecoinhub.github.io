@@ -32,6 +32,8 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
       create function games.client_ip_hash() returns text language sql stable as $$select coalesce(nullif(current_setting('test.net',true),''),'net1')$$;
       create table games.gdrops(id bigint primary key);create table games.gdrop_entries(drop_id bigint,user_id uuid,address text,verified boolean,ip_hash text,created_at timestamptz default '2026-12-10');
       create table games.gazette_issues(num int,title text,edition text,published_at timestamptz);create table games.gazette_ads(id text,title text,ch text,look text,kitsch boolean,icon text,scenes jsonb,published_at timestamptz);
+      create table games.haze_links(user_id uuid primary key,address text);create table games.haze_tips(id uuid default gen_random_uuid(),sender uuid,recipient uuid,message_id bigint,sender_address text,recipient_address text,sender_nick text,recipient_nick text,amount_atomic numeric,reaction text,note text,created_at timestamptz default clock_timestamp(),expires_at timestamptz);
+      create function games.haze_require_user() returns uuid language plpgsql stable as $$begin if games.discord_identity(auth.uid()) is null then raise exception 'Sign in with Discord to use Haze tips.';end if;return auth.uid();end$$;
       create table games.push_test(kind text,to_id uuid,title text);
       create function games.push_enqueue(text,uuid,uuid,text,text,text,text) returns boolean language sql as $$insert into games.push_test values($1,$2,$4);select true$$;`);
     for (let n = 1; n <= 11; n++) sql(`insert into auth.users values(${q(uid(n))});insert into games.profiles values(${q(uid(n))},${q('Fren' + n)});` +
@@ -86,6 +88,14 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     assert.throws(() => as(0, `select public.gry_ca_like(${a.id})`, 'anon'), /permission denied/); assert.throws(() => like(5), /Play it first/); assert.throws(() => like(3), /own game/); assert.throws(() => like(7), /after 5 PEP Drops/);
     for (const n of [4, 5, 10, 11]) as(n, `select public.gry_ca_open(${a.id})`); assert.equal(like(5).likes, 1); assert.equal(like(5).likes, 1); assert.equal(like(4).liked, true); assert.equal(like(10).likes, 3); assert.throws(() => like(11), /from your network/); assert.equal(like(11, true, 'net9').likes, 4);
     assert.equal(like(4, false).likes, 3); assert.equal(list(0).items.find(x => x.id === a.id).likes, 3); sql('delete from games.ca_plays;update games.ca_games set opens=0');
+
+    // tips: to the address from the form, or to the creator's linked Haze wallet, which nobody sees. Read on the server only.
+    const addr = c => 'P' + c.repeat(33), tip = (n, id, amount = '500000000') => JSON.parse(as(n, `select public.gry_haze_tip_game(${id},${q(amount)},'heart','nice one')`)), one = id => list(0).items.find(x => x.id === id);
+    sql(`update games.ca_games set address=${q(addr('a'))} where id=${a.id}`);
+    assert.deepEqual([one(a.id).haze, one(b.id).haze, one(b.id).address], [true, false, null]); assert.throws(() => tip(7, a.id), /Sign in with Discord/); assert.throws(() => tip(5, a.id), /Link your Haze/); sql(`insert into games.haze_links values(${q(uid(5))},${q(addr('5'))})`);
+    assert.throws(() => tip(5, b.id), /not left an address/); assert.throws(() => tip(5, 999), /gone already/); assert.throws(() => tip(5, a.id, '1')); assert.throws(() => tip(3, a.id), /your own game/);
+    const paid = tip(5, a.id); assert.deepEqual([paid.address, paid.recipient, paid.sender, paid.amount_atomic], [addr('a'), 'Fren3', addr('5'), '500000000']); assert.equal(sql('select ca_game_id from games.haze_tips'), String(a.id)); assert.throws(() => tip(5, a.id), /Wait 10 seconds/);
+    sql(`insert into games.haze_links values(${q(uid(4))},${q(addr('4'))});update games.haze_tips set created_at=now()-interval '1 minute'`); assert.equal(one(b.id).haze, true); assert.equal(JSON.stringify(list(5)).includes(addr('4')), false, 'a linked wallet stays private'); assert.equal(tip(5, b.id).address, addr('4'));
 
     // the jury: owner adds by nick, no entrants, scores are secret
     assert.throws(() => as(1, `select public.gry_ca_host('juror_add',null,'nobody')`), /Found 0/); assert.throws(() => as(1, `select public.gry_ca_host('juror_add',null,'Fren3')`), /has a game/);

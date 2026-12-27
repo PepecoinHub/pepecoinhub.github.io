@@ -513,7 +513,7 @@
   }
   function frogPost(userId, nick) {
     if (!OS.GOCHI) return;
-    (OS.postTips || (OS.postTips = import(OS.BASE + 'games/js/haze-tips.mjs?v=20261220link').then(function (m) {
+    (OS.postTips || (OS.postTips = import(OS.BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
       return m.createHazeTips({ rpc: OS.chatRpc, session: OS.anySession, login: OS.logOn, invoke: OS.hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
         notify: function (text) {
           OS.rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',

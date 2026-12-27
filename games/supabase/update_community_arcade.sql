@@ -56,6 +56,8 @@ alter table games.ca_games drop constraint if exists ca_games_look;
 alter table games.ca_games add constraint ca_games_look check (shape in ('case', 'disc', 'cart', 'tv', 'cab', 'block'));
 alter table games.ca_games drop column if exists pic, drop column if exists pic_path, drop column if exists how_to, drop column if exists size;   -- from earlier drafts
 drop function if exists public.gry_ca_pic(bigint);
+-- tips for the creators through Haze (owner, 27 Dec 2026), next to the chat tips and the PEP Spotted ones: update_haze_tips.sql first
+alter table games.haze_tips add column if not exists ca_game_id bigint references games.ca_games(id) on delete set null;
 create index if not exists ca_games_status on games.ca_games (status, id);
 create unique index if not exists ca_games_url on games.ca_games (lower(url)) where status in ('pending', 'changes', 'live', 'off');
 
@@ -124,6 +126,8 @@ language sql stable security definer set search_path = '' as $$
       'mobile', g.mobile, 'ai', g.ai, 'address', g.address, 'status', g.status, 'contest', g.contest,
       'mine', g.user_id = me, 'played', me is not null and exists (select 1 from games.ca_plays p where p.game_id = g.id and p.user_id = me),
       'voted', me is not null and exists (select 1 from games.ca_votes v where v.game_id = g.id and v.user_id = me))
+    -- can Haze pay this creator? To the address from the form, or to the wallet the creator linked in PondOS (that one is never shown)
+    || jsonb_build_object('haze', coalesce(coalesce(g.address, (select h.address from games.haze_links h where h.user_id = g.user_id)) ~ '^P[1-9A-HJ-NP-Za-km-z]{33}$', false))
     || jsonb_build_object('liked', me is not null and exists (select 1 from games.ca_likes l where l.game_id = g.id and l.user_id = me))
     -- while the contest is voted and counted nobody sees who is ahead, not even in likes
     || case when a.own or games.ca_phase() not in ('vote', 'count') then jsonb_build_object('likes', (select count(*) from games.ca_likes l where l.game_id = g.id)) else '{}'::jsonb end
@@ -243,6 +247,33 @@ begin
   if found and u is not null then
     insert into games.ca_plays (game_id, user_id) values (p_id, u) on conflict do nothing;
   end if;
+end $$;
+
+-- A tip for the creator of a live game, with the rules of every other Haze tip (update_pep_spotted_guest_tips.sql). The address
+-- is read here, never from the page: the one from the form, else the creator's linked Haze wallet. The payment is checked and
+-- confirmed by the unchanged haze-wallet Edge Function. No PEP ever passes through Pepecoin Hub.
+create or replace function public.gry_haze_tip_game(p_game bigint, p_amount text, p_reaction text, p_note text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := games.haze_require_user(); s games.haze_links; g games.ca_games; t games.haze_tips; n text := trim(coalesce(p_note, '')); a text;
+begin
+  perform 1 from auth.users where id = u for no key update;
+  if p_amount !~ '^[1-9][0-9]{0,13}$' or p_amount::numeric not between 100000000 and 10000000000000 then raise exception 'Choose between 1 and 100000 native PEP.'; end if;
+  if p_reaction not in ('heart', 'applause', 'rocket') or length(n) > 160 or n ~ '[[:cntrl:]]' or n ~* '(https?://|www\.|discord\.gg)' then raise exception 'Choose a reaction and a short plain-text note.'; end if;
+  if games.is_profane(n) or games.is_blocked(n) then raise exception 'Please choose a different note.'; end if;
+  if exists (select 1 from games.lobby_mutes where user_id = u and until > clock_timestamp()) then raise exception 'Tipping is unavailable while muted.'; end if;
+  if (select count(*) from games.haze_tips where sender = u and created_at > clock_timestamp() - interval '1 hour') >= 20 then raise exception 'Tip limit reached. Try again later.'; end if;
+  if exists (select 1 from games.haze_tips where sender = u and created_at > clock_timestamp() - interval '10 seconds') then raise exception 'Wait 10 seconds before starting another tip.'; end if;
+  select * into g from games.ca_games where id = p_game and status = 'live'; if not found then raise exception 'That game is gone already.'; end if;
+  if g.user_id = u then raise exception 'You cannot tip your own game.'; end if;
+  a := coalesce(g.address, (select h.address from games.haze_links h where h.user_id = g.user_id));
+  if a is null then raise exception 'This creator has not left an address yet.'; end if;
+  if a !~ '^P[1-9A-HJ-NP-Za-km-z]{33}$' then raise exception 'Haze cannot send to this address. Copy it and use any wallet.'; end if;
+  select * into s from games.haze_links where user_id = u; if s.address is null then raise exception 'Link your Haze wallet first.'; end if;
+  if s.address = a then raise exception 'You cannot tip yourself.'; end if;
+  insert into games.haze_tips (sender, recipient, message_id, ca_game_id, sender_address, recipient_address, sender_nick, recipient_nick, amount_atomic, reaction, note)
+    values (u, g.user_id, null, g.id, s.address, a, coalesce((select pr.nick from games.profiles pr where pr.user_id = u), 'Fren'), g.nick, p_amount::numeric, p_reaction, n) returning * into t;
+  return jsonb_build_object('id', t.id, 'sender', t.sender_address, 'address', t.recipient_address, 'recipient', t.recipient_nick,
+    'amount_atomic', t.amount_atomic::text, 'reaction', t.reaction, 'note', t.note, 'created_at', t.created_at, 'expires_at', t.expires_at);
 end $$;
 
 -- a like: any day but the voting ones, after opening the game once. Discord, or a guest known from the PEP Drops (one per network).
@@ -408,9 +439,9 @@ $$;
 
 revoke all on function games.arcade_ballot(), games.ca_phase(), games.ca_is_juror(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
 revoke all on function public.gry_ca_list(), public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_open(bigint),
-  public.gry_ca_like(bigint, boolean), public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
+  public.gry_ca_like(bigint, boolean), public.gry_haze_tip_game(bigint, text, text, text), public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
 grant execute on function public.gry_ca_list(), public.gry_ca_open(bigint) to anon, authenticated;
-grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_like(bigint, boolean), public.gry_ca_vote(bigint, boolean),
+grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_like(bigint, boolean), public.gry_haze_tip_game(bigint, text, text, text), public.gry_ca_vote(bigint, boolean),
   public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) to authenticated;
 
 commit;
