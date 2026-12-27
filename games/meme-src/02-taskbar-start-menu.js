@@ -93,6 +93,7 @@
       ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
       ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]])
       .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
+      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }]] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
       ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }],

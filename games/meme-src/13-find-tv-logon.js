@@ -10,7 +10,7 @@
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
-    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, laptop: function () { laptop(); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
     hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
@@ -54,6 +54,7 @@
       ['How to link Haze', 'Step by step: link your wallet for tips', 'haze-folder', 'haze link linked linking connect wallet tips tip help howto keys', hazeHowto],
       ['Discord', 'The Pepecoin Discord', 'discord', 'discord chat community server invite', act('#discord')],
       ['About me', 'Who builds this pond (and how to support it)', 'night-shift', 'about me byl author tip donate support', aboutMe],
+      ['Pond Vote', 'Big questions for the whole pond, and the results', 'frog-mail', 'pond vote ballot referendum question survey results glosowanie', function () { frogMail('votes'); }],
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
@@ -65,7 +66,7 @@
       ['Create Your Fren', 'Avatar Maker for your Fren Passport', 'fresh-fren', 'avatar maker profile picture face hat outfit glasses look character fresh fren', function () { avatarMaker(); }]
     ] : []).concat(GOCHI ? [
       ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
-    ] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
+    ] : []).concat(CA_ON ? [['Community Arcade', 'Games made by frens, and the game contest', 'fren-arcade', 'game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
     NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@#\/-]/g, ' ') + ' ' + (p[4] || ''), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;

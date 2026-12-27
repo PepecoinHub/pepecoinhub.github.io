@@ -10,13 +10,13 @@ const meme = read('meme.js'), guide = read('part-guide.js');
 const ico = runInNewContext('var HOF_ICON="img/ico/leaders.webp";(' + /function ico\(n\) \{.*\}/.exec(meme)[0] + ')');
 const file = src => src.startsWith('/') ? new URL('..' + src, dir) : new URL(src, dir);
 
-function entries(now) {
+function entries(now, CA_ON = false) {
   class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const window = { PondParts: {} };
   runInNewContext(guide.replace('return { guideApp: guideApp,', 'return { E: E, TOPICS: TOPICS, BY: BY, guideApp: guideApp,'), { window, document: { querySelector: () => null, documentElement: { classList: { contains: () => false } } }, Date: D });
-  return window.PondParts.guide({ ico });
+  return window.PondParts.guide({ ico, CA_ON });
 }
-const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E;
+const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E.concat(entries(Date.UTC(2027, 0, 5), true).E.filter(e => e.id === 'frenarcade'));   // the Community Arcade never opens by itself
 const DEC = Date.UTC(2026, 11, 22), MAR = Date.UTC(2027, 2, 1);
 
 test('every link, button, picture and topic in the guide exists', () => {
@@ -43,14 +43,14 @@ test('every link, button, picture and topic in the guide exists', () => {
 });
 
 test('every icon on the desktop has its own entry', () => {
-  const { E } = entries(DEC), opened = new Set(E.flatMap(e => (e.go || []).map(g => g[1])).concat('./', '#logon', '#mail'));
+  const E = E_ALL(), opened = new Set(E.flatMap(e => (e.go || []).map(g => g[1])).concat('./', '#logon', '#mail'));
   const icons = [.../var DESKTOP = \[([\s\S]*?)\n    \];/.exec(meme)[1].matchAll(/\['([#.][^']*)', ['"]/g)].map(m => m[1]);
   assert.ok(icons.length > 20);
   for (const h of icons) assert.ok(opened.has(h) || h === '#guide' || h === '#wp' && opened.has('guesser'), 'no guide entry opens ' + h);
 });
 
 // Every window PondOS can open has a page in the guide. A new window without one fails here, so the book stays complete.
-const PAGE_OF = { about: 'about', addr: 'addr', ads: 'ads', 'ads-arch': 'ads', avatar: 'avatar', bin: 'bin', bulletin: 'bulletin', curling: 'curling', dg: 'pepaint', droprules: 'drop', find: 'find', fud: 'fud', goldhook: 'goldhook', golf: 'golf',
+const PAGE_OF = { frenarcade: 'frenarcade', 'ca-tip': 'frenarcade', 'ca-report': 'frenarcade', about: 'about', addr: 'addr', ads: 'ads', 'ads-arch': 'ads', avatar: 'avatar', bin: 'bin', bulletin: 'bulletin', curling: 'curling', dg: 'pepaint', droprules: 'drop', find: 'find', fud: 'fud', goldhook: 'goldhook', golf: 'golf',
   haze: 'haze', hazehowto: 'hazelink', hazereadme: 'haze', hs: 'leaders', lan: 'lan', laptop: 'laptop', logon: 'logon', mail: 'gazette', miner: 'miner', nerds: 'nerds', notify: 'notify', pepegochi: 'gochi', pepesweeper: 'sweeper', pepstation: 'pepboy',
   pkgadget: 'challenge', pondking: 'king', pondwars: 'frogageddon', snake: 'snake', spotted: 'spotted', tips: 'tipsbulb', tv: 'tv', walls: 'walls', welcome: 'startmenu', wp: 'guesser', 'wp-folder': 'guesser', 'wp-hof': 'hof', 'wp-readme': 'guesser', yeet: 'yeet' };
 const NOT_IN_BOOK = ['guide', 'lilies', 'newsroom', 'wp-host', 'notes', 'nerdreadme'];   // itself, a retired game, the owner's tools, and two that would spoil a secret
@@ -60,11 +60,14 @@ test('no window, no Find result and no Settings row is missing from the guide', 
   const known = new Set(E_ALL().map(e => (e.find || e.n).toLowerCase())), find = meme.slice(meme.indexOf('function findIndex()'), meme.indexOf('return L;'));
   const names = [...find.matchAll(/^ {6}\[(?:"([^"]+)"|'([^']+)'), '/gm)].map(m => m[1] || m[2]).concat('Pepe Gold Hook', [...meme.slice(meme.indexOf('var NAV = ['), meme.indexOf('var APP = {')).matchAll(/^ {6}\['[^']+', '([^']+)'/gm)].map(m => m[1]));
   assert.ok(names.length > 50); for (const n of names) assert.ok(n === 'Pond Guide' || known.has(n.toLowerCase()), 'Find knows "' + n + '", the guide does not');
-  for (const id of ['howto', 'startmenu', 'corner', 'walls', 'notify', 'hazelink', 'install', 'dark', 'frencard', 'challenge', 'bug', 'drop', 'pepmas', 'pepboy', 'calendar']) assert.ok(ids.has(id), id);
+  for (const id of ['howto', 'startmenu', 'corner', 'walls', 'notify', 'hazelink', 'install', 'dark', 'frencard', 'challenge', 'bug', 'drop', 'pepmas', 'pepboy', 'calendar', 'pondvote']) assert.ok(ids.has(id), id);
 });
 
 test('seasonal pages come and go by themselves, and secrets are not spoiled', () => {
   const ids = now => entries(now).E.map(e => e.id);
+  // the Community Arcade never opens by itself (PEPSTATION takes its place); its contest only until the results
+  assert.ok(!ids(DEC).includes('frenarcade') && !ids(Date.UTC(2027, 0, 1)).includes('frenarcade'));
+  assert.match(JSON.stringify(entries(Date.UTC(2027, 0, 5), true).BY.frenarcade), /27 to 29 January/); assert.doesNotMatch(JSON.stringify(entries(MAR, true).BY.frenarcade), /January/);
   assert.ok(ids(DEC).includes('pepmas') && !ids(MAR).includes('pepmas'));
   // PEP Boy: a present first, a console for everybody from Pepmas Eve; its New Year games only from 27 December
   const boy = now => entries(now).BY.pepboy, EVE = Date.UTC(2026, 11, 24, 12), LATE = Date.UTC(2026, 11, 28, 12);

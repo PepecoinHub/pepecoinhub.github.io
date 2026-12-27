@@ -92,13 +92,15 @@ def build_meta(html: str) -> str:
         'img-src ' + ' '.join(IMG),
         'media-src \'self\' blob:',
         'connect-src ' + ' '.join(CONNECT),
+        # COMMUNITY ARCADE (PondOS pages only): frens' games run in a sandboxed frame from the hosts below. The same list is
+        # checked on the server (gry_ca_submit in games/supabase/update_community_arcade.sql).
         # frame-src: PondOS opens every game (YEET, PEPE SWEEPER, Pepe Miner,
         # FROGAGEDDON, ...) as an iframe of this site's own games/ pages, so
         # 'self' is required or every game window stays blank. Pond TV embeds
         # YouTube (youtube-nocookie.com); the guest bot check renders a
         # Cloudflare Turnstile widget in an iframe. Without these the CRT TV
         # stays blank and guests can't pass the bot check.
-        "frame-src 'self' " + ("https://hazewallet.com " if re.search(r'''<script[^>]+src=["']meme\.js''', html) else "") + "https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+        "frame-src 'self' " + ("https://hazewallet.com https://itch.io https://*.github.io https://*.netlify.app https://*.pages.dev https://*.vercel.app " if re.search(r'''<script[^>]+src=["']meme\.js''', html) else "") + "https://www.youtube-nocookie.com https://challenges.cloudflare.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

@@ -47,6 +47,18 @@
   // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
   var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
   var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
+  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Never opens by itself (owner,
+  // 27 Dec 2026: PEPSTATION takes its place); a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
+  var CA_ON = (function () {
+    var early = false;
+    try {
+      var q = new URLSearchParams(location.search).get('beta');
+      if (q === 'arcade') localStorage.setItem('pondos-ca-beta', '1');
+      if (q === 'off') localStorage.removeItem('pondos-ca-beta');
+      early = localStorage.getItem('pondos-ca-beta') === '1';
+    } catch (e) {}
+    return early;
+  })();
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;
   // Owner sandbox activates for this visit only. The URL does not grant owner permissions.
@@ -151,7 +163,7 @@
   var cache = {};
   // icons (desktop, Start menu, title bars, taskbar, folders, balloons) use small still copies in img/ico/,
   // made by scripts/make_meme_icons.py, instead of the full animated pictures
-  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
+  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'fren-arcade') return 'img/ico/fren-arcade.svg'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
   // Hall of Fame icon: the owner's art (gold cup + open Pepe passport) goes to img/ico/hall-of-fame.webp, then this
   // line becomes 'img/ico/hall-of-fame.webp'. Until then the LEADERS trophy stands in (no new art is made here).
   var HOF_ICON = 'img/ico/leaders.webp';
@@ -258,22 +270,23 @@
   }
   // read when used, never copied: these names can change while the page is open
   var PARTS_API = {
-    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get FA_EVENT() { return FA_EVENT; },
+    get AV_PLAIN() { return AV_PLAIN; }, get AV_SLOTS() { return AV_SLOTS; }, get BASE() { return BASE; }, get CA_ON() { return CA_ON; }, get FA_EVENT() { return FA_EVENT; },
     get FA_ICONS() { return FA_ICONS; }, get FA_ROWS() { return FA_ROWS; }, get FA_SECRET() { return FA_SECRET; }, get FA_SOUV() { return FA_SOUV; },
     get FA_UNLOCK() { return FA_UNLOCK; }, get FA_V() { return FA_V; }, get FREN() { return FREN; }, get FREN_BETA() { return FREN_BETA; },
     get FREN_ID() { return FREN_ID; }, get FREN_TEST() { return FREN_TEST; }, get GAME_NAME() { return GAME_NAME; }, get GOCHI() { return GOCHI; },
     get GZ13_KS() { return GZ13_KS; }, get HELP_STARTER() { return HELP_STARTER; }, get HELP_VOTES() { return HELP_VOTES; },
     get HOF_CATS() { return HOF_CATS; }, get PP_ART() { return PP_ART; }, get PP_ART_V() { return PP_ART_V; }, get PP_FRONT() { return PP_FRONT; },
-    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SPOT_SRC() { return SPOT_SRC; },
+    get PP_ICONS() { return PP_ICONS; }, get REF() { return REF; }, get SB_KEY() { return SB_KEY; }, get SB_URL() { return SB_URL; }, get SPOT_SRC() { return SPOT_SRC; },
     get WP_PAYOUT_TEMPLATE() { return WP_PAYOUT_TEMPLATE; }, get activeApp() { return activeApp; }, get addrVerdict() { return addrVerdict; },
     get anySession() { return anySession; }, get apps() { return apps; }, get avHow() { return avHow; }, get avatarFit() { return avatarFit; },
     get avatarLook() { return avatarLook; }, get avatarMaker() { return avatarMaker; }, get avatarOptions() { return avatarOptions; },
     get avatarSay() { return avatarSay; }, get avatarSpecial() { return avatarSpecial; }, get avatarSrc() { return avatarSrc; },
-    get avatarStack() { return avatarStack; }, get balloon() { return balloon; }, get chatRpc() { return chatRpc; },
+    get avatarStack() { return avatarStack; }, get ballotMark() { return ballotMark; }, get ballots() { return ballots; }, get ballotsReload() { return ballotsReload; },
+    get balloon() { return balloon; }, get communityArcade() { return communityArcade; }, get chatRpc() { return chatRpc; },
     get countOpen() { return countOpen; }, get discoverSecret() { return discoverSecret; }, get el() { return el; }, get esc() { return esc; },
     get fmt() { return fmt; }, get frenMissing() { return frenMissing; }, get frenPassport() { return frenPassport; },
     get frenRpc() { return frenRpc; }, get frenTestAuthorize() { return frenTestAuthorize; }, get frenTestChange() { return frenTestChange; },
-    get freshSession() { return freshSession; }, get guestSignIn() { return guestSignIn; }, get hazeInvoke() { return hazeInvoke; },
+    get freshSession() { return freshSession; }, get frogMail() { return frogMail; }, get guestSignIn() { return guestSignIn; }, get hazeInvoke() { return hazeInvoke; },
     get helpBadge() { return helpBadge; }, get helpGet() { return helpGet; },
     get helpServer() { return helpServer; }, set helpServer(v) { helpServer = v; }, get highScores() { return highScores; },
     get hostHidden() { return hostHidden; }, get ico() { return ico; }, get lanHaze() { return lanHaze; }, get lanParty() { return lanParty; },
@@ -384,6 +397,7 @@
       ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
       ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]])
       .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
+      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }]] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
       ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }],
@@ -1002,7 +1016,7 @@
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'], FG_ONLINE ? ['#frog', 'FROGAGEDDON', 'pondwars'] : ['#paint', 'PEPaint', 'pepaint'],
-        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder'], ['#ads', 'PEP-TV Ads', 'pep-tv-ads']]],
+        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'Community Arcade', 'fren-arcade']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#twitter', 'Twitter', 'twitter-bird'], ['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']]],
@@ -1010,7 +1024,7 @@
       // leaves the top rows for it: next to the wallpapers, over Internet, or to the corner when the screen is low
       ['corner', [['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
-    var ACT = { '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
+    var ACT = { '#frenarcade': function () { communityArcade(); }, '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
         [{ label: 'Full side-by-side…', go: true, href: 'which-pepecoin.html#compare' }, { label: 'OK' }], 'wrongpep');
     } };
@@ -1261,6 +1275,8 @@
     if (saverEl || (!force && (REDUCE || document.hidden || maxW || document.querySelector('dialog[open]')))) return;
     // media playing (PEP-TV, Pond TV) keeps the screen awake
     if (!force && Array.prototype.some.call(document.querySelectorAll('video, audio'), function (m) { return !m.paused; })) { clearTimeout(idleT); idleT = setTimeout(saver, 120000); return; }
+    // a fren's game (Community Arcade) runs on another site: we cannot see its mouse and keys, so a clicked-in game counts as playing
+    if (!force && document.activeElement && document.activeElement.classList.contains('ca-frame')) { clearTimeout(idleT); idleT = setTimeout(saver, 120000); return; }
     // a random frog from the meme collection bounces around, like the old DVD logo
     var FROGS = ['big-eyes', 'believe', 'chonk', 'cowboy', 'detective', 'diamond', 'gibup', 'farmer', 'born-to-fren', 'brain', 'gif-034-still', 'gif-071-still', 'gif-045-still', 'gif-085-still',
       'chars/balloons', 'chars/juicebox', 'chars/brb', 'chars/chonky', 'chars/comfy', 'chars/explorer', 'chars/backpack'];
@@ -1297,7 +1313,7 @@
         Array.prototype.forEach.call(w.document.querySelectorAll('iframe'), watchFrame);
       } catch (e) {}
     };
-    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IFRAME') { e.target.contentWindow && (e.target.contentWindow.__pondPoke = false); watchFrame(e.target); } }, true);
+    document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IFRAME') { try { e.target.contentWindow.__pondPoke = false; } catch (x) {} watchFrame(e.target); } }, true);
     poke();
   }
 
@@ -1572,11 +1588,15 @@
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
     if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
+    var cah = /^#frenarcade(?:=([0-9]{1,6}|send))?$/.exec(location.hash);   // the Community Arcade, a game in it, or the form: #frenarcade=12
+    if (cah && CA_ON) setTimeout(function () { communityArcade(cah[1]); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var adh = /^#ad=([a-z0-9_]{2,40}\.mpg)$/.exec(location.hash);   // a shared PEP-TV ad: #ad=pepmas_eve_premium.mpg
     if (adh) setTimeout(function () { var i = adByFile(adh[1]); if (i >= 0) adPlayer(i); else adsFolder(); }, 0);
     var gzh = /^#gazette(?:=([0-9]{1,4}))?$/.exec(location.hash);   // a shared issue: #gazette=11
     if (gzh) setTimeout(function () { frogMail(gzh[1] ? 'gz' + gzh[1] : 'gz'); }, 0);
+    var rfh = /^#pondvote(?:=([0-9]{1,6}|arcade))?$/.exec(location.hash);   // a ballot in Frog Mail: #pondvote=3
+    if (rfh) setTimeout(function () { frogMail('votes' + (rfh[1] ? '=' + rfh[1] : '')); }, 0);
     setTimeout(function () {
       var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
       rpc('gry_pk_state', { p_token: tk }).then(function (st) {
@@ -1655,6 +1675,7 @@
         }, function () {});
       }, 0);
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      if (CA_ON) game('fren-arcade', 'Community Arcade', 'Games made by frens', function () { communityArcade(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
       var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
@@ -2359,6 +2380,9 @@
     var fr = A.body.querySelector('iframe'); if (q && fr && fr.getAttribute('src') !== src) fr.setAttribute('src', src);
     return A;
   }
+  // COMMUNITY ARCADE: games made by frens, each on its creator's own server (docs/meme/part-community-arcade.js,
+  // games/supabase/update_community_arcade.sql). The Hub shows them in a sandboxed frame and hosts no game.
+  function communityArcade() { openPart('community-arcade', 'communityArcade', arguments); }
   // PEP SPOTTED (owner idea, 28 Nov 2026): frens pin links where Pepecoin got a mention (a post on X, a Reddit
   // thread, a video, an article) and other frens tip the finder with Haze. The server (update_pep_spotted.sql)
   // checks every link, keeps 3 finds a day per Discord fren and writes one line in LAN Party for each find:
@@ -2478,6 +2502,7 @@
     if (m.open === 'passport' && FREN_ID.test(m.id || '')) frenPassport(false, { id: String(m.id).toLowerCase() });
     else if (m.open === 'logon') logOn();
     else if (m.open === 'ping') pingMeOn();
+    else if (m.open === 'notify') notifyApp();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'golf') golfApp(m.id);
@@ -2655,7 +2680,7 @@
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
-    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, laptop: function () { laptop(); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
     hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
@@ -2699,6 +2724,7 @@
       ['How to link Haze', 'Step by step: link your wallet for tips', 'haze-folder', 'haze link linked linking connect wallet tips tip help howto keys', hazeHowto],
       ['Discord', 'The Pepecoin Discord', 'discord', 'discord chat community server invite', act('#discord')],
       ['About me', 'Who builds this pond (and how to support it)', 'night-shift', 'about me byl author tip donate support', aboutMe],
+      ['Pond Vote', 'Big questions for the whole pond, and the results', 'frog-mail', 'pond vote ballot referendum question survey results glosowanie', function () { frogMail('votes'); }],
       ['Write a letter', 'Send an idea, a wish or a bug to the builder', 'frog-mail', 'write letter feedback contact message bug idea mail', function () { frogMail('write'); }],
       ['Log On', 'Guest or Discord', 'pep-logo', 'log on login sign in account discord guest', logOn],
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
@@ -2710,7 +2736,7 @@
       ['Create Your Fren', 'Avatar Maker for your Fren Passport', 'fresh-fren', 'avatar maker profile picture face hat outfit glasses look character fresh fren', function () { avatarMaker(); }]
     ] : []).concat(GOCHI ? [
       ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
-    ] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
+    ] : []).concat(CA_ON ? [['Community Arcade', 'Games made by frens, and the game contest', 'fren-arcade', 'game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
     NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@#\/-]/g, ' ') + ' ' + (p[4] || ''), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
@@ -3688,11 +3714,28 @@
     return '⏳ Starts in <b class="gz-clock">' + (d ? d + 'd ' : '') + h + 'h ' + ('0' + m).slice(-2) + 'm ' + ('0' + sec).slice(-2) + 's</b> (' + at + ' your time)';
   }
   function mailRead() { try { return +(localStorage.getItem(MAIL_KEY) || -1) >= gzLatest(); } catch (e) { return false; } }
+  // Ballots in Frog Mail (update_referendums.sql, owner, 22 Dec 2026): which ones are out comes with the Gazette list, so there
+  // is no extra request while there is no vote. This browser remembers: o = read, v = voted, x = read but may not vote, r = result read.
+  // The red number stays until the fren votes; the result rings once more, only for those who had the letter.
+  var BALLOT_KEY = 'pondos-ballots';
+  function ballots() { return Array.isArray(gzRemote.ballots) ? gzRemote.ballots : []; }
+  function ballotNotes() { try { return JSON.parse(localStorage.getItem(BALLOT_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function ballotMark(id, st) {
+    var s = ballotNotes(); if (s[id] === st) return; s[id] = st;
+    try { localStorage.setItem(BALLOT_KEY, JSON.stringify(s)); } catch (e) {} paintMail();
+    if (st === 'v') document.dispatchEvent(new Event('pond-ballot'));   // the drop window counts it at once
+  }
+  function ballotsNew() {
+    var s = ballotNotes(), now = Date.now();
+    return ballots().filter(function (b) { return now >= Date.parse(b.from) && (now < Date.parse(b.to) ? !/^[vx]$/.test(s[b.id] || '') : !!s[b.id] && s[b.id] !== 'r'); }).length;
+  }
+  function ballotsReload(force) { return gzLoadIndex(force !== false); }
   function paintMail() {
-    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, n = gz + lt;
-    var t = lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
-    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); b.title = t; b.setAttribute('aria-label', b.title); });
+    var gz = !mailRead() ? 1 : 0, lt = (letterBox && letterBox.unread) || 0, bl = ballotsNew(), n = gz + lt + bl;
+    var t = bl ? 'Frog Mail: a Pond Vote is waiting for you' : lt ? 'Frog Mail: ' + lt + (lt === 1 ? ' new letter' : ' new letters') + ' for you' : gz ? 'Frog Mail: 1 unread, a new Pond Gazette' : 'Frog Mail';
+    document.querySelectorAll('.tray-mail').forEach(function (b) { b.classList.toggle('has-mail', n > 0); if (bl) b.setAttribute('data-votes', bl); else b.removeAttribute('data-votes'); b.title = t; b.setAttribute('aria-label', b.title); });
     document.querySelectorAll('.mail-new').forEach(function (e) { e.hidden = !n; e.textContent = n + ' new'; });
+    if (apps.mail && apps.mail.paintVotes) apps.mail.paintVotes();
   }
   // Letters from visitors to the site owner. Anyone can write (guests after one quick bot check),
   // only the owner's Discord account can read them (games.owners on the server).
@@ -3803,7 +3846,8 @@
     spotted: ['PEP Spotted', function () { pepSpotted(); }], curl: ['Pond Curling', function () { curlingApp(); }], golf: ['Pond Golf', function () { golfApp(); }],
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
     pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
-    guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }]
+    guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }],
+    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -3828,7 +3872,7 @@
     if (!force && gzRemote.t && Date.now() - gzRemote.t < 6e5) return Promise.resolve(gzRemote);
     return rpc('gry_gazette_list', {}).then(function (j) {
       if (!j || !Array.isArray(j.issues)) return gzRemote;
-      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], t: Date.now() };
+      gzRemote = { issues: j.issues.filter(function (x) { return +x.num > 11 && +x.num !== 13; }), ads: Array.isArray(j.ads) ? j.ads : [], ballots: Array.isArray(j.ballots) ? j.ballots : [], t: Date.now() };
       try { localStorage.setItem(GZ_CACHE, JSON.stringify(gzRemote)); } catch (e) {}
       gzAddAds(); paintMail();
       if (apps.mail && apps.mail.paintDial) apps.mail.paintDial();
@@ -3976,15 +4020,17 @@
     }, function () { balloon('Newsroom', 'The Newsroom did not load. Check the connection and try again.', 'frog-mail'); });
   }
   function frogMail(view) {
-    try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {}
-    paintMail();
+    if (typeof view !== 'string') view = '';   // the tray icon hands over its click
+    if (!view && ballotsNew()) view = 'votes';   // a waiting ballot comes first; the Gazette stays unread until somebody opens it
+    var first = /^votes/.test(view || '') ? view : 'gz', built = false;
     var A = openApp('mail', 'Frog Mail - Inbox', 'frog-mail', function (A) {
       // Letter to the Editor, the owner's desk, then the issue counter: ◀ / ▶ step through the issues,
       // a tap on the number opens the whole archive (a scrolling list, newest first)
       A.body.innerHTML = '<div class="mail"><div class="mail-top"><ul class="mail-list">' +
         '<li><button type="button" data-v="write" title="Ideas, bugs, wishes, notices">✏️ Letter to the Editor</button></li>' +
         '<li class="ml-owner" hidden><button type="button" data-v="box" title="Editor\'s desk: only you can see these" aria-label="Editor\'s desk">📥 <span class="ml-n"></span></button></li>' +
-        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li></ul>' +
+        '<li class="ml-owner" hidden><button type="button" class="ml-news" title="Newsroom: write and publish the Gazette and PEP-TV ads">📰 Newsroom</button></li>' +
+        '<li class="ml-votes" hidden><button type="button" data-v="votes" title="Pond Vote: big questions for the whole pond">🗳️ Pond Vote <span class="ml-n ml-vn"></span></button></li></ul>' +
         '<div class="gz-dial" role="group" aria-label="The Pond Gazette issues"><button type="button" class="gz-step gz-older" aria-label="Older issue" title="Older issue">◀</button>' +
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +
@@ -4027,16 +4073,30 @@
       A.body.querySelector('.gz-dial').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); step(1); } else if (e.key === 'ArrowRight') { e.preventDefault(); step(-1); } });
       A.body.querySelector('.ml-news').addEventListener('click', function () { newsroom(); });
       A.paintDial = paintDial;
+      var paintVotes = A.paintVotes = function () {
+        var n = ballotsNew(); A.body.querySelector('.ml-votes').hidden = !(ballots().length || letterBox || pane.dataset.v === 'votes');
+        A.body.querySelector('.ml-vn').textContent = n || '';
+      };
       var stopClock = function () { clearInterval(ct); ct = 0; };
       A.stop = stopClock;
       var paintOwner = function () {
         A.body.querySelectorAll('.ml-owner').forEach(function (li) { li.hidden = !letterBox; });
-        if (letterBox) A.body.querySelector('.ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
+        paintVotes();
+        if (letterBox) A.body.querySelector('.ml-owner .ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
       };
       var show = function (v) {
         stopClock();
-        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+        var vote = /^votes(?:=(.+))?$/.exec(v); pane.dataset.v = vote ? 'votes' : v;
+        A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === pane.dataset.v); });
+        paintVotes();
         A.body.querySelector('.gz-dial').classList.toggle('on', /^gz/.test(v));
+        if (vote) {
+          toggleArch(false); paintDial(); pane.innerHTML = '<article class="gazette"><p class="gz-foot">Opening the ballot box…</p></article>';
+          loadPart('referendum').then(function (r) { if (pane.dataset.v === 'votes') r.referendumPage(pane, vote[1]); },
+            function () { if (pane.dataset.v === 'votes') pane.innerHTML = '<article class="gazette"><p class="gz-foot">The ballot box did not open. Check your connection and try again.</p></article>'; });
+          return;
+        }
+        try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {} paintMail();
         if (v === 'write' || v === 'box') { toggleArch(false); return v === 'write' ? writeLetter(pane) : letterInbox(pane, paintOwner); }
         var issue = +String(v).replace(/^gz/, '') || gzLatest();
         if (issue < 2) issue = gzLatest();
@@ -4120,9 +4180,9 @@
       A.show = show;
       paintOwner();
       checkLetters().then(paintOwner);
-      show('gz');
+      built = true; show(first);
     }, 760);
-    if (view && A && A.show) A.show(view);
+    if (view && A && A.show && !(built && view === first)) A.show(view);
   }
   function writeLetter(pane) {
     var me = whoAmI(), nick = ''; try { nick = localStorage.getItem('pepgry-nick') || ''; } catch (e) {}
@@ -4345,6 +4405,15 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // The first Pond Vote (owner, 27 December 2026): election night on late-night TV. Real: the question, the goal, the PEP and
+    // the closing time. Airs with the letter and ends with it.
+    { file: 'decision_night.mpg', added: '2026-12-27', until: '2026-12-30T23:00:00Z', look: 'telethon', ms: 5000, title: 'Decision Night in the Pond', nfa: 'A real vote. The news team is drawn.', ch: 'CH 200 · LILY PAD NEWS, LIVE', icon: 'frog-mail', scenes: [
+      adBurst('LIVE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">We interrupt this swamp</p><h3 class="ad-big">The pond<br><em>is voting!</em></h3><p class="ad-sub">One letter in every Frog Mail. One question. Zero yard signs.</p>',
+      '<p class="ad-kick">The question everybody is croaking about</p><h3 class="ad-big ad-mid">What keeps you from hanging out in the pond <em>more?</em></h3><p class="ad-sub">Pick up to three answers. Be honest. Your frog will not be told.</p>',
+      '<p class="ad-kick">Our map wall says it all</p><div class="ad-tote"><span>2</span><span>0</span><span>0</span></div><h3 class="ad-big">frens vote =<br><em>+100,000 PEP</em></h3><p class="ad-sub">Added to the New Year\u2019s Eve PEP Drop, on top of the 71,600 already in it.</p>',
+      adTesti(adFren('clothing_suit', 'mouth_smirk', 'eyes_classic', 'hat_detective', 'accessory_none'), 'With zero percent of ponds reporting, I can already say this: I have no idea. Back to you, Croakington.', 'Our senior lily pad analyst*') + '<p class="ad-fine">*A drawing. Nobody sees the result before the end, him included.</p>',
+      '<p class="ad-kick ad-blink">The box closes 30 December, 23:00 UTC</p><h3 class="ad-big">Vote first.<br><em>Argue later.</em></h3><p class="ad-fine">For Discord frens and guests with 3 PEP Drops behind them. One fren, one vote.</p><button type="button" class="ad-cta" data-any="pondvote">Open my letter →</button>'
+    ] },
     // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
     // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
     { file: 'the_great_book.mpg', added: '2026-12-23', look: 'book', ms: 5200, title: 'The Great Book of Pond Awareness', nfa: 'A real guide. The professors are drawn.', ch: 'CH XCVIII \u00b7 SCHOLARS', icon: 'guide', scenes: [
@@ -5065,11 +5134,34 @@
       if (Date.now() > PM_END) return;
       pepmasStats().then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
     };
+    // A Pond Vote with a goal (owner, 27 Dec 2026): the frens who are in today's drop read about it here, instead of
+    // one more window or post. Asked only while a letter is out and the fren is in, at most every 10 minutes or right after a vote.
+    var pv = null, pvAt = 0, pvBusy = false, pvOut = function () { var n = Date.now(); return ballots().filter(function (b) { return /^r\d+$/.test(b.id) && n >= Date.parse(b.from) && n < Date.parse(b.to); }); };
+    var loadPv = function (now) {
+      if (!anySession() || pvBusy) return;
+      if (!pvOut().length) { if (pv) { pv = null; paint(); } return; }
+      if (!now && Date.now() - pvAt < 6e5) return;
+      pvBusy = true; pvAt = Date.now();
+      chatRpc('gry_referendums', {}).then(function (r) {
+        pvBusy = false; if (!alive) return;
+        pv = (r && r.items || []).filter(function (x) { return x.goal && x.open && (x.mine || /^(discord|guest|guest_new|linked)$/.test(x.can)); })[0] || null; if (st) paint();
+      }, function () { pvBusy = false; });
+    };
+    var onVote = function () { if (!box.isConnected) { document.removeEventListener('pond-ballot', onVote); return; } if (st && st.drop && st.drop.mine) loadPv(true); };
+    document.addEventListener('pond-ballot', onVote);
+    var voteLine = function () {
+      if (!pv || Date.now() >= Date.parse(pv.closes_at)) return '';
+      var n = pv.discord_n + pv.guest_n, hit = n >= pv.goal, count = '<b>' + (hit ? '🎁 Goal reached: ' + n.toLocaleString('en-US') : '🗳️ ' + n.toLocaleString('en-US') + ' of ' + pv.goal.toLocaleString('en-US')) + ' frens voted</b>';
+      // a guest who may not vote yet reads what to do: with Discord they can vote at once (owner, 27 Dec 2026)
+      var may = !!pv.mine || pv.can === 'discord' || pv.can === 'guest';
+      return '<div class="drop-vote' + (pv.mine ? ' is-in' : '') + '"><span>' + count + '<small>' + (pv.mine ? '✓ Your vote is in. ' : '') + esc(pv.goal_text) + (may ? '' : ' <b class="drop-vote-how">Log on with Discord and you can vote too.</b>') + '</small><i class="drop-vote-bar" aria-hidden="true"><i style="width:' + Math.min(100, n * 100 / pv.goal).toFixed(1) + '%"></i></i></span>' +
+        (pv.mine ? '' : '<button type="button" class="app-btn go drop-vote-b" title="The letter is in your Frog Mail">' + (may ? 'Vote' : 'How?') + '</button>') + '</div>';
+    };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) { loadCurl(); gzLoadIndex().then(function () { if (alive) loadPv(); }); } }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -5141,19 +5233,24 @@
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
         var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
+        var vl = d.mine ? voteLine() : '', guide = '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
           '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' +
           // one thin line to the Pond Guide where the Santa line was (owner, 24 Dec 2026)
-          '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
+          (vl ? '' : guide);
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
           // are in, so it never competes with Join; "I'm in it" or a click on Join hides it for good on this device
+          // While a Pond Vote with a goal is out (owner, 27 Dec 2026): the vote comes right after "You are in", and the Pond Guide
+          // and the Discord share one row under it. Nothing is hidden, and the card is only a little longer.
           var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
-          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span><i>In the </i>Pepecoin Discord?</span>' +
-            '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>' +
-            '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button></p>';
+          var dcGo = '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>',
+            dcOk = '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button>', dcPic = '<img src="' + ico('discord') + '" alt="" width="22" height="22">';
+          if (vl) h += vl + (dcSeen ? guide : '<div class="drop-duo"><p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>Pond Guide</b><small>New here?</small></span><button type="button" class="app-btn drop-guide-b">Open</button></p>' +
+            '<p class="drop-dc">' + dcPic + '<span><b>Discord</b>' + dcOk + '</span>' + dcGo + '</p></div>');
+          else if (!dcSeen) h += '<p class="drop-dc">' + dcPic + '<span><i>In the </i>Pepecoin Discord?</span>' + dcGo + dcOk + '</p>';
           h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
@@ -5207,7 +5304,7 @@
         b.addEventListener('click', function () {
           try { localStorage.setItem(DROP_DC, '1'); } catch (e) {}
           var go = b.classList.contains('drop-dc-go'), row = box.querySelector('.drop-dc');
-          setTimeout(function () { if (row) row.remove(); }, go ? 300 : 0);   // the link opens first
+          setTimeout(function () { if (box.querySelector('.drop-duo')) paint(); else if (row) row.remove(); }, go ? 300 : 0);   // the link opens first
         });
       });
       var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });
@@ -5225,6 +5322,7 @@
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
       var bgd = box.querySelector('.drop-guide-b'); if (bgd) bgd.addEventListener('click', function () { guideApp(); });
+      var bvo = box.querySelector('.drop-vote-b'); if (bvo) bvo.addEventListener('click', function () { frogMail('votes=' + pv.id); });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
@@ -6794,6 +6892,7 @@
     var m;
     if (h === '#lan') lanParty();
     else if ((m = /^#gazette(?:=([0-9]{1,4}))?$/.exec(h))) frogMail(m[1] ? 'gz' + m[1] : 'gz');
+    else if ((m = /^#pondvote(?:=([0-9]{1,6}|arcade))?$/.exec(h))) frogMail('votes' + (m[1] ? '=' + m[1] : ''));
     else if ((m = /^#lilies(?:=([0-9a-f-]{36}))?$/i.exec(h))) liliesApp(m[1]);
     else if ((m = /^#curling(?:=([0-9a-f-]{36}))?$/i.exec(h))) curlingApp(m[1]);
     else if ((m = /^#golf(?:=([0-9a-f-]{36}))?$/i.exec(h))) golfApp(m[1]);
