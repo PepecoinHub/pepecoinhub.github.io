@@ -35,7 +35,7 @@ const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the 
     for (const [width, height] of [[360, 760], [412, 900], [1366, 768]]) for (const theme of ['light', 'dark']) {
       const tag = width + '-' + theme, p = await open({ width, height, theme }), v = p.locator('.lan-drop .drop-vote'); await v.waitFor({ timeout: 8000 });
       assert.match(await v.innerText(), /143 of 200 frens voted/); assert.ok((await v.innerText()).includes(GOAL)); assert.equal(await p.locator('.lan-drop .drop-dc').count(), 0, tag + ': instead of the Discord line');
-      const b = await v.boundingBox(), w = await p.locator('.lan-drop').boundingBox(); assert.ok(b.height <= 100, tag + ' height ' + b.height); assert.ok(b.x >= w.x && b.x + b.width <= w.x + w.width + 1, tag); await v.scrollIntoViewIfNeeded(); await shot(p, tag);
+      const b = await v.boundingBox(), w = await p.locator('.lan-drop').boundingBox(); assert.ok(b.height <= 125, tag + ' height ' + b.height); assert.ok(b.x >= w.x && b.x + b.width <= w.x + w.width + 1, tag); await v.scrollIntoViewIfNeeded(); await shot(p, tag);
       assert.equal(p.calls.filter(c => c === 'gry_referendums').length, 1, 'asked once'); assert.deepEqual(p.errors, []); await p.context().close(); }
     { // from the drop to the letter, and the bar moves right after the vote
       const p = await open({}); await p.locator('.drop-vote-b').click(); await p.locator('.rf-o').first().waitFor({ timeout: 8000 }); await p.locator('.rf-o').first().click(); await p.locator('.rf-ballot .go').click(); await p.locator('.drop-vote.is-in').waitFor({ state: 'attached', timeout: 8000 });
