@@ -11,7 +11,7 @@ import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
 // A12 on the server (update_pepegochi_life.sql): trips, postcards, souvenirs, the golden lemon, the night signal
 import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
-import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261219wave';
+import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261227photo';
 import { rareOfDay, localDay } from '../../meme/pepegochi-rare.mjs?v=20261121a12';
 import { renderCarePanel } from './pepegochi-care-ui.mjs?v=20261121compact';
 
@@ -356,7 +356,7 @@ function renderDiary(box) {
   if (pagePreview) {
     const pv = el('div', { class: 'pgb-notepad pgb-postcard pgb-page-preview', role: 'document', 'aria-label': 'Diary page picture', id: 'pgb-page-preview', tabindex: '-1' });
     pagePreview.canvas.className = 'pgb-postcard-canvas'; pagePreview.canvas.setAttribute('role', 'img');
-    pagePreview.canvas.setAttribute('aria-label', 'Diary page, day ' + pagePreview.page.day + ': ' + pagePreview.page.text);
+    pagePreview.canvas.setAttribute('aria-label', 'Diary page with a photo, day ' + pagePreview.page.day + ': ' + pagePreview.page.text);
     const row = el('div', { class: 'pgb-row' });
     row.append(el('button', { type: 'button', class: 'btn', 'data-download-page': '1' }, 'Download picture'),
       el('button', { type: 'button', class: 'btn', 'data-close-preview': '1' }, 'Close'));

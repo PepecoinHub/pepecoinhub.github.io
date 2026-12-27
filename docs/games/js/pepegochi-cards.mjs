@@ -1,6 +1,7 @@
 // PepeGochi A12 cards: the postcard a frog sends from a trip and a diary page, drawn on a canvas from the A12c art
 // (img/pepegochi/a12/postcard_<place>.png, diary_card.png; 1200 x 675) so the owner can keep or share them as a
 // picture. The art leaves the writing areas blank; the text is written here. No network, nothing saved.
+import { drawScene } from './pepegochi-scenes.mjs?v=20261227photo';
 import { PLACE, SOUVENIR, postcardText } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
 
 export const CARD_W = 1200, CARD_H = 675;
@@ -8,29 +9,18 @@ export const A12_IMG = 'img/pepegochi/a12/';
 export const CARD_VERSION = '20261122life';   // the art files' cache tag (unchanged)
 export const postcardSrc = place => A12_IMG + 'postcard_' + (PLACE[place] ? place : 'unknown') + '.png?v=' + CARD_VERSION;
 export const souvenirSrc = id => A12_IMG + (id === 'souv_mini_miner' ? 'souv_mini_miner_01' : id) + '.png?v=' + CARD_VERSION;
-export const DIARY_CARD = A12_IMG + 'diary_card.png?v=' + CARD_VERSION;
+// the page without the old doodle frog and without the printed address (owner, 2026-12-27)
+export const DIARY_CARD = A12_IMG + 'diary_paper.png?v=20261227photo';
 
 // Where the art leaves room for writing, in card pixels (measured on the A12c files).
 export const POSTCARD = { textX: 770, textW: 380, titleY: 270, lineY: [308, 389, 470, 551], stamp: { x: 1056, y: 51, w: 96, h: 123 } };
 // The "???" postcard has an empty dark band across its static: the numbers come through there, like on the TV at 3 AM.
 export const SIGNAL = { text: '0098', x: 3, y: 300, w: 714, h: 68 };
 // writing starts right of the red margin (x 141-143) and stays left of the second one (x 834)
-export const DIARY = { x: 160, y: 120, w: 650, lineH: 46, maxLines: 10 };
-// the frog doodle in the corner of diary_card.png: drawn in clear greens so it shows (owner, 2026-11-23)
-export const DIARY_FROG = { x: 940, y: 340, w: 160, h: 220, dark: [34, 62, 30], light: [92, 150, 64] };
-
-// Recolours the faint olive doodle pixels (not the paper, not the grid) from dark to light green. Pure on RGBA data.
-export function inkFrog(data) {
-  const { dark, light } = DIARY_FROG;
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i], g = data[i + 1], b = data[i + 2];
-    if (r + g + b >= 540 || r - b < 18) continue;
-    const k = Math.min(1, Math.max(0, ((r + g + b) / 3 - 90) / 100));
-    for (let c = 0; c < 3; c++) data[i + c] = Math.round(dark[c] * (1 - k) + light[c] * k);
-  }
-  return data;
-}
-
+export const DIARY = { x: 160, y: 120, w: 650, lineH: 46, maxLines: 4, sizes: [32, 30, 28, 26, 24] };
+// the taped photo under the writing: its middle, the size of the picture and the white frame around it
+export const PHOTO = { x: 655, y: 462, w: 640, h: 300, frame: 14, tilt: -1.6 };
+export const DIARY_SITE = 'pepecoinhub.com/pondOS';
 // Splits text into lines that fit a width (measure(text) -> px). Long words are cut. Pure, for tests.
 export function wrap(text, width, measure, maxLines = 99) {
   const out = [];
@@ -123,20 +113,28 @@ export async function drawPostcard(doc, { place, souvenir = null, name = '' }) {
   return canvas;
 }
 
-// One diary page as a canvas.
-export async function drawDiaryPage(doc, { text, day }) {
+// One diary page as a canvas: the words on top, the photo of what happened taped under them.
+export async function drawDiaryPage(doc, { id = '', text, day }) {
   await fontsReady(doc);
   const canvas = doc.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(await loadImage(doc, DIARY_CARD), 0, 0, CARD_W, CARD_H);
-  try {
-    const f = DIARY_FROG, px = ctx.getImageData(f.x, f.y, f.w, f.h);
-    inkFrog(px.data); ctx.putImageData(px, f.x, f.y);
-  } catch {}
+  const [paper, photo] = await Promise.all([loadImage(doc, DIARY_CARD), drawScene(doc, { id, text, day }, CARD_FONT).catch(() => null)]);
+  ctx.drawImage(paper, 0, 0, CARD_W, CARD_H);
+  if (photo) {
+    const p = PHOTO, w = p.w + p.frame * 2, h = p.h + p.frame * 2;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.tilt * Math.PI / 180); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = 'rgba(60,45,20,.28)'; ctx.fillRect(-w / 2 + 7, -h / 2 + 8, w, h);
+    ctx.fillStyle = '#fffef8'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.drawImage(photo, -p.w / 2, -p.h / 2, p.w, p.h);
+    for (const side of [-1, 1]) { ctx.save(); ctx.translate(side * w / 2, -h / 2); ctx.rotate(side * 0.7); ctx.fillStyle = 'rgba(233,214,150,.82)'; ctx.fillRect(-52, -15, 104, 30); ctx.restore(); }
+    ctx.restore();
+  }
   pen(ctx, 30, '#0c5a2c'); ctx.fillText('Day ' + day, DIARY.x, DIARY.y - 40);
-  pen(ctx, 32);
-  wrap(text, DIARY.w, t => ctx.measureText(t).width, DIARY.maxLines).forEach((line, i) => ctx.fillText(line, DIARY.x, DIARY.y + 20 + i * DIARY.lineH));
+  const measure = t => ctx.measureText(t).width;
+  const size = DIARY.sizes.find(n => { pen(ctx, n); return wrap(text, DIARY.w, measure).length <= DIARY.maxLines; }) || DIARY.sizes.at(-1);
+  pen(ctx, size);
+  wrap(text, DIARY.w, measure, DIARY.maxLines).forEach((line, i) => ctx.fillText(line, DIARY.x, DIARY.y + 10 + i * (size + 12)));
+  pen(ctx, 22, '#6b6048'); ctx.textAlign = 'right'; ctx.fillText(DIARY_SITE, 1176, 658); ctx.textAlign = 'start';
   return canvas;
 }
 
