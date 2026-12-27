@@ -19,7 +19,7 @@ export const ART = {
 };
 // where a background is cut from its picture: [file, x, y, w] (the height follows from the scene)
 export const BACK = {
-  room: [HD + 'room_pond_den_v1.png', 0, 100, 640], desk: [PC + 'sky/day-sky.webp', 0, 68, 1200], phone: [PC + 'phone.webp', 0, 84, 420],
+  room: [HD + 'room_pond_den_v1.png', 0, 100, 640], desk: [PC + 'sky/day-sky.webp', 500, 190, 700], phone: [PC + 'phone.webp', 0, 84, 420],
   ...Object.fromEntries(PLACES.map(p => [p.id, [A12 + 'postcard_' + p.id + '.png', 6, { old_internet: 88, moon: 110 }[p.id] ?? 190, 702]])),
 };
 // the frog in a mood, at the age it had that day
@@ -63,7 +63,7 @@ export const SCENES = {
   daily_1: S('room', frog('tired', 180), tv(420), ['mug', 565, 285, 80]),
   daily_2: S('room', frog('idle', 210), ['paper', 430, 270, 190]),
   daily_3: S('desk', frog('idle', 210), ['cursor', 440, 130, 90]),
-  daily_4: S('desk', ['frog:tired', 300, 318, 230, { rot: 78 }], ['bin', 418, 236, 118, { rot: 8 }], ['say:zzz', 520, 80, 34]),
+  daily_4: S('desk', ['frog:tired', 300, 318, 230, { rot: 78 }], ['bin', 372, 262, 112, { rot: 12 }], ['say:zzz', 480, 90, 34]),
   daily_5: S('desk', frog('idle', 260), ['say:6/10', 420, 95, 34]),
   daily_6: S('room', frog('idle', 280), ['say:...', 430, 95, 40]),
   daily_7: S('room', frog('idle', 210), ['note', 410, 270, 190], ['say:ribbit.', 520, 75, 30]),
