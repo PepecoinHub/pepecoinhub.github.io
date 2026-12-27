@@ -44,7 +44,7 @@
       if (Date.now() > PM_END) return;
       pepmasStats().then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
     };
-    // A Pond Vote with a goal (owner, 27 Dec 2026): the frens who are in today's drop read about it here, once a day, instead of
+    // A Pond Vote with a goal (owner, 27 Dec 2026): the frens who are in today's drop read about it here, instead of
     // one more window or post. Asked only while a letter is out and the fren is in, at most every 10 minutes or right after a vote.
     var pv = null, pvAt = 0, pvBusy = false, pvOut = function () { var n = Date.now(); return ballots().filter(function (b) { return /^r\d+$/.test(b.id) && n >= Date.parse(b.from) && n < Date.parse(b.to); }); };
     var loadPv = function (now) {
@@ -141,21 +141,24 @@
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
         var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
+        var vl = d.mine ? voteLine() : '', guide = '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
           '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' +
           // one thin line to the Pond Guide where the Santa line was (owner, 24 Dec 2026)
-          '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
+          (vl ? '' : guide);
         if (d.mine) {
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
           // are in, so it never competes with Join; "I'm in it" or a click on Join hides it for good on this device
-          // While a Pond Vote with a goal is out, its line takes this place: never one more line for the frens
-          var vl = voteLine(); h += vl;
-          var dcSeen = !!vl; try { dcSeen = dcSeen || !!localStorage.getItem(DROP_DC); } catch (e) {}
-          if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span><i>In the </i>Pepecoin Discord?</span>' +
-            '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>' +
-            '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button></p>';
+          // While a Pond Vote with a goal is out (owner, 27 Dec 2026): the vote comes right after "You are in", and the Pond Guide
+          // and the Discord share one row under it. Nothing is hidden, and the card is only a little longer.
+          var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
+          var dcGo = '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>',
+            dcOk = '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button>', dcPic = '<img src="' + ico('discord') + '" alt="" width="22" height="22">';
+          if (vl) h += vl + (dcSeen ? guide : '<div class="drop-duo"><p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>Pond Guide</b><small>New here?</small></span><button type="button" class="app-btn drop-guide-b">Open</button></p>' +
+            '<p class="drop-dc">' + dcPic + '<span><b>Discord</b>' + dcOk + '</span>' + dcGo + '</p></div>');
+          else if (!dcSeen) h += '<p class="drop-dc">' + dcPic + '<span><i>In the </i>Pepecoin Discord?</span>' + dcGo + dcOk + '</p>';
           h += pmH; pmH = '';
           h += '<div class="drop-book" hidden></div>';   // Scrypt Family Giveaway: bonus book draw for drop frens (until 25 Dec 8 PM PT)
           // Help the Pond (owner, 9 Dec 2026): one line from the drop to PEP Spotted's raids and daily votes
@@ -209,7 +212,7 @@
         b.addEventListener('click', function () {
           try { localStorage.setItem(DROP_DC, '1'); } catch (e) {}
           var go = b.classList.contains('drop-dc-go'), row = box.querySelector('.drop-dc');
-          setTimeout(function () { if (row) row.remove(); }, go ? 300 : 0);   // the link opens first
+          setTimeout(function () { if (box.querySelector('.drop-duo')) paint(); else if (row) row.remove(); }, go ? 300 : 0);   // the link opens first
         });
       });
       var bc = box.querySelector('.drop-curl'); if (bc) bc.addEventListener('click', function () { curlingApp('new'); });

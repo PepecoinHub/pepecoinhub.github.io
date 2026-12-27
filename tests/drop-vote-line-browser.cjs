@@ -1,5 +1,5 @@
-// The drop window tells about a Pond Vote with a goal (owner, 27 Dec 2026), in the place of the Discord line and only
-// once the fren is in. Phone and laptop, light and dark. Local Chromium, every server answer is a stand-in.
+// The drop window tells about a Pond Vote with a goal (owner, 27 Dec 2026), right under "You are in", with the
+// Pond Guide and the Discord side by side below it, and only once the fren is in. Phone and laptop, light and dark. Local Chromium, every server answer is a stand-in.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.join(__dirname, '../docs');
@@ -16,7 +16,7 @@ const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the 
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({ executablePath: process.env.HAZE_CHROMIUM || undefined, args: ['--no-sandbox'] });
-  const open = async ({ width = 412, height = 900, theme = 'light', mine = true, item = letter(), out = true, now = '2026-12-29T10:00:00Z' }) => {
+  const open = async ({ width = 412, height = 900, theme = 'light', mine = true, item = letter(), out = true, now = '2026-12-29T10:00:00Z', hash = '#lan' }) => {
     const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' }), page = await ctx.newPage(), calls = []; page.errors = []; page.calls = calls; page.on('pageerror', e => page.errors.push(e.message));
     const state = { item }, rpc = {
       gry_gdrop_state: () => ({ enabled: true, daily: true, is_host: false, signed_in: true, human: false, pool: 60200, minutes: 1440, drop: { id: 28, title: 'Pepmas Drop · 29 Dec', pool: 67300, entries: 139, closes_at: '2026-12-29T23:00:00Z', mine: mine ? { address: 'PabcdefghijkLmnopqrstuvwxyz1234567' } : null }, last: null, next_at: null }),
@@ -28,13 +28,15 @@ const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the 
     await page.route('**/*', r => { const u = r.request().url(); if (u.startsWith(base)) return r.continue(); const m = /\/rpc\/(\w+)/.exec(u); if (!m || !rpc[m[1]]) return r.abort();
       const opt = r.request().method() === 'OPTIONS'; let a = {}; try { a = JSON.parse(r.request().postData() || '{}'); } catch (e) {} if (!opt) calls.push(m[1]);
       return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: opt ? '' : JSON.stringify(rpc[m[1]](a)) }); });
-    await page.clock.install({ time: new Date(now) }); await page.goto(base + '/meme/#lan'); await page.waitForFunction(() => !document.documentElement.classList.contains('pond-boot'));
-    await page.addStyleTag({ content: '.boot,.balloon{display:none!important}' }); await page.locator('.lan-drop .drop-guide').waitFor({ timeout: 15000 }); await page.clock.runFor(4000); await page.waitForTimeout(500); return page; };
+    await page.clock.install({ time: new Date(now) }); await page.goto(base + '/meme/' + hash); await page.waitForFunction(() => !document.documentElement.classList.contains('pond-boot'));
+    await page.addStyleTag({ content: '.boot,.balloon{display:none!important}' }); if (hash === '#lan') await page.locator('.lan-drop .drop-guide').waitFor({ timeout: 15000 }); await page.clock.runFor(4000); await page.waitForTimeout(500); return page; };
   const shot = (p, n) => process.env.SHOTS ? p.screenshot({ path: process.env.SHOTS + '/vote-' + n + '.png' }) : null;
   try {
     for (const [width, height] of [[360, 760], [412, 900], [1366, 768]]) for (const theme of ['light', 'dark']) {
       const tag = width + '-' + theme, p = await open({ width, height, theme }), v = p.locator('.lan-drop .drop-vote'); await v.waitFor({ timeout: 8000 });
-      assert.match(await v.innerText(), /143 of 200 frens voted/); assert.ok((await v.innerText()).includes(GOAL)); assert.equal(await p.locator('.lan-drop .drop-dc').count(), 0, tag + ': instead of the Discord line');
+      assert.match(await v.innerText(), /143 of 200 frens voted/); assert.ok((await v.innerText()).includes(GOAL)); 
+      const duo = await p.evaluate(() => [...document.querySelectorAll('.drop-duo > p')].map(t => { const r = e => e.getBoundingClientRect(), txt = [...t.querySelectorAll('span b, span small, span button')].map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().right; }), go = r(t.querySelector(':scope > button, :scope > a')); return { gap: go.left - Math.max(...txt), inside: go.right <= r(t).right + .5, h: r(t).height, y: r(t).top }; }));
+      assert.equal(duo.length, 2, tag + ': the guide and the Discord'); duo.forEach(t => { assert.ok(t.gap >= 2, tag + ' the button keeps off the text: ' + t.gap); assert.ok(t.inside && t.h <= 60, tag + ' ' + JSON.stringify(t)); }); assert.equal(duo[0].y, duo[1].y); assert.equal(await p.locator('.lan-drop .drop-guide').count(), 1);
       const b = await v.boundingBox(), w = await p.locator('.lan-drop').boundingBox(); assert.ok(b.height <= 125, tag + ' height ' + b.height); assert.ok(b.x >= w.x && b.x + b.width <= w.x + w.width + 1, tag); await v.scrollIntoViewIfNeeded(); await shot(p, tag);
       assert.equal(p.calls.filter(c => c === 'gry_referendums').length, 1, 'asked once'); assert.deepEqual(p.errors, []); await p.context().close(); }
     { // from the drop to the letter, and the bar moves right after the vote
@@ -42,7 +44,12 @@ const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the 
       assert.match(await p.locator('.drop-vote').textContent(), /144 of 200 frens voted.*Your vote is in/); assert.equal(await p.locator('.drop-vote-b').count(), 0); assert.deepEqual(p.errors, []); await p.context().close(); }
     for (const [why, o, dc, asked] of [['not in the drop yet', { mine: false }, 0, 0], ['no letter out', { out: false }, 1, 0], ['a guest who may not vote', { item: letter({ can: 'guest_new' }) }, 1, 1], ['a letter without a goal', { item: letter({ goal: null, goal_text: '' }) }, 1, 1], ['the letter is over', { now: '2026-12-31T13:00:00Z' }, 1, 0]]) {
       const p = await open(o); assert.equal(await p.locator('.drop-vote').count(), 0, why); assert.equal(await p.locator('.lan-drop .drop-dc').count(), dc, why); assert.equal(p.calls.filter(c => c === 'gry_referendums').length, asked, why); assert.deepEqual(p.errors, [], why); await p.context().close(); }
+    { // "I'm in it" leaves the guide in one full line, and the vote stays
+      const p = await open({ width: 390 }); await p.locator('.drop-duo .drop-dc-ok').click(); await p.locator('.drop-duo').waitFor({ state: 'detached' }); assert.match(await p.locator('.lan-drop .drop-guide').innerText(), /all in the Pond Guide/); assert.equal(await p.locator('.drop-vote-b').count(), 1); assert.equal(await p.locator('.lan-drop .drop-dc').count(), 0); await p.context().close(); }
+    { // the advert on PEP-TV airs with the letter and its button opens it
+      const p = await open({ width: 390, hash: '#ad=decision_night.mpg' }), cta = p.locator('.ad-cta[data-any=pondvote]'); for (let i = 0; i < 12 && !await cta.isVisible(); i++) { await p.clock.runFor(2500); await p.waitForTimeout(150); } await cta.waitFor({ timeout: 5000 }); await cta.click(); await p.locator('.rf-ballot').waitFor({ timeout: 8000 }); assert.deepEqual(p.errors, []); await p.context().close();
+      const q = await open({ width: 390, hash: '#ad=decision_night.mpg', now: '2026-12-31T13:00:00Z', out: false }); assert.equal(await q.locator('.ad-cta[data-any=pondvote]').count(), 0, 'off the air with the last vote'); await q.context().close(); }
     { const p = await open({ item: letter({ discord_n: 140, guest_n: 64 }) }); assert.match(await p.locator('.drop-vote').innerText(), /Goal reached: 204 frens voted/); await shot(p, 'hit'); await p.context().close(); }
-    console.log('PASS: the drop window shows a Pond Vote with a goal instead of the Discord line, only to frens who are in and may vote; the bar moves after the vote.');
+    console.log('PASS: the drop window shows a Pond Vote with a goal above the guide and the Discord, only to frens who are in and may vote; the bar moves after the vote.');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

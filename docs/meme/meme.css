@@ -3913,11 +3913,17 @@ footer.foot a { color: #edf3e3; }
   .lan-drop .drop-youin span { white-space: nowrap; }
 }
 .drop-dc i { font-style: normal; }
-/* a Pond Vote with a goal, in the place of the Discord line (owner, 27 Dec 2026) */
+/* a Pond Vote with a goal, right under "You are in"; the Pond Guide and the Discord share the row below (owner, 27 Dec 2026) */
 .lan-drop .drop-vote { display: flex; align-items: center; gap: 10px; margin: -4px 0 8px; padding: 7px 8px 8px 9px; border-left: 4px solid #2e8a3a; background: rgba(46, 138, 58, .16); font-size: 14px; line-height: 1.3; }
 .drop-vote > span { flex: 1; min-width: 0; display: block; } .drop-vote b, .drop-vote small { display: block; } .drop-vote small { font-size: 13px; line-height: 1.35; margin-top: 1px; }
 .drop-vote .drop-vote-bar { display: block; height: 6px; margin-top: 5px; background: rgba(127, 127, 127, .35); } .drop-vote .drop-vote-bar i { display: block; height: 100%; background: #2e8a3a; }
 .lan-drop .drop-vote .app-btn { flex: none; padding: 8px 16px; }
+.drop-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+.lan-drop .drop-duo > p { margin: 0; padding: 6px 6px 6px 8px; gap: 7px; min-width: 0; }
+.drop-duo b, .drop-duo small { display: block; white-space: nowrap; } .drop-duo small { font-size: 13px; opacity: .85; }
+.drop-duo .drop-dc .drop-dc-ok { display: block; padding: 2px 0; white-space: nowrap; text-decoration: underline; }
+.lan-drop .drop-duo .drop-guide .app-btn { padding: 6px 10px; }
+@media (max-width: 480px) { .drop-duo img { display: none; } .lan-drop .drop-duo > p { padding-left: 7px; gap: 5px; } .lan-drop .drop-duo .drop-guide .app-btn, .pondos .drop-duo .drop-dc a.drop-dc-go { padding: 6px 7px; } }
 @media (max-width: 389px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
 /* PEPMAS.EXE: the Great Book right under the scene, then the last call for the free ebooks, then the calendar (owner, 23 Dec 2026) */
 .pmx-bar { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: #fff8e6; text-align: left; }

@@ -30,6 +30,15 @@
     }).join('') + (more ? '<p class="ad-online-more">' + more + '</p>' : '') + '</div>';
   }
   var ADS = [
+    // The first Pond Vote (owner, 27 December 2026): election night on late-night TV. Real: the question, the goal, the PEP and
+    // the closing time. Airs with the letter and ends with it.
+    { file: 'decision_night.mpg', added: '2026-12-28', from: '2026-12-27T23:00:00Z', until: '2026-12-30T23:00:00Z', look: 'telethon', ms: 5000, title: 'Decision Night in the Pond', nfa: 'A real vote. The news team is drawn.', ch: 'CH 200 · LILY PAD NEWS, LIVE', icon: 'frog-mail', scenes: [
+      adBurst('LIVE!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">We interrupt this swamp</p><h3 class="ad-big">The pond<br><em>is voting!</em></h3><p class="ad-sub">One letter in every Frog Mail. One question. Zero yard signs.</p>',
+      '<p class="ad-kick">The question everybody is croaking about</p><h3 class="ad-big ad-mid">What keeps you from hanging out in the pond <em>more?</em></h3><p class="ad-sub">Pick up to three answers. Be honest. Your frog will not be told.</p>',
+      '<p class="ad-kick">Our map wall says it all</p><div class="ad-tote"><span>2</span><span>0</span><span>0</span></div><h3 class="ad-big">frens vote =<br><em>+100,000 PEP</em></h3><p class="ad-sub">Added to the New Year\u2019s Eve PEP Drop, on top of the 71,600 already in it.</p>',
+      adTesti(adFren('clothing_suit', 'mouth_smirk', 'eyes_classic', 'hat_detective', 'accessory_none'), 'With zero percent of ponds reporting, I can already say this: I have no idea. Back to you, Croakington.', 'Our senior lily pad analyst*') + '<p class="ad-fine">*A drawing. Nobody sees the result before the end, him included.</p>',
+      '<p class="ad-kick ad-blink">The box closes 30 December, 23:00 UTC</p><h3 class="ad-big">Vote first.<br><em>Argue later.</em></h3><p class="ad-fine">For Discord frens and guests with 5 PEP Drops behind them. One fren, one vote.</p><button type="button" class="ad-cta" data-any="pondvote">Open my letter →</button>'
+    ] },
     // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
     // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
     { file: 'the_great_book.mpg', added: '2026-12-23', look: 'book', ms: 5200, title: 'The Great Book of Pond Awareness', nfa: 'A real guide. The professors are drawn.', ch: 'CH XCVIII \u00b7 SCHOLARS', icon: 'guide', scenes: [
