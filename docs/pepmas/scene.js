@@ -16,7 +16,7 @@
     try { sz = (/[?&]season=(pepmas|nye|none)\b/.exec(location.search) || [])[1] || sessionStorage.getItem('pondos-season') || sz; } catch (e) {}
     if (sz === 'nye') {
       root.classList.add('season-nye');
-      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261227fuse'; document.head.appendChild(ny);
+      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261227bali'; document.head.appendChild(ny);
     }
   }
   // the fuse of Frog Year's Eve instead of the bulbs (owner, 27 Dec 2026), same markup as nyeFuse() in PondOS. In PondOS meme.js

@@ -95,9 +95,7 @@ FUSE = """/* the fuse */
 .season-nye .nye-fuse small { position: absolute; top: 21px; left: calc(var(--at) * var(--w)); transform: translateX(-50%); font: 700 10px/1.2 var(--f-chrome, sans-serif); color: #c3bce8; }
 .season-nye.nye-lit .nf-rope, .season-nye.nye-lit .nf-spark, .season-nye.nye-lit .nf-rocket { display: none; }
 .season-nye.nye-lit .nf-ash { width: 100%; }
-.season-nye .nye-fly { position: fixed; left: -13px; top: -24px; z-index: 9500; pointer-events: none; will-change: transform; }
-.season-nye .nye-fly .nf-rocket { display: block; position: static; transform: none; filter: none; }
-.season-nye .nye-fly > i { position: absolute; left: 4px; top: 34px; width: 16px; height: 46px; border-radius: 50% 50% 50% 50% / 20% 20% 80% 80%; background: linear-gradient(#fff, #ffd54a 25%, #ff7a2a 60%, transparent); }
+.season-nye.nye-show .balloon, .season-nye.nye-show .reward98, .season-nye.nye-show .pg-fact { visibility: hidden; }
 .season-nye .pm-card { padding-top: 36px; }
 @media (prefers-reduced-motion: reduce) { .season-nye .nf-spark { animation: none; } }"""
 
