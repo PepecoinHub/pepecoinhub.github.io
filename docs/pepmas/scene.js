@@ -16,9 +16,19 @@
     try { sz = (/[?&]season=(pepmas|nye|none)\b/.exec(location.search) || [])[1] || sessionStorage.getItem('pondos-season') || sz; } catch (e) {}
     if (sz === 'nye') {
       root.classList.add('season-nye');
-      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261227duels'; document.head.appendChild(ny);
+      var ny = document.createElement('link'); ny.rel = 'stylesheet'; ny.href = ROOT + 'meme/nye.css?v=20261227fuse'; document.head.appendChild(ny);
     }
   }
+  // the fuse of Frog Year's Eve instead of the bulbs (owner, 27 Dec 2026), same markup as nyeFuse() in PondOS. In PondOS meme.js
+  // moves it and launches the rocket; on /pepmas this file does.
+  var FUSE = '<div class="nye-fuse" aria-hidden="true"><i class="nf-ash"></i><i class="nf-rope"></i><i class="nf-spark"></i><svg class="nf-rocket" viewBox="0 0 40 72" width="26" height="47"><path d="M27 44v27" stroke="#b98a4e" stroke-width="3"/><path d="M8 24h20v26H8z" fill="#7a45d6"/><path d="M8 30h20v5H8zM8 40h20v5H8z" fill="#ffd54a"/><path d="M4 25 18 3l14 22z" fill="#ff5a8a"/><path d="M4 25 18 3v22z" fill="#ff8ab0"/><path d="M8 24h5v26H8z" fill="#fff" opacity=".22"/><path d="M12 50h12l2 5H10z" fill="#3b1a78"/></svg></div>';
+  function burn() {
+    var n = new Date(), l = new Date(n.getMonth() === 0 ? n.getFullYear() : n.getFullYear() + 1, 0, 1).getTime() - n;
+    root.style.setProperty('--nye-p', Math.max(.03, Math.min(.985, 1 - l / 432e6)).toFixed(4));
+    if (n.getMonth() === 0) { root.classList.add('nye-lit'); return; }
+    setTimeout(burn, Math.max(250, Math.min(30000, l)));
+  }
+  if (root.classList.contains('season-nye') && !root.classList.contains('pondos')) burn();
   var NYE = root.classList.contains('season-nye'), PAPERS = ['#ffd54a', '#ff7ab8', '#8ff0c0', '#6dd9ff', '#c29bff'];
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function rpc(name) {
@@ -85,7 +95,7 @@
         '</button><b>' + dd + '</b></li>';
     }
     host.innerHTML = '<div class="pms' + (eve ? ' is-eve' : '') + '">' +
-      '<div class="pms-scene' + (NYE ? ' is-party' : '') + '"><canvas class="pms-snow" aria-hidden="true"></canvas><div class="pms-lights" aria-hidden="true">' + bulbs + '</div>' +
+      '<div class="pms-scene' + (NYE ? ' is-party' : '') + '"><canvas class="pms-snow" aria-hidden="true"></canvas>' + (NYE ? FUSE : '<div class="pms-lights" aria-hidden="true">' + bulbs + '</div>') +
         (NYE ? '<figure class="pms-photo"><img src="' + ROOT + 'meme/img/nye/' + (still && pty[0] === 'clown' ? 'clown-still' : pty[0]) + '.webp" alt="' + pty[1] + '"><figcaption>' + pty[2] + '</figcaption></figure>' : '<img class="pms-santa" src="' + ROOT + 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">') +
         '<div class="pms-main"><p class="pms-kick">✦ ' + (eve ? 'Today only. The big one.' : opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>' + (eve ? 'Pepmas Eve' : 'Happy') + '</em><span>' + (eve ? '250,000' : NYE ? '2027' : 'PEPMAS') + '</span></h2>' +
           '<p class="pms-sub">' + (eve ? '<b>PEP for the whole pond.</b><br>Split equally between every fren who joins. Guests too.' : '<b>1,250,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.') + '</p>' +
