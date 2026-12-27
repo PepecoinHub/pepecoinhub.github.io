@@ -1976,8 +1976,8 @@ footer.foot a { color: #edf3e3; }
 @media (min-width: 641px) { .app-win.is-max .app-body > .pgd, .app-win.is-sized .app-body > .pgd { flex: 1 1 0; min-height: 160px; height: auto; } }
 /* Every other window (a form, a message, a picture) has nothing to stretch: it can be made wider or shorter, but never
    taller than what is in it, so no empty background shows under its last line (!important: PEPMAS.EXE sets its own). */
-.app-win.is-sized:not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) { max-height: fit-content !important; }
-.app-win.is-sized:not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) > .win { height: auto; max-height: calc(100vh - 56px); }
+.app-win.is-sized:not(.ps-win):not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) { max-height: fit-content !important; }
+.app-win.is-sized:not(.ps-win):not(.app-full):not(.is-max):not(:has(.app-body > :is(.notepad, .folder, .bin-list, .find-list, .walls, .hof, .pgd, .mail, .lan-main), .app-frame)) > .win { height: auto; max-height: calc(100vh - 56px); }
 /* The title bar stays put: a window taller than the screen (chat with Community drops, a game on a phone) scrolls
    its body, not the whole window, so the bar with minimize / close never scrolls away (Byl, 2026-11-20). */
 .app-win:not(.app-full):not(.is-max) { display: flex; flex-direction: column; }
