@@ -13,7 +13,7 @@ const server = http.createServer((req, res) => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({ executablePath: process.env.HAZE_CHROMIUM || undefined, args: ['--no-sandbox'] });
   const open = async ({ width = 390, signed = true, tab = '' }) => {
-    const ctx = await browser.newContext({ viewport: { width, height: 850 } }), page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
+    const ctx = await browser.newContext({ bypassCSP: true, viewport: { width, height: 850 } }), page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
     await page.addInitScript(s => {
       sessionStorage.setItem('pondos-booted', '1'); if (s) localStorage.setItem('sb-azbwciqfbsdpwubznncg-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: '00000000-0000-4000-8000-000000000005', is_anonymous: false, identities: [{ provider: 'discord' }], app_metadata: { provider: 'discord', providers: ['discord'] } } }));
       // the browser's own part: permission and the push subscription, shared by the desktop and the game window
@@ -32,6 +32,11 @@ const server = http.createServer((req, res) => {
       await f.locator('[data-tab=mine]').click(); assert.equal(await bell.isVisible(), true); await f.locator('[data-tab=help]').click(); assert.equal(await bell.isVisible(), false); await f.locator('[data-tab=create]').click(); assert.equal(await bell.isVisible(), false, 'never over the pond'); await f.locator('[data-tab=open]').click();
       await f.locator('#bell-b').click(); await f.getByText('You get a ping when it is your turn').waitFor({ timeout: 6000 }); assert.equal(await f.locator('#bell-b').innerText(), 'Settings'); await shot(page, width + '-on');
       await f.locator('#bell-b').click(); await page.waitForFunction(() => window.opened === 1); assert.deepEqual(page.errors, []); await ctx.close(); }
+    { // a tab must not grow while it is pressed: at 360px it jumped to the next line and the tap was lost
+      const { page, f, ctx } = await open({ width: 360 }), fr = page.frames().find(x => x.url().includes('curling.html?embed')), lost = [];
+      for (let k = 0; k <= 16; k++) { await fr.evaluate(v => { document.querySelector('.menubar').style.letterSpacing = v + 'px'; }, k * .15); await fr.addStyleTag({ content: '.menubar button { letter-spacing: inherit; }' }); await f.locator('[data-tab=open]').click();
+        const b = await f.locator('[data-tab=mine]').boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); if (await f.locator('[data-tab=mine]').getAttribute('aria-pressed') !== 'true') lost.push(k); }
+      assert.deepEqual(lost, [], 'taps on My Matches that did nothing'); await ctx.close(); }
     { const { f, ctx } = await open({ signed: false }); assert.equal(await f.locator('#bell').isVisible(), false, 'log on first'); await ctx.close(); }
     console.log('PASS: the Curling bell is there on Open Challenges and My Matches, turns notifications on, then opens their settings; never over the pond.');
   } finally { await browser.close(); server.close(); }
