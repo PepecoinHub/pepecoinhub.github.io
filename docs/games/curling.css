@@ -53,7 +53,7 @@
 .cu-feed li.turn { background: #fffbd8; }
 .cu-feed .grow { flex: 1 1 180px; min-width: 0; }
 .tag.turn { color: var(--lose); } .tag.wait, .tag.playing { color: var(--title); }
-.cards .card .cu-ic { width: 32px; height: 32px; image-rendering: pixelated; }
+.cards .card .cu-ic { width: 32px; height: 32px; }
 
 @media (max-width: 560px) {
   .cu-side .pts { font-size: 28px; }

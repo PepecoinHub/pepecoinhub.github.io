@@ -14,7 +14,7 @@ function entries(now, CA_ON = false) {
   class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const window = { PondParts: {} };
   runInNewContext(guide.replace('return { guideApp: guideApp,', 'return { E: E, TOPICS: TOPICS, BY: BY, guideApp: guideApp,'), { window, document: { querySelector: () => null, documentElement: { classList: { contains: () => false } } }, Date: D });
-  return window.PondParts.guide({ ico, CA_ON });
+  return window.PondParts.guide({ ico, CA_ON, X_ON: true });   // X_ON: the Twitter icon and its button come and go together
 }
 const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E.concat(entries(Date.UTC(2027, 0, 5), true).E.filter(e => e.id === 'frenarcade'));   // the Community Arcade never opens by itself
 const DEC = Date.UTC(2026, 11, 22), MAR = Date.UTC(2027, 2, 1);
