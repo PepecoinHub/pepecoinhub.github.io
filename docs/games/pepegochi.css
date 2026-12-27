@@ -267,6 +267,8 @@ html.embed .pgb-care-tile .is-low { color:#861b14; }
 .pgb-trip .btn { min-height:44px; justify-self:start; }
 .pgb-postcard { max-width:640px; }
 .pgb-postcard-art img, .pgb-postcard-canvas { display:block; width:100%; height:auto; image-rendering:pixelated; }
+/* the diary picture has a photo and small letters: smooth, not in blocks (owner, 2026-12-27) */
+.pgb-page-preview .pgb-postcard-canvas { image-rendering:auto; }
 .pgb-postcard .pgb-row { padding:0 10px 10px; gap:6px; }
 .pgb-postcard .pgb-row .btn { margin:0; }
 .pgb-find { display:flex; align-items:center; gap:10px; margin:8px 10px; padding:8px 12px; border:2px solid; font-size:14px; animation:pgb-find-in .6s ease-out both; }
