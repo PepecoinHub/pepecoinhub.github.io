@@ -37,7 +37,7 @@
     { id: 'howto', n: 'How do I…?', i: 'math', c: 'start', s: 'Quick answers. Two seconds each.', k: 'how do i how to faq question answer help jak zrobic jak ustawic jak pytania odpowiedzi',
       t: ['<table class="pgd-tab pgd-how">' + [
           ['Change my wallpaper', '{walls|Personalize} on the desktop. Click a picture, done.'],
-          ['Change the colours of the windows', '{colours!|Personalize → Colours}. Eight paints, light or dark. {paint|More}.'],
+          ['Change the colours of the windows', '{colours!|Personalize → Colours}. Purple, terminal green and more, light or dark. {paint|More}.'],
           ['Put my own icons on the desktop', 'Right-click it in the Start menu (hold it on a phone) → Send to desktop. {mydesk|More}.'],
           ['Get a ping when it is my turn', '{notify!|Notifications} → Turn notifications ON.'],
           ['Join a PEP drop', '{#lan|LAN Party} → today’s drop on top → paste your address → Join.', PEPMAS],
