@@ -59,6 +59,35 @@
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }
+  // ---------- comfort (owner, 28 Dec 2026): Personalize > Comfort. Three switches, kept in this browser ----------
+  // calm: PondOS behaves as if the phone or computer itself asked for less motion. Every animation here already has a rule for
+  // that ("prefers-reduced-motion"), so calm only switches those rules on: in the scripts (matchMedia) and in the style sheets.
+  // big: larger icons and labels. noboot: straight to the desktop, without the $PEP LOADING screen (30-boot-screen.js reads it).
+  var CALM = /\(\s*prefers-reduced-motion\s*:\s*(reduce|no-preference)\s*\)/g, calmed = [];
+  function calmRules(list) {
+    for (var i = 0; list && i < list.length; i++) {
+      var x = list[i]; if (!x.media || !x.cssRules) continue;
+      var t = x.media.mediaText, n = t.replace(CALM, function (m, v) { return v === 'reduce' ? '(min-width: 0px)' : '(max-width: 0px)'; });
+      if (n !== t) { x.media.mediaText = n; calmed.push([x, t]); }
+      calmRules(x.cssRules);
+    }
+  }
+  function calmSheet(sh) { try { calmRules(sh.cssRules); } catch (e) {} }   // a sheet from another address cannot be read: leave it
+  var mm = window.matchMedia;
+  window.POND_CALM = function (on) {
+    r.classList.toggle('calm', on);
+    if (on) for (var i = 0; i < document.styleSheets.length; i++) calmSheet(document.styleSheets[i]);
+    else { calmed.forEach(function (c) { try { c[0].media.mediaText = c[1]; } catch (e) {} }); calmed = []; }
+  };
+  if (mm) window.matchMedia = function (q) {
+    var m = mm.call(window, q);
+    if (!r.classList.contains('calm') || !/prefers-reduced-motion/.test(q)) return m;
+    return mm.call(window, String(q).replace(CALM, function (x, v) { return v === 'reduce' ? '(min-width: 0px)' : '(max-width: 0px)'; }));
+  };
+  if (document.addEventListener) document.addEventListener('load', function (e) { if (r.classList.contains('calm') && e.target && e.target.tagName === 'LINK' && e.target.sheet) calmSheet(e.target.sheet); }, true);
+  if (store('pondos-calm') === '1') { window.POND_CALM(true); document.addEventListener('DOMContentLoaded', function () { window.POND_CALM(true); }); }
+  if (store('pondos-big') === '1') r.classList.add('big-icons');
+
   // ---------- colours of the windows (owner, 27 Dec 2026): Personalize > Colours. The colours themselves are in paint.css.
   // [id, name, note, 'dark' = looks its best with dark windows and switches them on]. '' = Pond Green, the one PondOS always had.
   var PAINTS = [

@@ -1,0 +1,69 @@
+// What's new + where to start, and Personalize > Comfort (owner, 28 Dec 2026), on a phone and a computer, with and without the SQL.
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+const docs = path.resolve(__dirname, '../docs'), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
+const server = http.createServer((q, s) => { let f = path.join(docs, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); s.end(e ? '' : d); }); });
+const H = 36e5, at = h => new Date(Date.now() - h * H).toISOString();
+const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all', body: 'In this issue:\n- One\n- Two', go: 'gz47', label: 'Read it', at: at(1) }, { id: 'pond-vote', kind: 'announcement', title: 'The first Pond Vote is open', body: 'If **200 frens** vote', go: '#curling', label: 'Vote', at: at(13) },
+  { id: 'old-one', kind: 'update', title: 'An old one', body: 'x', url: 'https://pepecoinhub.com/', label: 'Look', at: at(80) }];
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(process.env.HAZE_CHROMIUM ? { executablePath: process.env.HAZE_CHROMIUM } : {});
+  try {
+    for (const phone of [true, false]) for (const sql of [true, false]) {
+      const open = async (ls = {}, hash = '') => {
+        const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1366, height: 768 }, hasTouch: phone, isMobile: phone, colorScheme: 'light' }), page = await ctx.newPage(); page.bad = [];
+        page.on('pageerror', e => page.bad.push(e.message));
+        await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => {
+          const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, m = /rpc\/(\w+)/.exec(r.request().url());
+          if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
+          const v = m && { gry_pond_news: sql ? { now: new Date().toISOString(), items } : null, gry_gazette_list: { issues: [{ num: 47, title: 'From the list', at: at(1), edition: 'Weekly' }], ads: [] } }[m[1]];
+          return v ? r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(v) }) : r.abort();
+        });
+        await ctx.addInitScript(l => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k in l) localStorage.setItem(k, l[k]); } }, ls);
+        page.go = async h => { await page.goto(base + '/meme/?season=none' + (h || '')); await page.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await page.waitForTimeout(900); };
+        await page.go(hash); return page;
+      };
+      const clear = p => p.evaluate(() => { document.querySelectorAll('.boot, .balloon').forEach(x => x.remove()); });
+      const tag = (phone ? 'phone' : 'computer') + (sql ? '' : ', before the SQL');
+      // somebody new: three steps, no window jumps up, nothing is marked NEW
+      let p = await open(); assert.equal(await p.locator('.boot').count(), 1, 'the loading screen is on by default'); await clear(p);
+      await p.locator('.pnow .nw').first().waitFor(); await p.waitForTimeout(2200);
+      assert.equal(await p.locator('.app-win:not(.app-gadget)').count(), 0, tag + ' no window over the panel'); assert.match(await p.locator('.pnow-l').innerText(), /New here\?[\s\S]*1[\s\S]*Say gm[\s\S]*2[\s\S]*3[\s\S]*Find Pepe/); assert.equal(await p.locator('.pnow .is-new').count(), 0); assert.ok((await p.locator('.pnow-g').boundingBox()).y < (phone ? 780 : 768) / 2 + 40, tag + ' the Great Book is offered on the first screen');
+      const seen = await p.evaluate(() => { const r = document.querySelector('.pnow').getBoundingClientRect(); return [r.top >= 0, r.top < 60, r.right <= innerWidth, document.documentElement.scrollWidth <= innerWidth]; }); assert.deepEqual(seen, [true, true, true, true], tag + ' first on the screen, inside it');
+      await p.locator('.pnow-k').click(); assert.equal(await p.locator('.win-host.is-min').count(), 0, 'the click is not a click on the wallpaper'); assert.match(await p.locator('.pnow-l').innerText(), /Today[\s\S]*Golf/); await p.go(); await clear(p); assert.doesNotMatch(await p.locator('.pnow-l').innerText(), /New here/, 'it does not come back'); await p.locator('.pnow-l button').first().click(); await p.locator('.app-win', { hasText: 'LAN Party' }).first().waitFor(); assert.deepEqual(p.bad.filter(e => !/online|filter/.test(e)), []); await p.context().close();
+
+      // a regular: what came since the last visit is NEW; unfold, fold, one at a time; the panel folds and stays folded
+      p = await open({ 'pondos-news-seen': at(20), 'pondos-welcome': 'seen', 'pondos-boot-x': '1' }); await clear(p); await p.locator('.pnow .nw').first().waitFor();
+      assert.doesNotMatch(await p.locator('.pnow-l').innerText(), /New here/);
+      if (sql) {
+        assert.equal(await p.locator('.pnow-n').innerText(), '2 new'); const rows = p.locator('.pnow .nw'); assert.match(await rows.nth(0).innerText(), /A pen <b>is<\/b> all\s+Gazette · 1h ago/);
+        await rows.nth(0).locator('.nw-h').click(); assert.match(await rows.nth(0).locator('.nw-b').innerText(), /One[\s\S]*Read it[\s\S]*Share[\s\S]*Fold/);
+        await rows.nth(1).locator('.nw-h').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 1, 'one at a time'); await rows.nth(1).locator('.nw-x').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 0);
+        await rows.nth(1).locator('.nw-h').click(); await rows.nth(1).locator('.nw-go').click(); await p.locator('.app-win', { hasText: /curling/i }).first().waitFor(); await p.evaluate(() => document.querySelectorAll('.app-win .w-x').forEach(x => x.click()));
+      } else assert.match(await p.locator('.pnow .nw').first().innerText(), /From the list/, 'the Gazette and PEP-TV are there without the SQL');
+      await p.locator('.pnow-min').click(); assert.equal(await p.locator('.pnow-body').isVisible(), false); await p.go(); await clear(p); assert.equal(await p.locator('.pnow-body').isVisible(), false, 'folded stays folded'); await p.locator('.pnow .win-bar').click({ position: { x: 60, y: 10 } }); assert.equal(await p.locator('.pnow-body').isVisible(), true);
+      await p.context().close();
+
+      // the window: a shared link unfolds its story; filters
+      p = await open({ 'pondos-welcome': 'seen' }, sql ? '#news=pond-vote' : '#news'); await clear(p); await p.locator('.nws-f [data-k="gazette"]').waitFor();
+      if (sql) { assert.match(await p.locator('.app-win .is-open').innerText(), /The first Pond Vote is open[\s\S]*200 frens/); await p.locator('.nws-f [data-k="update"]').click(); assert.equal(await p.locator('.app-win .nw').count(), 1); }
+      assert.deepEqual(p.bad.filter(e => !/online|filter/.test(e)), []); await p.context().close();
+    }
+    // Comfort: each switch works at once and after a reload, and goes back
+    for (const phone of [true, false]) {
+      const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1366, height: 768 }, hasTouch: phone, isMobile: phone }), p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
+      await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort()); await ctx.addInitScript(() => localStorage.setItem('pondos-welcome', 'seen'));
+      const go = async () => { await p.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} }).catch(() => {}); await p.goto(base + '/meme/?season=nye'); await p.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await p.waitForTimeout(700); };
+      const tab = async () => { await p.evaluate(() => { document.querySelectorAll('.boot, .balloon').forEach(x => x.remove()); location.hash = ''; }); if (!phone) await p.locator('.show-desk').click(); const a = p.locator('.icons a[href="#walls"]'); if (phone) await a.tap(); else await a.dblclick(); await p.locator('[data-t="comfort"]').click(); };
+      const sw = k => p.locator('.cf-row', { has: p.locator('[data-c="' + k + '"]') }).click(), moving = () => p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName));
+      await go(); assert.equal(await p.locator('.boot').count(), 1); assert.ok((await moving()).length > 0); await tab();
+      const size = () => p.locator('.icons a[href="#guide"] img').first().evaluate(i => i.offsetWidth), small = await size();
+      await sw('big'); assert.ok(await size() > small + 10, 'bigger at once'); await sw('noboot'); await sw('calm'); await p.waitForTimeout(300); assert.deepEqual(await moving(), [], 'nothing blinks');
+      if (!phone) { await p.evaluate(() => document.querySelectorAll('.app-win .w-x').forEach(x => x.click())); const out = await p.evaluate(() => { const r = [...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => [a.innerText.trim(), a.getBoundingClientRect()]).filter(x => x[1].width); return r.filter(([, b]) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight - 36).map(x => x[0]).concat(r.filter(([, b], i) => r.some(([, c], j) => j > i && b.left < c.right - 4 && c.left < b.right - 4 && b.top < c.bottom - 14 && c.top < b.bottom - 14)).map(x => 'on top of another: ' + x[0])); }); assert.deepEqual(out, [], 'big icons fit'); }
+      await go(); assert.equal(await p.locator('.boot').count(), 0, 'no loading screen'); assert.equal(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true); await p.waitForTimeout(1500); assert.deepEqual(await moving(), []); assert.ok(await size() > small + 10);
+      await tab(); for (const k of ['big', 'noboot', 'calm']) await sw(k); await go(); assert.equal(await p.locator('.boot').count(), 1, 'back'); assert.ok((await moving()).length > 0); assert.equal(await size(), small); assert.deepEqual(errors.filter(e => !/online|filter/.test(e)), []); await ctx.close();
+    }
+    console.log('whats-new-browser: ok');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

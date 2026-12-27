@@ -4135,3 +4135,49 @@ footer.foot a { color: #edf3e3; }
 .md-all input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--go, #2e8a3a); } .md-all img { flex: none; width: 24px; height: 24px; border-radius: 4px; object-fit: cover; }
 .walls-list .md-star { flex: none; width: 40px; height: 38px; display: block; padding: 0; border: 0; text-align: center; font-size: 16px; filter: grayscale(1); opacity: .45; } .walls-list .md-star[aria-pressed="true"] { filter: none; opacity: 1; }
 @media (max-width: 480px) { .md-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .md-sets small { grid-column: 1 / -1; } .md-sets img { grid-row: auto; } }
+
+/* ---------- Personalize > Comfort (owner, 28 Dec 2026) ---------- */
+.calm .tray-mail, .calm .tray-mail *, .calm .pm-home *, .calm.pm-home * { animation: none !important; }
+.cf-row { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); cursor: pointer; color: var(--ink); font: 400 13px/1.35 var(--f-chrome); }
+.cf-row:last-child { border-bottom: 0; } .cf-ico { flex: none; width: 30px; font-size: 24px; text-align: center; } .cf-txt { flex: 1; min-width: 0; } .cf-txt b { display: block; font-size: 14px; } .walls-list .cf-txt small { font-size: 12px; }
+.cf-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cf-sw { flex: none; position: relative; width: 50px; height: 26px; background: var(--chrome-lo); box-shadow: inset 1px 1px 0 var(--chrome-dk), inset -1px -1px 0 var(--chrome-hi); }
+.cf-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; background: var(--chrome-face); box-shadow: inset 1px 1px 0 var(--chrome-hi), inset -1px -1px 0 var(--chrome-dk); }
+.cf-row input:checked + .cf-sw { background: var(--go, #2e8a3a); } .cf-row input:checked + .cf-sw::after { left: 27px; }
+.cf-row input:focus-visible + .cf-sw { outline: 2px dotted var(--ink); outline-offset: 2px; }
+.walls-msg .cf-re { margin-left: 6px; padding: 6px 10px; touch-action: manipulation; }
+@media (max-width: 480px) { .walls-tabs { flex-wrap: wrap; } .walls-tabs .app-btn { flex: 1 1 40%; } }
+/* bigger icons: three in a row on a phone; three narrow columns on a computer, so the taller rows still fit */
+.big-icons .icons img { width: 52px; height: 52px; } .pondos.big-icons body .icons a span:not([class]) { font-size: 13px; }
+@media (max-width: 760px) { .big-icons .desk .icon-group .icons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 2px; } .big-icons .icons img { width: 60px; height: 60px; } .pondos.big-icons body .icons a span:not([class]) { font-size: 14px; } }
+@media (min-width: 1101px) { .big-icons .desk .icon-group .icons { grid-template-columns: repeat(3, 104px); } .big-icons .desk .icons li { height: 90px; } .big-icons .desk-corner li { width: 104px; height: 90px; } .pondos.big-icons main, .pondos.big-icons footer.foot { padding-left: 338px; } }
+
+/* ---------- What's new + where to start: the panel on the home screen and the news window (owner, 28 Dec 2026; 07-whats-new.js) ---------- */
+.pnow { position: relative; z-index: 2; margin: 8px 8px 0; background: var(--chrome); color: var(--ink); }
+.pnow .win-bar { cursor: default; } .pnow.is-min .win-bar { cursor: pointer; } .pnow .win-t { flex: 1; }
+.pnow-n { margin-right: 6px; padding: 2px 7px; border-radius: 9px; background: #d62626; color: #fff; font: 700 11px/1.3 var(--f-chrome); }
+.pnow-body { display: grid; gap: 10px; padding: 8px; } .pnow.is-min .pnow-body { display: none; }
+.pnow-h { margin: 0 0 6px; font: 700 14px/1.3 var(--f-chrome); }
+.pnow-bs { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .pnow-bs:has(.pnow-no) { grid-template-columns: 1fr; }
+.pnow-b { position: relative; display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 6px 8px; border: 0; background: var(--chrome); color: var(--ink); text-align: left; cursor: pointer; box-shadow: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-face), inset -2px -2px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-hi); }
+.pnow-b img { flex: none; width: 34px; height: 34px; border-radius: 5px; object-fit: cover; } .pnow-b span { min-width: 0; } .pnow-b b { display: block; font: 700 13px/1.25 var(--f-chrome); } .pnow-b small { display: block; font: 400 11px/1.3 var(--f-chrome); color: var(--muted); }
+.pnow-b:hover, .pnow-b:focus-visible { background: var(--sel); color: #fff; outline: none; } .pnow-b:hover small, .pnow-b:focus-visible small { color: #fff; }
+.pnow-no { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--go, #2e8a3a); color: #fff; font: 700 13px/1 var(--f-chrome); }
+.pnow-f { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 0; } .pnow-f button { padding: 8px 4px; border: 0; background: none; color: var(--ink); font: 400 12px/1.2 var(--f-chrome); text-decoration: underline; cursor: pointer; }
+.pnow .nws-l { max-height: 214px; } .pnow-all { width: 100%; margin-top: 6px; padding: 10px; touch-action: manipulation; }
+.nws { display: grid; gap: 8px; } .nws-f { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .nws-f .app-btn { flex: none; padding: 9px 11px; font-size: 12px; touch-action: manipulation; } .nws-f .app-btn[aria-pressed="true"] { background: var(--sel); color: #fff !important; }
+.nws-l { position: relative; list-style: none; margin: 0; padding: 2px; max-height: min(60vh, 560px); overflow-y: auto; overscroll-behavior: contain; background: var(--pane); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-dk); }
+.nws-w { padding: 14px 10px; font: 400 13px/1.4 var(--f-chrome); color: var(--muted); }
+.nw { border-bottom: 1px solid color-mix(in srgb, var(--ink) 13%, transparent); } .nw:last-child { border-bottom: 0; }
+.nw-h { width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; } .nw-h:hover, .nw-h:focus-visible { background: color-mix(in srgb, var(--sel) 14%, transparent); outline: none; }
+.nw-i { flex: none; width: 24px; font-size: 18px; text-align: center; } .nw-t { flex: 1; min-width: 0; } .nw-t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 13px/1.3 var(--f-chrome); } .nw.is-new .nw-t b, .nw.is-open .nw-t b { font-weight: 700; } .nw.is-open .nw-t b { display: block; }
+.nw-t small { display: block; margin-top: 1px; font: 400 11px/1.3 var(--f-chrome); color: var(--muted); } .nw-k { font-style: normal; } .nw.is-new .nw-h::after { content: "NEW"; order: 2; padding: 2px 5px; background: #d62626; color: #fff; font: 700 10px/1.2 var(--f-chrome); }
+.nw-a { flex: none; order: 3; font-style: normal; font-size: 15px; color: var(--muted); } .nw.is-open .nw-a { transform: rotate(180deg); } .nw.is-open { background: color-mix(in srgb, var(--sel) 9%, transparent); }
+.nw-b { padding: 0 10px 10px 41px; font: 400 13px/1.45 var(--f-chrome); } .nw-b p { margin: 0 0 7px; } .nw-b ul { margin: 0 0 8px; padding-left: 17px; } .nw-b a { color: inherit; } .nw-src { color: var(--muted); font-size: 12px; } .nw-b .app-btn { padding: 9px 11px; font-size: 12px; touch-action: manipulation; }
+.pnow .nws-l:has(.is-open) { max-height: 340px; }
+.desk-view .pnow, .desk-try .pnow { display: none; }
+@media (min-width: 700px) { .pnow-body { grid-template-columns: minmax(240px, 2fr) 3fr; gap: 14px; } .pnow-bs { grid-template-columns: 1fr; } }
+@media (min-width: 1101px) { .pnow { margin: 0; } .pnow .nws-l { max-height: 190px; } }
+@media (max-width: 480px) { .nw-b { padding-left: 10px; } }
+.app-win.is-max .app-body > .nws, .app-win.is-sized .app-body > .nws { flex: 1 1 0; min-height: 90px; display: flex; flex-direction: column; } .app-win.is-max .nws-l, .app-win.is-sized .nws-l { flex: 1 1 0; min-height: 60px; max-height: none; }
+@media (min-width: 1101px) { .pondos.big-icons body .desk a[href="#nerds"] span:not([class]) { font-size: 12px; letter-spacing: 0; white-space: nowrap; } }

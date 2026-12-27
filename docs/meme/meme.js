@@ -423,6 +423,7 @@
       .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }, '#frenarcade']] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
+      ['What’s new', 'Everything that happened lately', 'news', function () { pondNewsApp(); }, 'news'],
       ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }, '#lan'],
       ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, '#gazette'],
       ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }, '#bulletin'],
@@ -469,8 +470,8 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
-    // the other two tabs of the same window: the colours of the windows, and which icons stand on the desktop
-    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons']].forEach(function (x) {
+    // the other tabs of the same window: colours, icons and comfort (calm mode, no loading screen, bigger icons)
+    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons'], ['sleep', 'Comfort…', 'comfort']].forEach(function (x) {
       var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
       b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });
       setList.insertBefore(b, notifItem);
@@ -1057,7 +1058,7 @@
     if (GOLDHOOK) put('goldhook', 'Pepe Gold Hook', 'goldhook', G);
     if (GOCHI) put('gochi', 'PepeGochi', 'pep-logo', G);
     ['#lan', '#bulletin', '#gazette', '#tv', '#ads'].forEach(function (k) { own(k, L); });
-    put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
+    put('news', 'What’s new', 'news', L); put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
     if (FREN) put('passport', 'Fren Passport', 'passport', L);
     ['#spotted', '#shop', '#haze', '#kraken', '#twitter', '#reddit', '#discord'].forEach(function (k) { own(k, C); });
     own('#nerds', P); put('#addr', 'AddressCheck.exe', 'pepe-search', P);
@@ -1157,7 +1158,7 @@
     return '';
   }
   // what the Personalize window (part-walls.js) needs from here
-  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow };
+  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow, lay: function () { mdMove(mdLay); } };
   // ---- putting the icons in their places ----
   function mdAddBase(li, group) {   // called for every icon PondOS puts on the desktop, in order
     var a = li.querySelector('a'), im = a.querySelector('img');
@@ -1516,6 +1517,7 @@
   var wallTipShown = false;
   document.addEventListener('click', function (e) {
     if (!mainEl || e.button || !matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth < 761) return;
+    if (!e.target.isConnected) return;   // a button that took itself off the page is not the wallpaper
     if (e.target.closest('.win, .desk, header.top, dialog, a, button, input, select, textarea, label, .ctx, .balloon, .boot, .os-dlg, .saver, .safe-off, [role=menu]')) return;
     var sel = window.getSelection && String(window.getSelection()); if (sel) return;
     var open = wins.filter(function (w) { return w.state === 'open' && !w.host.closest('[hidden]'); });
@@ -2029,6 +2031,146 @@
   })();
   function invaders() { openPart('arcade', 'invaders', arguments); }
 
+  // ---------- What's new in the pond + where to start (owner, 28 Dec 2026) ----------
+  // The first Pond Vote: "I don't know where to start or what's new" was the top complaint. So one panel is now the first thing on
+  // the home screen: three steps for somebody new, today's things for everybody else, and under them the news: titles only, one tap
+  // unfolds a story, another folds it back. The same list with filters is a window (Start > Pond life, #news). PEPMAS.EXE and
+  // Welcome no longer jump up by themselves on the first visit: the panel says it shorter.
+  // The news come from gry_pond_news (update_pond_news.sql). Without it: the Gazette and PEP-TV, from what the page already knows.
+  var NEWS_KIND = { gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Update'], announcement: ['📣', 'Announcement'], social: ['💬', 'Social'], other: ['🐸', 'Other'] };
+  var newsJob = null, newsNow = 0;   // newsNow: how far the server's clock is from this device's
+  var PNOW = null, pnowSt = {}, newsSeen = '';
+  try { pnowSt = JSON.parse(localStorage.getItem('pondos-now') || '{}') || {}; newsSeen = sessionStorage.getItem('pondos-news-seen') || localStorage.getItem('pondos-news-seen') || ''; } catch (e) {}
+  function pnowSave() { try { localStorage.setItem('pondos-now', JSON.stringify(pnowSt)); } catch (e) {} }
+  function newsAds() {   // the ads that are part of the site have a day, not an hour
+    return ADS.filter(function (a) { return a.added && !a.remote && (!a.until || Date.parse(a.until) > Date.now()) && (!a.from || a.from <= Date.now()); })
+      .map(function (a) { return { id: 'tv-' + a.file.replace(/\.mpg$/, '').replace(/_/g, '-'), kind: 'tv', title: a.title, body: 'A new one on PEP-TV.', go: 'ad:' + a.file, label: 'Watch it', at: a.added + 'T00:00:00Z', day: true }; });
+  }
+  function newsLoad() {
+    if (newsJob) return newsJob;
+    newsJob = rpc('gry_pond_news', { p_limit: 60 }).then(function (r) {
+      if (!r || !Array.isArray(r.items)) throw new Error('no list');
+      if (r.now) newsNow = Date.parse(r.now) - Date.now();
+      return r.items;
+    }).catch(function () {
+      return gzLoadIndex().then(function (g) { return g.issues.map(function (x) { return { id: 'gazette-' + x.num, kind: 'gazette', title: x.title, body: '', go: 'gz' + x.num, label: 'Read it', at: x.at }; }); });
+    }).then(function (l) {
+      var seen = {};
+      return l.concat(newsAds()).filter(function (x) { var ok = x && NEWS_KIND[x.kind] && x.title && !isNaN(Date.parse(x.at)) && !seen[x.id]; if (ok) seen[x.id] = 1; return ok; })
+        .sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
+    });
+    setTimeout(function () { newsJob = null; }, 3e5);
+    return newsJob;
+  }
+  function newsAgo(x) {
+    var m = Math.max(0, Math.round((Date.now() + newsNow - Date.parse(x.at)) / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (x.day) return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + 'd ago' : fmt.date(Date.parse(x.at));
+    return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + 'h ago' : d < 14 ? d + 'd ago' : fmt.date(Date.parse(x.at));
+  }
+  function newsFresh(x) { return !!newsSeen && Date.parse(x.at) > Date.parse(newsSeen); }
+  function newsGo(x) {
+    if (x.url && !x.go) return window.open(x.url, '_blank', 'noopener');
+    if (/^gz\d+$/.test(x.go)) frogMail(x.go); else if (x.go.indexOf('ad:') === 0) gzRun(x.go); else openAny(x.go);
+  }
+  function newsShare(x, say) {
+    var url = 'https://pepecoinhub.com/meme/#news=' + x.id, text = x.title + ' 🐸';
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: x.title, text: text, url: url }).catch(function () {}); return; }
+    var all = text + ' ' + url, done = function () { say('Link copied ✓'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function () { say(all); }); else say(all);
+  }
+  // rows of news in a list: only one story is unfolded at a time
+  function newsRows(ul, items, openId) {
+    ul.innerHTML = items.map(function (x) {
+      var k = NEWS_KIND[x.kind];
+      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + newsAgo(x) + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
+    }).join('');
+    var by = {}; items.forEach(function (x) { by[x.id] = x; });
+    var fold = function (li) { var b = li.querySelector('.nw-b'); if (b) b.remove(); li.classList.remove('is-open'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'false'); };
+    var unfold = function (li) {
+      ul.querySelectorAll('.is-open').forEach(fold);
+      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, (x.src ? '<p class="nw-src">' + esc(x.src) + '</p>' : '') + gzBody(x.body) +
+        '<div class="app-row">' + (x.go || x.url ? '<button type="button" class="app-btn go nw-go">' + esc(x.label || 'Open') + ' →</button>' : '') + '<button type="button" class="app-btn nw-sh">🔗 Share</button><button type="button" class="app-btn nw-x">▴ Fold</button></div>');
+      li.appendChild(b); li.classList.add('is-open'); li.classList.remove('is-new'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'true');
+      if (b.querySelector('.nw-go')) b.querySelector('.nw-go').addEventListener('click', function () { newsGo(x); });
+      b.querySelector('.nw-sh').addEventListener('click', function (e) { var t = e.currentTarget; newsShare(x, function (s) { t.textContent = s; }); });
+      b.querySelector('.nw-x').addEventListener('click', function () { fold(li); li.querySelector('.nw-h').focus(); });
+      if (ul.scrollHeight > ul.clientHeight + 2) ul.scrollTop = li.offsetTop - ul.offsetTop - 2;
+    };
+    ul.onclick = function (e) { var h = e.target.closest('.nw-h'); if (!h) return; var li = h.parentNode; if (li.classList.contains('is-open')) fold(li); else unfold(li); };
+    if (openId) ul.querySelectorAll('.nw').forEach(function (li) { if (li.getAttribute('data-id') === openId) unfold(li); });
+  }
+  function pondNewsApp(openId) {
+    if (typeof openId !== 'string') openId = '';
+    var A = openApp('news', 'What’s new in the pond', 'news', function (A) {
+      A.body.innerHTML = '<div class="nws"><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul></div>';
+      var f = A.body.querySelector('.nws-f'), ul = A.body.querySelector('.nws-l'), all = [], on = '';
+      A.paint = function (id) { var L = all.filter(function (x) { return !on || x.kind === on; }); newsRows(ul, L, id); if (!L.length) ul.innerHTML = '<li class="nws-w">Nothing here lately. Even frogs sleep sometimes.</li>'; };
+      newsLoad().then(function (l) {
+        all = l;
+        var has = {}; l.forEach(function (x) { has[x.kind] = 1; });
+        f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+        A.paint(openId);
+      }, function () { ul.innerHTML = '<li class="nws-w">The news did not load. Check your connection and open it again.</li>'; });
+      f.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; on = b.getAttribute('data-k'); f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); A.paint(); });
+    }, 560);
+    if (openId && A.paint) A.paint(openId);
+    return A;
+  }
+  // ---- the panel on the home screen ----
+  if (mainEl && PAGE === 'index') (function () {
+    var fresh = !localStorageKnown(), session = false;
+    try { session = !sessionStorage.getItem('pondos-now'); sessionStorage.setItem('pondos-now', '1'); } catch (e) {}
+    if (!('n' in pnowSt)) { pnowSt.n = 0; if (fresh) pnowSt.fresh = 1; }
+    if (session) pnowSt.n++;
+    pnowSave();
+    var starter = pnowSt.fresh && pnowSt.n <= 3;   // the first three visits, or until "I know my way"
+    var P = PNOW = el('section', { class: 'pnow win active', 'aria-label': 'What’s new in the pond' },
+      '<div class="win-bar"><img src="' + ico('news') + '" alt="" width="16" height="16"><span class="win-t">Today in the pond</span><span class="pnow-n" hidden></span><span class="win-ctl"><button type="button" class="pnow-min" aria-label="Fold the panel" aria-expanded="true">' + ICO.min + '</button></span></div>' +
+      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news, with filters →</button></div></div>');
+    var L = P.querySelector('.pnow-l'), badge = P.querySelector('.pnow-n'), min = P.querySelector('.pnow-min');
+    var act = function (h) { return function () { h(); }; };
+    var row = function (n, icon, t, s, fn, cls) { var b = el('button', { type: 'button', class: 'pnow-b' + (cls ? ' ' + cls : '') }, (n ? '<i class="pnow-no">' + n + '</i>' : '') + '<img src="' + ico(icon) + '" alt="" width="36" height="36"><span><b>' + t + '</b><small>' + s + '</small></span>'); b.addEventListener('click', act(fn)); return b; };
+    var paintLeft = function () {
+      L.textContent = '';
+      L.appendChild(el('p', { class: 'pnow-h' }, starter ? '👋 New here? Start with these three' : '🐸 Today'));
+      var box = L.appendChild(el('div', { class: 'pnow-bs' }));
+      var drop = Date.now() < Date.UTC(2026, 11, 31, 23);
+      var gm = row(starter ? 1 : 0, 'gif-085-still', starter ? 'Say gm in the chat' : 'LAN Party', starter ? 'No sign-up. Frens answer.' : 'The chat is open', lanParty);
+      var gift = drop ? row(starter ? 2 : 0, 'pep-logo', starter ? 'Take today’s free PEP' : 'Today’s free PEP', 'Paste a PEP address, press Join', lanParty) : row(starter ? 2 : 0, 'pep-logo', 'What is PEP?', 'Its own blockchain, two minutes to read', function () { location.href = 'which-pepecoin.html'; });
+      var photo = row(starter ? 3 : 0, 'wheres-pepe', starter ? 'Find Pepe on the map' : 'Photo of the day', 'One photo a day, two minutes', wheresPepe);
+      [gm, gift, photo].forEach(function (b) { box.appendChild(b); });
+      if (starter) {
+        var f = el('p', { class: 'pnow-f' }, '<button type="button" class="pnow-g">📖 Explain everything</button><button type="button" class="pnow-k">I know my way ✕</button>');
+        f.querySelector('.pnow-g').addEventListener('click', function () { guideApp(); });
+        f.querySelector('.pnow-k').addEventListener('click', function () { pnowSt.fresh = 0; starter = false; pnowSave(); paintLeft(); });
+        L.appendChild(f);
+      } else box.appendChild(row(0, 'golf', 'Pond Golf', '3 new holes today', golfApp));
+      if (drop) setTimeout(function () { wpRpc('gry_gdrop_state').then(function (st) { var d = st && st.drop, left = d && Date.parse(d.closes_at) - Date.now(); if (d && left > 0) gift.querySelector('small').textContent = dropPep(d.pool) + ' PEP · ' + d.entries + ' in · ' + dropLeft(left) + ' left'; }, function () {}); }, 0);
+      setTimeout(function () { rpc('gry_wp_count').then(function (c) { if (c && c.players) photo.querySelector('small').textContent = c.players + (c.players === 1 ? ' fren' : ' frens') + ' played today'; }, function () {}); }, 0);
+    };
+    paintLeft();
+    var fold = function (on) { P.classList.toggle('is-min', on); min.setAttribute('aria-expanded', String(!on)); min.setAttribute('aria-label', on ? 'Unfold the panel' : 'Fold the panel'); min.innerHTML = on ? ICO.max : ICO.min; };
+    fold(!!pnowSt.min);
+    P.querySelector('.win-bar').addEventListener('click', function (e) { if (!e.target.closest('.pnow-min') && !P.classList.contains('is-min')) return; pnowSt.min = P.classList.contains('is-min') ? 0 : 1; pnowSave(); fold(!!pnowSt.min); });
+    P.querySelector('.pnow-all').addEventListener('click', function () { pondNewsApp(); });
+    var put = function () { if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
+    put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl)) put(); }, 200); });
+    setTimeout(function () {
+      newsLoad().then(function (l) {
+        var n = l.filter(newsFresh).length;
+        newsRows(P.querySelector('.nws-l'), l.slice(0, 12));
+        badge.hidden = !n; badge.textContent = n + ' new'; badge.title = 'Since your last visit';
+        // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
+        try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}
+      }, function () { P.querySelector('.nws-l').innerHTML = '<li class="nws-w">The news did not load. Try again in a minute.</li>'; });
+    }, 0);
+  })();
+  function localStorageKnown() {   // was this browser here before? Any setting of PondOS counts
+    try { for (var i = 0; i < localStorage.length; i++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(i) || '') && localStorage.key(i) !== 'pondos-now') return true; } catch (e) {}
+    return false;
+  }
+  var nwh = mainEl && /^#news(?:=([a-z0-9-]{2,60}))?$/.exec(location.hash);   // a shared story: #news=<id>
+  if (nwh) setTimeout(function () { pondNewsApp(nwh[1] || ''); }, 0);
   // ---------- PEP Snake: eat blocks, grow, don't fork yourself ----------
   function snake() { openPart('arcade', 'snake', arguments); }
 
@@ -2962,7 +3104,7 @@
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
-    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, comfort: function () { wallsApp('comfort'); }, news: function () { pondNewsApp(); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
     hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
@@ -3015,6 +3157,8 @@
       ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Colours of the windows', 'Paint the windows: purple, night terminal and more', 'walls-folder', 'colour color colours theme scheme paint skin purple terminal kolor kolory motyw', function () { wallsApp('colours'); }],
       ['My desktop icons', 'Pick your own icons, or a ready-made desktop', 'walls-folder', 'desktop icons shortcut favourites personalize customize preset gamer nerd socials pulpit ikony skrot ulubione', function () { wallsApp('icons'); }],
+      ['Comfort', 'Calm mode, no loading screen, bigger icons', 'sleep', 'comfort calm slow lag animation motion snow off boot loading screen skip bigger icons text size accessibility spokojny animacje wieksze muli', function () { wallsApp('comfort'); }],
+      ['What’s new', 'Everything that happened in the pond lately', 'news', 'news new whats new updates changelog announcements gazette pep-tv nowosci co nowego aktualnosci ogloszenia', function () { pondNewsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
       ['Fren Passport', 'Your Fren, achievements and secrets', 'pep-logo', 'passport profile achievements badges secrets items account', function () { frenPassport(); }],
@@ -6823,7 +6967,9 @@
   try { booted = sessionStorage.getItem('pondos-boot'); sessionStorage.setItem('pondos-boot', '1'); } catch (e) {}
   // search engine crawlers get the page straight away, without the boot screen in front of it
   var BOT = /bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent || '');
-  if (!booted && !REDUCE && !BOT && mainEl) {
+  // Personalize > Comfort can switch it off for good (owner, 28 Dec 2026)
+  var NOBOOT = false; try { NOBOOT = localStorage.getItem('pondos-noboot') === '1'; } catch (e) {}
+  if (!booted && !REDUCE && !BOT && !NOBOOT && mainEl) {
     var boot = el('div', { class: 'boot', 'aria-hidden': 'true' });
     boot.innerHTML = '<div class="boot-in"><img class="boot-coin" src="img/pep-loading.webp" alt="" width="180" height="180"><p class="boot-name">Pond<b>OS</b> <span>98 Second Frog Edition</span></p>' +
       '<ol class="boot-log"></ol><div class="boot-bar"><i></i></div><p class="boot-skip">click or press any key to skip</p></div>';
@@ -7170,7 +7316,7 @@
   // first visit to the desktop: a short pause after the boot so the desktop is there first
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
     var pmNow = false;
-    try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
+    try { pmNow = localStorage.getItem(WEL_KEY) === 'always' || (!PNOW && !localStorage.getItem('pondos-pepmas26')); if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
     if (pmNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200); }
   } else if (PAGE === 'index' && mainEl && !location.hash) {
     var welNow = false;
@@ -7183,6 +7329,7 @@
         if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
       }
     } catch (e) {}
+    if (PNOW && welNow) try { welNow = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, welNow ? 'always' : 'seen'); } catch (e) {}   // the panel on the home screen greets newcomers now
     if (welNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200); }
   }
   // "Show tips when PondOS starts" (off unless the fren ticks it): instead of any start-up balloon

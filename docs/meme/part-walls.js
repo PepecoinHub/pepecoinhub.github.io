@@ -5,18 +5,28 @@
 (function () {
   'use strict';
   (window.PondParts = window.PondParts || {})['walls'] = function (OS) {
-  // Personalize (owner, 27 Dec 2026): the Wallpapers folder grew two more tabs, Colours and Icons. tab: 'wall', 'colours' or 'icons'
+  // [setting, picture, name, what it does, said when switched on, said when switched off]
+  var COMFORT = [
+    ['calm', '🧘', 'Calm mode', 'No falling dots, no burning fuse, no blinking. Lighter on slow phones. Games still move.', 'Calm mode is on. A refresh calms the sky too.', 'The pond moves again. A refresh wakes up the sky too.'],
+    ['noboot', '⚡', 'Skip the loading screen', 'Straight to the desktop, without $PEP LOADING.', 'Next time you go straight to the desktop.', 'The loading screen is back.'],
+    ['big', '🔍', 'Bigger icons', 'Larger pictures and names on the desktop.', 'Bigger icons are on.', 'Back to the normal size.']
+  ];
+  // Personalize (owner, 27 Dec 2026): the Wallpapers folder grew more tabs: Colours, Icons and Comfort (28 Dec). tab: 'wall', 'colours', 'icons' or 'comfort'
   function wallsApp(tab) {
-    var W = OS.WALLS, D = OS.DESK, TABS = [['wall', '🖼️ Wallpaper'], ['colours', '🎨 Colours'], ['icons', '🐸 Icons']];
+    var W = OS.WALLS, D = OS.DESK, TABS = [['wall', '🖼️ Wallpaper'], ['colours', '🎨 Colours'], ['icons', '🐸 Icons'], ['comfort', '🛋️ Comfort']];
     var A = OS.openApp('walls', 'Personalize', 'walls-folder', function (A) {
       A.body.innerHTML = '<div class="walls"><div class="walls-tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" class="app-btn" role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<div class="walls-pane" data-p="wall"><ul class="walls-list" role="radiogroup" aria-label="Wallpapers"></ul></div>' +
         '<div class="walls-pane" data-p="colours" hidden><ul class="walls-list" role="radiogroup" aria-label="Colours of the windows"></ul></div>' +
         '<div class="walls-pane" data-p="icons" hidden><div class="walls-list md-box"><h4>Ready-made desktops</h4><p class="md-how">Click one to see it on your desktop first. It is saved only when you press Keep it.</p><div class="md-sets"></div><h4>Pick your own</h4><p class="md-how">Ticked = on your desktop. ⭐ = in the top row.</p><div class="md-all"></div></div></div>' +
+        '<div class="walls-pane" data-p="comfort" hidden><div class="walls-list md-box cf-box">' + COMFORT.map(function (c) {
+          return '<label class="cf-row"><span class="cf-ico" aria-hidden="true">' + c[1] + '</span><span class="cf-txt"><b>' + c[2] + '</b><small>' + c[3] + '</small></span><input type="checkbox" role="switch" data-c="' + c[0] + '"><i class="cf-sw" aria-hidden="true"></i></label>';
+        }).join('') + '</div></div>' +
         '<p class="bin-tip walls-msg" role="status" aria-live="polite"></p></div>';
       var pane = function (p) { return A.body.querySelector('[data-p="' + p + '"]'); }, ul = pane('wall').querySelector('ul'), cl = pane('colours').querySelector('ul'), msg = A.body.querySelector('.walls-msg'), def = W.of(W.def);
       var KEEP = 'It stays on this device, also after you close PondOS, until you pick another one.', LOST = 'It is up, but this browser would not save it (a private window?). It goes back when you leave.';
       var HINT = { wall: 'Click one and it is on your desktop. ' + KEEP + ' No account needed.', colours: 'Click one and the windows change. Works with light and dark windows. Games keep their own colours.',
+        comfort: 'Switch them any time. It stays on this device, no account needed.',
         icons: 'Shorter ways: drag an icon to the Recycle Bin, or right-click it (hold it on a phone). The same click in the Start menu sends things to the desktop.' };
       A.tab = function (t) {
         if (!HINT[t]) t = 'wall';
@@ -76,6 +86,18 @@
       });
       all.addEventListener('change', function (e) { var l = e.target.closest('[data-k]'); D.show(l.getAttribute('data-k'), e.target.checked); msg.textContent = l.querySelector('span').firstChild.textContent.trim() + (e.target.checked ? ' is on your desktop.' : ' is off your desktop. It is still in the Start menu.'); });
       all.addEventListener('click', function (e) { var b = e.target.closest('.md-star'); if (b) { var k = b.closest('[data-k]').getAttribute('data-k'); D.star(k, !D.fav(k)); } });
+
+      // ---- comfort: three switches (boot.js reads them before the page is drawn) ----
+      var cf = A.body.querySelector('.cf-box');
+      cf.querySelectorAll('input').forEach(function (i) { try { i.checked = localStorage.getItem('pondos-' + i.getAttribute('data-c')) === '1'; } catch (e) {} });
+      cf.addEventListener('change', function (e) {
+        var k = e.target.getAttribute('data-c'), on = e.target.checked, kept = true, c = COMFORT.filter(function (x) { return x[0] === k; })[0];
+        try { if (on) localStorage.setItem('pondos-' + k, '1'); else localStorage.removeItem('pondos-' + k); } catch (err) { kept = false; }
+        if (k === 'calm') window.POND_CALM(on);
+        if (k === 'big') { document.documentElement.classList.toggle('big-icons', on); D.lay(); }
+        msg.innerHTML = (on ? c[4] : c[5]) + (k === 'calm' ? ' <button type="button" class="app-btn cf-re">Refresh now</button>' : '') + (kept ? '' : ' This browser would not save it, though (a private window?).');
+      });
+      msg.addEventListener('click', function (e) { if (e.target.closest('.cf-re')) location.reload(); });
       A.tab('wall');
     }, 660);
     if (tab) A.tab(tab);

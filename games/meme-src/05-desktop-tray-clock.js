@@ -281,6 +281,7 @@
   var wallTipShown = false;
   document.addEventListener('click', function (e) {
     if (!mainEl || e.button || !matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth < 761) return;
+    if (!e.target.isConnected) return;   // a button that took itself off the page is not the wallpaper
     if (e.target.closest('.win, .desk, header.top, dialog, a, button, input, select, textarea, label, .ctx, .balloon, .boot, .os-dlg, .saver, .safe-off, [role=menu]')) return;
     var sel = window.getSelection && String(window.getSelection()); if (sel) return;
     var open = wins.filter(function (w) { return w.state === 'open' && !w.host.closest('[hidden]'); });

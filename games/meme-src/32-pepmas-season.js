@@ -65,7 +65,7 @@
   // first visit to the desktop: a short pause after the boot so the desktop is there first
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
     var pmNow = false;
-    try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
+    try { pmNow = localStorage.getItem(WEL_KEY) === 'always' || (!PNOW && !localStorage.getItem('pondos-pepmas26')); if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
     if (pmNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200); }
   } else if (PAGE === 'index' && mainEl && !location.hash) {
     var welNow = false;
@@ -78,6 +78,7 @@
         if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
       }
     } catch (e) {}
+    if (PNOW && welNow) try { welNow = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, welNow ? 'always' : 'seen'); } catch (e) {}   // the panel on the home screen greets newcomers now
     if (welNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200); }
   }
   // "Show tips when PondOS starts" (off unless the fren ticks it): instead of any start-up balloon

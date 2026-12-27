@@ -24,7 +24,7 @@
     if (GOLDHOOK) put('goldhook', 'Pepe Gold Hook', 'goldhook', G);
     if (GOCHI) put('gochi', 'PepeGochi', 'pep-logo', G);
     ['#lan', '#bulletin', '#gazette', '#tv', '#ads'].forEach(function (k) { own(k, L); });
-    put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
+    put('news', 'What’s new', 'news', L); put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
     if (FREN) put('passport', 'Fren Passport', 'passport', L);
     ['#spotted', '#shop', '#haze', '#kraken', '#twitter', '#reddit', '#discord'].forEach(function (k) { own(k, C); });
     own('#nerds', P); put('#addr', 'AddressCheck.exe', 'pepe-search', P);
@@ -124,7 +124,7 @@
     return '';
   }
   // what the Personalize window (part-walls.js) needs from here
-  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow };
+  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow, lay: function () { mdMove(mdLay); } };
   // ---- putting the icons in their places ----
   function mdAddBase(li, group) {   // called for every icon PondOS puts on the desktop, in order
     var a = li.querySelector('a'), im = a.querySelector('img');

@@ -115,6 +115,7 @@
       .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }, '#frenarcade']] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
+      ['What’s new', 'Everything that happened lately', 'news', function () { pondNewsApp(); }, 'news'],
       ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }, '#lan'],
       ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, '#gazette'],
       ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }, '#bulletin'],
@@ -161,8 +162,8 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
-    // the other two tabs of the same window: the colours of the windows, and which icons stand on the desktop
-    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons']].forEach(function (x) {
+    // the other tabs of the same window: colours, icons and comfort (calm mode, no loading screen, bigger icons)
+    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons'], ['sleep', 'Comfort…', 'comfort']].forEach(function (x) {
       var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
       b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });
       setList.insertBefore(b, notifItem);
