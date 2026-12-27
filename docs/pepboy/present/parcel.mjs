@@ -1,10 +1,12 @@
 // Fixed pixel grid. The bow and lid fly off as one piece while the box stays on the floor.
-const colors={
+const palette={
  k:'#261720',b:'#522128',s:'#77222b',a:'#982534',r:'#bd3039',R:'#de4942',p:'#f57a54',P:'#ffb479',
  d:'#713618',o:'#af5b1d',g:'#e49024',y:'#ffcb47',Y:'#ffe583',w:'#fffbcd',t:'#f8c588',v:'#674224',
  G:'#194c39',l:'#499160',m:'#aad676',z:'#1e152377'
 };
-function surface(root,cls,width,height){
+// Frog Year's Eve: the same parcel in violet paper, the gold ribbon stays (a present nobody has opened yet)
+const violet={b:'#24104f',s:'#3a1a75',a:'#4d2596',r:'#5f30b4',R:'#7a46d6',p:'#a98af2',P:'#dcc8ff'};
+function surface(root,cls,width,height,colors=palette){
  const canvas=document.createElement('canvas');
  canvas.width=width;canvas.height=height;canvas.className=cls;canvas.setAttribute('aria-hidden','true');
  root.append(canvas);
@@ -15,9 +17,10 @@ function surface(root,cls,width,height){
  }
  return {rect,rows}
 }
-export function paintBox(root){
+export function paintBox(root,season=''){
  root.replaceChildren();
- const {rect:r,rows}=surface(root,'ps-paper',44,40);
+ const tones=season==='nye'?{...palette,...violet}:palette;
+ const {rect:r,rows}=surface(root,'ps-paper',44,40,tones);
  r(5,36,35,3,'z');r(9,39,26,1,'z');
  // Front, dark side panel and a glimpse inside the open parcel.
  r(4,17,36,19,'k');r(6,35,32,2,'k');r(6,15,32,4,'k');
@@ -29,7 +32,7 @@ export function paintBox(root){
  for(const x of [11,27])rows(x-2,24,['..p..','..P..','ptwtp','..P..','..p..']);
  for(const x of [8,14,25,30,35])r(x,30+(x%2),1,1,x>32?'R':'p');
  // Pixelated lid, piping and vertical ribbon.
- const {rect:l,rows:ink}=surface(root,'ps-lid',44,40);
+ const {rect:l,rows:ink}=surface(root,'ps-lid',44,40,tones);
  l(2,14,40,8,'k');l(4,12,36,3,'k');l(6,11,32,2,'k');
  l(4,15,36,5,'s');l(4,15,29,4,'R');l(4,15,29,1,'p');l(5,14,29,1,'P');
  l(6,13,31,1,'p');l(33,15,6,3,'r');l(39,14,1,5,'a');
@@ -75,4 +78,37 @@ export function paintTree(root){
   ornament.forEach((line,j)=>[...line].forEach((v,i)=>{if(v!=='.')r(x+i-3,y+j-4,1,1,({H:hi,M:md,s:sh})[v]||v)}))
  }
  rows(20,0,['.......kk.......','......kyyk......','......kYgk......','.....kYYygk.....','.....kYYygk.....','kkkkkYwwyygkkkkk','kgYYwwwwwyyyygok','.koYYwwwwyygook.','..koYYwwyygook..','...kgYwyyggok...','...kYYyygggok...','...kYyyggggok...','..kYygokkoggok..','..kygok..koook..','..kok......kok..','..kk........kk..'])
+}
+
+// The opened console, leaning against the dresser: room pixels, the room's warm light, a shadow on the floor.
+// Every row above the floor is moved a little to the right, so it leans back instead of standing like a sticker.
+export function paintConsole(root,season=''){
+ const {rect}=surface(root,'ps-console',58,72);
+ const H=66,lean=y=>Math.floor((H-y)/9),r=(x,y,w,h,k)=>{for(let j=0;j<h;j++)rect(4+x+lean(y+j),y+j,w,1,k)};
+ rect(3,66,46,3,'#1a0d0866');rect(8,69,36,1,'#1a0d0844');rect(49,60,5,6,'#1a0d0844');
+ const K='#1b1422';
+ // the shell: outline, a dark right side, front
+ r(1,10,41,56,K);r(0,12,43,52,K);r(39,12,3,51,'#6f6552');r(37,12,2,52,'#958a6f');
+ r(1,12,36,52,'#d3c8a4');r(2,11,34,1,'#efe5c3');r(1,12,1,51,'#f4ebcd');r(2,12,34,1,'#efe5c3');
+ r(1,62,38,2,'#a3977a');r(2,64,38,1,'#7d725b');r(1,16,36,1,'#b3a888');r(6,12,1,4,'#b3a888');r(32,12,1,4,'#b3a888');
+ // the screen, on: a frog looks out of it
+ r(4,19,30,23,K);r(5,19,28,22,'#3b3850');r(5,19,28,1,'#57536f');r(8,22,23,17,K);
+ r(9,23,21,15,'#7fb23f');r(9,23,21,4,'#97cc50');r(9,36,21,2,'#5d8b35');
+ r(14,26,5,2,'#2f4a28');r(20,26,5,2,'#2f4a28');r(12,28,15,7,'#2f4a28');r(13,27,13,9,'#2f4a28');r(13,28,13,6,'#b4df62');
+ r(14,28,5,3,'#fbf6d2');r(20,28,6,3,'#fbf6d2');r(17,29,2,2,'#22301f');r(23,29,2,2,'#22301f');r(15,33,10,1,'#2f4a28');
+ r(6,29,1,2,'#e8473c');r(6,28,1,1,'#7c2430');
+ // pad, buttons, the little print and the speaker
+ r(4,43,12,1,'#7a4aa8');r(17,43,7,1,'#a08f70');
+ r(8,47,5,13,K);r(4,51,13,5,K);r(9,48,3,11,'#3a364c');r(5,52,11,3,'#3a364c');r(9,48,1,4,'#6d6885');r(5,52,4,1,'#6d6885');
+ for(const [x,y] of [[20,52],[28,48]]){r(x,y+1,7,5,K);r(x+1,y,5,7,K);r(x+1,y+1,5,5,'#a32a4b');r(x+1,y+1,4,4,'#d9476a');r(x+1,y+1,2,1,'#ff9bab')}
+ r(17,60,5,1,'#6f6552');r(24,60,5,1,'#6f6552');
+ for(const x of [30,33])for(let i=0;i<4;i++)r(x+(i>>1),57+i,1,1,'#7d725b');
+ if(season==='pepmas'){   // a Santa hat over the right corner
+  r(23,8,18,5,K);r(24,3,14,6,K);r(27,1,9,3,K);r(36,4,6,5,K);r(25,4,12,5,'#c42f3b');r(28,2,7,3,'#e04a4c');r(26,4,3,2,'#f0705f');
+  r(37,5,4,3,'#fff8e2');r(24,9,16,3,'#fff8e2');r(24,11,16,1,'#cfc3a8')
+ }
+ if(season==='nye'){      // a paper party hat, like the frog's
+  for(let j=0;j<12;j++){const w=1+Math.round(j*.95),x=30-(w>>1);r(x-1,j+1,w+2,1,K);for(let i=0;i<w;i++)r(x+i,j+1,1,1,(i+j*2)%9<3?(i>w*.7?'#e0952a':'#ffcf4d'):i>w*.7?'#3a1a75':i<w*.25?'#9a6bf0':'#6a35c9')}
+  r(28,0,5,2,'#ffcf4d');r(30,0,1,1,'#fff3b8');r(23,13,15,1,K)
+ }
 }

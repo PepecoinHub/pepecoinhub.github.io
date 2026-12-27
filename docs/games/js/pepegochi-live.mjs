@@ -4,6 +4,7 @@
 import { getBackend, userHasDiscord } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
+import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261227nye';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261220tricks';
 import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261219wave';
 import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
@@ -37,7 +38,7 @@ async function loadPepboy() {
   try {
     const release = await import('../../pepboy/present/release.mjs');
     if (!release.testMode() && release.GIFT_PUBLIC_AT === null) return;
-    const { attachGift } = await import('../../pepboy/present/gift.mjs');
+    const { attachGift } = await import('../../pepboy/present/gift.mjs?v=20261227nye');
     pepboy = { release, attachGift };
     const wait = Date.parse(release.GIFT_PUBLIC_AT) - Date.now();
     if (wait > 0 && wait < 2147483647) setTimeout(render, wait + 1000);
@@ -46,10 +47,10 @@ async function loadPepboy() {
 }
 // The test link is set by PondOS in the parent page; a room that opened first picks it up here without a reload.
 window.addEventListener('storage', e => { if (e.key === 'pondos-pepboy-test' && roomAccount && !pepboy) loadPepboy(); });
-function attachPepboy(room, giftOwner, lifeId) {
+function attachPepboy(room, giftOwner, lifeId, season) {
   if (!giftOpened.has(lifeId)) giftOpened.set(lifeId, backend.rpc('gry_pepboy_gift_state', { p_life_id: lifeId }).then(r => !!r?.opened, () => false));
   pepboy.attachGift(room, {
-    owner: giftOwner, lifeId,
+    owner: giftOwner, lifeId, season,
     valid: () => giftAccount(lifeId) === giftOwner,
     opened: giftOpened.get(lifeId),
     onOpen: () => {
@@ -443,7 +444,9 @@ function renderScene(v) {
   const lifeId = v.mode === 'pet' ? game.last?.pet?.life_id : null;
   // A Discord account with its own pet can unwrap the handheld in this room.
   const giftOwner = giftAccount(lifeId);
-  const key = JSON.stringify([giftOwner, opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
+  // the season is in the key: a room left open changes its decorations at midnight by itself
+  const season = roomSeason();
+  const key = JSON.stringify([season, giftOwner, opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
     v.mode === 'pet' ? frogLook(opts).sprite : null]);
   const care = careDone; careDone = null;
   if (key !== sceneKey || !scene.firstChild) {
@@ -452,7 +455,8 @@ function renderScene(v) {
     sceneKey = key;
     const room = renderRoom(document, opts);
     scene.replaceChildren(room);
-    if (giftOwner) attachPepboy(room, giftOwner, lifeId);
+    dressRoom(room, { season, reduced: reduceMotion() });
+    if (giftOwner) attachPepboy(room, giftOwner, lifeId, season);
     roomInteractions.attach(room, opts, { owned: placements !== null, lifeId, embedded: window.parent !== window });
     if (opts.rare === 'ufo' && !reduceMotion()) stopAnim = playRareVisitor(room);
     const stage = v.mode === 'pet' ? v.pet.stage : v.mode === 'adopt' ? 'egg' : null;
