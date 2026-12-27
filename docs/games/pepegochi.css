@@ -307,3 +307,12 @@ html.embed .pgb-care-tile .is-low { color:#861b14; }
 .pgr-art img.pgr-locked-shake { animation:pgr-locked-no .36s steps(4,end) 1; }
 @keyframes pgr-locked-no { 0%,100% { translate:0 0; } 25% { translate:-2px 0; } 75% { translate:2px 0; } }
 @media (prefers-reduced-motion: reduce) { .pgr-art img.pgr-locked-shake { animation:none; } }
+/* Frog Year's Eve in the room (js/pepegochi-season.mjs, 27 Dec - 1 Jan): drawn in room pixels, never in the way of a click. */
+.pgr-nye { position: absolute; display: block; pointer-events: none; image-rendering: pixelated; }
+.pgr-nye-decor { z-index: 3; }
+.pgr-nye-sky { z-index: 4; }
+.pgr-nye-rockets { z-index: 68; }
+.pgr-nye-hat { --foot: 96.875%; z-index: 81; aspect-ratio: 1; transform: translate(-50%, calc(-1 * var(--foot))); }
+.pgr-nye-hat[hidden] { display: none; }
+.pgr-nye-hat canvas { image-rendering: pixelated; }
+.pgr-room-lights-off .pgr-nye-decor { filter: brightness(.76) saturate(.8); }
