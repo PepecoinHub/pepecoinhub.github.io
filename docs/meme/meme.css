@@ -3924,7 +3924,7 @@ footer.foot a { color: #edf3e3; }
 .drop-duo b, .drop-duo small { display: block; white-space: nowrap; } .drop-duo small { font-size: 13px; opacity: .85; }
 .drop-duo .drop-dc .drop-dc-ok { display: block; padding: 2px 0; white-space: nowrap; text-decoration: underline; }
 .lan-drop .drop-duo .drop-guide .app-btn { padding: 6px 10px; }
-@media (max-width: 480px) { .drop-duo img { display: none; } .lan-drop .drop-duo > p { padding-left: 7px; gap: 5px; } .lan-drop .drop-duo .drop-guide .app-btn, .pondos .drop-duo .drop-dc a.drop-dc-go { padding: 6px 7px; } }
+@media (max-width: 480px) { .drop-duo b, .drop-duo small, .drop-duo .drop-dc .drop-dc-ok { white-space: normal; text-align: left; } .drop-duo img { display: none; } .lan-drop .drop-duo > p { padding-left: 7px; gap: 5px; } .lan-drop .drop-duo .drop-guide .app-btn, .pondos .drop-duo .drop-dc a.drop-dc-go { padding: 6px 7px; } }
 @media (max-width: 389px) { .drop-dc i { display: none; } .pondos .drop-dc a.drop-dc-go { padding: 6px 8px; } .drop-dc .drop-dc-ok { padding: 6px 4px; } }
 /* PEPMAS.EXE: the Great Book right under the scene, then the last call for the free ebooks, then the calendar (owner, 23 Dec 2026) */
 .pmx-bar { display: flex; align-items: center; gap: 12px; margin: 0; padding: 8px 12px; color: #fff8e6; text-align: left; }

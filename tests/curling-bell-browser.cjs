@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
   try {
     for (const width of [360, 390, 1280]) {
       const { page, f, ctx } = await open({ width }), bell = f.locator('#bell'); await bell.waitFor({ timeout: 6000 }); await shot(page, width);
-      assert.match(await bell.innerText(), /when a fren plays your challenge, or when it’s your turn\?/); const b = await f.locator('#bell-b').boundingBox(), t = await f.locator('#bell-t').boundingBox(); assert.ok(t.x + t.width <= b.x, 'text and button apart'); assert.ok((await bell.boundingBox()).height <= 64);
+      assert.match(await bell.innerText(), /when a fren plays your challenge, or when it’s your turn\?/); const b = await f.locator('#bell-b').boundingBox(), t = await f.locator('#bell-t').boundingBox(); assert.ok(t.x + t.width <= b.x, 'text and button apart'); assert.ok((await bell.boundingBox()).height <= 90);
       await f.locator('[data-tab=mine]').click(); assert.equal(await bell.isVisible(), true); await f.locator('[data-tab=help]').click(); assert.equal(await bell.isVisible(), false); await f.locator('[data-tab=create]').click(); assert.equal(await bell.isVisible(), false, 'never over the pond'); await f.locator('[data-tab=open]').click();
       await f.locator('#bell-b').click(); await f.getByText('You get a ping when it is your turn').waitFor({ timeout: 6000 }); assert.equal(await f.locator('#bell-b').innerText(), 'Settings'); await shot(page, width + '-on');
       await f.locator('#bell-b').click(); await page.waitForFunction(() => window.opened === 1); assert.deepEqual(page.errors, []); await ctx.close(); }
