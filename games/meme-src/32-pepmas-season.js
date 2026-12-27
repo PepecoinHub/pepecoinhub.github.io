@@ -3,8 +3,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227duels'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227duels'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227fuse'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227fuse'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
@@ -174,6 +174,37 @@
       if (t < end || R.length || S.length) requestAnimationFrame(step); else { C.c.remove(); fwOn = false; }
     })(performance.now());
   }
+  // the rocket of the fuse (owner, 27 Dec 2026): it leaves the end of the fuse through the top of the screen, comes back big from
+  // below, a few big bursts over the windows, then the fireworks over the desktop
+  function rocketUp(done) {
+    var from = null; [].forEach.call(document.querySelectorAll('.nf-rocket'), function (r) { var b = r.getBoundingClientRect(); if (b.width && b.top > 0 && b.bottom < innerHeight) from = b; });
+    root.classList.add('nye-lit');
+    if (REDUCE || !document.body.animate) { done(); return; }
+    var W = innerWidth, H = innerHeight, size = Math.min(W, H) / 420, n = 0;
+    var at = function (x, y, d, s) { return 'translate(' + x + 'px,' + y + 'px) rotate(' + d + 'deg) scale(' + s + ')'; };
+    var fly = function (frames, ms, ease, then) {
+      var r = el('div', { class: 'nye-fly', 'aria-hidden': 'true' }, NYE_ROCKET + '<i></i>'); document.body.appendChild(r);
+      r.animate(frames, { duration: ms, easing: ease, fill: 'forwards' }).onfinish = function () { r.remove(); then(); };
+    };
+    var show = function () {   // one canvas for all the bursts, about 7 seconds
+      var C = seasonCanvas('over'), cols = ['#ffd54a', '#ff8ac2', '#8ff0c0', '#c29bff', '#7cc4ff', '#ffffff'], S = [], next = 0, last = 0;
+      (function step(t) {
+        if (n < 8 && t > next) {
+          var big = n === 0, x = big ? W / 2 : W * (0.15 + Math.random() * 0.7), y = big ? H * 0.3 : H * (0.12 + Math.random() * 0.4), c = cols[n % 6], c2 = cols[(n + 2) % 6];
+          for (var i = 0; i < (big ? 260 : 130); i++) { var a = Math.random() * 6.283, v = (big ? 3 : 2) * size * (0.4 + Math.random() * 2.4); S.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: i % 3 ? c : c2 }); }
+          n++; last = t; next = t + 500 + Math.random() * 500; }
+        C.x.clearRect(0, 0, C.w, C.h);
+        S = S.filter(function (p) { p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.05; p.l -= 0.011; if (p.l <= 0) return false;
+          C.x.globalAlpha = p.l; C.x.fillStyle = p.c; C.x.fillRect(p.x, p.y, 3 + 3 * p.l, 3 + 3 * p.l); return true; });
+        if (S.length || n < 8) requestAnimationFrame(step); else C.c.remove();
+      })(performance.now());
+      done();
+    };
+    var rise = function () { fly([{ transform: at(W / 2, H + 90, 0, 2.2) }, { transform: at(W / 2, H * 0.3, 0, 2.6) }], 1300, 'cubic-bezier(.3,.1,.6,1)', show); };
+    if (!from) { rise(); return; }
+    var x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+    fly([{ transform: at(x0, y0, 40, 1) }, { transform: at(x0 - 4, y0 + 5, 8, 1.15), offset: 0.35 }, { transform: at(x0, -140, 0, 1.5) }], 900, 'ease-in', rise);
+  }
   (function frogYearsEve() {
     if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -191,9 +222,12 @@
     var tick = function () {
       clearTimeout(timer);
       var left = midnight - Date.now();
+      // the fuse: from 27 December 00:00 to midnight, never quite empty before it is time
+      root.style.setProperty('--nye-p', Math.max(0.03, Math.min(0.985, 1 - left / 432e6)).toFixed(4));
       if (left <= 0) {
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
-        if (left > -1200000) { fireworks(left > -60000 ? 120000 : 45000); balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); }
+        if (left <= -60000) root.classList.add('nye-lit');
+        if (left > -1200000) { if (left > -60000) rocketUp(function () { fireworks(120000); }); else fireworks(45000); balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
@@ -201,7 +235,7 @@
       timer = setTimeout(tick, left < 3600000 ? 1000 - (Date.now() % 1000) : 30000);
     };
     tick();
-    if (/[?&]fireworks=1\b/.test(location.search)) setTimeout(function () { fireworks(30000); }, 1200);
+    if (/[?&]fireworks=1\b/.test(location.search)) setTimeout(function () { rocketUp(function () { fireworks(30000); }); }, 2500);
   })();
 
   window.Meme = { json: json, fmt: fmt, fill: fill, lineChart: lineChart, base: BASE, data: DATA, page: PAGE };

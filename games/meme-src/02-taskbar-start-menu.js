@@ -8,6 +8,15 @@
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   // the Pepmas pieces (home page, Start menu, the drop) change with it by themselves on 27 December (owner, 2026-12-22)
   var NYE = SEASON === 'nye', PM_PIC = NYE ? 'avatar-assets/layers/special_party.webp' : 'img/pepmas-santa.webp';
+  // Frog Year's Eve: one fuse instead of the strings of bulbs (owner, 27 Dec 2026). It burns from 27 December to midnight of
+  // New Year, the visitor's clock; then the rocket at its end goes up (32-pepmas-season.js sets --nye-p and launches it).
+  // Only the spark moves, so it is also a lot lighter than 40 blinking bulbs. docs/pepmas/scene.js has the same markup.
+  var NYE_YEAR = new Date(Date.now() + 6 * 864e5).getFullYear(), NYE_ROCKET = '<svg class="nf-rocket" viewBox="0 0 40 72" width="26" height="47"><path d="M27 44v27" stroke="#b98a4e" stroke-width="3"/><path d="M8 24h20v26H8z" fill="#7a45d6"/><path d="M8 30h20v5H8zM8 40h20v5H8z" fill="#ffd54a"/><path d="M4 25 18 3l14 22z" fill="#ff5a8a"/><path d="M4 25 18 3v22z" fill="#ff8ab0"/><path d="M8 24h5v26H8z" fill="#fff" opacity=".22"/><path d="M12 50h12l2 5H10z" fill="#3b1a78"/></svg>';
+  var DROP_FALL = '<i class="pm-fall" aria-hidden="true"></i>';   // the falling dots of the drop window, see .pm-fall in meme.css
+  function nyeFuse(cls, tag) {
+    return '<div class="nye-fuse ' + (cls || '') + '"' + (tag ? ' role="img" aria-label="' + tag + '" title="' + tag + '"' : ' aria-hidden="true"') + '><i class="nf-ash"></i><i class="nf-rope"></i><i class="nf-spark"></i>' + NYE_ROCKET +
+      (/nf-days/.test(cls) ? [28, 29, 30, 31].map(function (d, i) { return '<small style="--at:' + (i + 1) / 5 + '">' + d + '</small>'; }).join('') : '') + '</div>';
+  }
   var PM_ALT = NYE ? 'Pepe in a party hat with a balloon' : 'Pepe in a Santa hat with a hot cocoa', PM_ICON = NYE ? '\ud83c\udf86' : '\ud83c\udf84';
   // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
   // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).

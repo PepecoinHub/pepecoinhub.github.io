@@ -315,6 +315,15 @@
   var SEASON = document.documentElement.classList.contains('season-pepmas') ? 'pepmas' : document.documentElement.classList.contains('season-nye') ? 'nye' : '';
   // the Pepmas pieces (home page, Start menu, the drop) change with it by themselves on 27 December (owner, 2026-12-22)
   var NYE = SEASON === 'nye', PM_PIC = NYE ? 'avatar-assets/layers/special_party.webp' : 'img/pepmas-santa.webp';
+  // Frog Year's Eve: one fuse instead of the strings of bulbs (owner, 27 Dec 2026). It burns from 27 December to midnight of
+  // New Year, the visitor's clock; then the rocket at its end goes up (32-pepmas-season.js sets --nye-p and launches it).
+  // Only the spark moves, so it is also a lot lighter than 40 blinking bulbs. docs/pepmas/scene.js has the same markup.
+  var NYE_YEAR = new Date(Date.now() + 6 * 864e5).getFullYear(), NYE_ROCKET = '<svg class="nf-rocket" viewBox="0 0 40 72" width="26" height="47"><path d="M27 44v27" stroke="#b98a4e" stroke-width="3"/><path d="M8 24h20v26H8z" fill="#7a45d6"/><path d="M8 30h20v5H8zM8 40h20v5H8z" fill="#ffd54a"/><path d="M4 25 18 3l14 22z" fill="#ff5a8a"/><path d="M4 25 18 3v22z" fill="#ff8ab0"/><path d="M8 24h5v26H8z" fill="#fff" opacity=".22"/><path d="M12 50h12l2 5H10z" fill="#3b1a78"/></svg>';
+  var DROP_FALL = '<i class="pm-fall" aria-hidden="true"></i>';   // the falling dots of the drop window, see .pm-fall in meme.css
+  function nyeFuse(cls, tag) {
+    return '<div class="nye-fuse ' + (cls || '') + '"' + (tag ? ' role="img" aria-label="' + tag + '" title="' + tag + '"' : ' aria-hidden="true"') + '><i class="nf-ash"></i><i class="nf-rope"></i><i class="nf-spark"></i>' + NYE_ROCKET +
+      (/nf-days/.test(cls) ? [28, 29, 30, 31].map(function (d, i) { return '<small style="--at:' + (i + 1) / 5 + '">' + d + '</small>'; }).join('') : '') + '</div>';
+  }
   var PM_ALT = NYE ? 'Pepe in a party hat with a balloon' : 'Pepe in a Santa hat with a hot cocoa', PM_ICON = NYE ? '\ud83c\udf86' : '\ud83c\udf84';
   // Pond's pick (nothing saved) changes with the season: northern lights for Pepmas, fireworks for Frog Year's Eve, else
   // the living sky. A picked wallpaper stays until the fren picks another one (owner, 22 Dec 2026).
@@ -1476,6 +1485,8 @@
     if (PM_HOME) {
       document.documentElement.classList.add('pm-home');
       var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      // the falling dots: a layer of their own that slides as a whole, instead of repainting the window on every frame (27 Dec 2026)
+      var fallIn = ctas.closest('.win-body.hero'); if (fallIn) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
       ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
         '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
         '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
@@ -1486,7 +1497,7 @@
       });
       var lights = ''; for (var li = 0; li < 18; li++) lights += '<i></i>';
       card = el('div', { class: 'pm-card', role: 'region', 'aria-label': 'Pepmas today' },
-        '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>' +
+        (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>') +
         '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
@@ -1631,7 +1642,7 @@
       document.documentElement.classList.add('pm-desk');
       var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
       var desk = el('div', { class: 'pmd' },
-        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
+        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene">' + (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div>') + '<div class="pmd-left"></div>' +
           '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
           '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
@@ -5203,7 +5214,7 @@
       var setMini = function (on) { try { localStorage.setItem(DROP_MINI, on ? miniKey : ''); } catch (e) {} paint(); };
       if (mini) {
         var dn = 0; if (xmas) pm.days.forEach(function (x, i) { if (String(x.day) === String(pm.today)) dn = i + 1; });
-        box.innerHTML = '<button type="button" class="drop-unfold" aria-expanded="false" title="Show the drop">' +
+        box.innerHTML = (xmas ? DROP_FALL : '') + '<button type="button" class="drop-unfold" aria-expanded="false" title="Show the drop">' +
           '<span>' + (xmas ? PM_ICON + ' Pepmas' + (dn ? ' day ' + dn : '') : '🪂 PEP Drop') + '</span>' +
           (d ? '<span>' + (d.mine ? '<b class="drop-in">✓ You are in</b> · ' : '<b class="drop-join">Not in yet</b> · ') + d.entries + ' frens · <b class="drop-clock"></b></span>'
             : l ? '<span>' + (l.phase === 'paid' ? 'Paid ✓' : 'Payout on its way') + '</span>' : '<span>No drop right now</span>') +
@@ -5220,10 +5231,10 @@
           (d ? '<div class="pm-clock" role="timer" aria-label="Today\u2019s drop closes in"><small><span class="pm-wide">Drop </span>closes in</small><b class="pm-digits">--:--:--</b></div>' : '') + '</div>' +
           '<div class="pm-right">' + (canMini ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') +
           '<button type="button" class="pm-book" hidden title="Win a free book"><img src="img/dogecoin-tricks.jpg" alt="Dogecoin Tricks ebook" width="56" height="84"><span class="pm-book-tag">WIN ME</span></button></div></div>' +
-          '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
+          (NYE ? nyeFuse('nf-days', 'The fuse of ' + NYE_YEAR + '. The rocket goes up at midnight, your time.') : '<ol class="pm-lights" aria-label="Pepmas drops: ' + di + ' of ' + pm.days.length + '">' + pm.days.map(function (x, i) {
             var now = String(x.day) === String(pm.today), past = !now && String(x.day) < String(pm.today);
             return '<li class="' + (now ? 'now' : past ? 'past' : 'soon') + ' c' + (i % 4) + '"' + (now ? ' aria-current="date"' : '') + ' title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (now ? ': today' : Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"></li>';
-          }).join('') + '</ol>';
+          }).join('') + '</ol>');
       }
       // Pepmas counter + bar. When you are in, it sits right under the drop (owner, 16 Dec 2026): drop, bar, book,
       // Help the Pond, then the games; otherwise at the end as before
@@ -5293,7 +5304,7 @@
       h += pmH;
             h += '<p class="drop-foot"><a href="#" class="drop-rules-l">Rules</a>' + (st.is_host ? ' · <a href="#" class="drop-host-l">' + (hostOpen ? 'Hide host tools' : 'Host tools') + '</a>' : '') + '</p>' +
         '<p class="drop-msg' + (bad ? ' bad' : '') + '" aria-live="polite">' + esc(msg) + '</p>' + (hostOpen ? '<div class="drop-host"><p class="drop-line">Loading…</p></div>' : '');
-      box.innerHTML = (canMini && !top ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
+      box.innerHTML = (xmas ? DROP_FALL : '') + (canMini && !top ? '<button type="button" class="drop-fold" aria-expanded="true" title="Fold the drop to one line">▴ Hide</button>' : '') + top + h;
       paintClock();
       var bf = box.querySelector('.drop-fold'); if (bf) bf.addEventListener('click', function () { setMini(true); });
       box.querySelector('.drop-rules-l').addEventListener('click', function (e) { e.preventDefault(); dropRules(); });
@@ -6813,8 +6824,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227duels'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227duels'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227fuse'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227fuse'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }
@@ -6984,6 +6995,37 @@
       if (t < end || R.length || S.length) requestAnimationFrame(step); else { C.c.remove(); fwOn = false; }
     })(performance.now());
   }
+  // the rocket of the fuse (owner, 27 Dec 2026): it leaves the end of the fuse through the top of the screen, comes back big from
+  // below, a few big bursts over the windows, then the fireworks over the desktop
+  function rocketUp(done) {
+    var from = null; [].forEach.call(document.querySelectorAll('.nf-rocket'), function (r) { var b = r.getBoundingClientRect(); if (b.width && b.top > 0 && b.bottom < innerHeight) from = b; });
+    root.classList.add('nye-lit');
+    if (REDUCE || !document.body.animate) { done(); return; }
+    var W = innerWidth, H = innerHeight, size = Math.min(W, H) / 420, n = 0;
+    var at = function (x, y, d, s) { return 'translate(' + x + 'px,' + y + 'px) rotate(' + d + 'deg) scale(' + s + ')'; };
+    var fly = function (frames, ms, ease, then) {
+      var r = el('div', { class: 'nye-fly', 'aria-hidden': 'true' }, NYE_ROCKET + '<i></i>'); document.body.appendChild(r);
+      r.animate(frames, { duration: ms, easing: ease, fill: 'forwards' }).onfinish = function () { r.remove(); then(); };
+    };
+    var show = function () {   // one canvas for all the bursts, about 7 seconds
+      var C = seasonCanvas('over'), cols = ['#ffd54a', '#ff8ac2', '#8ff0c0', '#c29bff', '#7cc4ff', '#ffffff'], S = [], next = 0, last = 0;
+      (function step(t) {
+        if (n < 8 && t > next) {
+          var big = n === 0, x = big ? W / 2 : W * (0.15 + Math.random() * 0.7), y = big ? H * 0.3 : H * (0.12 + Math.random() * 0.4), c = cols[n % 6], c2 = cols[(n + 2) % 6];
+          for (var i = 0; i < (big ? 260 : 130); i++) { var a = Math.random() * 6.283, v = (big ? 3 : 2) * size * (0.4 + Math.random() * 2.4); S.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: i % 3 ? c : c2 }); }
+          n++; last = t; next = t + 500 + Math.random() * 500; }
+        C.x.clearRect(0, 0, C.w, C.h);
+        S = S.filter(function (p) { p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.05; p.l -= 0.011; if (p.l <= 0) return false;
+          C.x.globalAlpha = p.l; C.x.fillStyle = p.c; C.x.fillRect(p.x, p.y, 3 + 3 * p.l, 3 + 3 * p.l); return true; });
+        if (S.length || n < 8) requestAnimationFrame(step); else C.c.remove();
+      })(performance.now());
+      done();
+    };
+    var rise = function () { fly([{ transform: at(W / 2, H + 90, 0, 2.2) }, { transform: at(W / 2, H * 0.3, 0, 2.6) }], 1300, 'cubic-bezier(.3,.1,.6,1)', show); };
+    if (!from) { rise(); return; }
+    var x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+    fly([{ transform: at(x0, y0, 40, 1) }, { transform: at(x0 - 4, y0 + 5, 8, 1.15), offset: 0.35 }, { transform: at(x0, -140, 0, 1.5) }], 900, 'ease-in', rise);
+  }
   (function frogYearsEve() {
     if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -7001,9 +7043,12 @@
     var tick = function () {
       clearTimeout(timer);
       var left = midnight - Date.now();
+      // the fuse: from 27 December 00:00 to midnight, never quite empty before it is time
+      root.style.setProperty('--nye-p', Math.max(0.03, Math.min(0.985, 1 - left / 432e6)).toFixed(4));
       if (left <= 0) {
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
-        if (left > -1200000) { fireworks(left > -60000 ? 120000 : 45000); balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); }
+        if (left <= -60000) root.classList.add('nye-lit');
+        if (left > -1200000) { if (left > -60000) rocketUp(function () { fireworks(120000); }); else fireworks(45000); balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
@@ -7011,7 +7056,7 @@
       timer = setTimeout(tick, left < 3600000 ? 1000 - (Date.now() % 1000) : 30000);
     };
     tick();
-    if (/[?&]fireworks=1\b/.test(location.search)) setTimeout(function () { fireworks(30000); }, 1200);
+    if (/[?&]fireworks=1\b/.test(location.search)) setTimeout(function () { rocketUp(function () { fireworks(30000); }); }, 2500);
   })();
 
   window.Meme = { json: json, fmt: fmt, fill: fill, lineChart: lineChart, base: BASE, data: DATA, page: PAGE };

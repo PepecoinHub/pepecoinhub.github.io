@@ -8,6 +8,8 @@
     if (PM_HOME) {
       document.documentElement.classList.add('pm-home');
       var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      // the falling dots: a layer of their own that slides as a whole, instead of repainting the window on every frame (27 Dec 2026)
+      var fallIn = ctas.closest('.win-body.hero'); if (fallIn) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
       ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
         '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
         '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
@@ -18,7 +20,7 @@
       });
       var lights = ''; for (var li = 0; li < 18; li++) lights += '<i></i>';
       card = el('div', { class: 'pm-card', role: 'region', 'aria-label': 'Pepmas today' },
-        '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>' +
+        (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + lights + '</div>') +
         '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
@@ -163,7 +165,7 @@
       document.documentElement.classList.add('pm-desk');
       var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
       var desk = el('div', { class: 'pmd' },
-        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene"><div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div><div class="pmd-left"></div>' +
+        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene">' + (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div>') + '<div class="pmd-left"></div>' +
           '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
           '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
           '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +

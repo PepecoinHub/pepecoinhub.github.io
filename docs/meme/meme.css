@@ -2377,11 +2377,10 @@ footer.foot a { color: #edf3e3; }
 /* Pepmas look of the PEP Drop card (owner, 2026-12-05): dark green, red and gold, falling snow, a string of lights (one per drop, today blinks).
    Dark in both themes, like the rest of PondOS; the address field stays light and readable. */
 .lan-drop.pepmas { position: relative; border: 2px solid #d9a441; border-top: 4px solid #b8323a; background: #173117; color: #e4f0d8; padding: 8px 10px; }
-.lan-drop.pepmas::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
-  background-image: radial-gradient(2px 2px at 12% 20%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 38% 70%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 63% 35%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 86% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 75% 10%, #fff 50%, transparent 51%);
-  background-size: 180px 120px; animation: pm-snow 9s linear infinite; }
-@keyframes pm-snow { from { background-position: 0 0; } to { background-position: 30px 120px; } }
-@media (prefers-reduced-motion: reduce) { .lan-drop.pepmas::before { animation: none; } }
+.lan-drop.pepmas > .pm-fall { position: absolute; z-index: 0; opacity: .55; }
+.lan-drop.pepmas > .pm-fall::before { inset: -120px 0 0; background: radial-gradient(2px 2px at 12% 20%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 38% 70%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 63% 35%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 86% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 75% 10%, #fff 50%, transparent 51%); background-size: 180px 120px; animation: pm-fall-in 9s linear infinite; }
+@keyframes pm-fall-in { to { transform: translateY(120px); } }
+@media (prefers-reduced-motion: reduce) { .lan-drop.pepmas > .pm-fall::before { animation: none; } }
 .lan-drop.pepmas > * { position: relative; }
 .lan-drop.pepmas a { color: #f0d27a; }
 .lan-drop.pepmas .drop-in { color: #9fe07c; }
@@ -2437,15 +2436,18 @@ footer.foot a { color: #edf3e3; }
 .pondos.pm-home body[data-page="index"] .win-host .win-body.hero {
   position: relative; color: var(--pm-cream);
   background:
-    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%) 0 0 / 120px 110px,
-    radial-gradient(1.5px 1.5px at 70px 80px, rgba(255,255,255,.85) 50%, transparent 51%) 0 0 / 150px 140px,
-    radial-gradient(2.5px 2.5px at 100px 20px, rgba(255,255,255,.7) 50%, transparent 51%) 0 0 / 190px 170px,
     radial-gradient(120% 60% at 80% 0%, #2c5d8a 0%, transparent 60%),
     linear-gradient(180deg, var(--pm-night) 0%, #10284a 45%, #173b2a 100%);
-  animation: pm-snow 18s linear infinite;
+  isolation: isolate;
 }
-@keyframes pm-snow { to { background-position: 0 110px, -20px 140px, 10px 170px, 0 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .pondos.pm-home body[data-page="index"] .win-host .win-body.hero { animation: none; } }
+.pm-fall { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.pm-fall::before { content: ""; position: absolute; inset: -140px 0 0; background:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%) 0 0 / 120px 140px,
+    radial-gradient(1.5px 1.5px at 70px 60px, rgba(255,255,255,.85) 50%, transparent 51%) 0 0 / 150px 70px,
+    radial-gradient(2.5px 2.5px at 100px 20px, rgba(255,255,255,.7) 50%, transparent 51%) 0 0 / 190px 140px;
+  animation: pm-fall 20s linear infinite; will-change: transform; }
+@keyframes pm-fall { to { transform: translateY(140px); } }
+@media (prefers-reduced-motion: reduce) { .pm-fall::before { animation: none; } }
 .pondos.pm-home body[data-page="index"] .hero h1 { color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .pondos.pm-home body[data-page="index"] .hero h1 mark { background: none; color: var(--pm-gold); text-shadow: 0 0 14px rgba(255,213,74,.45); }
 .pondos.pm-home body[data-page="index"] .hero .lede { color: #e6f2ff; }
