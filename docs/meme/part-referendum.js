@@ -124,7 +124,7 @@
         if (!may) { a.appendChild(text('p', 'rf-note', whyNot(r.can, r.guest_drops))); if (/^(logon|guest_new|linked)$/.test(r.can)) a.appendChild(row(btn('Log on with Discord', 'go', function () { OS.logOn(); }))); }
         a.appendChild(say);
         // something that is not on the list goes to the editor's desk as a letter (owner, 26 Dec 2026)
-        var other = OS.el('div', { class: 'rf-other' }); other.appendChild(text('p', '', 'Not on the list? Tell me in your own words.'));
+        var other = OS.el('div', { class: 'rf-other' }); other.appendChild(text('p', '', 'Not on the list? Tick the closest answer so your vote counts, then tell me the rest in your own words.'));
         other.appendChild(btn('✉️ Write me a letter', '', function () {
           OS.frogMail('write'); var b = pane.querySelector('.lt-body');
           if (b && !b.value) { b.value = 'About the Pond Vote “' + r.question + '”:\n\n'; b.dispatchEvent(new Event('input')); setTimeout(function () { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }, 60); }
