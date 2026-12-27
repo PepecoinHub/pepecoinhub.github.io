@@ -13,8 +13,9 @@
 --  • "PEP is at stake" (only_discord): the Discord result decides, the guest result is shown as an opinion.
 --  • The host says how many answers a fren may pick (picks, 1 to 5). One fren is one vote, however many answers it holds.
 --  • A vote can be changed until the end. Nobody sees the split before the end, the host included; how many voted is public.
---  • A letter may carry a GOAL (owner, 26 Dec 2026): "at 200 votes the New Year's Eve drop grows". Discord and guest votes
---    both count towards it, everybody sees the bar. It is a promise only: the host changes the drop by hand, no PEP moves here.
+--  • A letter may carry a GOAL (owner, 26 and 27 Dec 2026): "if 200 frens vote, we add 100,000 PEP to the New Year's Eve
+--    pool". Counted in people: one fren is one, however many answers. Discord frens and guests both count, everybody sees the
+--    bar. It is a promise only: the host changes the drop by hand, no PEP moves here.
 --  • Discord votes that share a network are never blocked, only counted for the host. Network marks go 7 days after the end.
 begin;
 
@@ -34,7 +35,7 @@ create table if not exists games.referendums (
   rang_open boolean not null default false, rang_end boolean not null default false,   -- the two notifications, once each
   check (closes_at > opens_at and closes_at <= opens_at + interval '14 days')
 );
-alter table games.referendums add column if not exists goal int check (goal between 5 and 5000);   -- votes needed, null: no goal
+alter table games.referendums add column if not exists goal int check (goal between 5 and 5000);   -- frens needed, null: no goal
 alter table games.referendums add column if not exists goal_text text not null default '' check (char_length(goal_text) <= 140);   -- what happens then
 create table if not exists games.referendum_votes (
   ref_id  bigint not null references games.referendums(id) on delete cascade,
@@ -193,8 +194,8 @@ begin
   f := greatest(coalesce((p->>'opens_at')::timestamptz, now()), now());
   if f > now() + interval '90 days' then raise exception 'That start is too far away.'; end if;
   g := nullif(trim(coalesce(p->>'goal', '')), '')::int; gt := trim(regexp_replace(coalesce(p->>'goal_text', ''), '\s+', ' ', 'g'));
-  if g is not null and g not between 5 and 5000 then raise exception 'A goal is 5 to 5000 votes.'; end if;
-  if (g is null) <> (gt = '') then raise exception 'A goal needs both: how many votes and what happens then.'; end if;
+  if g is not null and g not between 5 and 5000 then raise exception 'A goal is 5 to 5000 frens.'; end if;
+  if (g is null) <> (gt = '') then raise exception 'A goal needs both: how many frens and what happens then.'; end if;
   if char_length(gt) > 140 then raise exception 'The goal text can have up to 140 characters.'; end if;
   insert into games.referendums (question, body, options, picks, only_discord, opens_at, closes_at, created_by, goal, goal_text)
     values (q, b, opts, k, coalesce((p->>'only_discord')::boolean, false), f, f + make_interval(days => d), me, g, gt) returning * into r;
