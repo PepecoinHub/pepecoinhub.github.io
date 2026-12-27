@@ -48,6 +48,18 @@
     g.appendChild(text('p', '', r.goal_text)); return g;
   }
 
+  // the result so far, for the host only (owner, 27 Dec 2026): the server sends r.peek to nobody else
+  function peekBox(r) {
+    var n = r.discord_n + r.guest_n, box = OS.el('section', { class: 'rf-peek' }), k = r.peek;
+    var x = { mine: [], options: r.options.map(function (o) { var c = k[o.id] || {}, d = c.discord || 0, g = c.guests || 0; return { id: o.id, label: o.label, all: d + g, discord: d, guests: g }; }) };
+    box.appendChild(text('h4', 'rf-h', '👀 Only you see this · ' + many(n, 'vote', 'votes') + ' so far')); box.appendChild(bars(x, 'all', n));
+    var more = OS.el('details'); more.appendChild(text('summary', '', 'Discord and guests apart'));
+    more.appendChild(text('h4', 'rf-h', 'Discord frens · ' + many(r.discord_n, 'vote', 'votes'))); more.appendChild(bars(x, 'discord', r.discord_n));
+    more.appendChild(text('h4', 'rf-h', 'Guests · ' + many(r.guest_n, 'vote', 'votes'))); more.appendChild(bars(x, 'guests', r.guest_n)); box.appendChild(more);
+    var d = new Date(), z = function (v) { return ('0' + v).slice(-2); };
+    box.appendChild(text('p', 'gz-fine', 'Updated ' + z(d.getUTCHours()) + ':' + z(d.getUTCMinutes()) + ' UTC, fresh every minute.')); return box;
+  }
+
   // the whole "Pond Vote" page of Frog Mail
   function referendumPage(pane, want) {
     var D = null, open = null, alive = function () { return pane.isConnected && pane.dataset.v === 'votes'; };
@@ -59,10 +71,24 @@
     };
     var fail = function () { if (alive()) { pane.textContent = ''; pane.appendChild(paper('Pond Vote', '', 'The ballot box is stuck. Try again in a minute.')); } };
 
+    // the host's box refreshes by itself; only the box is swapped, so ticked answers and the scroll stay
+    function peekLive(r) {
+      var box = peekBox(r), t = setInterval(function () {
+        if (!box.isConnected) return clearInterval(t);
+        if (document.hidden) return;
+        load().then(function (d) {
+          var x = d.items.filter(function (y) { return y.id === r.id; })[0]; if (!x || !x.peek || !box.isConnected) return;
+          var b = peekBox(x); b.querySelector('details').open = box.querySelector('details').open; box.replaceWith(b); box = b;
+        }, function () {});
+      }, 60000);
+      return box;
+    }
+
     function letter(r) {
       var a = paper(r.over ? 'The pond has spoken' : r.open ? 'Pond Vote' : 'Waiting for its day', r.over ? 'Closed ' + utc(r.closes_at) : r.open ? left(r.closes_at) : 'Opens ' + utc(r.opens_at), r.question);
       r.body.split(/\n+/).forEach(function (t) { if (t.trim()) a.appendChild(text('p', 'rf-body', t)); });
       if (r.goal) a.appendChild(goalBar(r));
+      if (D.owner && r.open && r.peek) a.appendChild(peekLive(r));
       var say = text('p', 'rf-say', ''); say.setAttribute('role', 'status');
       if (r.over) {
         a.appendChild(text('h4', 'rf-h', 'Discord frens · ' + many(r.discord_n, 'vote', 'votes'))); a.appendChild(bars(r, 'discord', r.discord_n));
@@ -103,7 +129,7 @@
           OS.frogMail('write'); var b = pane.querySelector('.lt-body');
           if (b && !b.value) { b.value = 'About the Pond Vote “' + r.question + '”:\n\n'; b.dispatchEvent(new Event('input')); setTimeout(function () { b.focus(); b.setSelectionRange(b.value.length, b.value.length); }, 60); }
         })); a.appendChild(other);
-        a.appendChild(text('p', 'gz-fine', many(r.discord_n + r.guest_n, 'fren has', 'frens have') + ' voted. The result stays secret until ' + utc(r.closes_at) + ', then everybody sees it here.' + (r.only_discord ? ' PEP is at stake: only Discord votes decide.' : '')));
+        a.appendChild(text('p', 'gz-fine', many(r.discord_n + r.guest_n, 'fren has', 'frens have') + ' voted. Until ' + utc(r.closes_at) + ' only the host sees the result, then everybody sees it here.' + (r.only_discord ? ' PEP is at stake: only Discord votes decide.' : '')));
         OS.ballotMark('r' + r.id, r.mine ? 'v' : may ? 'o' : 'x');
       } else a.appendChild(text('p', 'gz-fine', 'Only you can see this letter until it opens.'));
       if (r.over) OS.ballotMark('r' + r.id, 'r');

@@ -56,6 +56,8 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     assert.deepEqual(vote(2, 'a').mine, ['a']); assert.deepEqual(vote(2, 'b').mine, ['b']); assert.throws(() => vote(2, 'ab'), /Pick up to 1/); assert.throws(() => vote(2, ''), /Pick one/); assert.throws(() => as(2, `select public.gry_referendum_vote(${R},array['a',null])`), /Pick one/); vote(3, 'b'); vote(4, 'a', 'net3'); const g = vote(6, 'c', 'home');
     assert.equal(g.discord_n, 3); assert.equal(g.guest_n, 1);
     for (const n of [0, 1, 2, 6]) assert.ok(top(n).options.every(o => o.discord === undefined && o.guests === undefined), 'secret for ' + n);
+    for (const n of [0, 2, 6]) assert.equal(top(n).peek, undefined, 'no peek for ' + n); assert.equal(vote(2, 'b').peek, undefined, 'voting shows nothing either');
+    assert.deepEqual(top(1).peek, { a: { discord: 1, guests: 0 }, b: { discord: 2, guests: 0 }, c: { discord: 0, guests: 1 } }, 'only the host sees the split');
     assert.equal(top(1).shared_net, 1, 'the host hears that two Discord votes share a network'); assert.equal(top(2).shared_net, undefined);
     // 50 visits through a VPN: the same household and the same network stay one vote; another guest is fine
     assert.throws(() => vote(7, 'a', 'vpn-1'), /already voted/); assert.throws(() => vote(10, 'a', 'home'), /already voted/); assert.throws(() => vote(10, 'a', ''), /Log on with Discord/);
