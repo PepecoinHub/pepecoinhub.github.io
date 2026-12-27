@@ -12,7 +12,8 @@
 --    one. An address that a Discord account also used votes through that account. Guest votes are counted apart.
 --  • "PEP is at stake" (only_discord): the Discord result decides, the guest result is shown as an opinion.
 --  • The host says how many answers a fren may pick (picks, 1 to 5). One fren is one vote, however many answers it holds.
---  • A vote can be changed until the end. Nobody sees the split before the end, the host included; how many voted is public.
+--  • A vote can be changed until the end. Before the end only the host sees the split ("peek", owner, 27 Dec 2026), as numbers,
+--    never who picked what; the letter says so. How many voted is public.
 --  • A letter may carry a GOAL (owner, 26 and 27 Dec 2026): "if 200 frens vote, we add 100,000 PEP to the New Year's Eve
 --    pool". Counted in people: one fren is one, however many answers. Discord frens and guests both count, everybody sees the
 --    bar. It is a promise only: the host changes the drop by hand, no PEP moves here.
@@ -98,7 +99,11 @@ language sql stable security definer set search_path = '' as $$
                      'guests', (select count(*) from games.referendum_votes v where v.ref_id = r.id and o->>'id' = any(v.choice) and not v.verified)) else '{}'::jsonb end order by n)
                   from jsonb_array_elements(r.options) with ordinality as x(o, n)))
     || case when me is not null and games.is_owner(me) then jsonb_build_object('shared_net',
-         (select count(*) - count(distinct v.ip_hash) from games.referendum_votes v where v.ref_id = r.id and v.verified and v.ip_hash is not null)) else '{}'::jsonb end
+         (select count(*) - count(distinct v.ip_hash) from games.referendum_votes v where v.ref_id = r.id and v.verified and v.ip_hash is not null))
+         || case when now() >= r.opens_at and not s.over then jsonb_build_object('peek', (select jsonb_object_agg(o->>'id', jsonb_build_object(
+              'discord', (select count(*) from games.referendum_votes v where v.ref_id = r.id and o->>'id' = any(v.choice) and v.verified),
+              'guests', (select count(*) from games.referendum_votes v where v.ref_id = r.id and o->>'id' = any(v.choice) and not v.verified)))
+            from jsonb_array_elements(r.options) o)) else '{}'::jsonb end else '{}'::jsonb end
   from s
 $$;
 
