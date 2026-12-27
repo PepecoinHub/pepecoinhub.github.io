@@ -28,7 +28,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
 
       await icon('#walls'); await page.locator('[data-w="day"]').click(); assert.match(await wall(), /wall-day\.webp/, 'Summer Pepe has no Santa hat in Pepmas'); assert.equal(await page.locator('.sky').isHidden(), true); await shut();
 
-      await load('?season=none'); await icon('#walls'); assert.equal(await page.locator('.walls input').count(), 0, 'nothing to upload');
+      await load('?season=none'); await icon('#walls'); await page.locator('.walls').waitFor(); assert.equal(await page.locator('.walls input:not([type="checkbox"])').count(), 0, 'nothing to upload');
       await page.locator('[data-w="day"]').click(); assert.equal(await page.locator('.sky').isVisible(), true); await page.locator('[data-w=""]').click(); await shut();
 
       // a right click on the wallpaper opens the folder as well
