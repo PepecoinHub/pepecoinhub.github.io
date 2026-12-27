@@ -4,9 +4,10 @@
 import { getBackend, userHasDiscord } from './backend.js?v=20261206nick';
 import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
 import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
-import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261227nye';
-import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261220tricks';
-import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261219wave';
+import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261227party';
+import { partyOf, roomLine, OUT } from '../../meme/pepegochi-party.mjs?v=20261227party';
+import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261227party';
+import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261227party';
 import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
@@ -146,6 +147,8 @@ function writePage(ctx) {
     date: { month: d.month, day: d.day, weekday: d.weekday }, ...ctx });
   saveDiary();
 }
+// 1 January: 'out' (nowhere to be found), 'after' (tired, the room is a mess), '' on every other day or on a trip
+const partyNow = () => tripNow().status === 'home' ? partyOf(game.last?.pet) : '';
 const tripNow = () => (life ? tripState(life.trip, lifeNow()) : { status: 'home' });
 const notifyParent = () => { if (window.parent !== window) window.parent.postMessage({ type: 'pondos:pepegochi-changed' }, location.origin); };
 async function startTrip(length, pack) {
@@ -371,11 +374,13 @@ function renderPet(box, p) {
   renderDiary(box);
   renderNotes(box);
   if (renderTrip(box, p)) return;   // away or back: no care from here until the postcard is opened
-  box.append(el('p', { class: 'pgb-status' }, p.statusText));
+  const party = partyNow();
+  if (party === 'out') box.append(el('p', { class: 'pgb-status' }, OUT.status(game.last?.pet?.name || 'Your Fren')), el('p', { class: 'small muted' }, OUT.care));
+  else box.append(el('p', { class: 'pgb-status' }, p.statusText));
   for (const w of p.warnings) box.append(el('p', { class: 'pgb-warn' }, w));
   if (p.recovery) box.append(el('p', { class: 'pgb-warn pgb-recovery' }, p.recovery));
   box.append(...renderCarePanel(document, p, { busy: game.busy }));
-  const trip = tripForm(game.last?.pet || {});
+  const trip = party === 'out' ? null : tripForm(game.last?.pet || {});
   if (trip) box.append(trip);
   box.append(el('p', { class: 'small muted' }, p.growth));
   // owner 2026-11-24: players do not see when their Fren would move out (the local test page still does)
@@ -417,7 +422,9 @@ const roomInteractions = createRoomInteractions({ getView: () => game.view(), is
   openTV: () => {
     if (window.parent !== window) window.parent.postMessage({ type: 'pondos:pepegochi-room-tv' }, location.origin);
   },
-  isAway: () => tripNow().status !== 'home',
+  isAway: () => tripNow().status !== 'home' || partyNow() === 'out',
+  awayLines: () => partyNow() === 'out' ? OUT : null,
+  lineFor: (id, n) => partyNow() === 'after' ? roomLine(id, n) : null,
   onProp: (id, say, frame) => {
     if (id === 'potted_plant') { waterLemon(say); return false; }   // a locked tree never gets here
     if (id === 'crt_tv') return nightTv(say, frame);
@@ -429,12 +436,13 @@ const preloaded = new Set();
 // minute redraw: a new <img> would restart the idle bob and cut a hatching or care animation short.
 function renderScene(v) {
   const scene = $('pgb-scene'), title = $('pgb-scene-title');
+  const party = v.mode === 'pet' ? partyNow() : '';
   const placements = game.placements(), at = placements ? { placements } : {};
   let opts;
   if (v.mode === 'pet') {
     title.textContent = v.pet.title;
-    opts = { mode: 'pet', status: v.pet.status, stage: v.pet.stage, needs: v.pet.needs, notes: myNotes().length, notesUnread: notesUnread(),
-      rare: todayRare(), diary: diaryState(), away: tripNow().status !== 'home', golden: !!life?.golden_at, ...at,
+    opts = { mode: 'pet', status: v.pet.status, stage: v.pet.stage, needs: party === 'after' ? [{ need: 'energy', value: 1 }] : v.pet.needs, notes: myNotes().length, notesUnread: notesUnread(),
+      rare: party ? null : todayRare(), diary: diaryState(), away: tripNow().status !== 'home' || party === 'out', golden: !!life?.golden_at, ...at,
       // the room grows with the frog; a lemon tree already on a 7+ day watering run stays open, so no run breaks
       day: v.pet.day, keep: life?.shine > 0 ? ['potted_plant'] : [] };
   } else if (v.mode === 'departed') {
@@ -446,7 +454,7 @@ function renderScene(v) {
   const giftOwner = giftAccount(lifeId);
   // the season is in the key: a room left open changes its decorations at midnight by itself
   const season = roomSeason();
-  const key = JSON.stringify([season, giftOwner, opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
+  const key = JSON.stringify([season, party, giftOwner, opts.mode, opts.status, opts.stage, opts.letterSeen, opts.taken, opts.notes, opts.notesUnread, opts.rare, opts.diary, opts.away, opts.golden, opts.day, String(opts.keep), placements, lifeId,
     v.mode === 'pet' ? frogLook(opts).sprite : null]);
   const care = careDone; careDone = null;
   if (key !== sceneKey || !scene.firstChild) {
@@ -455,7 +463,7 @@ function renderScene(v) {
     sceneKey = key;
     const room = renderRoom(document, opts);
     scene.replaceChildren(room);
-    dressRoom(room, { season, reduced: reduceMotion() });
+    dressRoom(room, { season, party, reduced: reduceMotion() });
     if (giftOwner) attachPepboy(room, giftOwner, lifeId, season);
     roomInteractions.attach(room, opts, { owned: placements !== null, lifeId, embedded: window.parent !== window });
     if (opts.rare === 'ufo' && !reduceMotion()) stopAnim = playRareVisitor(room);

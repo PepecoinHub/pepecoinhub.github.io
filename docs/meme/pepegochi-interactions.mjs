@@ -1,4 +1,5 @@
 import { TOYS, healthyCompanion, playableCompanion } from './pepegochi-personality.mjs?v=20261118dialog1';
+import { tiredLine } from './pepegochi-party.mjs?v=20261227party';
 import { HABIT_LINES } from './pepegochi-habits.mjs?v=20261121a12';
 import { TRICKS, tricksReady } from './pepegochi-tricks.mjs?v=20261220tricks';
 // Cosmetic conversations; actual needs and care history come from the server view.
@@ -92,6 +93,8 @@ const youngNeeds = {hunger:'I am hungry.',hygiene:'I need a bath.',mood:'I could
 function pick(a, n) { return a[Math.abs(Math.trunc(n || 0)) % a.length]; }
 export function companionReply(view, action = 'hello', n = 0, context = {}) {
   if (!view?.hasPet) return { text: '', pose: null, openRoom: true };
+  // 1 January, after the party: whatever you ask, it asks for silence
+  if (view.party === 'after' && !['memories', 'favourite', 'secret'].includes(action)) return { text: tiredLine(n), pose: null, openRoom: false };
   const sprite = String(view.sprite || '').split('/').pop().replace('.png', '');
   const important = moods[sprite];
   // A gesture must never visually hide hunger, exhaustion or other authoritative warning states.
