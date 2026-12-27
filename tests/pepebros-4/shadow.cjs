@@ -81,6 +81,12 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
    assert.equal(await f.evaluate("getComputedStyle(document.getElementById('legend')).display"),'none','nothing lies on the two buttons');
    await hit('#send');await until(f,"document.getElementById('msg').value.length>20");await fits(f);await hit('#post');await until(f,"document.getElementById('post').textContent==='POSTED'");
    assert.match(said.at(-1).p_text,/^@Łemon 🐸 Pie 👻 I beat your shadow on Pepe Bros stage 1 by 5\.44 s\. Your move, fren! \[bros:[0-9a-f]{12}\]$/);await hit('#closeShare');
+   // the desktop has the keyboard: one press on A or START starts the race and brings the keys along, no pause on the way
+   if(!phone)for(const button of ['#A','[data-k="start"]']){
+    f=await boot('#bros='+slow);await until(f,'ShadowRace.ready()');await page.evaluate(()=>{document.activeElement.blur();window.focus()});assert.equal(await f.evaluate('document.hasFocus()'),false);
+    await hit(button);await until(f,"scene==='play'");await page.keyboard.down('ArrowRight');await until(f,'keys.right===true');await page.keyboard.up('ArrowRight');assert.equal(await f.evaluate('scene'),'play',button)
+   }
+   f=await boot('#bros='+slow);await until(f,'ShadowRace.ready()');await hit('#A');await run(f);await done(f);
    // again keeps the shadow; fewer bros or a slower run loses
    assert.equal(await text(f,'again'),'RACE AGAIN');await hit('#again');assert.equal(await f.evaluate('q.race.name'),'LEMON PIE');
    await run(f,1,8);await done(f);assert.match(await f.evaluate('q.verdict.text'),/^LEMON PIE WAS 2\.56S FASTER$/);await shot('lost');

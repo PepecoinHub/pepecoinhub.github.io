@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-U3lvp7KoOBtk6SkN6nK/edKBdJTL8wN8t2ph3n7Gl9U='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-afF7Vnn7Xx7yE8n74Zx7wvHoKYeiUBHa0VJQVCFdB1Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <!-- share:begin (managed by scripts/share_pages.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PondOS 98 · Pepecoin Hub">
@@ -3802,6 +3802,9 @@ function releasePads(){for(const b of controls)b.resetSlide?.();
 $('control').addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 $('control').addEventListener('selectstart',e=>e.preventDefault());
 for(const t of ['touchend','touchcancel'])addEventListener(t,e=>{if(!e.touches.length)releasePads()},true);
+// The buttons cancel their own pointerdown, so in a PondOS window a click on START or A began the game while the keyboard
+// stayed with the desktop (owner, 2026-12-27). Any press on the console brings the keys along.
+addEventListener('pointerdown',()=>{if(!document.hasFocus())window.focus()},true);
 addEventListener('blur',()=>{releasePads();keys={};if(scene==='play')setMode('paused')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){releasePads();if(PB.is(n)&&scene==='play')setMode('paused')}});
 $('screen').oncontextmenu=e=>e.preventDefault();$('control').oncontextmenu=e=>e.preventDefault();
