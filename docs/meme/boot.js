@@ -13,6 +13,9 @@
   try {
     var qs = /[?&]season=(pepmas|nye|none)\b/.exec(location.search);
     if (qs) sessionStorage.setItem('pondos-season', qs[1]);
+    // ?party=out|after|none previews the PepeGochi's New Year night (pepegochi-party.mjs)
+    var qp = /[?&]party=(out|after|none)\b/.exec(location.search);
+    if (qp) sessionStorage.setItem('pondos-party', qp[1]);
     var ss = sessionStorage.getItem('pondos-season'); if (ss) season = ss === 'none' ? '' : ss;
   } catch (e) {}
   if (season) r.classList.add('season-' + season, 'season-winter');
