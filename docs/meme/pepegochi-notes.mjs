@@ -34,7 +34,7 @@ export const cluesUnlocked = goodDays => goodDays >= CLUE_FROM ? Math.floor((goo
 export const nextClueDay = given => CLUE_FROM + given * CLUE_EVERY;
 
 // a frog that can talk about secrets before day 50: a living froglet or adult without a warning
-export const canHint = view => view?.hasPet === true && !view.warning && (view.stage === 'froglet' || view.stage === 'adult');
+export const canHint = view => view?.hasPet === true && !view.party && !view.warning && (view.stage === 'froglet' || view.stage === 'adult');
 // "healthy and well looked after": a living froglet or adult, no warning, every need at 75 or more
 export const wellKept = view => view?.hasPet === true && !view.warning && view.healthy === true &&
   (view.stage === 'froglet' || view.stage === 'adult') && view.needsOk === true;

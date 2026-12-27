@@ -316,3 +316,9 @@ html.embed .pgb-care-tile .is-low { color:#861b14; }
 .pgr-nye-hat[hidden] { display: none; }
 .pgr-nye-hat canvas { image-rendering: pixelated; }
 .pgr-room-lights-off .pgr-nye-decor { filter: brightness(.76) saturate(.8); }
+/* the morning after, 1 January */
+.pgr-nye-mess { z-index: 59; }
+.pgr-nye-lamphat { z-index: 51; }
+.pgr-bubble.pgr-nye-say { z-index: 90; background: #fff7de; }
+.pgr:has(.pgr-joke-bubble) .pgr-nye-say { visibility: hidden; }
+.pgr-room-lights-off .pgr-nye-mess { filter: brightness(.85); }
