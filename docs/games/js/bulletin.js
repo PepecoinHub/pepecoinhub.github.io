@@ -56,6 +56,12 @@
         text: Number(c.score).toLocaleString('en-US') + ' pts in ' + name + (c.n > 1 ? '. Best of ' + c.n + ' tries today.' : '.') + (c.mine ? ' Nobody has beaten you yet.' : ' Can you beat that?'),
         small: 'posted ' + N.ago(c.at), label: 'Beat ' + c.score, mineLabel: 'Play again', go: function () { N.open('pepboy', c.cart + ':' + c.score + ':' + (c.mine ? '' : c.nick)); } });
     });
+    (d.bros || []).forEach(function (c) {   // Pepe Bros: a run against the shadow of a fren (owner, 2026-12-26)
+      if (Date.now() < new Date(2026, 11, 27).getTime()) return;
+      note({ mine: c.mine, icon: '/pepboy/present/station.svg', file: 'SHADOW.TXT', who: c.nick, at: c.at,
+        text: 'Pepe Bros stage ' + c.stage + ' in ' + (c.ms / 1000).toFixed(2) + ' s, ' + c.bros + (c.bros === 1 ? ' bro' : ' bros') + ' saved.' + (c.mine ? ' Your shadow still leads.' : ' Outrun the shadow.'),
+        small: 'posted ' + N.ago(c.at), label: 'Race the shadow', mineLabel: 'Race yourself', go: function () { N.open('bros', c.id); } });
+    });
     (d.golf || []).forEach(function (c) {
       note({ mine: c.mine, icon: 'img/golf/icon.webp', file: 'GOLF.TXT', who: c.nick, at: c.at,
         text: c.strokes + ' strokes on today\u2019s Pond Golf.' + (c.mine ? ' Your round is on the board.' : ' Same holes, their ball as a ghost.'),
