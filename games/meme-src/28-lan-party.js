@@ -713,6 +713,7 @@
         note.innerHTML = s ? '' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
       };
+      var duelRing = false;
       var poll = function () {
         clearTimeout(timer);
         if (!alive) return;
@@ -765,6 +766,8 @@
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
           if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
+          // how the challenges went: when the chat opens, when one is beaten (the server rings), otherwise every 3 minutes while you look
+          if ((initial || duelRing || Date.now() - duelAt > 180000 && !document.hidden && !isMinimized()) && log.querySelector('.lan-pep')) { duelRing = false; loadDuels(); }
           if (newPolls.length) loadPolls(newPolls).then(function () { if (atBottom || initial) log.scrollTop = log.scrollHeight; });
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
@@ -798,7 +801,7 @@
         var spread = Math.min(12000, Math.max(700, (Number(onlineN) || 0) * 20));
         if (!ringT) ringT = setTimeout(function () { ringT = 0; if (alive && (force || want > last)) { force = false; poll(); } }, 300 + Math.random() * spread);
       };
-      var stopBell = lobbyBell(function (ev, p) { if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
+      var stopBell = lobbyBell(function (ev, p) { if (ev === 'duel') duelRing = true; if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
         function (ok) { var was = live; live = ok; if (ok && !was) ring(); else if (!ok && was && alive) poll(); });
       form.addEventListener('submit', function (e) {
         e.preventDefault();

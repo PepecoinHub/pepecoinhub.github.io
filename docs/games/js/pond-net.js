@@ -114,7 +114,8 @@
   function gadget() { document.documentElement.classList.add('gadget'); if (!fitting) { fitting = true; fit(); } }
   if (framed && !/[?&]gadget=1(&|$)/.test(location.search)) { fitting = true; document.addEventListener('DOMContentLoaded', fit); }
   // ---------- sharing: the phone's own share sheet, or a copied link; plus a ready post for X ----------
-  var SITE = 'https://pepecoinhub.com/meme/';
+  // shared links: /play/<game>/?<id> has the picture of that game and sends on to PondOS (scripts/share_pages.py)
+  var SITE = 'https://pepecoinhub.com/meme/', PLAY = 'https://pepecoinhub.com/play/';
   function copy(t) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
     return new Promise(function (ok, no) {
@@ -124,7 +125,7 @@
       a.remove();
     });
   }
-  // o: { text, url } (url: a PondOS link such as SITE + '#king'). Returns a row of 98-style buttons.
+  // o: { text, url } (url: a shared link such as PLAY + 'pond-king/'). Returns a row of 98-style buttons.
   // share a result or a challenge. The big button (label) opens the phone's share sheet, or copies where there is
   // none; next to it always Post on X, and on phones also a plain Copy (text + link), which also works in PondOS.
   function shareRow(o, label) {
@@ -182,7 +183,7 @@
     return Math.floor(s / 3600) + ' h left';
   }
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  window.PondNet = { session: session, me: me, rpc: rpc, open: open, framed: framed, embedded: embedded, ago: ago, left: left, mk: mk, gadget: gadget, dur: dur, tabs: tabs, cleanNick: cleanNick, nickOk: nickOk, NICK_RULE: NICK_RULE, shareRow: shareRow, copy: copy, SITE: SITE };
+  window.PondNet = { session: session, me: me, rpc: rpc, open: open, framed: framed, embedded: embedded, ago: ago, left: left, mk: mk, gadget: gadget, dur: dur, tabs: tabs, cleanNick: cleanNick, nickOk: nickOk, NICK_RULE: NICK_RULE, shareRow: shareRow, copy: copy, SITE: SITE, PLAY: PLAY };
   document.addEventListener('DOMContentLoaded', function () { document.querySelectorAll('.mini-tabs').forEach(tabs); });
 })();
 

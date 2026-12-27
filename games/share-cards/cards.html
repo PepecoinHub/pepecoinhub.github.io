@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Share cards</title>
+<!-- The preview pictures of shared links, 1200 x 630 each. Drawn from the games' own art; scripts/share_cards.cjs saves them to docs/assets/share/. -->
+<style>
+@font-face{font-family:Silk;font-weight:400;src:url(/games/fonts/silkscreen-latin-400-normal.woff2)}
+@font-face{font-family:Silk;font-weight:700;src:url(/games/fonts/silkscreen-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{background:#222;font-family:"Archivo Black",Arial,sans-serif}
+.c{position:relative;width:1200px;height:630px;overflow:hidden;margin-bottom:20px;color:#fff}
+.c>*{position:absolute}.px{image-rendering:pixelated}
+.bg{inset:0;width:100%;height:100%;object-fit:cover}
+h1{font-weight:400;line-height:.92;letter-spacing:-1px}h1.s,.s{font-family:Silk;font-weight:700;letter-spacing:-3px}
+.sub{font-size:38px;line-height:1.15}
+.tag{left:48px;bottom:36px;font-size:25px;line-height:1;letter-spacing:.2px;padding:12px 18px;background:#000b;color:#fff}
+.tag b{font-weight:400;color:#8fe36b}
+.o{text-shadow:0 5px 0 #0008}
+.win{border:3px solid;border-color:#fff #444 #444 #fff;background:#c6c3b8;padding:6px;box-shadow:10px 12px 0 #0006}
+.bar{height:44px;background:linear-gradient(90deg,#1d6b41,#3fa866);color:#fff;font-size:24px;line-height:44px;padding:0 14px}
+</style>
+
+<div class="c" id="pepe-bros" style="background:#152139">
+ <img class="bg px" src="art/race.webp" style="width:1400px;height:1050px;top:-150px;left:-60px;filter:brightness(.8) blur(2px)">
+ <div style="inset:0;background:linear-gradient(90deg,#0e1a30f2 25%,#0e1a3088 58%,#0e1a3000)"></div>
+ <img src="art/console-race.webp" style="width:560px;right:60px;top:26px;border-radius:26px 26px 0 0;box-shadow:0 20px 60px #000a">
+ <h1 class="s" style="left:48px;top:62px;font-size:128px;color:#a6ef67;text-shadow:7px 7px 0 #0b1322">PEPE<br>BROS</h1>
+ <p class="s" style="left:52px;top:330px;font-size:54px;line-height:1.08;color:#fff;text-shadow:5px 5px 0 #0b1322">RACE MY<br><span style="color:#ffd25a">SHADOW</span></p>
+ <p class="tag"><b>PEP Boy 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pepboy" style="background:radial-gradient(ellipse at 75% 40%,#2f6d6b,#0b2029 75%)">
+ <div style="inset:0;background:repeating-linear-gradient(45deg,#ffffff08 0 3px,transparent 3px 14px)"></div>
+ <img src="art/console.webp" style="width:560px;right:60px;top:26px;border-radius:26px;box-shadow:0 20px 60px #000a">
+ <div style="left:52px;top:78px;width:190px;height:30px;transform:skewX(-22deg);background:linear-gradient(90deg,#d74550 30%,transparent 30% 35%,#f0a638 35% 65%,transparent 65% 70%,#2fae92 70%)"></div>
+ <h1 style="left:48px;top:128px;font-size:118px;font-style:italic;letter-spacing:-5px;color:#f6efd9;white-space:nowrap">PEP Boy<br><span style="color:#f2596a">98</span></h1>
+ <p class="sub" style="left:50px;top:390px;color:#ffd25a">Beat my score, fren.<br>If you dare.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="curling" style="background:#0f2e3f">
+ <img src="art/curling.webp" style="width:900px;left:300px;top:-240px;transform:rotate(90deg)">
+ <div style="inset:0;background:linear-gradient(90deg,#0b2433 24%,#0b2433cc 40%,#0b243300 62%)"></div>
+ <div style="left:470px;top:414px;width:250px;height:110px;background:linear-gradient(90deg,#bfe9ff00,#bfe9ff55);border-radius:0 60px 60px 0"></div><img src="art/stone.webp" style="left:640px;top:394px;width:150px">
+ <h1 class="s" style="left:48px;top:66px;font-size:112px;color:#fff;text-shadow:7px 7px 0 #04121b">POND<br>CURLING</h1>
+ <p class="sub" style="left:52px;top:330px;color:#ff9ecb">My shot is hidden.<br>Slide your frog closer.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="golf" style="background:#3c7a22">
+ <img class="bg" src="art/golf.webp" style="height:auto;width:1330px;left:-70px;top:-60px">
+ <div style="left:0;top:0;width:1200px;height:630px;background:linear-gradient(14deg,#143a0cf5 30%,#143a0c00 58%)"></div>
+ <h1 style="left:48px;top:300px;font-size:128px" class="o">POND GOLF</h1>
+ <p class="sub o" style="left:52px;top:436px;color:#ffe37a">Beat my round. Same three holes.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pond-king" style="background:repeating-linear-gradient(90deg,#2b2350 0 70px,#352b61 70px 140px)">
+ <div style="left:480px;top:-120px;width:820px;height:820px;background:radial-gradient(#ffd25a66,#ffd25a00 68%)"></div>
+ <img src="/meme/avatar-assets/layers/base_frog.webp" style="width:560px;right:70px;bottom:-60px">
+ <svg style="right:205px;top:104px;z-index:2;transform:rotate(-5deg)" width="290" height="145" viewBox="0 0 300 150"><path d="M14 140 0 34l78 48L150 0l72 82 78-48-14 106z" fill="#ffcf3e" stroke="#8a5a00" stroke-width="7" stroke-linejoin="round"/><circle cx="150" cy="104" r="16" fill="#e2445c"/><circle cx="82" cy="112" r="11" fill="#3fc07a"/><circle cx="218" cy="112" r="11" fill="#3fc07a"/></svg>
+ <h1 class="s" style="left:48px;top:62px;font-size:128px;color:#ffd25a;text-shadow:7px 7px 0 #150f2b">POND<br>KING</h1>
+ <p class="sub" style="left:52px;top:322px">Three secret moves.<br>One throne. Come take it.</p>
+ <div class="px" style="left:52px;top:430px;display:flex;gap:16px"><img class="px" src="/games/img/pond/move-rock.png" width="84"><img class="px" src="/games/img/pond/move-paper.png" width="84"><img class="px" src="/games/img/pond/move-scissors.png" width="84"></div>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="frogageddon" style="background:#1c0402">
+ <img src="/games/img/pondwars/title.jpg" style="width:980px;right:-190px;top:-50px">
+ <div style="inset:0;background:linear-gradient(90deg,#1c0402 22%,#1c0402b8 45%,#1c040200 66%)"></div>
+ <h1 style="left:46px;top:70px;font-size:138px;letter-spacing:-5px;background:linear-gradient(#ffe27a,#ff7a1f 55%,#c62312);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #000)">FROGA<br>GEDDON</h1>
+ <p class="sub" style="left:52px;top:372px;color:#ffe9c9">Your fren loaded a rocket.<br>Join the battle.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pepe-guesser" style="background:#bfe3ee">
+ <svg class="bg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#a9d7e6"/><g fill="#dfeccb" stroke="#8fb98a" stroke-width="4"><path d="M560-20C620 60 540 130 610 190S760 200 780 290 700 420 780 480 960 470 990 560 960 660 960 660H1260V-20z"/><path d="M-20 420C80 380 170 450 260 430S420 500 440 580 400 660 400 660H-20z"/><path d="M200-20c-10 60 60 90 120 70s70-40 60-70z"/></g><g fill="none" stroke="#fff" stroke-width="9"><path d="M640-20C700 120 860 160 900 300S1100 420 1220 400"/><path d="M820 640C860 520 900 420 900 300"/></g><g fill="none" stroke="#6fa7bd" stroke-width="2" opacity=".5"><path d="M0 160H1200M0 320H1200M0 480H1200M240 0V630M480 0V630M720 0V630M960 0V630"/></g></svg>
+ <div style="right:70px;top:56px;width:470px;height:500px;background:#fff;padding:20px 20px 78px;transform:rotate(4deg);box-shadow:0 16px 40px #0006;overflow:hidden"><img src="/games/img/empty-playground.webp" style="width:100%;height:100%;object-fit:cover;object-position:35% 80%"></div>
+ <img src="/meme/img/wp-pepe.webp" style="width:400px;right:390px;bottom:-14px;filter:drop-shadow(0 8px 14px #0007)">
+ <svg style="right:80px;top:20px" width="110" height="150" viewBox="0 0 110 150"><path d="M55 146C30 100 6 84 6 54a49 49 0 0 1 98 0c0 30-24 46-49 92z" fill="#e2324a" stroke="#7a0f1f" stroke-width="5"/><circle cx="55" cy="54" r="19" fill="#fff"/></svg>
+ <h1 style="left:46px;top:58px;font-size:112px;letter-spacing:-4px;color:#1d5a2f;text-shadow:0 0 0 #fff,4px 4px 0 #fff,-4px 4px 0 #fff,4px -4px 0 #fff,-4px -4px 0 #fff">PEPE<br>GUESSER</h1>
+ <p class="sub" style="left:50px;top:292px;color:#17343f;width:400px">One photo a day.<br>Where is the frog?</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="gazette" style="background:#3a2c1f">
+ <div style="left:50px;top:-24px;width:1100px;height:760px;background:#f3ead2;color:#21180f;transform:rotate(-1.6deg);box-shadow:0 0 60px #000a;padding:62px 46px;font-family:'Liberation Serif',serif">
+  <p style="display:flex;justify-content:space-between;font-size:25px;border-bottom:3px solid;padding-bottom:8px"><span>pepecoinhub.com</span><span>Price: 0 PEP</span><span>PondOS 98</span></p>
+  <p style="font-size:124px;font-weight:700;line-height:1.12;text-align:center;letter-spacing:-3px;white-space:nowrap">The Pond Gazette</p>
+  <p style="border-top:3px solid;border-bottom:3px solid;text-align:center;font-style:italic;font-size:31px;padding:6px">All the news that fits in a pond</p>
+  <div style="display:flex;gap:34px;margin-top:24px"><img src="/meme/img/newspaper-still.webp" style="width:350px;height:344px;border:3px solid #21180f">
+   <div style="flex:1"><p style="font-size:62px;font-weight:700;line-height:1">Fresh ink, wet frogs</p><div style="margin-top:22px;height:260px;columns:2;column-gap:28px"><i style="display:block;height:240px;background:repeating-linear-gradient(#21180f66 0 5px,transparent 5px 20px)"></i><i style="display:block;height:240px;background:repeating-linear-gradient(#21180f66 0 5px,transparent 5px 20px)"></i></div></div></div>
+ </div>
+</div>
+
+<div class="c" id="miner" style="background:#5a3b2c">
+ <img src="/games/img/miner/scene-room.webp" style="width:900px;right:0;top:-3px">
+ <div style="inset:0;background:linear-gradient(90deg,#12331f 25%,#12331fd9 38%,#12331f00 58%)"></div>
+ <h1 style="left:46px;top:76px;font-size:122px;letter-spacing:-5px;color:#a6ef67" class="o">PEPE<br>MINER</h1>
+ <p class="sub" style="left:52px;top:352px">Click the coin.<br>Buy the rigs.<br>Beat my farm.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="gold-hook" style="background:#3b1f12">
+ <img class="px" src="art/hook.webp" style="width:1200px;left:180px;top:-262px">
+ <div style="inset:0;background:linear-gradient(90deg,#1d0f08f0 30%,#1d0f0800 58%)"></div>
+ <img class="px" src="/games/img/gold-hook/ui/pm-logo-goldhook.png" style="left:44px;top:110px;width:500px">
+ <p class="sub o" style="left:52px;top:300px;color:#ffd25a">20 levels, one hook.<br>Dig deeper than me.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="yeet" style="background:#3d9be9">
+ <img class="bg" src="/games/img/yeet/landscape.webp" style="object-position:50% 40%">
+ <img src="/games/img/yeet/pilot.webp" class="px" style="width:760px;right:10px;top:150px;transform:rotate(-14deg)">
+ <h1 style="left:46px;top:50px;font-size:134px;letter-spacing:-5px;color:#fff5d2;text-shadow:0 8px 0 #123a5c">YEET<br>THE PEP</h1>
+ <p class="sub" style="left:52px;top:326px;color:#0c2e4d">One frog.<br>No flight plan.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="sweeper" style="background:#24523f">
+ <img src="art/sweeper.webp" style="width:760px;right:-60px;top:-60px;transform:rotate(-6deg);box-shadow:0 0 0 14px #c6c3b8,0 20px 60px #000a">
+ <h1 class="s" style="left:48px;top:62px;font-size:74px;color:#d5f59b;text-shadow:7px 7px 0 #0c2219">PEPE<br>SWEEPER</h1>
+ <p class="sub" style="left:52px;top:262px">Find the safe<br>lily pads.<br>Trust no pad.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pepaint" style="background:#fff">
+ <svg class="bg" viewBox="0 0 1200 630" fill="none" stroke-linecap="round" stroke-width="16"><path d="M620 520c80-120 150-40 200-120s120-60 170-140" stroke="#e2324a"/><path d="M560 90c60 40 110-60 170-10s90 30 150-10" stroke="#2f7de0"/><path d="M1000 90l60 60m0-60-60 60" stroke="#f0a638"/></svg>
+ <img src="/games/img/pepaint-frog.webp" style="height:600px;right:40px;bottom:-40px">
+ <img src="/games/img/pepaint-word.webp" style="width:510px;left:110px;top:74px">
+ <p class="sub" style="left:114px;top:250px;color:#222;font-size:40px">You draw. Frens guess.<br>Nobody can draw.</p>
+ <div style="left:0;top:0;width:76px;height:630px;background:#c6c3b8;border-right:4px solid #777"></div>
+ <div style="left:0;bottom:0;width:1200px;height:92px;background:#c6c3b8;border-top:4px solid #fff;display:flex;gap:8px;padding:16px 20px 16px 640px" id="pal"></div>
+ <p class="tag" style="left:20px;bottom:20px"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="table" style="background:#2c5a41">
+ <div id="board" style="right:-70px;top:-70px;width:760px;height:760px;display:grid;grid-template-columns:repeat(8,1fr);transform:rotate(-8deg);box-shadow:0 0 0 18px #4b2e18,0 20px 60px #000a"></div>
+ <h1 style="left:46px;top:70px;font-size:116px;letter-spacing:-4px;color:#fff5d2" class="o">YOUR<br>MOVE,<br>FREN</h1>
+ <p class="sub" style="left:52px;top:420px;color:#ffd25a">A seat is waiting.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pond-echo" style="background:#1b6a78">
+ <img src="art/echo.webp" style="width:1380px;left:-20px;top:-60px">
+ <div style="inset:0;background:linear-gradient(90deg,#0c3c47f0 32%,#0c3c4700 62%)"></div>
+ <svg style="right:20px;bottom:-60px" width="620" height="320" viewBox="0 0 620 320" fill="none" stroke="#c9f4ff"><ellipse cx="310" cy="190" rx="290" ry="105" stroke-width="5" opacity=".45"/><ellipse cx="310" cy="190" rx="220" ry="78" stroke-width="7" opacity=".7"/><ellipse cx="310" cy="190" rx="165" ry="56" fill="#0f5866" stroke-width="9"/></svg>
+ <div style="right:150px;bottom:78px;width:360px;height:330px;overflow:hidden;border-radius:0 0 150px 150px/0 0 50px 50px"><img src="/meme/avatar-assets/layers/base_frog.webp" style="width:360px;position:absolute;left:0;top:0"></div>
+ <h1 style="left:48px;top:66px;font-size:128px;letter-spacing:-4px" class="o">POND<br>ECHO</h1>
+ <p class="sub o" style="left:52px;top:336px;color:#ffe37a">I fell in. Use my<br>splash to get across.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+
+<div class="c" id="pepegochi" style="background:#1d4a44">
+ <img src="art/gochi.webp" style="width:1250px;left:0;top:-140px">
+ <div style="inset:0;background:linear-gradient(180deg,#0b2420f5 18%,#0b242000 52%)"></div>
+ <h1 class="s" style="left:48px;top:36px;font-size:112px;color:#d5f59b;text-shadow:7px 7px 0 #0c2219">PEPEGOCHI</h1>
+ <p class="sub o" style="left:52px;top:158px">A frog lives in this window now.</p>
+ <p class="tag"><b>PondOS 98</b> · pepecoinhub.com</p>
+</div>
+<script>
+const b=document.getElementById('board'),pos=['rnbqkb.r','pppp.ppp','.....n..','....p...','..B.P...','.....N..','PPPP.PPP','RNBQK..R'];
+pos.forEach((r,y)=>[...r].forEach((c,x)=>{const d=document.createElement('div');d.style.cssText='background:'+((x+y)%2?'#5d9b57':'#eef0cf');if(c!=='.')d.innerHTML='<img style="width:100%" src="/games/img/pieces/merida/'+(c<'a'?'w':'b')+c.toUpperCase()+'.svg">';b.append(d)}));
+for(const c of ['#000','#e2324a','#f0a638','#ffe037','#2fae4e','#2f7de0','#8a4fd0','#8b5a2b','#fff']){const d=document.createElement('div');d.style.cssText='width:52px;height:52px;border:3px solid #666;background:'+c;document.getElementById('pal').append(d)}
+</script></html>

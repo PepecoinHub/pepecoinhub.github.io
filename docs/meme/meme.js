@@ -1948,7 +1948,7 @@
         var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
         var make = function (n) { return wpRpc('gry_table_create', { p_game: key, p_nick: n, p_private: priv, p_spectators: true }); };
         make('').catch(function (err) { if (/nickname/i.test(err.message || '')) return make(nick || 'Frog'); throw err; }).then(function (code) {
-          var link = 'https://pepecoinhub.com/games/table.html?t=' + encodeURIComponent(code);
+          var link = 'https://pepecoinhub.com/play/table/?' + encodeURIComponent(code);
           if (!phone) big(true);
           A.body.querySelector('.bg-msg').innerHTML = '<b>Send this link to your fren:</b>';
           A.body.querySelector('.bg-stage').innerHTML = '<div class="app-row bg-link"><input class="ac-in" readonly value="' + esc(link) + '" aria-label="Invite link"><button type="button" class="app-btn go bg-copy">Copy link</button></div>' +
@@ -2318,6 +2318,48 @@
       if (g) lanParty();
     });
   }
+  // HOW DID IT GO (owner, 2026-12-26): a finished run against somebody's challenge goes to the server by itself, won or lost, and
+  // the message in LAN Party gets one line: "⚔ 4 frens tried · 👑 Byl beat it: 9640". Who lost is counted, never named. The
+  // challenger (Discord) gets one push at the first win. games/supabase/update_duel_results.sql. For fun, never for PEP.
+  function duelResult(m) {
+    var n = function (x) { return Math.max(0, Math.floor(Number(x)) || 0); }, tag = String(m.tag || '');
+    if (!/^(pep:\d{1,5}:\d{1,6}|bros:[0-9a-f]{12})$/.test(tag)) return;
+    freshSession().then(function () {
+      return chatRpc('gry_duel_result', { p_tag: tag, p_nick: String(m.nick || '').slice(0, 20), p_value: n(m.value), p_ms: n(m.ms), p_stage: n(m.stage), p_bros: n(m.bros) });
+    }).then(function (r) { if (r) paintDuels([r]); }, function () {});   // no chat, no line: the game goes on
+  }
+  var duelAt = 0;
+  function duelLine(x) {
+    var bros = /^bros:/.test(x.tag), n = Number(x.n) || 0, won = x.result != null;
+    return '\u2694 ' + n + (n === 1 ? ' fren' : ' frens') + ' tried \u00b7 ' + (won ? '\ud83d\udc51 <b>' + esc(x.nick || 'A guest') + '</b> beat it' + (bros ? ' by ' + (Number(x.by) / 1000).toFixed(2) + ' s' : ': ' + Number(x.result)) : 'still standing');
+  }
+  function paintDuels(list) {
+    var by = {}; list.forEach(function (x) { by[x.id] = x; });
+    document.querySelectorAll('.lan-log .lan-msg').forEach(function (row) {
+      var x = row._m && by[row._m.id]; if (!x) return;
+      var l = row.querySelector('.lan-tries'), log = row.parentNode, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (!l) { l = el('div', { class: 'lan-tries' }); row.appendChild(l); }
+      l.innerHTML = duelLine(x);
+      if (low) log.scrollTop = log.scrollHeight;
+    });
+    duelNews(list);
+  }
+  function loadDuels() { duelAt = Date.now(); return chatRpc('gry_duel_lines', {}).then(function (r) { paintDuels(Array.isArray(r) ? r : []); }, function () {}); }
+  // my challenge was beaten: one balloon per challenge on this device (the phone gets its own push)
+  function duelNews(list) {
+    var K = 'pondos-duel-seen', seen = []; try { seen = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) {} if (!Array.isArray(seen)) seen = [];
+    list.forEach(function (x) {
+      if (!x.mine || x.result == null || seen.indexOf(x.id) >= 0 || !verifiedHere()) return;
+      seen.push(x.id); try { localStorage.setItem(K, JSON.stringify(seen.slice(-40))); } catch (e) {}
+      try { if (localStorage.getItem(LAN_ALERTS) === 'mute') return; } catch (e) {}
+      var p = x.tag.split(':'), bros = p[0] === 'bros';
+      autoNotice(5, function () {
+        var b = balloon(esc(x.nick || 'A guest') + ' beat your ' + (bros ? 'shadow' : p[2]), (bros ? 'Pepe Bros, ' + (Number(x.by) / 1000).toFixed(2) + ' s faster. ' : esc(pepCart(+p[1])) + ': ' + Number(x.result) + ' pts. ') + 'Your move, fren!<br><u>Open the LAN Party chat</u>', 'pepstation');
+        b.style.cursor = 'pointer';
+        b.addEventListener('click', function (e) { if (!e.target.closest('button')) { lanParty(); b.remove(); } });
+      });
+    });
+  }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
   function golfPost(id, strokes) {
@@ -2471,6 +2513,7 @@
     else if (m.open === 'pepbros-shadow') brosShadow(m, e.source);
     else if (m.open === 'pepbros-shadow-save') brosShadowSave(m, e.source);
     else if (m.open === 'pepbros-post') brosPost(m, e.source);
+    else if (m.open === 'duel-result') duelResult(m);
     else if (m.open === 'bros') brosOpen(String(m.id || ''));
     else if (m.open === 'pepboy') { var pq = /^(\d{1,5}):(\d{1,6}):(.{0,40})$/.exec(String(m.id || '')); if (pq) pepDuelOpen(+pq[1], +pq[2], pq[3]); }
     else if (m.open === 'frog') pondWarsApp(String(m.id || ''));
@@ -3679,6 +3722,7 @@
   function ballotMark(id, st) {
     var s = ballotNotes(); if (s[id] === st) return; s[id] = st;
     try { localStorage.setItem(BALLOT_KEY, JSON.stringify(s)); } catch (e) {} paintMail();
+    if (st === 'v') document.dispatchEvent(new Event('pond-ballot'));   // the drop window counts it at once
   }
   function ballotsNew() {
     var s = ballotNotes(), now = Date.now();
@@ -3713,7 +3757,7 @@
   function gzShare(pane, num) {
     var art = pane.querySelector('article.gazette'); if (!art || !num || art.querySelector('.gz-share')) return;
     var it = gzInfo(num);
-    var url = 'https://pepecoinhub.com/meme/#gazette=' + num;
+    var url = 'https://pepecoinhub.com/play/gazette/?' + num;
     var text = (it.leaf ? 'Pepmas leaflet ' + it.label.replace('🎄 ', '') + ' from The Pond Gazette' : 'The Pond Gazette ' + it.label + ', news from the Pepecoin pond') + (it.title ? ': ' + it.title : '') + (it.leaf ? ' 🎄🐸' : ' 🐸📰');
     var box = el('section', { class: 'gz-share' });
     box.innerHTML = '<p class="gz-kick">Share this issue</p><div class="app-row">' +
@@ -4985,7 +5029,7 @@
   // A pasted challenge link of ours becomes the challenge itself, with its button (idea: 999 from LAN Party; owner, 2026-12-26).
   // Pond Curling, Pond Golf, PEP Boy and Pepe Bros shadows; the player's own words stay. Anything else goes out unchanged and the server
   // still refuses every link, so this opens the chat to no address at all: only the id or the score is taken from the link.
-  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#(?:(curling|golf)=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|bros=([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
+  var OUR_LINK = /(^|\s)(?:https?:\/\/)?(?:www\.)?pepecoinhub\.com\/(?:(?:meme\/(?:index\.html)?(?:\?[^\s#]*)?#|play\/)(?:(curling|golf)(?:=|\/\?)([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})|(?:bros=|pepe-bros\/\?)([0-9a-f]{12}))|pepboy\/(?:index\.html)?\?(?:duel=PEP-(\d{1,5})-(\d{1,6})|cart=(\d{1,5})))(?=\s|$)/i;
   function chatLink(t) {
     var m = OUR_LINK.exec(t); if (!m) return t;
     var own = (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').trim(), at = /^@\S+$/.test(own) ? own + ' ' : '';
@@ -5086,11 +5130,32 @@
       if (Date.now() > PM_END) return;
       pepmasStats().then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
     };
+    // A Pond Vote with a goal (owner, 27 Dec 2026): the frens who are in today's drop read about it here, once a day, instead of
+    // one more window or post. Asked only while a letter is out and the fren is in, at most every 10 minutes or right after a vote.
+    var pv = null, pvAt = 0, pvBusy = false, pvOut = function () { var n = Date.now(); return ballots().filter(function (b) { return /^r\d+$/.test(b.id) && n >= Date.parse(b.from) && n < Date.parse(b.to); }); };
+    var loadPv = function (now) {
+      if (!anySession() || pvBusy) return;
+      if (!pvOut().length) { if (pv) { pv = null; paint(); } return; }
+      if (!now && Date.now() - pvAt < 6e5) return;
+      pvBusy = true; pvAt = Date.now();
+      chatRpc('gry_referendums', {}).then(function (r) {
+        pvBusy = false; if (!alive) return;
+        pv = (r && r.items || []).filter(function (x) { return x.goal && x.open && (x.mine || x.can === 'discord' || x.can === 'guest'); })[0] || null; if (st) paint();
+      }, function () { pvBusy = false; });
+    };
+    var onVote = function () { if (!box.isConnected) { document.removeEventListener('pond-ballot', onVote); return; } if (st && st.drop && st.drop.mine) loadPv(true); };
+    document.addEventListener('pond-ballot', onVote);
+    var voteLine = function () {
+      if (!pv || Date.now() >= Date.parse(pv.closes_at)) return '';
+      var n = pv.discord_n + pv.guest_n, hit = n >= pv.goal, count = '<b>' + (hit ? '🎁 Goal reached: ' + n.toLocaleString('en-US') : '🗳️ ' + n.toLocaleString('en-US') + ' of ' + pv.goal.toLocaleString('en-US')) + ' frens voted</b>';
+      return '<div class="drop-vote' + (pv.mine ? ' is-in' : '') + '"><span>' + count + '<small>' + (pv.mine ? '✓ Your vote is in. ' : '') + esc(pv.goal_text) + '</small><i class="drop-vote-bar" aria-hidden="true"><i style="width:' + Math.min(100, n * 100 / pv.goal).toFixed(1) + '%"></i></i></span>' +
+        (pv.mine ? '' : '<button type="button" class="app-btn go drop-vote-b" title="The letter is in your Frog Mail">Vote</button>') + '</div>';
+    };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) { loadCurl(); gzLoadIndex().then(function () { if (alive) loadPv(); }); } }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -5171,7 +5236,9 @@
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
           // are in, so it never competes with Join; "I'm in it" or a click on Join hides it for good on this device
-          var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
+          // While a Pond Vote with a goal is out, its line takes this place: never one more line for the frens
+          var vl = voteLine(); h += vl;
+          var dcSeen = !!vl; try { dcSeen = dcSeen || !!localStorage.getItem(DROP_DC); } catch (e) {}
           if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span><i>In the </i>Pepecoin Discord?</span>' +
             '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>' +
             '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button></p>';
@@ -5246,6 +5313,7 @@
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
       var bgd = box.querySelector('.drop-guide-b'); if (bgd) bgd.addEventListener('click', function () { guideApp(); });
+      var bvo = box.querySelector('.drop-vote-b'); if (bvo) bvo.addEventListener('click', function () { frogMail('votes=' + pv.id); });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });
@@ -6133,6 +6201,7 @@
         note.innerHTML = s ? '' : 'Pick a nickname and say gm, no sign-in needed. <a href="#" class="lan-login">Log on with Discord</a> to keep your name and get the ✓. No links, be nice.';
         var l = note.querySelector('.lan-login'); if (l) l.addEventListener('click', function (e) { e.preventDefault(); logOn(); });
       };
+      var duelRing = false;
       var poll = function () {
         clearTimeout(timer);
         if (!alive) return;
@@ -6185,6 +6254,8 @@
           if (!log.children.length) log.innerHTML = '<p class="bin-tip">No messages in the last 24 hours. Say gm!</p>';
           if (r.messages && r.messages.length) lastNew = Date.now();
           if (atBottom || r.messages && r.messages.length) log.scrollTop = log.scrollHeight;
+          // how the challenges went: when the chat opens, when one is beaten (the server rings), otherwise every 3 minutes while you look
+          if ((initial || duelRing || Date.now() - duelAt > 180000 && !document.hidden && !isMinimized()) && log.querySelector('.lan-pep')) { duelRing = false; loadDuels(); }
           if (newPolls.length) loadPolls(newPolls).then(function () { if (atBottom || initial) log.scrollTop = log.scrollHeight; });
           if (initial || noWhoRpc && r.messages && r.messages.length) loadWho();
         }, function (err) { stEl.textContent = 'Offline: ' + err.message; if (first) log.innerHTML = '<p class="bin-tip">' + esc(err.message) + '. Trying again…</p>'; })
@@ -6218,7 +6289,7 @@
         var spread = Math.min(12000, Math.max(700, (Number(onlineN) || 0) * 20));
         if (!ringT) ringT = setTimeout(function () { ringT = 0; if (alive && (force || want > last)) { force = false; poll(); } }, 300 + Math.random() * spread);
       };
-      var stopBell = lobbyBell(function (ev, p) { if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
+      var stopBell = lobbyBell(function (ev, p) { if (ev === 'duel') duelRing = true; if (ev === 'tip' && hazeTips) hazeTips.invalidate(); ring(ev === 'new' ? Number(p && p.id) || 0 : 0); },
         function (ok) { var was = live; live = ok; if (ok && !was) ring(); else if (!ok && was && alive) poll(); });
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -6268,6 +6339,8 @@
         });
       }, function () {});
     }, 6000);
+    // a challenge of mine that was beaten while I was away
+    setTimeout(function () { if (verifiedHere() && !apps.lan) loadDuels(); }, 6500);
     every(45000, function () { if (!document.hidden && !apps.lan) pingOnline(); });
     var trayEl2 = document.querySelector('.tray');
     if (trayEl2) {
@@ -6725,8 +6798,8 @@
   function loadPepmasScene() {
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
-      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227shadow'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227shadow'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227duels'; document.head.appendChild(css);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227duels'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

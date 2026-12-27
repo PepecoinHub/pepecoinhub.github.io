@@ -44,11 +44,32 @@
       if (Date.now() > PM_END) return;
       pepmasStats().then(function (d) { if (!alive) return; pm = d && d.days ? d : null; if (st) paint(); }, function () { pm = null; });
     };
+    // A Pond Vote with a goal (owner, 27 Dec 2026): the frens who are in today's drop read about it here, once a day, instead of
+    // one more window or post. Asked only while a letter is out and the fren is in, at most every 10 minutes or right after a vote.
+    var pv = null, pvAt = 0, pvBusy = false, pvOut = function () { var n = Date.now(); return ballots().filter(function (b) { return /^r\d+$/.test(b.id) && n >= Date.parse(b.from) && n < Date.parse(b.to); }); };
+    var loadPv = function (now) {
+      if (!anySession() || pvBusy) return;
+      if (!pvOut().length) { if (pv) { pv = null; paint(); } return; }
+      if (!now && Date.now() - pvAt < 6e5) return;
+      pvBusy = true; pvAt = Date.now();
+      chatRpc('gry_referendums', {}).then(function (r) {
+        pvBusy = false; if (!alive) return;
+        pv = (r && r.items || []).filter(function (x) { return x.goal && x.open && (x.mine || x.can === 'discord' || x.can === 'guest'); })[0] || null; if (st) paint();
+      }, function () { pvBusy = false; });
+    };
+    var onVote = function () { if (!box.isConnected) { document.removeEventListener('pond-ballot', onVote); return; } if (st && st.drop && st.drop.mine) loadPv(true); };
+    document.addEventListener('pond-ballot', onVote);
+    var voteLine = function () {
+      if (!pv || Date.now() >= Date.parse(pv.closes_at)) return '';
+      var n = pv.discord_n + pv.guest_n, hit = n >= pv.goal, count = '<b>' + (hit ? '🎁 Goal reached: ' + n.toLocaleString('en-US') : '🗳️ ' + n.toLocaleString('en-US') + ' of ' + pv.goal.toLocaleString('en-US')) + ' frens voted</b>';
+      return '<div class="drop-vote' + (pv.mine ? ' is-in' : '') + '"><span>' + count + '<small>' + (pv.mine ? '✓ Your vote is in. ' : '') + esc(pv.goal_text) + '</small><i class="drop-vote-bar" aria-hidden="true"><i style="width:' + Math.min(100, n * 100 / pv.goal).toFixed(1) + '%"></i></i></span>' +
+        (pv.mine ? '' : '<button type="button" class="app-btn go drop-vote-b" title="The letter is in your Frog Mail">Vote</button>') + '</div>';
+    };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) loadCurl(); }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) { loadCurl(); gzLoadIndex().then(function () { if (alive) loadPv(); }); } }, function () { if (alive) { st = null; box.hidden = true; } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -129,7 +150,9 @@
           h += '<p class="drop-youin"><b>✓ You are in</b> with <code>' + esc(d.mine.address.slice(0, 6) + '…' + d.mine.address.slice(-4)) + '</code><span title="Usually soon after the timer ends, sometimes a few hours later">Paid after ' + utc + ', can take a few hours.</span></p>';
           // one thin line to the community server (owner, 23 Dec 2026: small, must not take over the drop). Only once you
           // are in, so it never competes with Join; "I'm in it" or a click on Join hides it for good on this device
-          var dcSeen = false; try { dcSeen = !!localStorage.getItem(DROP_DC); } catch (e) {}
+          // While a Pond Vote with a goal is out, its line takes this place: never one more line for the frens
+          var vl = voteLine(); h += vl;
+          var dcSeen = !!vl; try { dcSeen = dcSeen || !!localStorage.getItem(DROP_DC); } catch (e) {}
           if (!dcSeen) h += '<p class="drop-dc"><img src="' + ico('discord') + '" alt="" width="22" height="22"><span><i>In the </i>Pepecoin Discord?</span>' +
             '<a class="drop-dc-go" href="https://discord.gg/pepecoin" target="_blank" rel="noopener noreferrer" title="Join the Pepecoin Discord server">Join</a>' +
             '<button type="button" class="drop-dc-ok" title="I am in the Pepecoin Discord already: hide this line">✓ I\u2019m in it</button></p>';
@@ -204,6 +227,7 @@
         }, function (err) { bt.disabled = false; say(err.message, true); });
       });
       var bgd = box.querySelector('.drop-guide-b'); if (bgd) bgd.addEventListener('click', function () { guideApp(); });
+      var bvo = box.querySelector('.drop-vote-b'); if (bvo) bvo.addEventListener('click', function () { frogMail('votes=' + pv.id); });
       var bkb = box.querySelector('.drop-book'); if (bkb) bookBox(bkb);
       var pbk = box.querySelector('.pm-book'); if (pbk) bookCover(pbk);
       var hl = box.querySelector('.drop-host-l'); if (hl) hl.addEventListener('click', function (e) { e.preventDefault(); hostOpen = !hostOpen; paint(); });

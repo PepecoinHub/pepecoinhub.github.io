@@ -255,6 +255,48 @@
       if (g) lanParty();
     });
   }
+  // HOW DID IT GO (owner, 2026-12-26): a finished run against somebody's challenge goes to the server by itself, won or lost, and
+  // the message in LAN Party gets one line: "⚔ 4 frens tried · 👑 Byl beat it: 9640". Who lost is counted, never named. The
+  // challenger (Discord) gets one push at the first win. games/supabase/update_duel_results.sql. For fun, never for PEP.
+  function duelResult(m) {
+    var n = function (x) { return Math.max(0, Math.floor(Number(x)) || 0); }, tag = String(m.tag || '');
+    if (!/^(pep:\d{1,5}:\d{1,6}|bros:[0-9a-f]{12})$/.test(tag)) return;
+    freshSession().then(function () {
+      return chatRpc('gry_duel_result', { p_tag: tag, p_nick: String(m.nick || '').slice(0, 20), p_value: n(m.value), p_ms: n(m.ms), p_stage: n(m.stage), p_bros: n(m.bros) });
+    }).then(function (r) { if (r) paintDuels([r]); }, function () {});   // no chat, no line: the game goes on
+  }
+  var duelAt = 0;
+  function duelLine(x) {
+    var bros = /^bros:/.test(x.tag), n = Number(x.n) || 0, won = x.result != null;
+    return '\u2694 ' + n + (n === 1 ? ' fren' : ' frens') + ' tried \u00b7 ' + (won ? '\ud83d\udc51 <b>' + esc(x.nick || 'A guest') + '</b> beat it' + (bros ? ' by ' + (Number(x.by) / 1000).toFixed(2) + ' s' : ': ' + Number(x.result)) : 'still standing');
+  }
+  function paintDuels(list) {
+    var by = {}; list.forEach(function (x) { by[x.id] = x; });
+    document.querySelectorAll('.lan-log .lan-msg').forEach(function (row) {
+      var x = row._m && by[row._m.id]; if (!x) return;
+      var l = row.querySelector('.lan-tries'), log = row.parentNode, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (!l) { l = el('div', { class: 'lan-tries' }); row.appendChild(l); }
+      l.innerHTML = duelLine(x);
+      if (low) log.scrollTop = log.scrollHeight;
+    });
+    duelNews(list);
+  }
+  function loadDuels() { duelAt = Date.now(); return chatRpc('gry_duel_lines', {}).then(function (r) { paintDuels(Array.isArray(r) ? r : []); }, function () {}); }
+  // my challenge was beaten: one balloon per challenge on this device (the phone gets its own push)
+  function duelNews(list) {
+    var K = 'pondos-duel-seen', seen = []; try { seen = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) {} if (!Array.isArray(seen)) seen = [];
+    list.forEach(function (x) {
+      if (!x.mine || x.result == null || seen.indexOf(x.id) >= 0 || !verifiedHere()) return;
+      seen.push(x.id); try { localStorage.setItem(K, JSON.stringify(seen.slice(-40))); } catch (e) {}
+      try { if (localStorage.getItem(LAN_ALERTS) === 'mute') return; } catch (e) {}
+      var p = x.tag.split(':'), bros = p[0] === 'bros';
+      autoNotice(5, function () {
+        var b = balloon(esc(x.nick || 'A guest') + ' beat your ' + (bros ? 'shadow' : p[2]), (bros ? 'Pepe Bros, ' + (Number(x.by) / 1000).toFixed(2) + ' s faster. ' : esc(pepCart(+p[1])) + ': ' + Number(x.result) + ' pts. ') + 'Your move, fren!<br><u>Open the LAN Party chat</u>', 'pepstation');
+        b.style.cursor = 'pointer';
+        b.addEventListener('click', function (e) { if (!e.target.closest('button')) { lanParty(); b.remove(); } });
+      });
+    });
+  }
   // a Pond Golf round posted to LAN Party (from the game, or straight from the fren card): "beat my score" + a button
   var golfDuel = null;   // { nick, at }: the fren to @mention with the next round you post
   function golfPost(id, strokes) {

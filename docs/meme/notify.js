@@ -10,7 +10,7 @@
     ['mention', 'Someone @mentions me in LAN Party', 'Needs a Discord log on (only verified frens can be mentioned).'],
     ['everyone', 'Announcements from Byl (@everyone)', 'At most one an hour.'],
     ['gazette', 'A new issue of The Pond Gazette', 'About once a week.'],
-    ['challenge_mine', 'My challenges', 'Your Pond Curling rival made a move; you lost or kept the Pond King crown.'],
+    ['challenge_mine', 'My challenges', 'Your Pond Curling rival made a move; a fren beat your PEP Boy challenge; you lost or kept the Pond King crown.'],
     ['tip', 'PEP tips I receive', 'Only after the payment is confirmed. No amount is shown on the lock screen.']];
   var DEF = { mention: true, everyone: true, gazette: true, challenge_mine: true, challenge_new: false, tip: true };
 

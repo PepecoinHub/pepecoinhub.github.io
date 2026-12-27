@@ -63,9 +63,9 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
      assert.equal(await text(f,'signTitle'),'Sign your shadow');await fits(f);await shot('sign');await con.locator('#nick').fill('Naux');await hit('#signSave');
      await until(f,"document.getElementById('sign').open&&/belongs to a Discord/.test(document.getElementById('signNote').textContent)");await con.locator('#nick').fill('Frog Guest');await hit('#signSave')
     }
-    await until(f,"/^https:\\/\\/pepecoinhub\\.com\\/meme\\/#bros=[0-9a-f]{12}$/.test(document.getElementById('msg').value)");await fits(f);await shot('send');
+    await until(f,"/^https:\\/\\/pepecoinhub\\.com\\/play\\/pepe-bros\\/\\?[0-9a-f]{12}$/.test(document.getElementById('msg').value)");await fits(f);await shot('send');
     const b=saved.at(-1);assert.deepEqual([b.p_stage,b.p_score,b.p_bros],[1,3649,3]);assert(Math.abs(b.p_path.length-b.p_ms*15/1000)<=2);
-    await hit('#copy');await until(f,"document.getElementById('copy').textContent==='COPIED!'");assert.match(await page.evaluate('navigator.clipboard.readText()'),/#bros=[0-9a-f]{12}$/);
+    await hit('#copy');await until(f,"document.getElementById('copy').textContent==='COPIED!'");assert.match(await page.evaluate('navigator.clipboard.readText()'),/play\/pepe-bros\/\?[0-9a-f]{12}$/);
     await hit('#post');await until(f,"document.getElementById('post').textContent==='POSTED'");assert.match(said.at(-1).p_text,/^👻 Race my shadow! Pepe Bros stage 1 in 14\.5\d s, 3 bros saved\. \[bros:[0-9a-f]{12}\]$/);
     // the same run again is not saved twice
     await hit('#closeShare');const n=saved.length;await hit('#send');await until(f,"document.getElementById('msg').value.length>20");assert.equal(saved.length,n);await hit('#closeShare')
@@ -81,6 +81,12 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
    assert.equal(await f.evaluate("getComputedStyle(document.getElementById('legend')).display"),'none','nothing lies on the two buttons');
    await hit('#send');await until(f,"document.getElementById('msg').value.length>20");await fits(f);await hit('#post');await until(f,"document.getElementById('post').textContent==='POSTED'");
    assert.match(said.at(-1).p_text,/^@Łemon 🐸 Pie 👻 I beat your shadow on Pepe Bros stage 1 by 5\.44 s\. Your move, fren! \[bros:[0-9a-f]{12}\]$/);await hit('#closeShare');
+   // the desktop has the keyboard: one press on A or START starts the race and brings the keys along, no pause on the way
+   if(!phone)for(const button of ['#A','[data-k="start"]']){
+    f=await boot('#bros='+slow);await until(f,'ShadowRace.ready()');await page.evaluate(()=>{document.activeElement.blur();window.focus()});assert.equal(await f.evaluate('document.hasFocus()'),false);
+    await hit(button);await until(f,"scene==='play'");await page.keyboard.down('ArrowRight');await until(f,'keys.right===true');await page.keyboard.up('ArrowRight');assert.equal(await f.evaluate('scene'),'play',button)
+   }
+   f=await boot('#bros='+slow);await until(f,'ShadowRace.ready()');await hit('#A');await run(f);await done(f);
    // again keeps the shadow; fewer bros or a slower run loses
    assert.equal(await text(f,'again'),'RACE AGAIN');await hit('#again');assert.equal(await f.evaluate('q.race.name'),'LEMON PIE');
    await run(f,1,8);await done(f);assert.match(await f.evaluate('q.verdict.text'),/^LEMON PIE WAS 2\.56S FASTER$/);await shot('lost');
