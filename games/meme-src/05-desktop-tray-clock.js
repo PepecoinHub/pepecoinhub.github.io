@@ -21,7 +21,7 @@
         .concat(X_ON ? [['#twitter', 'Twitter', 'twitter-bird']] : [], [['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']])],
       // the wallpapers (owner, 22 Dec 2026). The guide is the first icon of all (owner, 23 Dec 2026); on a computer PEP-TV Ads
       // leaves the top rows for it: next to the wallpapers, over Internet, or to the corner when the screen is low
-      ['corner', [['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      ['corner', [['#walls', 'Personalize', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#frenarcade': function () { communityArcade(); }, '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#kraken': function () { window.open('https://www.kraken.com/prices/pepecoin-network', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -107,14 +107,15 @@
       grp.querySelectorAll('.icons > li').forEach(function (li) { dock.appendChild(li); });
       grp.remove(); document.body.appendChild(dock);
     });
+    // every icon and the row it belongs to (04-my-desktop.js moves them from here on)
+    document.querySelectorAll('.desk .icons > li, .desk-corner > li').forEach(function (li) { mdAddBase(li, li.parentNode); });
     var lanIcon = desk.querySelector('a[href="#lan"]');
     if (lanIcon) lanIcon.insertAdjacentHTML('beforeend', '<span class="lan-badge icon-badge" hidden><span class="lan-dot" aria-hidden="true"></span><span class="lan-n"></span></span>');
     var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     var iconPos = {}; try { iconPos = JSON.parse(localStorage.getItem('pondos-icons5') || '{}'); } catch (e) {}
-    var openIcon = function (a) { var h = a.getAttribute('href'); if (ACT[h]) ACT[h](); else location.href = a.href; };
+    var openIcon = function (a) { var h = a.getAttribute('href'), k = a.getAttribute('data-key'); if (k) openAny(k); else if (ACT[h]) ACT[h](); else location.href = a.href; };
     var bindDeskIcon = function (a) {
       var id = a.getAttribute('data-id'), p = iconPos[id];
-      if (p && (Math.abs(p[0]) > 300 || Math.abs(p[1]) > 1200)) { delete iconPos[id]; p = null; }
       if (p && FINE && window.innerWidth > 1100) a.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
       var moved = false;
       a.addEventListener('click', function (e) {
@@ -140,23 +141,55 @@
         var left = dr.left, right = Math.max(dr.left, dr.right - r0.width), top = Math.max(0, dr.top);
         var bottom = Math.min(window.innerHeight - 44, dr.bottom) - r0.height;   // and above the taskbar
         try { a.setPointerCapture(e.pointerId); } catch (err) {}
+        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false;
         var mv = function (ev) {
           var dx = ev.clientX - sx, dy = ev.clientY - sy;
           if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
-          moved = true; a.classList.add('dragging');
+          moved = true; a.classList.add('dragging'); root.classList.add('icon-drag');
+          var br = canBin && bin.getBoundingClientRect(); overBin = !!br && ev.clientX > br.left - 6 && ev.clientX < br.right + 6 && ev.clientY > br.top - 6 && ev.clientY < br.bottom + 6;
+          if (canBin) bin.classList.toggle('bin-over', overBin);
+          // the icon follows the mouse all the way (to the Recycle Bin, for one); let go anywhere else and it lands inside its own area
+          a.style.transform = 'translate(' + (base[0] + dx) + 'px,' + (base[1] + dy) + 'px)';
           cur = [Math.round(Math.max(left - x0, Math.min(base[0] + dx, right - x0))),
             Math.round(Math.max(top - y0, Math.min(base[1] + dy, bottom - y0)))];
-          a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)';
         };
         var up = function () {
           a.removeEventListener('pointermove', mv); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up);
-          a.classList.remove('dragging');
-          if (moved) { iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
+          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over');
+          if (moved && overBin) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdThrow(key); return; }
+          if (moved) { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
       });
     };
     document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(bindDeskIcon);
+    // the fren's own choice of icons goes on now; an icon that was dragged somewhere keeps its place when others come and go
+    mdBind = bindDeskIcon;
+    mdLineUp = function () { iconPos = {}; try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdMove = function (fn) {
+      var was = [];
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) { if (a.style.transform && a.offsetParent) { var r = a.getBoundingClientRect(); was.push([a, r.left, r.top]); } });
+      fn();
+      was.forEach(function (w) {
+        var id = w[0].getAttribute('data-id'), p = iconPos[id]; if (!p || !w[0].isConnected || !w[0].getClientRects().length) return;
+        var r = w[0].getBoundingClientRect(); p = iconPos[id] = [Math.round(p[0] + w[1] - r.left), Math.round(p[1] + w[2] - r.top)];
+        w[0].style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
+      });
+      if (was.length) try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (e) {}
+    };
+    mdReady = true; mdLay();
+    // a place saved on a bigger screen can lie outside this one: that icon goes back to its row
+    var iconsInside = function () {
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) {
+        if (!a.style.transform || !a.getClientRects().length) return;
+        var r = a.getBoundingClientRect();
+        if (r.left < -8 || r.top < -8 || r.right > window.innerWidth + 8 || r.bottom > window.innerHeight - 30) a.style.transform = '';
+      });
+    };
+    iconsInside(); addEventListener('load', iconsInside);
+    var mdSize = 0; addEventListener('resize', function () { clearTimeout(mdSize); mdSize = setTimeout(mdLay, 200); });
+    mdHold('.desk .icons a, .desk-corner a', mdMenu);
+    mdHold('.startmenu [data-sc]', mdStartMenu);
     // PEP Boy 98 (owner, 2026-12-20): the icon comes after the present under the PepeGochi tree is opened by the Discord
     // account signed in here (on any device), and for everyone, guests too, from ICON_ALL_AT. Both switches live in
     // docs/pepboy/present/release.mjs. Adding the icon never refreshes the page or interrupts a game in a window.
@@ -184,7 +217,7 @@
       a.appendChild(el('span', {}, 'PEP Boy'));
       li.appendChild(a); list.appendChild(li);
       ACT['/pepboy/'] = pepstationApp;
-      bindDeskIcon(a);
+      bindDeskIcon(a); mdAddBase(li, list); mdLay();
       window.removeEventListener('pageshow', showStation);
       document.removeEventListener('visibilitychange', showStation);
     };
@@ -218,6 +251,22 @@
   // only on the wallpaper itself; inside windows the browser's own menu stays
   var ctx = null;
   function closeCtx() { if (ctx) { ctx.remove(); ctx = null; } }
+  // items: [label, what it does], null = a line, false = skip it; nothing to do = a grey line of text. over: above the open Start menu
+  function showCtx(items, x, y, over) {
+    closeCtx();
+    ctx = el('div', { class: 'ctx' + (over ? ' over' : ''), role: 'menu' });
+    items.forEach(function (it) {
+      if (it === false) return;
+      if (!it) { ctx.appendChild(el('hr')); return; }
+      var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
+      if (it[1]) b.addEventListener('click', function () { closeCtx(); it[1](); }); else b.disabled = true;
+      ctx.appendChild(b);
+    });
+    document.body.appendChild(ctx);
+    ctx.style.left = Math.max(4, Math.min(x, window.innerWidth - ctx.offsetWidth - 4)) + 'px';
+    ctx.style.top = Math.max(4, Math.min(y, window.innerHeight - ctx.offsetHeight - 50)) + 'px';
+    ctx.querySelector('button').focus({ preventScroll: true });
+  }
   // a click on the empty wallpaper minimizes the open windows (with a mouse; on a touch screen a tap
   // next to a window while scrolling would hide it by accident). The taskbar brings them back.
   var wallTipShown = false;
@@ -232,24 +281,12 @@
   });
   document.addEventListener('contextmenu', function (e) {
     if (!mainEl || e.target.closest('.win, .desk a, .desk button, header.top, dialog, a, button, input')) return;
-    e.preventDefault(); closeCtx(); closeMenus();
-    ctx = el('div', { class: 'ctx', role: 'menu' });
-    [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
+    e.preventDefault(); closeMenus();
+    showCtx([['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
       ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
-      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
-      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]].forEach(function (it) {
-      if (it === false) return;
-      if (!it) { ctx.appendChild(el('hr')); return; }
-      var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
-      b.addEventListener('click', function () { closeCtx(); it[1](); });
-      ctx.appendChild(b);
-    });
-    document.body.appendChild(ctx);
-    var w = ctx.offsetWidth, h = ctx.offsetHeight;
-    ctx.style.left = Math.min(e.clientX, window.innerWidth - w - 4) + 'px';
-    ctx.style.top = Math.min(e.clientY, window.innerHeight - h - 50) + 'px';
-    ctx.querySelector('button').focus();
+      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Colours…', function () { wallsApp('colours'); }], ['Choose my icons…', function () { wallsApp('icons'); }],
+      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]], e.clientX, e.clientY);
   });
   document.addEventListener('click', closeCtx);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCtx(); });

@@ -32,6 +32,15 @@
     markWall();
     return kept;
   }
+  // the colours of the windows (boot.js POND_PAINTS, paint.css). A paint made for the dark switches dark windows on once; the 🌙 button still works
+  function setPaint(id) {
+    var p = window.POND_PAINTS.filter(function (x) { return x[0] === id; })[0], kept = true; if (!p) return false;
+    if (id) root.setAttribute('data-paint', id); else root.removeAttribute('data-paint');
+    try { if (id) localStorage.setItem('pondos-paint', id); else localStorage.removeItem('pondos-paint'); } catch (e) { kept = false; }
+    var t = root.getAttribute('data-theme'), dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (p[3] === 'dark' && !dark && themeBtn) themeBtn.click();
+    return kept;
+  }
   if (top) {
     var bar = el('div', { class: 'bar' });
     bar.innerHTML = '<button type="button" class="start" aria-expanded="false" aria-controls="nav"><img src="img/pep-logo.webp" alt="" width="22" height="22"><span>Start</span></button><div class="tasks" role="group" aria-label="Windows on this page"></div>';
@@ -60,10 +69,10 @@
       g.appendChild(b); g.appendChild(sub);
       return g;
     };
-    var meItem = el('button', { type: 'button', class: 'sm-item sm-me' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b class="logon-name">Log on…</b> <span class="hs-ok logon-ok" hidden title="Verified with Discord">✓</span></span>');
+    var meItem = el('button', { type: 'button', class: 'sm-item sm-me', 'data-sc': '#logon' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b class="logon-name">Log on…</b> <span class="hs-ok logon-ok" hidden title="Verified with Discord">✓</span></span>');
     meItem.addEventListener('click', function () { setOpen(false); logOn(); });
     smMain.appendChild(meItem);
-    var passportItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('passport') + '" alt="" width="28" height="28"><span><b>Fren Passport</b> <small>My Fren, achievements and secrets</small></span>');
+    var passportItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'passport' }, '<img src="' + ico('passport') + '" alt="" width="28" height="28"><span><b>Fren Passport</b> <small>My Fren, achievements and secrets</small></span>');
     passportItem.addEventListener('click', function () { setOpen(false); frenPassport(); });
     if (FREN) smMain.appendChild(passportItem);
     // December: the Welcome window is PEPMAS.EXE, so its Start entry is festive and sits near the top (owner, 2026-12-06)
@@ -73,7 +82,7 @@
         : '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
     welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
     if (PEPMAS_MENU) smMain.appendChild(welItem);
-    var findItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
+    var findItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#find' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
     findItem.addEventListener('click', function () { setOpen(false); finder(); });
     smMain.appendChild(el('hr'));
     // the games, sorted the way people look for them: with frens (async duels, live rooms, board games),
@@ -83,34 +92,35 @@
       items.forEach(function (g) {
         var b = el('a', { href: '#', role: 'button' }, '<img src="' + ico(g[2]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>');
         b.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); g[3](); });
+        if (g[4]) b.setAttribute('data-sc', g[4]);   // right-click or long press: send it to the desktop (04-my-desktop.js)
         list.appendChild(b);
       });
       return list;
     };
     smMain.appendChild(subGroup('Play with frens', 'curling', gameList([
-      ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }],
-      ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }],
-      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
-      ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
-    ].concat(FG_ONLINE ? [['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }]] : []).concat([
-      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]]))));
-    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList((FG_ONLINE ? [] : [['FROGAGEDDON', 'Frog artillery vs the CPU or a fren on one device', 'pondwars', function () { pondWarsApp(); }]]).concat([
-      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
-      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
-      ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
-      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
-      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]])
-      .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
-      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }]] : [])
-      .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
+      ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }, '#curling'],
+      ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }, '#golf'],
+      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }, '#king'],
+      ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }, '#wp'],
+    ].concat(FG_ONLINE ? [['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }, '#frog']] : []).concat([
+      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }, '#paint'],
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }, '#boards']]))));
+    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList((FG_ONLINE ? [] : [['FROGAGEDDON', 'Frog artillery vs the CPU or a fren on one device', 'pondwars', function () { pondWarsApp(); }, '#frog']]).concat([
+      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }, 'yeet'],
+      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }, 'sweeper'],
+      ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }, '#fud'],
+      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }, '#snake'],
+      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }, 'miner']])
+      .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }, 'goldhook']] : [])
+      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }, '#frenarcade']] : [])
+      .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
-      ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }],
-      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }],
-      ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }],
-      ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }],
-      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }]])));
-    var mailItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('frog-mail') + '" alt="" width="28" height="28"><span>Frog Mail <b class="mail-new sm-new" hidden>1 new</b></span>');
+      ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }, '#lan'],
+      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, 'gazette'],
+      ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }, '#bulletin'],
+      ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }, '#spotted'],
+      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }, 'leaders']])));
+    var mailItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'mail' }, '<img src="' + ico('frog-mail') + '" alt="" width="28" height="28"><span>Frog Mail <b class="mail-new sm-new" hidden>1 new</b></span>');
     mailItem.addEventListener('click', function () { setOpen(false); frogMail(); });
     smMain.appendChild(mailItem);
     smMain.appendChild(el('hr'));
@@ -118,13 +128,14 @@
       var list = el('div', { class: 'sm-list' });
       g[1].forEach(function (p) {
         var a = el('a', { href: href(p[0]) }, '<img src="' + ico(p[3]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>');
+        a.setAttribute('data-sc', 'page:' + p[0]);
         if (p[0] === PAGE) a.setAttribute('aria-current', 'page');
         if (p[0].indexOf('#') > 0) a.addEventListener('click', function () { setOpen(false); });
         list.appendChild(a);
       });
       // AddressCheck.exe sits with the wallets: check a PEP address before you send to it
       if (g[0] === 'Buy, store, mine') {
-        var ac = el('a', { href: '#', role: 'button' }, '<img src="' + ico('pepe-search') + '" alt="" width="24" height="24" loading="lazy"><span><b>AddressCheck.exe</b><small>Is this a real PEP address?</small></span>');
+        var ac = el('a', { href: '#', role: 'button', 'data-sc': '#addr' }, '<img src="' + ico('pepe-search') + '" alt="" width="24" height="24" loading="lazy"><span><b>AddressCheck.exe</b><small>Is this a real PEP address?</small></span>');
         ac.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); addressCheck(); });
         list.appendChild(ac);
       }
@@ -133,7 +144,7 @@
     // Settings (owner, 2026-12-06): notifications, light or dark windows and the wallpaper in one place.
     // "Windows on this page" and "Arrange windows" left the Start menu (the taskbar and right-click still have them).
     var setList = el('div', { class: 'sm-setlist' });
-    var notifItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
+    var notifItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'notify' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
     notifItem.addEventListener('click', function () { setOpen(false); notifyApp(); });
     setList.appendChild(notifItem);
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
@@ -150,17 +161,23 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
+    // the other two tabs of the same window: the colours of the windows, and which icons stand on the desktop
+    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons']].forEach(function (x) {
+      var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
+      b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });
+      setList.insertBefore(b, notifItem);
+    });
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
-    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
+    var guideItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#guide' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
     guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
     smMain.appendChild(guideItem);
     smMain.appendChild(findItem);
     if (!PEPMAS_MENU) smMain.appendChild(welItem);
-    var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
+    var tipItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'tipsapp' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
     tipItem.addEventListener('click', function () { setOpen(false); tipsApp(); });
     smMain.appendChild(tipItem);
-    var aboutItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
+    var aboutItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#tip' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
     aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
     smMain.appendChild(aboutItem);
     smMain.appendChild(subGroup('Settings', 'laptop', setList, 'sm-settings'));

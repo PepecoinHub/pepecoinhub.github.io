@@ -28,9 +28,9 @@
         '<svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true"><path class="mb-post" d="M11 13h2v7h-2z"/><path class="mb-box" d="M3 6a5 5 0 0 1 10 0v7H3zM8 1h8a5 5 0 0 1 5 5v7H13V6a5 5 0 0 0-5-5z"/><path class="mb-flag" d="M18 3h1v7h-1zM19 3h4l-1.5 1.5L23 6h-4z"/></svg><span class="mail-new mail-badge" hidden>1</span>');
       mb.addEventListener('click', frogMail);
       trayEl2.insertBefore(mb, trayEl2.firstChild);
-      var tb = el('button', { type: 'button', class: 'tray-tip', title: 'Did you know?', 'aria-label': 'Did you know? Tips about PondOS' }, '<span aria-hidden="true">💡</span>');
-      tb.addEventListener('click', function () { tipsApp(); });
-      trayEl2.insertBefore(tb, trayEl2.firstChild);
+      var bulb = el('button', { type: 'button', class: 'tray-tip', title: 'Did you know?', 'aria-label': 'Did you know? Tips about PondOS' }, '<span aria-hidden="true">💡</span>');
+      bulb.addEventListener('click', function () { tipsApp(); });
+      trayEl2.insertBefore(bulb, trayEl2.firstChild);
       setTimeout(tipGlow, 0);   // TIPS is set further down this file
       paintMail();
       if (!mailRead()) setTimeout(function () { if (!mailRead()) autoNotice(2, function () { if (mailRead()) return; var gzt = gzInfo(gzLatest()); balloon('You\u2019ve got frog mail!', (gzt.leaf ? 'A new Pepmas leaflet' : 'The Pond Gazette ' + gzt.label) + (gzt.title ? ' is in your mailbox: ' + gzt.title + '.' : ' is in your mailbox.') + ' Click the mailbox in the corner.', 'frog-mail'); }); }, 4000);
@@ -66,6 +66,7 @@
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
     ['wallpaper', 'It is your desktop, so <b>pick your wallpaper</b>. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
+    ['mydesk', 'An icon you never use? Drag it to the <b>Recycle Bin</b>. Something you always look for? Right-click it in the Start menu (hold it on a phone) and <b>send it to your desktop</b>.', 'My icons', function () { wallsApp('icons'); }],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],

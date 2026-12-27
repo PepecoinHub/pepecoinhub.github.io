@@ -41,7 +41,7 @@ test('PondOS desktop: the PEP Boy icon after the present, once, and for everyone
       document: { addEventListener: (t, f) => events[t] = f, removeEventListener: t => delete events[t] },
       desk: { querySelector: () => ({ querySelector: () => icons.length ? {} : null, appendChild: li => icons.push(li) }) },
       el: (tag, attrs, text) => ({ tag, attrs, text, kids: [], appendChild(k) { this.kids.push(k); } }),
-      ico: () => '/pepboy/present/station.svg', ACT: {}, bindDeskIcon() {}, pepstationApp() {}, pepboyRefresh: null,
+      ico: () => '/pepboy/present/station.svg', ACT: {}, bindDeskIcon() {}, mdAddBase() {}, mdLay() {}, pepstationApp() {}, pepboyRefresh: null,
       sbSession: () => session,
       rpc: (name, args) => { calls.push([name, args]); return { then: ok => ok({ any: serverAny }) }; },
     };

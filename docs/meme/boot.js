@@ -59,6 +59,21 @@
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }
+  // ---------- colours of the windows (owner, 27 Dec 2026): Personalize > Colours. The colours themselves are in paint.css.
+  // [id, name, note, 'dark' = looks its best with dark windows and switches them on]. '' = Pond Green, the one PondOS always had.
+  var PAINTS = [
+    ['', 'Pond Green', 'the classic of the pond'],
+    ['purple', 'Frog Year Purple', 'the party goes on'],
+    ['terminal', 'Night Terminal', 'green letters, dark room', 'dark'],
+    ['moon', 'Midnight Moon', 'navy and silver'],
+    ['ember', 'Campfire', 'charcoal and glowing orange', 'dark'],
+    ['cola', 'Cherry Cola', 'dark cherry and cream'],
+    ['dragonfly', 'Dragonfly', 'turquoise that turns violet'],
+    ['mud', 'Swamp Mud', 'olive and brown, very frog']
+  ];
+  var paint = store('pondos-paint');
+  if (paint && PAINTS.some(function (p) { return p[0] === paint; })) r.setAttribute('data-paint', paint);
+  window.POND_PAINTS = PAINTS;
   window.POND_WALLS = { list: WALLS, skies: SKIES, def: DEF, of: wallOf, saved: saved, mode: function () { return saved() || DEF; }, show: show };
   var mode = saved() || DEF, bar = show(mode);
   if (!bar) {

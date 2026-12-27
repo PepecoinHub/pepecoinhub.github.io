@@ -32,7 +32,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await page.locator('[data-w="day"]').click(); assert.equal(await page.locator('.sky').isVisible(), true); await page.locator('[data-w=""]').click(); await shut();
 
       // a right click on the wallpaper opens the folder as well
-      if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('.walls-list').waitFor(); await shut(); }
+      if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('[data-p="wall"] .walls-list').waitFor(); await shut(); }
 
       // the first page: the cover, the welcome (it opens things straight from the text), what is on, six doors. Phones start on it too
       const toc = async () => { if (phone && await page.locator('.pgd-back').isVisible()) await page.locator('.pgd-back').click(); };
