@@ -47,8 +47,8 @@
   // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
   var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
   var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
-  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Opens by itself on 1 January 2027,
-  // 00:00 UTC; a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
+  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Never opens by itself (owner,
+  // 27 Dec 2026: PEPSTATION takes its place); a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
   var CA_ON = (function () {
     var early = false;
     try {
@@ -57,7 +57,7 @@
       if (q === 'off') localStorage.removeItem('pondos-ca-beta');
       early = localStorage.getItem('pondos-ca-beta') === '1';
     } catch (e) {}
-    return early || Date.now() >= Date.UTC(2027, 0, 1);
+    return early;
   })();
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;

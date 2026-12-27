@@ -10,13 +10,13 @@ const meme = read('meme.js'), guide = read('part-guide.js');
 const ico = runInNewContext('var HOF_ICON="img/ico/leaders.webp";(' + /function ico\(n\) \{.*\}/.exec(meme)[0] + ')');
 const file = src => src.startsWith('/') ? new URL('..' + src, dir) : new URL(src, dir);
 
-function entries(now) {
+function entries(now, CA_ON = false) {
   class D extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
   const window = { PondParts: {} };
   runInNewContext(guide.replace('return { guideApp: guideApp,', 'return { E: E, TOPICS: TOPICS, BY: BY, guideApp: guideApp,'), { window, document: { querySelector: () => null, documentElement: { classList: { contains: () => false } } }, Date: D });
-  return window.PondParts.guide({ ico });
+  return window.PondParts.guide({ ico, CA_ON });
 }
-const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E.concat(entries(Date.UTC(2027, 0, 5)).E.filter(e => e.id === 'frenarcade'));   // the Community Arcade opens on 1 January
+const E_ALL = () => entries(Date.UTC(2026, 11, 24)).E.concat(entries(Date.UTC(2027, 0, 5), true).E.filter(e => e.id === 'frenarcade'));   // the Community Arcade never opens by itself
 const DEC = Date.UTC(2026, 11, 22), MAR = Date.UTC(2027, 2, 1);
 
 test('every link, button, picture and topic in the guide exists', () => {
@@ -65,9 +65,9 @@ test('no window, no Find result and no Settings row is missing from the guide', 
 
 test('seasonal pages come and go by themselves, and secrets are not spoiled', () => {
   const ids = now => entries(now).E.map(e => e.id);
-  // the Community Arcade: from 1 January, its contest only until the results
-  assert.ok(!ids(DEC).includes('frenarcade') && ids(Date.UTC(2027, 0, 1)).includes('frenarcade'));
-  assert.match(JSON.stringify(entries(Date.UTC(2027, 0, 5)).BY.frenarcade), /27 to 29 January/); assert.doesNotMatch(JSON.stringify(entries(MAR).BY.frenarcade), /January/);
+  // the Community Arcade never opens by itself (PEPSTATION takes its place); its contest only until the results
+  assert.ok(!ids(DEC).includes('frenarcade') && !ids(Date.UTC(2027, 0, 1)).includes('frenarcade'));
+  assert.match(JSON.stringify(entries(Date.UTC(2027, 0, 5), true).BY.frenarcade), /27 to 29 January/); assert.doesNotMatch(JSON.stringify(entries(MAR, true).BY.frenarcade), /January/);
   assert.ok(ids(DEC).includes('pepmas') && !ids(MAR).includes('pepmas'));
   // PEP Boy: a present first, a console for everybody from Pepmas Eve; its New Year games only from 27 December
   const boy = now => entries(now).BY.pepboy, EVE = Date.UTC(2026, 11, 24, 12), LATE = Date.UTC(2026, 11, 28, 12);

@@ -18,7 +18,7 @@
   // PEP Boy is out (the present, 21 Dec); its icon stands on this desktop once the present is opened, on everyone's from Pepmas Eve
   var BOYOUT = !!document.querySelector('[data-id="PEP Boy"]') || +NOW >= Date.UTC(2026, 11, 23, 23);
   // the Community Arcade opens on 1 January 2027 (CA_ON in games/meme-src/01-base.js); its contest ends with the results on the 30th
-  var ARCADE = OS.CA_ON || +NOW >= Date.UTC(2027, 0, 1), CONTEST = +NOW < Date.UTC(2027, 0, 31);
+  var ARCADE = !!OS.CA_ON, CONTEST = +NOW < Date.UTC(2027, 0, 31);
   var DISCORD = 'Log on with Discord', ANYONE = 'Everyone, guests too';
   var E = [
     // ------------------------------------------------------------------ start here

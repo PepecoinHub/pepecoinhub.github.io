@@ -47,8 +47,8 @@
   // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
   var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
   var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
-  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Opens by itself on 1 January 2027,
-  // 00:00 UTC; a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
+  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Never opens by itself (owner,
+  // 27 Dec 2026: PEPSTATION takes its place); a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
   var CA_ON = (function () {
     var early = false;
     try {
@@ -57,7 +57,7 @@
       if (q === 'off') localStorage.removeItem('pondos-ca-beta');
       early = localStorage.getItem('pondos-ca-beta') === '1';
     } catch (e) {}
-    return early || Date.now() >= Date.UTC(2027, 0, 1);
+    return early;
   })();
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;
@@ -4432,13 +4432,6 @@
       adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
       adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
       adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
-    ] },
-    // Community Arcade and its contest (owner, January 2027): shown from 1 January by itself. Real facts only, the rules are on /arcade/.
-    { file: 'insert_game_here.mpg', added: '2027-01-01', from: '2027-01-01T00:00:00Z', ms: 4600, title: 'The arcade that is missing YOUR game', ch: 'CH 8 · THE MIDNIGHT ARCADE', icon: 'fren-arcade', scenes: [
-      adBurst('NEW!', 'b-tr', 'b-red') + '<p class="ad-kick ad-blink">Attention, game makers!</p><img class="ad-pic" src="img/ico/fren-arcade.svg" alt=""><h3 class="ad-big">This arcade<br>is <em>hungry!</em></h3>',
-      '<p class="ad-kick">You made a browser game?</p><h3 class="ad-big">Stop hiding it<br><em>from the pond!</em></h3><p class="ad-sub">Put it in the Community Arcade. It stays on your server, frens play it in a PondOS window, your name sits right under it.</p>',
-      '<p class="ad-kick">Old game? New game? Made it with AI?</p><h3 class="ad-big">All<br><em>welcome!</em></h3><p class="ad-sub">It needs a frog in it, a few minutes of fun and no crashes. We play every game before it goes on the shelf.</p>',
-      '<p class="ad-kick ad-blink">Send it from 1 to 26 January 2027</p><h3 class="ad-big">Frens vote<br><em>27 to 29!</em></h3><p class="ad-fine">Winners on 30 January, the third birthday of the Pepecoin chain. Free to enter. Prizes depend on the jury score. Arcade machine not included.</p><a class="ad-cta" href="../arcade/" target="_blank" rel="noopener">Read the rules →</a>'
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.

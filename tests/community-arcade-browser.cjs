@@ -47,7 +47,7 @@ const HOSTILE = `<body style="background:#123;color:#fff;font:20px sans-serif"><
   };
   const snap = async (page, name) => { if (shots) await page.screenshot({ path: path.join(shots, name + '.png') }); };
   try {
-    if (Date.now() < Date.UTC(2027, 0, 1)) { const p = await open(base, { beta: '' }); await p.waitForTimeout(1500); assert.equal(await p.locator('.ca-pane').count(), 0, 'closed before 1 January'); assert.equal(await p.locator('a[href="#frenarcade"]').count(), 0); await p.context().close(); }
+    { const p = await open(base, { beta: '' }); await p.waitForTimeout(1500); assert.equal(await p.locator('.ca-pane').count(), 0, 'never opens by itself'); assert.equal(await p.locator('a[href="#frenarcade"]').count(), 0); await p.context().close(); }
     for (const [width, dark] of [[1200, false], [1200, true], [390, true], [360, false]]) {
       const p = await open(base, { width, dark }); await p.locator('.ca-card').first().waitFor();
       assert.equal(await p.locator('.ca-card').count(), 3); assert.equal(await p.locator('.ca-card h3 img').count(), 0, 'a title is text, never HTML');
