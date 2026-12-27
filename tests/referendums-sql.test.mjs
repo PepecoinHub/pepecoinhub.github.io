@@ -35,7 +35,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     for (let n = 1; n <= 12; n++) sql(`insert into auth.users values(${q(uid(n))});` + (n > 5 ? '' : `insert into auth.identities(user_id,provider,provider_id) values(${q(uid(n))},'discord',${q(snow(n === 5 ? Date.now() + 864e5 : Date.parse('2021-05-01') + n))})`));
     sql(`insert into games.owners select provider_id from auth.identities where user_id=${q(uid(1))}`);
     const drops = (n, k, net, addr, ver = false, from = 1) => sql(`insert into games.gdrop_entries(drop_id,user_id,address,verified,ip_hash) select d,${q(uid(n))},${q(addr)},${ver},${q(net)} from generate_series(${from},${from + k - 1}) d`);
-    drops(6, 6, 'home', 'P6'); drops(7, 6, 'mobile', 'P7'); drops(7, 1, 'home', 'P7', false, 20); drops(8, 4, 'n8', 'P8'); drops(9, 6, 'n9', 'P2'); drops(2, 3, 'n2', 'P2', true); drops(10, 5, 'n10', 'P10'); drops(12, 4, 'n12', 'P12');
+    drops(6, 6, 'home', 'P6'); drops(7, 6, 'mobile', 'P7'); drops(7, 1, 'home', 'P7', false, 20); drops(8, 2, 'n8', 'P8'); drops(9, 6, 'n9', 'P2'); drops(2, 3, 'n2', 'P2', true); drops(10, 3, 'n10', 'P10'); drops(12, 2, 'n12', 'P12');
     const install = file('games/supabase/update_referendums.sql'); sql(install); sql(install);
 
     // only the host writes a letter
@@ -49,7 +49,7 @@ test('referendums: who may vote, one vote each, secret until the end', { skip: !
     // everybody sees the letter, and everybody is told what they may do
     const can = n => top(n).can; assert.equal(top(0).question, L.question);
     assert.deepEqual([0, 1, 2, 5, 6, 8, 9, 11, 12].map(can), ['logon', 'discord', 'discord', 'new', 'guest', 'guest_new', 'linked', 'guest_new', 'guest_new']);
-    assert.throws(() => vote(0, 'a'), /permission denied/); assert.throws(() => vote(5, 'a'), /newer than/); assert.throws(() => vote(8, 'a'), /after 5 PEP Drops/); assert.throws(() => vote(11, 'a'), /after 5 PEP Drops/); assert.throws(() => vote(12, 'a'), /after 5 PEP Drops/); assert.throws(() => vote(9, 'a'), /belongs to a Discord fren/);
+    assert.throws(() => vote(0, 'a'), /permission denied/); assert.throws(() => vote(5, 'a'), /newer than/); assert.throws(() => vote(8, 'a'), /after 3 PEP Drops/); assert.throws(() => vote(11, 'a'), /after 3 PEP Drops/); assert.throws(() => vote(12, 'a'), /after 3 PEP Drops/); assert.throws(() => vote(9, 'a'), /belongs to a Discord fren/);
     assert.throws(() => vote(2, 'z'), /Pick one/); assert.throws(() => vote(2, 'd'), /Pick one/);
 
     // one vote each, it can be changed, nobody sees the split

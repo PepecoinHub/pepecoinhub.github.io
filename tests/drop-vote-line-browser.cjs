@@ -11,7 +11,7 @@ const server = http.createServer((req, res) => {
 });
 const from = '2026-12-28T12:00:00Z', to = '2026-12-31T12:00:00Z', GOAL = 'If 200 frens vote, we add 100,000 PEP to the New Year’s Eve PEP Drop.';
 const days = Array.from({ length: 30 }, (_, i) => ({ day: '2026-12-' + String(i + 2).padStart(2, '0'), frens: i < 27 ? 100 : 0, pool: 30000 }));
-const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the pond more?', body: 'Be honest.', picks: 3, only_discord: false, opens_at: from, closes_at: to, open: true, over: false, known_before: from, guest_drops: 5,
+const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the pond more?', body: 'Be honest.', picks: 3, only_discord: false, opens_at: from, closes_at: to, open: true, over: false, known_before: from, guest_drops: 3,
   goal: 200, goal_text: GOAL, discord_n: 83, guest_n: 60, mine: null, can: 'guest', options: [{ id: 'a', label: 'Nobody is around' }, { id: 'b', label: 'Too much stuff' }], ...o });
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + server.address().port;
@@ -42,8 +42,10 @@ const letter = o => ({ id: 1, question: 'What keeps you from hanging out in the 
     { // from the drop to the letter, and the bar moves right after the vote
       const p = await open({}); await p.locator('.drop-vote-b').click(); await p.locator('.rf-o').first().waitFor({ timeout: 8000 }); await p.locator('.rf-o').first().click(); await p.locator('.rf-ballot .go').click(); await p.locator('.drop-vote.is-in').waitFor({ state: 'attached', timeout: 8000 });
       assert.match(await p.locator('.drop-vote').textContent(), /144 of 200 frens voted.*Your vote is in/); assert.equal(await p.locator('.drop-vote-b').count(), 0); assert.deepEqual(p.errors, []); await p.context().close(); }
-    for (const [why, o, dc, asked] of [['not in the drop yet', { mine: false }, 0, 0], ['no letter out', { out: false }, 1, 0], ['a guest who may not vote', { item: letter({ can: 'guest_new' }) }, 1, 1], ['a letter without a goal', { item: letter({ goal: null, goal_text: '' }) }, 1, 1], ['the letter is over', { now: '2026-12-31T13:00:00Z' }, 1, 0]]) {
+    for (const [why, o, dc, asked] of [['not in the drop yet', { mine: false }, 0, 0], ['no letter out', { out: false }, 1, 0], ['a Discord account newer than the letter', { item: letter({ can: 'new' }) }, 1, 1], ['a letter without a goal', { item: letter({ goal: null, goal_text: '' }) }, 1, 1], ['the letter is over', { now: '2026-12-31T13:00:00Z' }, 1, 0]]) {
       const p = await open(o); assert.equal(await p.locator('.drop-vote').count(), 0, why); assert.equal(await p.locator('.lan-drop .drop-dc').count(), dc, why); assert.equal(p.calls.filter(c => c === 'gry_referendums').length, asked, why); assert.deepEqual(p.errors, [], why); await p.context().close(); }
+    { // a guest with too few drops: the same bar, and how to vote anyway
+      const p = await open({ width: 390, item: letter({ can: 'guest_new' }) }); await p.locator('.drop-vote').waitFor(); assert.match(await p.locator('.drop-vote').innerText(), /Log on with Discord and you can vote too/); await shot(p, 'guest'); await p.locator('.drop-vote-b').click(); await p.getByText('Guests can vote after 3 PEP Drops').waitFor(); assert.equal(await p.getByRole('button', { name: 'Log on with Discord' }).count(), 1); await shot(p, 'guest-letter'); await p.context().close(); }
     { // "I'm in it" leaves the guide in one full line, and the vote stays
       const p = await open({ width: 390 }); await p.locator('.drop-duo .drop-dc-ok').click(); await p.locator('.drop-duo').waitFor({ state: 'detached' }); assert.match(await p.locator('.lan-drop .drop-guide').innerText(), /all in the Pond Guide/); assert.equal(await p.locator('.drop-vote-b').count(), 1); assert.equal(await p.locator('.lan-drop .drop-dc').count(), 0); await p.context().close(); }
     { // the advert on PEP-TV airs with the letter and its button opens it

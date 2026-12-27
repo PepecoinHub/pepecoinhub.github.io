@@ -2502,6 +2502,7 @@
     if (m.open === 'passport' && FREN_ID.test(m.id || '')) frenPassport(false, { id: String(m.id).toLowerCase() });
     else if (m.open === 'logon') logOn();
     else if (m.open === 'ping') pingMeOn();
+    else if (m.open === 'notify') notifyApp();
     else if (m.open === 'lilies') liliesApp(m.id);
     else if (m.open === 'curling') curlingApp(m.id);
     else if (m.open === 'golf') golfApp(m.id);
@@ -4411,7 +4412,7 @@
       '<p class="ad-kick">The question everybody is croaking about</p><h3 class="ad-big ad-mid">What keeps you from hanging out in the pond <em>more?</em></h3><p class="ad-sub">Pick up to three answers. Be honest. Your frog will not be told.</p>',
       '<p class="ad-kick">Our map wall says it all</p><div class="ad-tote"><span>2</span><span>0</span><span>0</span></div><h3 class="ad-big">frens vote =<br><em>+100,000 PEP</em></h3><p class="ad-sub">Added to the New Year\u2019s Eve PEP Drop, on top of the 71,600 already in it.</p>',
       adTesti(adFren('clothing_suit', 'mouth_smirk', 'eyes_classic', 'hat_detective', 'accessory_none'), 'With zero percent of ponds reporting, I can already say this: I have no idea. Back to you, Croakington.', 'Our senior lily pad analyst*') + '<p class="ad-fine">*A drawing. Nobody sees the result before the end, him included.</p>',
-      '<p class="ad-kick ad-blink">The box closes 30 December, 23:00 UTC</p><h3 class="ad-big">Vote first.<br><em>Argue later.</em></h3><p class="ad-fine">For Discord frens and guests with 5 PEP Drops behind them. One fren, one vote.</p><button type="button" class="ad-cta" data-any="pondvote">Open my letter →</button>'
+      '<p class="ad-kick ad-blink">The box closes 30 December, 23:00 UTC</p><h3 class="ad-big">Vote first.<br><em>Argue later.</em></h3><p class="ad-fine">For Discord frens and guests with 3 PEP Drops behind them. One fren, one vote.</p><button type="button" class="ad-cta" data-any="pondvote">Open my letter →</button>'
     ] },
     // The Great Book of Pond Awareness (owner, 23 December 2026: "as if it were the wisest document in the world, a little over
     // the top"). An encyclopaedia commercial from the leather-armchair hour. True: the guide, its size, the search, the price.
@@ -5143,7 +5144,7 @@
       pvBusy = true; pvAt = Date.now();
       chatRpc('gry_referendums', {}).then(function (r) {
         pvBusy = false; if (!alive) return;
-        pv = (r && r.items || []).filter(function (x) { return x.goal && x.open && (x.mine || x.can === 'discord' || x.can === 'guest'); })[0] || null; if (st) paint();
+        pv = (r && r.items || []).filter(function (x) { return x.goal && x.open && (x.mine || /^(discord|guest|guest_new|linked)$/.test(x.can)); })[0] || null; if (st) paint();
       }, function () { pvBusy = false; });
     };
     var onVote = function () { if (!box.isConnected) { document.removeEventListener('pond-ballot', onVote); return; } if (st && st.drop && st.drop.mine) loadPv(true); };
@@ -5151,8 +5152,10 @@
     var voteLine = function () {
       if (!pv || Date.now() >= Date.parse(pv.closes_at)) return '';
       var n = pv.discord_n + pv.guest_n, hit = n >= pv.goal, count = '<b>' + (hit ? '🎁 Goal reached: ' + n.toLocaleString('en-US') : '🗳️ ' + n.toLocaleString('en-US') + ' of ' + pv.goal.toLocaleString('en-US')) + ' frens voted</b>';
-      return '<div class="drop-vote' + (pv.mine ? ' is-in' : '') + '"><span>' + count + '<small>' + (pv.mine ? '✓ Your vote is in. ' : '') + esc(pv.goal_text) + '</small><i class="drop-vote-bar" aria-hidden="true"><i style="width:' + Math.min(100, n * 100 / pv.goal).toFixed(1) + '%"></i></i></span>' +
-        (pv.mine ? '' : '<button type="button" class="app-btn go drop-vote-b" title="The letter is in your Frog Mail">Vote</button>') + '</div>';
+      // a guest who may not vote yet reads what to do: with Discord they can vote at once (owner, 27 Dec 2026)
+      var may = !!pv.mine || pv.can === 'discord' || pv.can === 'guest';
+      return '<div class="drop-vote' + (pv.mine ? ' is-in' : '') + '"><span>' + count + '<small>' + (pv.mine ? '✓ Your vote is in. ' : '') + esc(pv.goal_text) + (may ? '' : ' <b class="drop-vote-how">Log on with Discord and you can vote too.</b>') + '</small><i class="drop-vote-bar" aria-hidden="true"><i style="width:' + Math.min(100, n * 100 / pv.goal).toFixed(1) + '%"></i></i></span>' +
+        (pv.mine ? '' : '<button type="button" class="app-btn go drop-vote-b" title="The letter is in your Frog Mail">' + (may ? 'Vote' : 'How?') + '</button>') + '</div>';
     };
     var say = function (t, isBad) { msg = t || ''; bad = !!isBad; var p = box.querySelector('.drop-msg'); if (p) { p.textContent = msg; p.classList.toggle('bad', bad); } };
     var load = function () {

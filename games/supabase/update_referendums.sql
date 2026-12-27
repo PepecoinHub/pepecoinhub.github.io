@@ -7,7 +7,7 @@
 --
 -- The letter is shown to anybody as often as they like. What is checked is the VOTE:
 --  • DISCORD: one vote per account. The account must be older than the letter (its number says when it was made).
---  • GUESTS: only a guest login that was in at least 5 PEP Drops BEFORE the letter was written, so a VPN and a fresh
+--  • GUESTS: only a guest login that was in at least 3 PEP Drops BEFORE the letter was written, so a VPN and a fresh
 --    guest get nothing. One vote per network, and guests who ever shared a network or an address in the drops count as
 --    one. An address that a Discord account also used votes through that account. Guest votes are counted apart.
 --  • "PEP is at stake" (only_discord): the Discord result decides, the guest result is shown as an opinion.
@@ -29,7 +29,7 @@ create table if not exists games.referendums (
   opens_at  timestamptz not null default now(),
   closes_at timestamptz not null,
   known_before timestamptz not null default now(),   -- Discord accounts and drop joins count only from before this moment
-  guest_drops int not null default 5 check (guest_drops between 1 and 60),
+  guest_drops int not null default 3 check (guest_drops between 1 and 60),
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   rang_open boolean not null default false, rang_end boolean not null default false,   -- the two notifications, once each
