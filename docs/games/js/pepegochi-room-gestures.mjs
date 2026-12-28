@@ -34,6 +34,15 @@ export function reactionFor(id, count, lampOn, side) {
     default: return side;
   }
 }
+const EYE = {
+  left: [77,58,77,65,89,75,102,81,140,82,143,81,151,72,151,62,146,57,133,51,118,47,101,47,88,51,80,55],
+  wink: [77,58,77,65,81,69,89,75,102,81,140,82,144,80,143,75,146,72,147,68,151,65,151,63,146,57,133,51,123,49,122,48,119,48,118,47,101,47,97,49,94,49,93,50,88,51,80,55],
+  right: [205,67,202,63,202,59,198,57,195,57,194,56,181,56,180,57,175,57,170,59,161,60,160,61,152,62,151,63,146,64,143,67,140,74,140,79,143,82,155,87,170,87,171,86,179,86,180,85,186,85,187,84,194,84,195,83,199,83,201,77,205,72],
+};
+const LID = {
+  left: [139,67,136,67,135,69,133,69,129,72,123,74,121,76,104,76,103,74,95,72,89,68,87,68,87,70,92,75,97,77,101,77,103,79,119,79,120,78,124,78,125,77,133,75,138,70],
+  right: [153,67,153,69,159,75,164,76,165,77,168,77,169,78,186,78,187,77,193,76,195,75,196,72,198,72,198,71,200,70,200,67,198,67,193,71,185,75,170,75,169,74,166,74,164,71,162,71,159,69,157,69,155,67],
+};
 function draw(ctx, face, mark, adult) {
   ctx.clearRect(0,0,256,256);
   const ink = '#11160a', gold = '#ffdb56';
@@ -52,25 +61,39 @@ function draw(ctx, face, mark, adult) {
     }
   }
   if (adult && face) {
+    // The eyes are painted out with skin and drawn again. The shapes come from the art itself (256 px adult sprite):
+    // EYE = each eye with its outline, wink = the left one without the outline it shares with the right eye,
+    // LID = the closed lids of care_rest_02.png.
+    const skin = '#83b933';
     const closed = face === 'closed' || face === 'blush';
-    for (const [x,w] of [[123,31],[179,24]]) {
-      if (face === 'wink' && x === 179) continue;
+    if (face !== 'wink') poly(skin,EYE.right);
+    poly(skin,face === 'wink' ? EYE.wink : EYE.left);
+    for (const [left, x, y] of [[true,114,66],[false,175,72]]) {
+      if (!left && face === 'wink') continue;
+      ctx.save();
       if (closed || face === 'wink') {
-        dot('#80b637',x,70,w+1,12);
-        poly(ink,[x-w,72, x-w/2,65, x+w/2,65, x+w,72, x+w,77, x+w/2,70, x-w/2,70, x-w,77]);
-        continue;
+        poly(ink,left ? LID.left : LID.right);
+      } else {
+        const open = face === 'wide' || face === 'stars';
+        const rx=left?32:28, ry=open?17:12;
+        dot(ink,x,y,rx+2,ry+2);
+        dot('white',x,y,rx-2,ry-2);
+        ctx.clip();
+        if (face === 'stars') star(x,y,12);
+        else {
+          const px=x+(face==='left'?-10:face==='right'?10:4);
+          const py=y+(face==='up'?-4:open?3:6);
+          dot(ink,px,py,open?10:14,open?12:13);
+          dot('white',px+2,py-5,2.7);
+          dot('white',px-5,py,1.8);
+          dot('white',px+6,py+1,1.7);
+        }
       }
-      const h = face === 'wide' || face === 'stars' ? 18 : 10;
-      dot(ink,x,70,w+2,h+2); dot('#fff',x,70,w-1,h-1);
-      const px=x+(face==='left'?-10:face==='right'?10:0), py=face==='up'?68:70;
-      if (face === 'stars') star(x,70,13);
-      else {
-        dot(ink,px,py,face==='wide'?7:10,face==='wide'?8:9);
-        dot('white',px-3,py-3,2.5);
-      }
+      ctx.restore();
     }
     if (face === 'blush') {
-      dot('#ef9167',83,90,13,6); dot('#ef9167',186,89,10,5);
+      dot('#ef9167',75,88,11,5);
+      dot('#ef9167',182,90,8,3);
     }
   }
   if (mark === 'shine') { star(35,62,18); star(224,26,12); }

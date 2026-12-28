@@ -15,7 +15,7 @@ export const ROOM_H = 400;
 export const IMG = 'img/pepegochi/';
 // The approved 1999 room artwork is separate from legacy and taskbar assets.
 export const HD_IMG = IMG + 'hd/';
-export const SPRITE_VERSION = '20261120dialog2';
+export const SPRITE_VERSION = '20261228face1';
 export const versionSprite = src => src.startsWith(IMG) ? src + '?v=' + SPRITE_VERSION : src;
 export const BACKGROUND = HD_IMG + 'room_pond_den_v1.png';
 // A fixed architectural decoration, like the house sign, not a Passport reward or inventory item.
@@ -108,14 +108,14 @@ export const HOME = { x: 320, y: 372 };
 // (games/pepegochi/CHATGPT_ART_BACKLOG.md): the frog falls back to its stage's idle sprite (frogLook). A new
 // art pack goes in by adding its rows here, after scripts/pepegochi_art_qa.mjs passes; nothing else changes.
 export const SPRITE_BOUNDS = Object.fromEntries(Object.entries({
-  egg_idle:[62,84,188,248], tadpole_idle:[13,100,242,248], froglet_idle:[72,60,202,248],
-  adult_idle:[47,18,207,248], adult_hungry:[49,17,225,248], adult_dirty:[24,17,208,248], adult_moody:[49,17,207,248], adult_tired:[47,17,220,248],
-  adult_neglected:[39,17,209,248], adult_recovering:[49,17,207,248], adult_packing:[22,13,211,248],
-  hatch_01:[62,84,188,248], hatch_02:[64,84,185,248], hatch_03:[55,40,218,248], hatch_04:[2,100,244,248],
-  tadpole_hungry:[15,96,243,248], tadpole_dirty:[7,99,249,248], tadpole_moody:[17,99,239,248], tadpole_tired:[17,97,240,248],
-  tadpole_neglected:[16,100,237,248], tadpole_packing:[17,97,251,248], tadpole_recovering:[18,100,239,248],
-  froglet_hungry:[70,58,217,248], froglet_dirty:[70,59,215,248], froglet_moody:[70,59,202,248], froglet_tired:[69,58,218,248],
-  froglet_neglected:[71,61,200,248], froglet_packing:[69,56,218,248], froglet_recovering:[71,61,200,248],
+  egg_idle:[62,84,188,248], tadpole_idle:[13,99,242,248], froglet_idle:[72,59,203,248],
+  adult_idle:[46,18,208,248], adult_hungry:[46,17,225,248], adult_dirty:[24,17,208,248], adult_moody:[46,17,208,248], adult_tired:[46,17,220,248],
+  adult_neglected:[39,17,211,248], adult_recovering:[46,17,208,248], adult_packing:[22,13,211,248],
+  hatch_01:[62,84,188,248], hatch_02:[64,84,185,248], hatch_03:[55,40,218,248], hatch_04:[2,99,245,248],
+  tadpole_hungry:[15,96,243,248], tadpole_dirty:[7,99,249,248], tadpole_moody:[17,99,242,248], tadpole_tired:[17,97,242,248],
+  tadpole_neglected:[16,96,242,248], tadpole_packing:[17,96,251,248], tadpole_recovering:[18,99,242,248],
+  froglet_hungry:[70,59,217,248], froglet_dirty:[70,59,215,248], froglet_moody:[70,59,203,248], froglet_tired:[69,59,218,248],
+  froglet_neglected:[71,59,203,248], froglet_packing:[69,56,218,248], froglet_recovering:[71,59,202,248],
 }).map(([id,box])=>[id,logical(box)]));
 export const SPRITES = Object.fromEntries(Object.entries(SPRITE_BOUNDS).map(([id,[,top,,foot]])=>[id,[top,foot]]));
 // the moving-out frames (sprite pack 2026-11-09) stand on the same floor line as the frog

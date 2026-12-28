@@ -26,6 +26,7 @@ export const BACK = {
 export const frogSrc = (mood, day) => HD + 'pepegochi_' + stageOn(day) + '_' + mood + '.png';
 
 // [what, middle x, bottom y, height, options]. what: a key of ART, 'frog:<mood>', 'say:<words>', 'cursor', 'paper'
+// options.froglet / options.tadpole: [x, y, height] of something the frog wears, on the smaller heads of a young frog
 const duck = (x = 500, h = 150, o) => ['duck', x, 282, h, o], frog = (mood, x = 250, h = 215, o) => ['frog:' + mood, x, 290, h, o], tv = (x = 480, k = 'tv') => [k, x, 285, 190];
 const S = (back, ...items) => ({ back, items });
 export const SCENES = {
@@ -42,10 +43,10 @@ export const SCENES = {
   up_3: S('big_pond', ['say:hello whale', 430, 70, 32]),
   down_1: S('exchange', ['say:dip', 500, 60, 34]),
   down_2: S('exchange', ['say:ribbit.', 500, 60, 32]),
-  down_3: S('room', frog('idle', 210), ['glasses', 226, 142, 100], tv(450)),
+  down_3: S('room', frog('idle', 210), ['glasses', 226, 142, 100, { froglet: [236, 161, 68], tadpole: [251, 215, 104] }], tv(450)),
   down_4: S('old_internet'),
   flat_1: S('room', frog('tired', 200), tv(440)),
-  ath_1: S('room', frog('idle', 190, 205), ['crown', 196, 108, 78], tv(440), ['say:ATH!!!', 320, 60, 36]),
+  ath_1: S('room', frog('idle', 190, 205), ['crown', 196, 108, 78, { froglet: [207, 139, 54], tadpole: [220, 174, 78] }], tv(440), ['say:ATH!!!', 320, 60, 36]),
   chain_1: S('scrypt_mine'),
   chain_2: S('scrypt_mine', ['say:warm', 510, 60, 32]),
   chain_3: S('scrypt_mine', ['say:0 hashes', 480, 60, 32]),
@@ -96,7 +97,7 @@ export function sceneOf({ id, text = '' }) {
   return { back: p ? p.id : 'unknown', items: [] };
 }
 
-const load = (doc, src) => new Promise(done => { const im = new (doc.defaultView || globalThis).Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = src + '?v=20261227photo'; });
+const load = (doc, src) => new Promise(done => { const im = new (doc.defaultView || globalThis).Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = src + '?v=20261228face1'; });
 function bubble(ctx, words, x, y, size, font) {
   ctx.font = `700 ${size}px ${font}`; const w = ctx.measureText(words).width + 28, h = size + 22, l = Math.min(Math.max(8, x - w / 2), SCENE_W - w - 8), t = Math.max(8, y - h / 2);
   ctx.fillStyle = '#1b1b1b'; ctx.fillRect(l - 3, t, w + 6, h); ctx.fillRect(l, t - 3, w, h + 6);
@@ -113,13 +114,14 @@ export async function drawScene(doc, page, font) {
   const c = doc.createElement('canvas'); c.width = SCENE_W; c.height = SCENE_H; const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(bg, bx, by, bw, bw * SCENE_H / SCENE_W, 0, 0, SCENE_W, SCENE_H);
   items.forEach(([k, x, y, h, o = {}], i) => {
+    [x, y, h] = o[stageOn(page.day)] || [x, y, h];
     if (k.startsWith('say:')) return bubble(ctx, k.slice(4), x, y, h, font);
     if (k === 'cursor') {
       const s = h / 20; ctx.beginPath(); CURSOR.forEach(([a, b], n) => ctx[n ? 'lineTo' : 'moveTo'](x + a * s, y - h + b * s)); ctx.closePath();
       ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 5; ctx.lineJoin = 'miter'; ctx.strokeStyle = '#111'; ctx.stroke(); return;
     }
     if (k === 'paper') { ctx.fillStyle = '#1b1b1b'; ctx.fillRect(x - h / 2 - 3, y - h - 3, h + 6, h + 6); ctx.fillStyle = '#fff'; ctx.fillRect(x - h / 2, y - h, h, h); ctx.lineWidth = 9; ctx.strokeStyle = '#2b7a34'; ctx.beginPath(); ctx.arc(x, y - h / 2, h * 0.33, 0, 7); ctx.stroke(); return; }
-    if (k === 'glasses') { ctx.fillStyle = '#0c0c10'; ctx.fillRect(x - h / 2, y - 30, h, 9); ctx.fillRect(x - h * 0.4, y - 30, h * 0.38, 28); ctx.fillRect(x + h * 0.08, y - 30, h * 0.38, 28); ctx.fillStyle = '#7d8796'; ctx.fillRect(x - h * 0.33, y - 24, 14, 5); ctx.fillRect(x + h * 0.15, y - 24, 14, 5); return; }
+    if (k === 'glasses') { const g = h / 100, box = (c, dx, dy, w, t) => { ctx.fillStyle = c; ctx.fillRect(x + h * dx, y - dy * g, w * g, t * g); }; box('#0c0c10', -0.5, 30, 100, 9); box('#0c0c10', -0.4, 30, 38, 28); box('#0c0c10', 0.08, 30, 38, 28); box('#7d8796', -0.33, 24, 14, 5); box('#7d8796', 0.15, 24, 14, 5); return; }
     const im = ims[i]; if (!im) return;
     const w = h * im.width / im.height; ctx.imageSmoothingEnabled = im.width > 64;
     ctx.save(); ctx.translate(x, y - h / 2); if (o.rot) ctx.rotate(o.rot * Math.PI / 180); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();

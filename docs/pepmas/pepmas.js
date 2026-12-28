@@ -15,7 +15,7 @@
     var box = document.createElement('div'); box.className = 'pd-panel pd-eve';
     box.innerHTML = '<h2>🎅 Also under the tree today</h2><ul class="pd-eve-list">' +
       '<li><a href="/meme/#ad=pepmas_eve_premium.mpg"><img src="/meme/img/pepmas-eve-premium.webp" alt="" loading="lazy"><b>The premium ad</b><span>gold letters, one frog, zero regrets</span></a></li>' +
-      '<li><a href="/meme/#pepstation"><img src="/meme/img/pepboy-98.webp" alt="" loading="lazy"><b>PEP Boy 98</b><span>9999 games in 1, now for everyone</span></a></li>' +
+      '<li><a href="/meme/#pepstation"><img src="/meme/img/pepboy-98.webp?v=20261228face1" alt="" loading="lazy"><b>PEP Boy 98</b><span>9999 games in 1, now for everyone</span></a></li>' +
       '<li><a href="/scrypt/"><img src="/meme/img/dogecoin-tricks.jpg" alt="" loading="lazy"><b>Last call: free ebooks</b><span>the draw closes 26 Dec, 04:00 UTC</span></a></li></ul>' +
       '<button type="button" class="pms-btn go pd-invite">🐸 Bring a fren: copy the invitation</button>';
     document.querySelector('.pd-count').insertAdjacentElement('afterend', box);

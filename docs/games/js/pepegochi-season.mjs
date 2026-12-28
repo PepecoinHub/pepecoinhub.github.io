@@ -1,7 +1,7 @@
 // The PepeGochi room dresses up for Frog Year's Eve (owner, 27 Dec 2026) and takes it all down again by itself.
 // Only a picture: nothing here is clickable, saved, awarded or sent anywhere. Everything is drawn in room pixels
 // (640x400), so its pixels are as big as the room's own.
-import { ROOM_W, ROOM_H, FROG_PX } from './pepegochi-room.mjs?v=20261205notes';
+import { ROOM_W, ROOM_H, FROG_PX } from './pepegochi-room.mjs?v=20261228face1';
 import { SAY, OUT } from '../../meme/pepegochi-party.mjs?v=20261227party';
 
 // The same days as PondOS (docs/meme/boot.js): Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, by the visitor's own
