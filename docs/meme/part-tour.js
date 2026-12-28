@@ -58,7 +58,7 @@
 
   function hello() {
     show('tour-hello', 'Welcome to the Pond', win('Welcome to the Pond',
-      '<img class="tour-frog" src="' + IMG + 'wave.webp" alt="A frog in a blue hoodie waving hello" width="490" height="720">' +
+      '<img class="tour-frog" src="' + IMG + 'wave.webp" alt="A frog in a blue hoodie saying hello" width="537" height="693">' +
       '<div class="tour-say"><h2>Hey, fren! I’m PepeGochi.</h2><p>This is <b>PondOS</b>: an old computer where the frogs of Pepecoin talk, play and read the news.</p>' +
         '<p class="tour-pep">Pepecoin (PEP) is a coin with its own blockchain. It is not PEPE on Ethereum.</p></div>' +
       '<div class="tour-ask"><button type="button" class="tour-b tour-go tour-start">Show me around →<small>' + stops().length + ' stops, about a minute</small></button>' +
@@ -71,7 +71,7 @@
   function stop() {
     var S = stops(); if (at >= S.length) { egg(); return; }
     var s = S[at], last = at === S.length - 1;
-    show('tour-step', s[1], '<button type="button" class="tour-spot" aria-label="Open ' + s[1] + '" tabindex="-1"></button><img class="tour-point" alt="" width="626" height="720">' +
+    show('tour-step', s[1], '<button type="button" class="tour-spot" aria-label="Open ' + s[1] + '" tabindex="-1"></button><img class="tour-point" alt="" width="525" height="693">' +
       '<div class="tour-card"><p class="tour-no"><span>' + (at + 1) + ' of ' + S.length + '</span><button type="button" class="tour-x" aria-label="End the tour">×</button></p>' +
       '<p class="tour-what">' + s[2] + '</p><p class="tour-name">We call it <b>' + s[1] + '</b></p>' +
       '<div class="tour-bs"><button type="button" class="tour-b tour-open">Open it</button><button type="button" class="tour-b tour-go">' + (last ? 'One more thing →' : 'Next →') + '</button></div></div>');
@@ -88,10 +88,10 @@
     var r = box.icon.getBoundingClientRect(), W = document.documentElement.clientWidth, H = innerHeight, wide = W >= 900, q = function (c) { return box.querySelector(c); };
     var spot = q('.tour-spot'), frog = q('.tour-point'), card = q('.tour-card'), put = function (n, x, y) { n.style.left = Math.round(x) + 'px'; n.style.top = Math.round(y) + 'px'; };
     spot.style.width = r.width + 12 + 'px'; spot.style.height = r.height + 12 + 'px'; put(spot, r.left - 6, r.top - 6);
-    var fh = Math.max(110, Math.min(wide ? 230 : 180, H * .26)), fw = fh * 626 / 720, right = r.right + 12 + fw < W - 4, src = IMG + (right ? 'point-l' : 'point') + '.webp';
+    var fh = Math.max(110, Math.min(wide ? 230 : 180, H * .26)), fw = fh * 525 / 693, right = r.right + 12 + fw < W - 4, src = IMG + (right ? 'point-l' : 'point') + '.webp';
     if (frog.getAttribute('src') !== src) frog.setAttribute('src', src);
     frog.style.width = fw + 'px'; frog.style.height = fh + 'px';
-    var fx = right ? r.right + 10 : Math.max(2, r.left - 10 - fw), fy = Math.max(6, Math.min(r.top + r.height / 2 - fh * .458, H - fh - 6)); put(frog, fx, fy);
+    var fx = right ? r.right + 10 : Math.max(2, r.left - 10 - fw), fy = Math.max(6, Math.min(r.top + r.height / 2 - fh * .534, H - fh - 6)); put(frog, fx, fy);
     var cw = Math.min(wide ? 340 : 420, W - 20); card.style.width = cw + 'px';
     var ch = card.offsetHeight, bottom = Math.max(fy + fh, r.bottom + 6) + 8, top = Math.min(fy, r.top - 6) - 8 - ch;
     if (wide && fx + fw + 14 + cw < W && right) put(card, fx + fw + 14, Math.max(8, Math.min(fy, H - ch - 50)));
@@ -100,14 +100,14 @@
   // a window is open: the frog waits in the corner
   function pause() {
     clear();
-    chip = el('button', { type: 'button', class: 'tour-chip' }, '<img src="' + IMG + 'wave.webp" alt="" width="33" height="48"><span>Back to the tour</span>');
+    chip = el('button', { type: 'button', class: 'tour-chip' }, '<img src="' + IMG + 'wave.webp" alt="" width="37" height="48"><span>Back to the tour</span>');
     chip.addEventListener('click', stop); document.body.appendChild(chip);
   }
 
   function egg() {
     var s = OS.sbSession(), inn = !!(s && s.discord);
     show('tour-egg', 'One more thing', win('One more thing, fren',
-      '<img class="tour-frog" src="' + IMG + 'egg.webp" alt="The frog holding out an egg with a tiny frog inside" width="442" height="720">' +
+      '<img class="tour-frog" src="' + IMG + 'egg.webp" alt="The frog holding out an egg with a tiny frog inside" width="474" height="693">' +
       '<div class="tour-say"><h2>Every frog needs a fren.</h2><p>Yours are on Discord: news first, memes always, people who help. And this egg is for you. It hatches, it grows, it lives on your desktop.</p></div>' +
       '<div class="tour-ask"><div class="tour-gifts"><button type="button" class="tour-b tour-go tour-dc"><span>💬 Join the Pepecoin Discord</span><small>This is where the frens are</small></button>' +
         '<button type="button" class="tour-b tour-take"><span>🥚 Take the egg home</span><small>' + (inn ? 'Free, one per fren' : 'Free. Log on with Discord, so it knows who feeds it') + '</small></button></div>' +
