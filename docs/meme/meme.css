@@ -1277,6 +1277,31 @@ footer.foot a { color: #edf3e3; }
 .ad-tape b { font: 400 24px/1 Impact, "Arial Black", sans-serif; color: #ffc400; }
 
 /* The Pond Telethon: stage curtain, a bulb-lit tote board stuck at zero, ringing phones */
+/* PEPSTATION's own advert: black, cold fog, thin letters, like the console itself (owner, 28 Dec 2026) */
+.ptv.look-pepst { background: #020406; }
+.look-pepst .ptv-stage { background: #020406; overflow: hidden; }
+.look-pepst .ptv-stage::before, .look-pepst .ptv-stage::after { content: ""; position: absolute; inset: -30%; pointer-events: none; background: radial-gradient(38% 34% at 30% 36%, #2b4a6166, transparent 70%), radial-gradient(30% 40% at 74% 62%, #1c374b80, transparent 72%); animation: ps-ad-fog 16s ease-in-out infinite alternate; }
+.look-pepst .ptv-stage::after { background: radial-gradient(26% 24% at 62% 28%, #57f29414, transparent 70%), radial-gradient(44% 26% at 40% 82%, #35566e4d, transparent 70%); animation-duration: 23s; animation-direction: alternate-reverse; }
+@keyframes ps-ad-fog { from { transform: translate(-5%, 3%) scale(1); } to { transform: translate(6%, -4%) scale(1.14); } }
+.look-pepst .ptv-scene { z-index: 1; padding: 18px 34px; transform: none; filter: blur(7px); transition: opacity .6s, filter .6s; } .look-pepst .ptv-scene.on { filter: none; }
+.ps-ad { width: 100%; display: grid; gap: 12px; font-family: Saira, sans-serif; color: #c9d6df; }
+.ps-ad .ad-kick { font: 400 clamp(14px, 2vw, 18px)/1.3 Saira, sans-serif; color: #57f294; text-transform: none; letter-spacing: .04em; }
+.ps-ad .ad-big { font: 300 clamp(30px, 5.4vw, 54px)/1.05 Oxanium, sans-serif; color: #eef4f8; text-transform: none; letter-spacing: .03em; text-shadow: 0 0 26px #6fb4dc66; }
+.ps-ad .ad-sub { font: 400 clamp(15px, 2vw, 18px)/1.45 Saira, sans-serif; color: #c9d6df; margin: 0; max-width: 34em; text-shadow: none; }
+.ps-ad-boot { justify-items: center; text-align: center; gap: 8px; } .ps-ad-boot .ad-big { letter-spacing: .22em; margin-right: -.22em; } .ps-ad-boot img { filter: drop-shadow(0 0 26px #57f29455); }
+.ptv-scene.on .ps-ad-boot img { animation: ps-ad-rise 1.5s both cubic-bezier(.2, .8, .2, 1); } .ptv-scene.on .ps-ad-boot .ad-big { animation: ps-ad-in 1.3s .6s both; } .ptv-scene.on .ps-ad-boot .ad-kick { animation: ps-ad-in 1s 1.6s both; }
+@keyframes ps-ad-rise { from { opacity: 0; transform: translateY(26px) scale(.9); } } @keyframes ps-ad-in { from { opacity: 0; letter-spacing: .5em; } }
+.ps-ad-shelf { width: 100%; height: auto; min-height: 84px; object-fit: cover; object-position: 0 50%; display: block; filter: brightness(1.9) contrast(1.05); mix-blend-mode: lighten; -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+.ps-ad-two { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 26px; } .ps-ad-two > div { display: grid; gap: 10px; } .ps-ad-two .ad-big { font-size: clamp(24px, 4vw, 40px); }
+.ps-ad-case { filter: brightness(1.35); height: clamp(210px, 42vh, 330px); width: auto; mix-blend-mode: lighten; -webkit-mask: radial-gradient(closest-side, #000 82%, transparent); mask: radial-gradient(closest-side, #000 82%, transparent); }
+.ps-ad-num { font-size: clamp(44px, 9vw, 92px) !important; } .ps-ad-num small { font-size: .42em; color: #57f294; }
+.ps-ad-menu { list-style: none; margin: 0; padding: 0; width: min(100%, 520px); font: 400 clamp(16px, 2.3vw, 21px)/1.3 Saira, sans-serif; } .ps-ad-menu li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 10px; border-bottom: 1px solid #2a3b48; } .ps-ad-menu li:first-child { background: linear-gradient(90deg, #57f2942b, transparent); } .ps-ad-menu b { font-weight: 400; color: #eef4f8; } .ps-ad-menu span { color: #9fc3d8; white-space: nowrap; }
+.ps-ad-keys { display: flex; flex-wrap: wrap; gap: 20px; } .look-pepst .ad-cta { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 0; background: none; border: 0; box-shadow: none; color: #eef4f8 !important; text-transform: none; font: 400 19px/1 Saira, sans-serif; cursor: pointer; }
+.look-pepst .ad-cta i { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #57f294; color: #57f294; font: 600 16px Oxanium, sans-serif; } .look-pepst .ad-cta + .ad-cta i { border-color: #6f93aa; color: #c9d6df; } .look-pepst .ad-cta:hover i { background: #57f29433; }
+.look-pepst .ptv-live { background: none; color: #57f294; border: 1px solid #57f294; padding: 1px 7px; } .look-pepst .ptv-ch { color: #7f9bb0; }
+.look-pepst .ptv-crawl { background: #05090d; color: #9fb7c8; border-top: 1px solid #2a3b48; font: 400 14px/1 Saira, sans-serif; } .look-pepst .ptv-crawl b { background: #0d1720; color: #57f294; }
+@media (max-width: 520px) { .look-pepst .ptv-scene { padding: 14px 16px; } .ps-ad-two { gap: 12px; } .ps-ad-case { height: 190px; } .ps-ad-boot .ad-big { letter-spacing: .12em; margin-right: -.12em; } }
+@media (prefers-reduced-motion: reduce) { .look-pepst .ptv-stage::before, .look-pepst .ptv-stage::after, .ptv-scene.on .ps-ad-boot * { animation: none !important; } .look-pepst .ptv-scene { filter: none; } }
 .look-telethon { background: linear-gradient(90deg, rgba(0,0,0,.25) 0 2%, transparent 2% 98%, rgba(0,0,0,.25) 98%), repeating-linear-gradient(90deg, #12308f 0 18px, #0b2370 18px 30px); }
 .look-telethon .ptv-stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 2; background: radial-gradient(circle, #fff3b0 0 4px, #ffb300 5px, transparent 6px) 0 0 / 22px 14px; }
 .ad-tote { display: flex; gap: 5px; padding: 8px; background: #111; border: 3px solid #ffb300; box-shadow: 0 0 18px rgba(255,179,0,.5); }
