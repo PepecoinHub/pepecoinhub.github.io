@@ -3,7 +3,7 @@
 
 Run it on the branch that holds the drafts: python3 scripts/build_test_pond.py <folder>. It writes docs/<folder>/, a sibling of
 docs/meme/, so every ../ address works unchanged. Only that folder goes to main. Nothing links to it and search engines are told
-to stay out; the address is the only lock. The copy never becomes the installed app and never touches the notifications.
+to stay out; the address is the only lock. It looks exactly like the public release will (owner, 28 Dec 2026). The copy never becomes the installed app and never touches the notifications.
 """
 import re, shutil, sys
 from pathlib import Path
@@ -38,17 +38,12 @@ def main(name):
     shutil.copytree(MEME, out, ignore=shutil.ignore_patterns('sw.js', 'pondos.webmanifest'))
     for p in out.glob('*.html'):
         s = private(p.read_text(encoding='utf-8'))
-        s, n = re.subn(r'<title>', '<title>TEST | ', s); assert n == 1
-        s = swap(s, '</body>', '<div class="pond-test-mark" role="note">TEST POND</div>\n</body>')
         p.write_text(s, encoding='utf-8')
-    with open(out / 'meme.css', 'a', encoding='utf-8') as f:
-        f.write('\n/* test copy: a small mark, so nobody takes it for the real pond */\n.pond-test-mark{position:fixed;z-index:99999;top:0;left:50%;transform:translateX(-50%);padding:1px 10px 2px;'
-                'background:#ffd54a;color:#1b1b1b;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;border-radius:0 0 6px 6px;pointer-events:none;opacity:.92}\n@media(max-width:600px){.pond-test-mark{left:59%}}\n')
     # PEPSTATION is open here without the ?beta= flag, which would follow the tester to the real pond
     edit(out / 'meme.js', ("    var early = false;\n    try {\n      var q = new URLSearchParams(location.search).get('beta');\n      if (q === 'arcade')", "    return true;   // test copy\n    var early = false;\n    try {\n      var q = new URLSearchParams(location.search).get('beta');\n      if (q === 'arcade')"))
     edit(out / 'notify.js', ("return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;", 'return false;   /* test copy: the real pond keeps the notifications */'),
          ("if (isIos() && !standalone()) blocked('First add", "if (0) blocked('First add"),
-         ("'This browser cannot show notifications', 'Try Chrome, Edge, Firefox or Safari, or install PondOS from the browser menu.'", "'No notifications in the test pond', 'Everything you set in the real PondOS keeps working there.'"))
+         ("'This browser cannot show notifications', 'Try Chrome, Edge, Firefox or Safari, or install PondOS from the browser menu.'", "'Notifications live in the real PondOS', 'Switch them on at pepecoinhub.com/meme. What you set there keeps working.'"))
     # the changed tip helper and the contest rules are not public yet: the copy brings its own
     tips = (DOCS / 'games/js/haze-tips.mjs').read_text(encoding='utf-8')
     tips = re.sub(r"(from\s*|import\()(['\"])\./", r"\1\2../games/js/", tips); tips = tips.replace("new URL('../haze-tips.css", "new URL('../games/haze-tips.css"); assert tips.count('import.meta.url') == 1; (out / 'haze-tips.mjs').write_text(tips, encoding='utf-8')
@@ -59,7 +54,7 @@ def main(name):
     (out / 'rules').mkdir()
     s = private((DOCS / 'pepstation/index.html').read_text(encoding='utf-8'))
     s = re.sub(r'(href|src)="\.\./meme/', r'\1="../', s); s = re.sub(r'(href|src)="\.\./(?!#|")(assets|facts|prices|chrome)', r'\1="../../\2', s); s = swap(s, 'href="../" aria-label="Pepecoin Hub"', 'href="../../" aria-label="Pepecoin Hub"')
-    s = swap(s, '../../assets/pepstation-og.jpg', 'pepstation-og.jpg'); s = swap(s, '<title>', '<title>TEST | ')
+    s = swap(s, '../../assets/pepstation-og.jpg', 'pepstation-og.jpg')
     (out / 'rules/index.html').write_text(s, encoding='utf-8'); shutil.copy(DOCS / 'assets/pepstation-og.jpg', out / 'rules')
     print('built', out, sum(1 for f in out.rglob('*') if f.is_file()), 'files')
 
