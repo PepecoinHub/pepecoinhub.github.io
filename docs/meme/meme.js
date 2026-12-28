@@ -3014,7 +3014,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228fire').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261228clock').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3354,7 +3354,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228fire'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228clock'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -7740,7 +7740,9 @@
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
         if (left <= -60000) root.classList.add('nye-lit');
         var hi = function () { balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); };
-        if (left > -60000) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
+        // straight from the rocket of the old PondOS (it moves everybody to this version at midnight): no second one
+        var seen = false; try { seen = sessionStorage.getItem('pondos-2027') === '1'; } catch (e) {}
+        if (left > -60000 && !seen) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;

@@ -395,7 +395,9 @@
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
         if (left <= -60000) root.classList.add('nye-lit');
         var hi = function () { balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); };
-        if (left > -60000) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
+        // straight from the rocket of the old PondOS (it moves everybody to this version at midnight): no second one
+        var seen = false; try { seen = sessionStorage.getItem('pondos-2027') === '1'; } catch (e) {}
+        if (left > -60000 && !seen) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
