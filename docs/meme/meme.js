@@ -4944,7 +4944,7 @@
   }
   function shutDown() {
     osDialog('Shut Down PondOS', '<div class="dlg-row"><img src="img/gif-071.webp" alt="" width="96" height="79"><div><h3>What do you want the frog to do?</h3><p>Note: the Pepecoin network does not shut down. It keeps aiming for one block every 60 seconds, with or without you.</p></div></div>',
-      [{ label: 'Touch grass', go: true, fn: function () { setTimeout(touchGrass, 50); } }, { label: 'Restart', fn: function () { try { sessionStorage.removeItem('pondos-boot'); } catch (e) {} location.reload(); } }, { label: 'Cancel' }]);
+      [{ label: 'Touch grass', go: true, fn: function () { setTimeout(touchGrass, 50); } }, { label: 'Restart', fn: function () { try { sessionStorage.setItem('pondos-boot', 'restart'); } catch (e) {} location.reload(); } }, { label: 'Cancel' }]);
   }
 
   // ---------- LAN Party: the PEP Games lobby chat in a window ----------
@@ -6578,12 +6578,12 @@
     var trayEl4 = document.querySelector('.tray'); if (trayEl4) trayEl4.insertBefore(tSec, trayEl4.firstChild);
   }
 
-  // ---------- boot screen, once per visit ----------
-  var booted = '1';
-  try { booted = sessionStorage.getItem('pondos-boot'); sessionStorage.setItem('pondos-boot', '1'); } catch (e) {}
+  // ---------- boot screen: only after Start > Shut down > Restart (owner, 28 Dec 2026: nobody should wait for it when they come in) ----------
+  var restarted = false;
+  try { restarted = sessionStorage.getItem('pondos-boot') === 'restart'; sessionStorage.removeItem('pondos-boot'); } catch (e) {}
   // search engine crawlers get the page straight away, without the boot screen in front of it
   var BOT = /bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent || '');
-  if (!booted && !REDUCE && !BOT && mainEl) {
+  if (restarted && !REDUCE && mainEl) {
     var boot = el('div', { class: 'boot', 'aria-hidden': 'true' });
     boot.innerHTML = '<div class="boot-in"><img class="boot-coin" src="img/pep-loading.webp" alt="" width="180" height="180"><p class="boot-name">Pond<b>OS</b> <span>98 Second Frog Edition</span></p>' +
       '<ol class="boot-log"></ol><div class="boot-bar"><i></i></div><p class="boot-skip">click or press any key to skip</p></div>';
