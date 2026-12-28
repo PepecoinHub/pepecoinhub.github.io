@@ -20,6 +20,7 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
           const v = m && { gry_pond_news: sql ? { now: new Date().toISOString(), items } : null, gry_gazette_list: { issues: [{ num: 47, title: 'From the list', at: at(1), edition: 'Weekly' }], ads: [] } }[m[1]];
           return v ? r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(v) }) : r.abort();
         });
+        await ctx.addInitScript(() => { if (!localStorage.getItem('pondos-now')) localStorage.setItem('pondos-now', '{"tour":1}'); });   // the welcome tour has its own test (tour-browser)
         await ctx.addInitScript(l => { if (!sessionStorage.getItem('t')) { sessionStorage.setItem('t', '1'); for (const k in l) localStorage.setItem(k, l[k]); } }, ls);
         page.go = async h => { await page.goto(base + '/meme/?season=none' + (h || '')); await page.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await page.waitForTimeout(900); };
         await page.go(hash); return page;

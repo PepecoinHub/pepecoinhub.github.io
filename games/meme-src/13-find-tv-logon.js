@@ -11,7 +11,7 @@
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
     passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, comfort: function () { wallsApp('comfort'); }, news: function () { pondNewsApp(); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
-    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
+    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); }, tour: function () { tourApp(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
     if (DESK_ACT[k]) DESK_ACT[k](); else if (OPENERS[k]) OPENERS[k]();
@@ -253,7 +253,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228ask4'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228tour'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not

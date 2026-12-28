@@ -47,7 +47,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await panel.locator('.pg-ask-in').fill('<img src=x onerror=alert(1)>'); await panel.locator('.pg-ask-in').press('Enter'); await page.waitForTimeout(150); assert.equal(await panel.locator('.pg-fact-q img').count(), 0);
       await panel.locator('.pg-ask-in').fill('how do I play golf'); await panel.locator('.pg-ask-in').press('Enter'); await panel.getByRole('button', { name: 'Read more' }).click();
       await page.locator('.pgd-h h3', { hasText: 'POND GOLF' }).waitFor(); assert.equal(await panel.count(), 0, 'the frog steps aside'); await shut();
-      await talk(); await panel.getByRole('button', { name: 'Ask me…' }).click(); await panel.getByRole('button', { name: 'Where do I start?' }).click(); await panel.getByRole('button', { name: 'Today’s photo' }).waitFor();
+      await talk(); await panel.getByRole('button', { name: 'Ask me…' }).click(); await panel.getByRole('button', { name: 'Where do I start?' }).click(); await panel.getByRole('button', { name: 'Show me around' }).waitFor();
       await panel.locator('.pg-ask-in').fill('asdfgh'); await panel.locator('.pg-ask-in').press('Enter'); await panel.getByRole('button', { name: 'Ask Byl' }).click(); await page.locator('.app-win', { hasText: /Frog Mail/i }).first().waitFor(); await shut();
 
       // a guest has no frog: Find takes the same questions

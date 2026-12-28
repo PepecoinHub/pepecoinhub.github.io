@@ -14,7 +14,7 @@ function guide(now) {
 }
 const december = guide(Date.UTC(2026, 11, 28, 12)), february = guide(Date.UTC(2027, 1, 10, 12));
 const ASKED = {
-  new: ['where do i start', 'jak zaczac', 'What can I do here?', 'help'], freepep: ['How do I get free PEP?'], news: ['What’s new today?', "what's new"], comfort: ['my phone is slow'], paint: ['how do i change the colours'], hazelink: ['how do I connect my wallet'],
+  tour: ['show me around'], new: ['where do i start', 'jak zaczac', 'What can I do here?', 'help'], freepep: ['How do I get free PEP?'], news: ['What’s new today?', "what's new"], comfort: ['my phone is slow'], paint: ['how do i change the colours'], hazelink: ['how do I connect my wallet'],
   tips: ['how do i tip someone'], secrets: ['how to get secrets'], buy: ['where can i buy pep', 'gdzie kupic pep'], install: ['how to install on my phone'], golf: ['how do I play golf'],
   bug: ['my game does not work', 'jak zglosic blad'], walls: ['how do i change my wallpaper', 'jak zmienić tapetę'], gochi: ['how do i get a frog'], whatpep: ['what is pepecoin', 'co to jest pepecoin'],
   guesser: ['pepe gueser'], curling: ['how do i play curlng'], chess: ['jak zagrać w szachy'], price: ['wen moon'], safety: ['is it a scam'], challenge: ['how do i play with a friend'], whales: ['who has the most pep'] };

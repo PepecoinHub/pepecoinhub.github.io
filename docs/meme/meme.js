@@ -265,6 +265,7 @@
     });
     return partJobs[name];
   }
+  function partUrl(file) { return PART_SRC.replace(/meme\.js/, file); }   // a file next to meme.js, same version
   function openPart(name, fn, args) {
     var slowNet = setTimeout(function () { root.style.cursor = 'progress'; }, 250);
     var done = function () { clearTimeout(slowNet); root.style.cursor = ''; };
@@ -303,7 +304,7 @@
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
     get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get setPaint() { return setPaint; },
-    get DESK() { return DESK; }, get openAny() { return openAny; },
+    get DESK() { return DESK; }, get openAny() { return openAny; }, get partUrl() { return partUrl; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
   // PondOS: the header is a taskbar at the bottom of the screen. Start opens every page,
@@ -3009,7 +3010,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228ask4').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261228tour').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3107,7 +3108,7 @@
     sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
     passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, comfort: function () { wallsApp('comfort'); }, news: function () { pondNewsApp(); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
-    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
+    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); }, tour: function () { tourApp(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
     if (DESK_ACT[k]) DESK_ACT[k](); else if (OPENERS[k]) OPENERS[k]();
@@ -3349,7 +3350,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228ask4'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228tour'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -7305,6 +7306,26 @@
       });
     }, 560);
   }
+  // ---------- Welcome to the Pond: the PepeGochi shows a new fren around (owner, 28 Dec 2026): part-tour.js ----------
+  // It comes by itself once, on the very first visit to the desktop, after the boot screen. Anybody can ask for it again: the Pond
+  // Guide, Find, "Ask me… > Where do I start?" or ?tour=1. A shared link (#golf, #news=…) goes straight where it points.
+  function tourApp() {
+    pnowSt.tour = 1; pnowSave();
+    loadPart('tour').then(function (part) {
+      part.tourApp(function (how) {   // seen to the end: the panel need not say "New here?" any more
+        if (how !== 'end' || !pnowSt.fresh) return;
+        pnowSt.fresh = 0; pnowSave(); var k = PNOW && PNOW.querySelector('.pnow-k'); if (k) k.click();
+      });
+    }, function () { balloon('The frog overslept', 'Check your connection and try again. The desktop works without it.', 'pep-logo'); });
+  }
+  if (mainEl && PAGE === 'index') (function () {
+    var asked = /[?&]tour=1\b/.test(location.search), first = pnowSt.fresh && pnowSt.n === 1 && !pnowSt.tour && !location.hash && !BOT;
+    if (asked || first) (function wait() { if (document.querySelector('.boot')) setTimeout(wait, 150); else tourApp(); })();
+    // took the egg, logged on, came back: the egg is here
+    var egg = false; try { egg = localStorage.getItem('pondos-egg') === '1'; } catch (e) {}
+    var s = egg && sbSession();
+    if (s && s.discord) { try { localStorage.removeItem('pondos-egg'); } catch (e) {} setTimeout(function () { pepegochiApp(); }, 600); }
+  })();
   // ---------- PEPMAS.EXE: the welcome window during Pepmas (the scene itself: /pepmas/scene.js, shared with /pepmas) ----------
   var pmSceneP = null;
   function loadPepmasScene() {
