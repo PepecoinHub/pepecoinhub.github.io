@@ -42,6 +42,8 @@ V3 = [
     # December wave (ChatGPT sheet, owner, 2026-12-19): Curling, Golf, Pepmas Drops, Help the Pond, Scrypt, quiz streaks, souvenirs
     'curling_first_stone', 'curling_skip', 'golf_fore', 'golf_under_par', 'golf_hole_in_one',
     'golf_regular', 'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor', 'souvenir_collector', 'souvenir_full_shelf',
+    # New Year's Eve 2026 (ChatGPT, owner, 2026-12-27)
+    'bali_nye_2027',
 ]
 SMALL = set()   # every stamp has its full-size file now
 TILE = (138, 150)
