@@ -1,0 +1,850 @@
+{
+  "version": 1,
+  "achievements": [
+    {
+      "id": "haze_linked",
+      "title": "Haze Linked",
+      "description": "Proved ownership of a native PEP receiving address with Haze Wallet. Removed when unlinked.",
+      "category": "haze",
+      "status": "live"
+    },
+    {
+      "id": "haze_first_tip",
+      "title": "First Haze Tip",
+      "description": "Sent a direct native PEP tip checked by the server with two network confirmations.",
+      "category": "haze",
+      "status": "live"
+    },
+    {
+      "id": "first_fren",
+      "title": "First Fren",
+      "description": "Sign in with Discord and start your pond history.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "pond_pioneer",
+      "title": "Pond Pioneer",
+      "description": "Logged in with Discord during the Fren Passport beta (until Sunday 15 November 2026). A one-time stamp: it closed when the season started.",
+      "category": "community",
+      "limited": true,
+      "status": "live"
+    },
+    {
+      "id": "first_avatar",
+      "title": "Fresh Fren",
+      "description": "Create and save your first custom Fren avatar.",
+      "category": "avatar",
+      "icon": "avatar-assets/first-avatar-badge.svg",
+      "status": "live"
+    },
+    {
+      "id": "welcome_back",
+      "title": "Welcome Back!",
+      "description": "Come back to PondOS on the day after your first visit (UTC days).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "first_words",
+      "title": "First Words",
+      "description": "Send your first message in the lobby chat (LAN Party).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "hey_fren",
+      "title": "Hey @Fren",
+      "description": "Mention another fren in the lobby chat with @ and their nickname.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "community_fren",
+      "title": "Community Fren",
+      "description": "Chat in the lobby on 5 different days (UTC days).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "dear_editor",
+      "title": "Dear Editor",
+      "description": "Send your first letter to the editor.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "junior_editor",
+      "title": "Junior Editor",
+      "description": "Get your first letter printed in The Pond Gazette.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "senior_editor",
+      "title": "Senior Editor",
+      "description": "Get 5 of your letters printed in The Pond Gazette.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "vox_populi",
+      "title": "Vox Populi",
+      "description": "Get 10 of your letters printed in The Pond Gazette.",
+      "category": "community",
+      "gold": true,
+      "status": "live"
+    },
+    {
+      "id": "i_voted",
+      "title": "I Voted",
+      "description": "Vote in a Pond Poll, signed in with Discord.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "streak_14",
+      "title": "14-Day Streak",
+      "description": "Open PondOS signed in with Discord on 14 days in a row (UTC days).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "like_it_here",
+      "title": "30-Day Streak",
+      "description": "Open PondOS signed in with Discord on 30 days in a row (UTC days).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "certified_fren",
+      "title": "Certified Fren",
+      "description": "Be active in PondOS on 100 different UTC days (not necessarily in a row).",
+      "category": "community",
+      "gold": true,
+      "status": "live"
+    },
+    {
+      "id": "old_frog",
+      "title": "Old Frog",
+      "description": "One year since your first Discord log-on to PepecoinHub.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "pepe_guesser",
+      "title": "Pepe Guesser",
+      "description": "Make your first Pepe Guesser guess with a pin on the map.",
+      "category": "where_pepe",
+      "status": "live"
+    },
+    {
+      "id": "sharp_eye",
+      "title": "Sharp Eye",
+      "description": "Score a perfect 5000 in a daily Pepe Guesser hunt.",
+      "category": "where_pepe",
+      "status": "live"
+    },
+    {
+      "id": "detective_fren",
+      "title": "Detective Fren",
+      "description": "Score a perfect 5000 in Pepe Guesser on 5 different days. Unlocks the detective hat and the suit.",
+      "category": "where_pepe",
+      "status": "live"
+    },
+    {
+      "id": "week_scout",
+      "title": "Week Scout",
+      "description": "Guess in Pepe Guesser on 7 days in a row (UTC days).",
+      "category": "where_pepe",
+      "status": "live"
+    },
+    {
+      "id": "scout_fren",
+      "title": "Scout Fren",
+      "description": "Guess in Pepe Guesser on 14 days in a row (UTC days). Unlocks Lily's Explorer Pepe and the explorer hat.",
+      "category": "where_pepe",
+      "status": "live"
+    },
+    {
+      "id": "frog_of_the_week",
+      "title": "Frog of the Week",
+      "description": "Finish a Pepe Guesser week (Monday to Sunday, UTC) alone in first place. A tie at the top has no winner. Every win adds one more (x2, x3...).",
+      "category": "where_pepe",
+      "gold": true,
+      "repeatable": true,
+      "status": "live"
+    },
+    {
+      "id": "pond_dominator",
+      "title": "Pond Dominator",
+      "description": "Lead the Pepe Guesser week alone at the end of all seven days, Monday to Sunday (UTC). A tie at the top on any day ends the chance for that week. Very rare.",
+      "category": "where_pepe",
+      "gold": true,
+      "status": "live"
+    },
+    {
+      "id": "long_live_the_king",
+      "title": "Long Live the King",
+      "description": "Win 10 Pond King duels in a row: hold the throne against 10 challengers in one reign. Unlocks the King Fren special avatar in Create Your Fren.",
+      "category": "arcade",
+      "icon": "../games/img/pond/king-stamp.png",
+      "status": "live"
+    },
+    {
+      "id": "crown_breaker",
+      "title": "Crown Breaker",
+      "description": "Dethrone a Pond King after at least 13 defenses in that reign. The count is checked before your winning duel. Unlocks the Crown Breaker knight in Create Your Fren.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "yeet_adept",
+      "title": "Adept",
+      "description": "Fly at least 3000 m in YEET THE PEP. Unlocks the Sunset avatar background.",
+      "category": "yeet",
+      "status": "live"
+    },
+    {
+      "id": "nasa_is_hiring",
+      "title": "NASA Is Hiring",
+      "description": "Fly more than 5000 m in YEET THE PEP three times. Each flight counts once.",
+      "category": "yeet",
+      "status": "live"
+    },
+    {
+      "id": "moonwalker",
+      "title": "Moonwalker",
+      "description": "Fly the full 6000 m in YEET THE PEP. A very rare stamp.",
+      "category": "yeet",
+      "gold": true,
+      "status": "live"
+    },
+    {
+      "id": "rookie_miner",
+      "title": "Happy Mining!",
+      "description": "Make your first Pepe Miner cloud save. Unlocks the hard hat.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "good_game",
+      "title": "Good Game",
+      "description": "Finish a board game (chess, checkers, Connect Four or Sea Battle) against another Discord fren. A resigned or abandoned game does not count. Unlocks the Knight avatar.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "checkmate",
+      "title": "Checkmate!",
+      "description": "Win a game of chess by checkmate against another Discord fren.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "picasso_fren",
+      "title": "Picasso Fren",
+      "description": "Other players guessed 10 of your drawings in Draw & Guess (Discord players, one per drawing).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "podium",
+      "title": "Podium",
+      "description": "Finish in the top 3 of a Pepe Pictures game.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "game_night",
+      "title": "Game Night",
+      "description": "Play in a scheduled Pepe Pictures game night.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "season_champion",
+      "title": "Season Champion",
+      "description": "Finish a ranked Pepe Pictures season in first place.",
+      "category": "arcade",
+      "gold": true,
+      "status": "live"
+    },
+    {
+      "id": "quiz_master",
+      "title": "Quiz Master",
+      "description": "Host a Pepe Pictures game with at least 4 ranked players.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "arcade_hopper",
+      "title": "Arcade Hopper",
+      "description": "Get a score kept by the server in 5 different games (YEET, Pepe Guesser, FUD Invaders, PEP Snake, Pepe Miner, Pepe Pictures, a board game). Unlocks the headphones.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "fud_buster",
+      "title": "FUD Buster",
+      "description": "Score 2,000 points or more in FUD Invaders.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "curling_first_stone",
+      "title": "First Stone",
+      "description": "Win your first Pond Curling match against another fren (not a walkover).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "curling_skip",
+      "title": "Curling Skip",
+      "description": "Win 10 Pond Curling matches. A win over a guest counts once per guest.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_fore",
+      "title": "Fore!",
+      "description": "Play your first ranked round of Pond Golf.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_under_par",
+      "title": "Under Par",
+      "description": "Finish a ranked Pond Golf round in 5 strokes or fewer.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_hole_in_one",
+      "title": "Hole in One",
+      "description": "Sink a ball with one stroke in a ranked Pond Golf round.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "golf_regular",
+      "title": "Pond Golfer",
+      "description": "Play ranked Pond Golf rounds on 7 different days (UTC).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "long_snake",
+      "title": "Long Snake",
+      "description": "Grow PEP Snake to 40 blocks or more.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "bug_hunter",
+      "title": "Bug Hunter",
+      "description": "Report a real bug in a letter to the editor. Given by the editor once it is fixed.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "pepmas_regular",
+      "title": "Pepmas Regular",
+      "description": "Join 10 daily Pepmas Drops signed in with Discord.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "pepmas_marathon",
+      "title": "Pepmas Marathon",
+      "description": "Join 20 daily Pepmas Drops signed in with Discord.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "raid_leader",
+      "title": "Raid Leader",
+      "description": "Get 3 of your PEP Spotted raids live on the board.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "scrypt_family",
+      "title": "Scrypt Family",
+      "description": "Sign up for the Scrypt Family giveaway signed in with Discord (until 25 December 2026).",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "frogageddon_beta",
+      "title": "Beta Tester",
+      "description": "Play an online FROGAGEDDON match during the beta (until 31 December 2026).",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "first_hatch",
+      "title": "First Hatch",
+      "description": "Hatch your first PepeGochi: adopt an egg and give it its first care.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "little_fren",
+      "title": "Little Fren",
+      "description": "Come back to your PepeGochi on a second day: it grows into a froglet.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "grown_fren",
+      "title": "One Small Step",
+      "description": "Your PepeGochi grows up on its 7th care day. One small step for a man, one giant leap for a frog.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "good_parent",
+      "title": "Good Parent",
+      "description": "Keep your PepeGochi well cared for on 30 days.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "interior_designer",
+      "title": "Pond Decorator",
+      "description": "Find 3 of the 4 secret decorations for your PepeGochi room (they come with other Passport stamps).",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "quiz_first",
+      "title": "Here We Go!",
+      "description": "Answer your first Pond Quiz question right. The frog on your taskbar has more.",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_10",
+      "title": "Is That a Lot?",
+      "description": "10 right answers in the Pond Quiz. Is that a lot? Asking for a fren.",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_25",
+      "title": "Pond Scholar",
+      "description": "25 right answers in the Pond Quiz.",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_50",
+      "title": "Halfway Hopper",
+      "description": "50 right answers in the Pond Quiz: more than half of the pond's secrets.",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_99",
+      "title": "Keeper of the Pond",
+      "description": "All 99 Pond Quiz questions answered right. The pond has no secrets left for you.",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_streak",
+      "title": "Quiz Streak",
+      "description": "Answer the daily Pond Quiz right on 7 days in a row (UTC days).",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "quiz_professor",
+      "title": "Pond Professor",
+      "description": "Answer the daily Pond Quiz right on 30 days in a row (UTC days).",
+      "category": "pond_quiz",
+      "status": "live"
+    },
+    {
+      "id": "lord_of_the_lilies",
+      "title": "Lord of the Lilies",
+      "description": "Win ten completed Battle of Three Lilies duels against other frens signed in with Discord.",
+      "category": "arcade",
+      "status": "retired"
+    },
+    {
+      "id": "master_tactician",
+      "title": "Master Tactician",
+      "description": "Win five completed Battle of Three Lilies duels in a row against other frens signed in with Discord. A draw breaks the streak.",
+      "category": "arcade",
+      "status": "retired"
+    },
+    {
+      "id": "gold_digger",
+      "title": "Gold Digger",
+      "description": "Complete level 10 in a verified Pepe Gold Hook run.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "gold_rush",
+      "title": "Gold Rush",
+      "description": "Complete all 20 levels in a verified Pepe Gold Hook run.",
+      "category": "arcade",
+      "status": "live"
+    },
+    {
+      "id": "pond_sweeper",
+      "title": "Pond Sweeper",
+      "description": "Win Pepe Sweeper at the highest difficulty in a verified game.",
+      "category": "arcade",
+      "status": "planned"
+    },
+    {
+      "id": "general_fren",
+      "title": "General Fren",
+      "description": "Win ten completed online FROGAGEDDON matches against human opponents signed in with Discord.",
+      "category": "arcade",
+      "status": "planned"
+    },
+    {
+      "id": "super_parent",
+      "title": "Super Parent",
+      "description": "Give the same PepeGochi 100 good-care days.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "tourist",
+      "title": "Tourist",
+      "description": "Your PepeGochi came back from its first trip with a postcard.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "globetrotter",
+      "title": "Globetrotter",
+      "description": "Postcards from all 9 places your PepeGochi can travel to.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "moon_frog",
+      "title": "Moon Frog",
+      "description": "Your PepeGochi made it to the Moon. Pep was already there.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "golden_harvest",
+      "title": "Golden Harvest",
+      "description": "Water the lemon tree in the PepeGochi room 14 days in a row.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "dear_diary",
+      "title": "Dear Diary",
+      "description": "Read your PepeGochi's diary on 7 different days.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "souvenir_collector",
+      "title": "Collector",
+      "description": "Your PepeGochi brought home 5 different souvenirs from its trips.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "souvenir_full_shelf",
+      "title": "Full Shelf",
+      "description": "All 9 souvenirs on the shelf, the dragon scale and the moon dust too.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "snoop",
+      "title": "Snoop",
+      "description": "Read your PepeGochi's diary at 3 AM. It noticed.",
+      "category": "pepegachi",
+      "status": "live"
+    },
+    {
+      "id": "secret_starter",
+      "title": "Secret Starter",
+      "description": "Find your first PondOS secret.",
+      "category": "secrets",
+      "status": "live"
+    },
+    {
+      "id": "treasure_hunter",
+      "title": "Treasure Hunter",
+      "description": "Find 10 different PondOS secrets.",
+      "category": "secrets",
+      "status": "live"
+    },
+    {
+      "id": "frogmas",
+      "title": "Pepmas 2026",
+      "description": "Log on with Discord during Pepmas, 2–31 December (UTC). Unlocks the Santa Fren avatar.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "bali_nye_2027",
+      "title": "Bali 2027?",
+      "description": "Be in PondOS on New Year's Eve, 31 December 2026, between 22:00 and 02:00 your own time, logged on with Discord. Still waiting for Bali.",
+      "category": "community",
+      "status": "live",
+      "closes": "2027-01-01T14:00:00Z"
+    },
+    {
+      "id": "pep_birthday",
+      "title": "Pepecoin's Birthday",
+      "description": "Visit PondOS on 30 January, Pepecoin's birthday (30 or 31 January, UTC). Unlocks a special avatar.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "thanksgiving_fren",
+      "title": "Thanksgiving",
+      "description": "Visit PondOS on US Thanksgiving weekend (the fourth Thursday of November to Sunday, UTC). Unlocks a special avatar.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "valentine_fren",
+      "title": "Valentine Fren",
+      "description": "Visit PondOS on 14 February, Valentine's Day (14 or 15 February, UTC). Unlocks the Cupid Fren avatar.",
+      "category": "community",
+      "status": "live"
+    },
+    {
+      "id": "bali",
+      "title": "BALI",
+      "description": "$0.01 - BALI. A mythic stamp for every fren when Pepecoin reaches $0.01 USD. The editor opens it on the day, and every fren gets it on their next PondOS visit.",
+      "category": "mythic",
+      "tier": "mythic",
+      "status": "live"
+    }
+  ],
+  "secrets": [
+    {
+      "id": "wrong_frog",
+      "title": "The Wrong Frog",
+      "hint": "A very suspicious shortcut is hiding in plain sight.",
+      "status": "live"
+    },
+    {
+      "id": "why_tho",
+      "title": "Why Do You Need This?",
+      "status": "live",
+      "description": "Some addresses are not for you. Or are they? Unlocks a special avatar."
+    },
+    {
+      "id": "magic_word",
+      "title": "The Magic Word",
+      "status": "live",
+      "description": "Somebody wrote the words down. Say one out loud."
+    },
+    {
+      "id": "bsod_fren",
+      "title": "Blue Screen of Fren",
+      "hint": "Something is wrong with this computer.",
+      "status": "live",
+      "description": "Some commands should never be typed. Try one anyway."
+    },
+    {
+      "id": "midnight_fren",
+      "title": "Midnight Fren",
+      "hint": "The screensaver knows more than it says.",
+      "status": "live",
+      "description": "The screensaver knows more than it says, around midnight. Unlocks a special avatar."
+    },
+    {
+      "id": "nerd_alert",
+      "title": "Nerds Only",
+      "description": "Some folders are only for the brave. Read the fine print. Unlocks a special avatar.",
+      "status": "live"
+    },
+    {
+      "id": "bali_dreamer",
+      "title": "Bali Dreamer",
+      "description": "Some stamps are worth touching early. Unlocks a special avatar.",
+      "status": "live"
+    },
+    {
+      "id": "happy_fren",
+      "title": "Happy Fren",
+      "description": "A small face in the chat says a lot. Unlocks a special avatar.",
+      "status": "live",
+      "source": "chat"
+    },
+    {
+      "id": "born_to_fren",
+      "title": "Born to Fren",
+      "description": "Say the word in the chat. Unlocks a special avatar.",
+      "status": "live",
+      "source": "chat"
+    },
+    {
+      "id": "find_fren",
+      "title": "Looking Glass",
+      "description": "The pond has a search box. Use it. Unlocks a special avatar.",
+      "status": "live"
+    },
+    {
+      "id": "address_check",
+      "title": "Trust, But Verify",
+      "description": "Never send to an address you did not check. Unlocks a special avatar.",
+      "status": "live"
+    },
+    {
+      "id": "share_fren",
+      "title": "Share Fren",
+      "description": "Copy or share a finished Pepe Guesser result. A small PondOS secret, not proof that anything was posted on X.",
+      "source": "share",
+      "status": "live"
+    },
+    {
+      "id": "paper_crown",
+      "title": "Paper Crown",
+      "hint": "You might find this in the trash.",
+      "status": "planned"
+    },
+    {
+      "id": "pond_map_1",
+      "title": "Map Piece I",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_map_2",
+      "title": "Map Piece II",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_map_3",
+      "title": "Map Piece III",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_map_4",
+      "title": "Map Piece IV",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_map_5",
+      "title": "Map Piece V",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_map_6",
+      "title": "Map Piece VI",
+      "hint": "One of six pieces of an old pond map. The Golden Foot knows more.",
+      "status": "planned",
+      "description": "A torn piece of the old pond map, found and checked by the server."
+    },
+    {
+      "id": "pond_archivist",
+      "title": "Pond Archivist",
+      "hint": "Six pieces make a map. A map leads somewhere.",
+      "description": "Put the whole pond map back together and read what was hidden behind it.",
+      "gold": true,
+      "status": "planned"
+    },
+    {
+      "id": "night_signal",
+      "title": "Night Signal",
+      "hint": "Some channels only broadcast while everyone should be asleep.",
+      "description": "Caught the numbers on the room's TV at 3 AM.",
+      "status": "live",
+      "source": "pepegochi"
+    }
+  ],
+  "items": [
+    {
+      "id": "moon_rock",
+      "title": "Moon Rock",
+      "description": "A souvenir from a real 6000 m YEET flight.",
+      "status": "planned",
+      "teaser": true
+    },
+    {
+      "id": "golden_fly",
+      "title": "Golden Fly",
+      "description": "A very fancy snack.",
+      "status": "planned",
+      "teaser": true
+    },
+    {
+      "id": "rubber_duck",
+      "title": "Rubber Duck",
+      "description": "Bath time company for PepeGochi.",
+      "status": "planned"
+    },
+    {
+      "id": "tiny_computer",
+      "title": "Tiny Computer",
+      "description": "A computer for a computer frog.",
+      "status": "planned"
+    },
+    {
+      "id": "old_floppy",
+      "title": "Old Floppy",
+      "description": "An old disk with a mysterious history.",
+      "status": "planned"
+    },
+    {
+      "id": "paper_crown_item",
+      "title": "Paper Crown",
+      "description": "A crown made for a king of frogs.",
+      "status": "planned"
+    },
+    {
+      "id": "frog_tv",
+      "title": "Frog TV",
+      "description": "Tiny frog programming.",
+      "status": "planned"
+    },
+    {
+      "id": "moonlight_room",
+      "title": "Moonlight Room",
+      "description": "A special room inspired by the Moon.",
+      "status": "planned"
+    }
+  ],
+  "titles": [
+    {
+      "id": "pond_explorer",
+      "title": "Pond Explorer",
+      "status": "planned"
+    },
+    {
+      "id": "certified_fren_title",
+      "title": "Certified Fren",
+      "status": "planned"
+    },
+    {
+      "id": "moonwalker_title",
+      "title": "Moonwalker",
+      "status": "planned"
+    },
+    {
+      "id": "pond_pioneer_title",
+      "title": "Pond Pioneer",
+      "status": "planned"
+    }
+  ]
+}

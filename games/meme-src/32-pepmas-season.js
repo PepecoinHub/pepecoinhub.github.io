@@ -371,6 +371,27 @@
     }
     frame(start);
   }
+  // Midnight is over: to the new PondOS (docs/meme/2027/, owner, 28 Dec 2026), right after the rocket. Nobody loses a game or a
+  // half-written message: with something open there is a note instead, and the move comes when the windows are closed.
+  var EASY27 = ['lan', 'welcome', 'guide', 'news', 'tips', 'ads', 'hs', 'bulletin', 'tv'];
+  function go2027(hash) {
+    try { sessionStorage.setItem('pondos-2027', '1'); } catch (e) {}
+    var veil = el('div', { 'aria-hidden': 'true' }); veil.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1a33;opacity:0;transition:opacity .45s'; document.body.appendChild(veil);
+    setTimeout(function () { veil.style.opacity = '1'; }, 20);
+    setTimeout(function () { location.replace(location.pathname.replace(/\/meme\/(?:index\.html)?/, '/meme/2027/') + (hash || '')); }, 500);
+  }
+  function move2027() {   // true = on the way
+    if (!window.PondClock27) return false;
+    var ids = Object.keys(apps), chat = apps.lan && apps.lan.body && apps.lan.body.querySelector('.lan-form input, .lan-form textarea');
+    if (ids.some(function (k) { return EASY27.indexOf(k) < 0 && !apps[k].host.classList.contains('app-gadget'); }) || (chat && chat.value.trim())) return false;
+    go2027(apps.lan ? '#lan' : ''); return true;
+  }
+  function wait2027() {
+    if (BOT || !window.PondClock27 || move2027()) return;
+    var b = balloon('PondOS 2027 is here! 🎆', 'New desktop, new frens. Finish what you are doing, or click here to go now.', 'pep-logo'); b.classList.add('is-link');
+    b.addEventListener('click', function (e) { if (!e.target.closest('button')) go2027(); });
+    var t = setInterval(function () { if (move2027()) clearInterval(t); }, 4000);
+  }
   (function frogYearsEve() {
     if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -394,7 +415,8 @@
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
         if (left <= -60000) root.classList.add('nye-lit');
         var hi = function () { balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); };
-        if (left > -60000) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
+        if (left > -60000) rocketUp(function () { if (year === 2027 && move2027()) return; fireworks(120000); hi(); if (year === 2027) wait2027(); });
+        else { if (left > -1200000) { fireworks(45000); hi(); } if (year === 2027) wait2027(); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
