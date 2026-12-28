@@ -17,22 +17,23 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       const apart = (a, b) => a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1;
       // the very first visit: after the boot screen the frog says hello, everything on one screen
       await page.goto(base + '/meme/', { waitUntil: 'load' }); await page.locator('.tour-hello').waitFor({ timeout: 15000 }); await page.waitForTimeout(450);
-      assert.equal(await page.locator('.tour-road').count(), 3); await seen('.tour-frog', 'frog'); await seen('.tour-hello .tour-skip', 'way out'); await seen('.tour-hello .tour-x', 'close'); await shot('1-hello');
-      for (const [k, road] of ['people', 'play', 'read'].entries()) {
-        if (k) await page.goto(base + '/meme/?tour=1&n=' + k, { waitUntil: 'load' });
-        await page.locator('[data-r="' + road + '"]').click();
-        for (let i = 1; i <= 3; i++) {
-          await page.locator('.tour-no', { hasText: i + ' of 3' }).waitFor(); await page.waitForTimeout(520);
-          const spot = await seen('.tour-spot', road + i + ' icon'), card = await seen('.tour-card', road + i + ' card'), frog = await seen('.tour-point', road + i + ' frog');
-          assert.ok(apart(spot, card), name + ' ' + road + i + ': the card does not cover the icon'); assert.ok(apart(spot, frog), 'nor does the frog'); assert.ok(apart(card, frog), name + ' ' + road + i + ': the card does not cover the frog');
-          await shot(2 + '-' + road + i);
-          if (road === 'read' && i === 3) { await page.locator('.tour-open').click(); await page.locator('.app-win', { hasText: 'Pond Guide' }).first().waitFor(); await seen('.tour-chip', 'the frog waits'); await shot('3-open'); await page.locator('.tour-chip').click(); }
+      await seen('.tour-start', 'start'); await seen('.tour-frog', 'frog'); await seen('.tour-hello .tour-skip', 'way out'); await seen('.tour-hello .tour-x', 'close'); await shot('1-hello');
+      for (const last of ['egg', 'later']) {
+        if (last === 'later') await page.goto(base + '/meme/?tour=1&n=2', { waitUntil: 'load' });
+        await page.locator('.tour-start').click();
+        for (const [i, label] of ['LAN Party', 'The Pond Gazette', 'Pepe Guesser', 'Personalize', 'Pond Guide'].entries()) {
+          await page.locator('.tour-no', { hasText: i + 1 + ' of 5' }).waitFor(); await page.waitForTimeout(520); assert.equal(await page.locator('.tour-name b').innerText(), label);
+          const spot = await seen('.tour-spot', label + ' icon'), card = await seen('.tour-card', label + ' card'), frog = await seen('.tour-point', label + ' frog');
+          assert.ok(apart(spot, card), name + ' ' + label + ': the card does not cover the icon'); assert.ok(apart(spot, frog), 'nor does the frog'); assert.ok(apart(card, frog), name + ' ' + label + ': the card does not cover the frog');
+          if (last === 'egg') await shot('2-stop' + (i + 1));
+          if (i === 4 && last === 'later') { await page.locator('.tour-open').click(); await page.locator('.app-win', { hasText: 'Pond Guide' }).first().waitFor(); await seen('.tour-chip', 'the frog waits'); await shot('3-open'); await page.locator('.tour-chip').click(); }
           else await page.locator('.tour-go').click();
         }
-        await page.locator('.tour-egg').waitFor(); await page.waitForTimeout(400); await seen('.tour-take', 'egg'); await seen('.tour-dc', 'discord'); await seen('.tour-egg .tour-skip', 'later'); if (!k) await shot('4-egg');
-        if (road === 'play') { await page.locator('.tour-take').click(); await page.locator('.app-win', { hasText: 'Log On' }).first().waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('pondos-egg')), '1'); }
-        else await page.locator('.tour-egg .tour-skip').click();
-        assert.equal(await page.locator('.tour').count(), 0);
+        await page.locator('.tour-egg').waitFor(); await page.waitForTimeout(400); await seen('.tour-dc', 'discord'); await seen('.tour-take', 'egg'); await seen('.tour-egg .tour-skip', 'later');
+        if (last === 'later') { await page.locator('.tour-egg .tour-skip').click(); assert.equal(await page.locator('.tour').count(), 0); continue; }
+        await shot('4-egg'); await page.evaluate(() => { window.open = u => { window.opened = u; }; }); await page.locator('.tour-dc').click();
+        assert.equal(await page.evaluate(() => window.opened), 'https://discord.gg/pepecoin'); await seen('.tour-take.tour-go', 'the egg waits'); await shot('5-back');
+        await page.locator('.tour-take').click(); await page.locator('.app-win', { hasText: 'Log On' }).first().waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('pondos-egg')), '1'); assert.equal(await page.locator('.tour').count(), 0);
       }
       // never again by itself; Escape closes; a link to one thing is not interrupted
       await page.goto(base + '/meme/?n=9', { waitUntil: 'load' }); await page.waitForTimeout(900); assert.equal(await page.locator('.tour').count(), 0);

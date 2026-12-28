@@ -1,27 +1,20 @@
 /* PondOS, loaded only when it is needed: Welcome to the Pond, the PepeGochi showing a new fren around (owner, 28 Dec 2026).
-   One screen says what this place is and asks what somebody came for; then the frog walks onto the real desktop and points at
-   three icons. What a thing is comes first, its name second: a new fren does not know what "LAN Party" means.
-   At the end the frog holds out an egg. No account is needed for any of it; only taking the egg home needs Discord.
-   A stop: [where (a desktop icon), its name, what it is, what opens if not the icon itself]. The pictures are in img/tour/. */
+   One screen says what this place is; then the frog walks onto the real desktop and points at the five things that matter, the same
+   ones for everybody. What a thing is comes first, its name second: a new fren does not know what "LAN Party" means. The Guide is
+   last on purpose: everything else is in there. At the end: the Pepecoin Discord and an egg. No account is needed for the tour,
+   only taking the egg home needs Discord. The pictures are in img/tour/.
+   Another stop, another order? Only STOPS changes: [where (a desktop icon), its name, what it is, what opens if not the icon]. */
 (function () {
   'use strict';
   (window.PondParts = window.PondParts || {})['tour'] = function (OS) {
   var el = OS.el, IMG = 'img/tour/';
-  var ROADS = {
-    people: { t: 'Meet people', s: 'Chat with frogs from all over the world. No account needed.', i: 'gif-085-still', stops: [
-      ['#lan', 'LAN Party', 'The chat of the pond. Frogs from everywhere, day and night. Say gm, somebody always answers.'],
-      ['#bulletin', 'Pond Bulletin', 'Frogs looking for somebody to play with. Right now that could be you.'],
-      ['#logon', 'Log On', 'Want a name? One click and you have one. Or bring your Discord, then the pond remembers you.']] },
-    play: { t: 'Play games', s: 'Alone or with a fren. Free, right here in the browser.', i: 'games-folder', stops: [
-      ['#wp', 'Pepe Guesser', 'I got lost again. One photo a day, two minutes: find me on the world map.', 'guesser'],
-      ['#king', 'Pond King', 'Somebody took my crown. Rock, paper, scissors. Win, and the throne is yours.'],
-      ['#games', 'Arcade', 'Games for one. A catapult, a snake, a suspicious minesweeper. Nobody will see your score. (They will.)']] },
-    read: { t: 'Read & watch', s: 'Our own newspaper, our own TV. Very serious journalism.', i: 'newspaper-still', stops: [
-      ['#gazette', 'The Pond Gazette', 'Our newspaper. Everything that happened while you were touching grass.'],
-      ['#tv', 'Pond TV', 'Videos about Pepecoin, on a TV older than most of us.'],
-      ['#guide', 'Pond Guide', 'Lost? This book explains every icon in normal words. Even the weird ones.']] }
-  };
-  var css = null, box = null, road = null, at = 0, done = null, chip = null, was = null;
+  var STOPS = [
+    ['#lan', 'LAN Party', 'The chat of the pond. Frogs from everywhere, day and night. Say gm, somebody always answers.'],
+    ['#gazette', 'The Pond Gazette', 'Our newspaper. Everything that happened while you were touching grass.'],
+    ['#wp', 'Pepe Guesser', 'I got lost again. One photo a day, two minutes: find me on the world map.', 'guesser'],
+    ['#walls', 'Personalize', 'Your desktop, your rules. Pick a wallpaper, paint the windows, throw out icons you don’t like.'],
+    ['#guide', 'Pond Guide', 'Forgot everything I just said? It is all in this book. Every game, every icon, even the weird ones.']];
+  var css = null, box = null, at = 0, done = null, chip = null, was = null;
   function style() {
     return css || (css = new Promise(function (res) {
       var l = el('link', { rel: 'stylesheet', href: OS.partUrl('tour.css') }); l.onload = l.onerror = res; document.head.appendChild(l);
@@ -59,14 +52,13 @@
       '<img class="tour-frog" src="' + IMG + 'wave.webp" alt="A frog in a blue hoodie waving hello" width="490" height="720">' +
       '<div class="tour-say"><h2>Hey, fren! I’m PepeGochi.</h2><p>This is <b>PondOS</b>: an old computer where the frogs of Pepecoin talk, play and read the news.</p>' +
         '<p class="tour-pep">Pepecoin (PEP) is a coin with its own blockchain. It is not PEPE on Ethereum.</p></div>' +
-      '<div class="tour-ask"><h3>What are you in the mood for?</h3><div class="tour-roads">' + Object.keys(ROADS).map(function (k) {
-        var r = ROADS[k]; return '<button type="button" class="tour-road" data-r="' + k + '"><img src="' + OS.ico(r.i) + '" alt="" width="44" height="44"><span><b>' + r.t.replace('&', '&amp;') + '</b><small>' + r.s + '</small></span></button>';
-      }).join('') + '</div><button type="button" class="tour-skip">Just show me the desktop →</button></div>'));
-    box.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { road = b.getAttribute('data-r'); at = 0; stop(); }); });
+      '<div class="tour-ask"><button type="button" class="tour-b tour-go tour-start">Show me around →<small>' + stops().length + ' stops, about a minute</small></button>' +
+        '<button type="button" class="tour-skip">Just show me the desktop</button></div>'));
+    box.querySelector('.tour-start').addEventListener('click', function () { at = 0; stop(); });
   }
 
   // the stops whose icon is really there (somebody may have thrown one in the bin)
-  var stops = function () { return ROADS[road].stops.filter(function (s) { return iconOf(s[0]); }); };
+  var stops = function () { return STOPS.filter(function (s) { return iconOf(s[0]); }); };
   function stop() {
     var S = stops(); if (at >= S.length) { egg(); return; }
     var s = S[at], last = at === S.length - 1;
@@ -107,14 +99,18 @@
     var s = OS.sbSession(), inn = !!(s && s.discord);
     show('tour-egg', 'One more thing', win('One more thing, fren',
       '<img class="tour-frog" src="' + IMG + 'egg.webp" alt="The frog holding out an egg with a tiny frog inside" width="442" height="720">' +
-      '<div class="tour-say"><h2>Every frog needs a fren.</h2><p>I’ve got something for you. It hatches, it grows, it lives on your desktop. Feed it sometimes.</p></div>' +
-      '<div class="tour-ask"><div class="tour-gifts"><button type="button" class="tour-b tour-go tour-take">🥚 Take the egg home<small>' + (inn ? 'Free, one per fren' : 'Free. Log on with Discord, so it knows who feeds it') + '</small></button>' +
-        '<button type="button" class="tour-b tour-dc">Meet the frens on Discord<small>The Pepecoin server: news, memes, help</small></button></div>' +
-        '<button type="button" class="tour-skip">Later. Show me the desktop →</button></div>'));
+      '<div class="tour-say"><h2>Every frog needs a fren.</h2><p>Yours are on Discord: news first, memes always, people who help. And this egg is for you. It hatches, it grows, it lives on your desktop.</p></div>' +
+      '<div class="tour-ask"><div class="tour-gifts"><button type="button" class="tour-b tour-go tour-dc"><span>💬 Join the Pepecoin Discord</span><small>This is where the frens are</small></button>' +
+        '<button type="button" class="tour-b tour-take"><span>🥚 Take the egg home</span><small>' + (inn ? 'Free, one per fren' : 'Free. Log on with Discord, so it knows who feeds it') + '</small></button></div>' +
+        '<button type="button" class="tour-skip">Later. Show me the desktop</button></div>'));
     box.querySelector('.tour-take').addEventListener('click', function () {
       finish('end'); if (inn) OS.pepegochiApp(); else { try { localStorage.setItem('pondos-egg', '1'); } catch (e) {} OS.logOn(); }
     });
-    box.querySelector('.tour-dc').addEventListener('click', function () { OS.openAny('url:https://discord.gg/pepecoin'); });
+    // Discord opens in its own tab; back here the egg is still waiting, and now it is the yellow one
+    box.querySelector('.tour-dc').addEventListener('click', function (e) {
+      var b = e.currentTarget; b.classList.remove('tour-go'); b.querySelector('span').textContent = '✓ Pepecoin Discord'; b.querySelector('small').textContent = 'Opened in a new tab. Say gm there too';
+      box.querySelector('.tour-take').classList.add('tour-go'); OS.openAny('url:https://discord.gg/pepecoin');
+    });
   }
 
   function tourApp(cb) { was = document.activeElement; done = typeof cb === 'function' ? cb : null; style().then(hello); }
