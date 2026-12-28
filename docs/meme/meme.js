@@ -471,7 +471,7 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
-    // the other tabs of the same window: colours, icons and comfort (calm mode, no loading screen, bigger icons)
+    // the other tabs of the same window: colours, icons and comfort (calm mode, bigger icons)
     [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons'], ['sleep', 'Comfort…', 'comfort']].forEach(function (x) {
       var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
       b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });
@@ -3010,7 +3010,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228tour').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261228hello').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3162,7 +3162,7 @@
       ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
       ['Colours of the windows', 'Paint the windows: purple, night terminal and more', 'walls-folder', 'colour color colours theme scheme paint skin purple terminal kolor kolory motyw', function () { wallsApp('colours'); }],
       ['My desktop icons', 'Pick your own icons, or a ready-made desktop', 'walls-folder', 'desktop icons shortcut favourites personalize customize preset gamer nerd socials pulpit ikony skrot ulubione', function () { wallsApp('icons'); }],
-      ['Comfort', 'Calm mode, no loading screen, bigger icons', 'sleep', 'comfort calm slow lag animation motion snow off boot loading screen skip bigger icons text size accessibility spokojny animacje wieksze muli', function () { wallsApp('comfort'); }],
+      ['Comfort', 'Calm mode, bigger icons', 'sleep', 'comfort calm slow lag animation motion snow off bigger icons text size accessibility spokojny animacje wieksze muli', function () { wallsApp('comfort'); }],
       ['What’s new', 'Everything that happened in the pond lately', 'news', 'news new whats new updates changelog announcements gazette pep-tv nowosci co nowego aktualnosci ogloszenia', function () { pondNewsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
@@ -3350,7 +3350,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228tour'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228hello'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -5384,7 +5384,7 @@
   }
   function shutDown() {
     osDialog('Shut Down PondOS', '<div class="dlg-row"><img src="img/gif-071.webp" alt="" width="96" height="79"><div><h3>What do you want the frog to do?</h3><p>Note: the Pepecoin network does not shut down. It keeps aiming for one block every 60 seconds, with or without you.</p></div></div>',
-      [{ label: 'Touch grass', go: true, fn: function () { setTimeout(touchGrass, 50); } }, { label: 'Restart', fn: function () { try { sessionStorage.removeItem('pondos-boot'); } catch (e) {} location.reload(); } }, { label: 'Cancel' }]);
+      [{ label: 'Touch grass', go: true, fn: function () { setTimeout(touchGrass, 50); } }, { label: 'Restart', fn: function () { try { sessionStorage.setItem('pondos-boot', 'restart'); } catch (e) {} location.reload(); } }, { label: 'Cancel' }]);
   }
 
   // ---------- LAN Party: the PEP Games lobby chat in a window ----------
@@ -7019,14 +7019,12 @@
     var trayEl4 = document.querySelector('.tray'); if (trayEl4) trayEl4.insertBefore(tSec, trayEl4.firstChild);
   }
 
-  // ---------- boot screen, once per visit ----------
-  var booted = '1';
-  try { booted = sessionStorage.getItem('pondos-boot'); sessionStorage.setItem('pondos-boot', '1'); } catch (e) {}
+  // ---------- boot screen: only after Start > Shut down > Restart (owner, 28 Dec 2026: nobody should wait for it when they come in) ----------
+  var restarted = false;
+  try { restarted = sessionStorage.getItem('pondos-boot') === 'restart'; sessionStorage.removeItem('pondos-boot'); } catch (e) {}
   // search engine crawlers get the page straight away, without the boot screen in front of it
   var BOT = /bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent || '');
-  // Personalize > Comfort can switch it off for good (owner, 28 Dec 2026)
-  var NOBOOT = false; try { NOBOOT = localStorage.getItem('pondos-noboot') === '1'; } catch (e) {}
-  if (!booted && !REDUCE && !BOT && !NOBOOT && mainEl) {
+  if (restarted && !REDUCE && mainEl) {
     var boot = el('div', { class: 'boot', 'aria-hidden': 'true' });
     boot.innerHTML = '<div class="boot-in"><img class="boot-coin" src="img/pep-loading.webp" alt="" width="180" height="180"><p class="boot-name">Pond<b>OS</b> <span>98 Second Frog Edition</span></p>' +
       '<ol class="boot-log"></ol><div class="boot-bar"><i></i></div><p class="boot-skip">click or press any key to skip</p></div>';
@@ -7307,7 +7305,7 @@
     }, 560);
   }
   // ---------- Welcome to the Pond: the PepeGochi shows a new fren around (owner, 28 Dec 2026): part-tour.js ----------
-  // It comes by itself once, on the first visit that starts at the plain desktop (the first three count), after the boot screen. Anybody can ask for it again: the Pond
+  // It comes by itself once, on the first visit that starts at the plain desktop (the first three count): the frog is the first thing a new fren sees. Anybody can ask for it again: the Pond
   // Guide, Find, "Ask me… > Where do I start?" or ?tour=1. A shared link (#golf, #news=…) goes straight where it points.
   function tourApp() {
     pnowSt.tour = 1; pnowSave();
@@ -7323,7 +7321,7 @@
       !location.search.slice(1).split('&').some(function (q) { return q && !/^(utm_\w+|ref|fbclid|gclid|source)=/.test(q); });
     if (asked || first) (function wait() {
       if (document.querySelector('.boot')) { setTimeout(wait, 150); return; }
-      if (!asked && document.querySelector('.app-win:not([hidden])')) return;   // already busy with something: the frog waits for the next visit
+      if (!asked && document.querySelector('.app-win:not([hidden])')) return;   // a window is open already: the frog waits for the next visit
       tourApp();
     })();
     // took the egg, logged on, came back: the egg is here

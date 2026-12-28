@@ -62,10 +62,10 @@
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }
-  // ---------- comfort (owner, 28 Dec 2026): Personalize > Comfort. Three switches, kept in this browser ----------
+  // ---------- comfort (owner, 28 Dec 2026): Personalize > Comfort. Two switches, kept in this browser ----------
   // calm: PondOS behaves as if the phone or computer itself asked for less motion. Every animation here already has a rule for
   // that ("prefers-reduced-motion"), so calm only switches those rules on: in the scripts (matchMedia) and in the style sheets.
-  // big: larger icons and labels. noboot: straight to the desktop, without the $PEP LOADING screen (30-boot-screen.js reads it).
+  // big: larger icons and labels.
   var CALM = /\(\s*prefers-reduced-motion\s*:\s*(reduce|no-preference)\s*\)/g, calmed = [];
   function calmRules(list) {
     for (var i = 0; list && i < list.length; i++) {

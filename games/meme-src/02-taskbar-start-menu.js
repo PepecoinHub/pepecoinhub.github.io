@@ -162,7 +162,7 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
-    // the other tabs of the same window: colours, icons and comfort (calm mode, no loading screen, bigger icons)
+    // the other tabs of the same window: colours, icons and comfort (calm mode, bigger icons)
     [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons'], ['sleep', 'Comfort…', 'comfort']].forEach(function (x) {
       var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
       b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });

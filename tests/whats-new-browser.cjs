@@ -28,7 +28,7 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
       const clear = p => p.evaluate(() => { document.querySelectorAll('.boot, .balloon').forEach(x => x.remove()); });
       const tag = (phone ? 'phone' : 'computer') + (sql ? '' : ', before the SQL');
       // somebody new: three steps, no window jumps up, nothing is marked NEW
-      let p = await open(); assert.equal(await p.locator('.boot').count(), 1, 'the loading screen is on by default'); await clear(p);
+      let p = await open(); assert.equal(await p.locator('.boot').count(), 0, 'no loading screen in front of anybody'); await clear(p);
       await p.locator('.pnow .nw').first().waitFor(); await p.waitForTimeout(2200);
       assert.equal(await p.locator('.app-win:not(.app-gadget)').count(), 0, tag + ' no window over the panel'); assert.match(await p.locator('.pnow-l').innerText(), /New here\?[\s\S]*1[\s\S]*Say gm[\s\S]*2[\s\S]*3[\s\S]*Find Pepe/); assert.equal(await p.locator('.pnow .is-new').count(), 0); assert.ok((await p.locator('.pnow-g').boundingBox()).y < (phone ? 780 : 768) / 2 + 40, tag + ' the Great Book is offered on the first screen');
       const seen = await p.evaluate(() => { const r = document.querySelector('.pnow').getBoundingClientRect(); return [r.top >= 0, r.top < 60, r.right <= innerWidth, document.documentElement.scrollWidth <= innerWidth]; }); assert.deepEqual(seen, [true, true, true, true], tag + ' first on the screen, inside it');
@@ -58,12 +58,16 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
       const go = async () => { await p.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} }).catch(() => {}); await p.goto(base + '/meme/?season=nye'); await p.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await p.waitForTimeout(700); };
       const tab = async () => { await p.evaluate(() => { document.querySelectorAll('.boot, .balloon').forEach(x => x.remove()); location.hash = ''; }); if (!phone) await p.locator('.show-desk').click(); const a = p.locator('.icons a[href="#walls"]'); if (phone) await a.tap(); else await a.dblclick(); await p.locator('[data-t="comfort"]').click(); };
       const sw = k => p.locator('.cf-row', { has: p.locator('[data-c="' + k + '"]') }).click(), moving = () => p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName));
-      await go(); assert.equal(await p.locator('.boot').count(), 1); assert.ok((await moving()).length > 0); await tab();
+      await go(); assert.equal(await p.locator('.boot').count(), 0); assert.ok((await moving()).length > 0); await tab();
       const size = () => p.locator('.icons a[href="#guide"] img').first().evaluate(i => i.offsetWidth), small = await size();
-      await sw('big'); assert.ok(await size() > small + 10, 'bigger at once'); await sw('noboot'); await sw('calm'); await p.waitForTimeout(300); assert.deepEqual(await moving(), [], 'nothing blinks');
+      await sw('big'); assert.ok(await size() > small + 10, 'bigger at once'); await sw('calm'); await p.waitForTimeout(300); assert.deepEqual(await moving(), [], 'nothing blinks');
       if (!phone) { await p.evaluate(() => document.querySelectorAll('.app-win .w-x').forEach(x => x.click())); const out = await p.evaluate(() => { const r = [...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => [a.innerText.trim(), a.getBoundingClientRect()]).filter(x => x[1].width); return r.filter(([, b]) => b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight - 36).map(x => x[0]).concat(r.filter(([, b], i) => r.some(([, c], j) => j > i && b.left < c.right - 4 && c.left < b.right - 4 && b.top < c.bottom - 14 && c.top < b.bottom - 14)).map(x => 'on top of another: ' + x[0])); }); assert.deepEqual(out, [], 'big icons fit'); }
-      await go(); assert.equal(await p.locator('.boot').count(), 0, 'no loading screen'); assert.equal(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true); await p.waitForTimeout(1500); assert.deepEqual(await moving(), []); assert.ok(await size() > small + 10);
-      await tab(); for (const k of ['big', 'noboot', 'calm']) await sw(k); await go(); assert.equal(await p.locator('.boot').count(), 1, 'back'); assert.ok((await moving()).length > 0); assert.equal(await size(), small); assert.deepEqual(errors.filter(e => !/online|filter/.test(e)), []); await ctx.close();
+      await go(); assert.equal(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true); await p.waitForTimeout(1500); assert.deepEqual(await moving(), []); assert.ok(await size() > small + 10);
+      await tab(); for (const k of ['big', 'calm']) await sw(k); await go(); assert.ok((await moving()).length > 0); assert.equal(await size(), small); 
+      // the old boot screen lives on in one place: Start > Shut down > Restart, and only that once
+      await p.evaluate(() => [...document.querySelectorAll('button.sm-item')].find(b => /Shut down/.test(b.textContent)).click()); await Promise.all([p.waitForEvent('load'), p.locator('.os-dlg button', { hasText: 'Restart' }).click()]);
+      await p.locator('.boot').waitFor({ state: 'attached' }); await p.locator('.boot').waitFor({ state: 'detached', timeout: 9000 }); await p.reload({ waitUntil: 'load' }); await p.waitForTimeout(400); assert.equal(await p.locator('.boot').count(), 0, 'once');
+      assert.deepEqual(errors.filter(e => !/online|filter/.test(e)), []); await ctx.close();
     }
     console.log('whats-new-browser: ok');
   } finally { await browser.close(); server.close(); }
