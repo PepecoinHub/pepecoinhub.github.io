@@ -17,6 +17,7 @@ const server = http.createServer((req, res) => {
       const tag = width + 'x' + height, errors = [], ctx = await browser.newContext({ viewport: { width, height }, hasTouch: !!phone, isMobile: !!phone, colorScheme: 'light' }), page = await ctx.newPage();
       page.on('pageerror', e => errors.push(e.message));
       await page.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
+      await page.addInitScript(() => { if (!localStorage.getItem('pondos-now')) localStorage.setItem('pondos-now', '{"tour":1}'); });   // the welcome tour has its own test
       const open = async () => {
         await page.goto(base + '/meme/'); await page.waitForFunction(() => !document.documentElement.classList.contains('pond-boot'));
         await page.addStyleTag({ content: '.boot,.balloon,.pmx-win{display:none!important}' }); await page.waitForTimeout(800);

@@ -49,6 +49,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await page.goto(base + '/meme/?tour=1&n=10', { waitUntil: 'load' }); await page.locator('.tour-hello').waitFor(); await page.keyboard.press('Escape'); assert.equal(await page.locator('.tour').count(), 0);
       const two = await browser.newContext({ viewport: { width: w, height: h } }); await two.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
       const link = await two.newPage(); await link.goto(base + '/meme/#guide', { waitUntil: 'load' }); await link.waitForTimeout(4200); assert.equal(await link.locator('.tour').count(), 0, 'a shared link opens what it points at'); await link.close();
+      for (const q of ['?pepboy=all', '?fren=00000000-0000-4000-8000-000000000001']) { const l = await two.newPage(); await l.goto(base + '/meme/' + q, { waitUntil: 'load' }); await l.waitForTimeout(1500); assert.equal(await l.locator('.tour').count(), 0, q); await l.close(); }
       // that visit did not use the welcome up: the next plain one has it
       const next = await two.newPage(); await next.goto(base + '/meme/', { waitUntil: 'load' }); await next.locator('.tour-hello').waitFor({ timeout: 15000 }); await two.close();
       assert.deepEqual(errors, [], name); await ctx.close();

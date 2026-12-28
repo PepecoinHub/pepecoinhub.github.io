@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  var CAME = [location.search, location.hash];   // the address somebody came with; some links tidy it up a moment later
   var BASE = root.getAttribute('data-base') || '../';          // the serious site
   var SCRYPT_URL = BASE + 'scrypt/';                               // Scrypt Family Giveaway page
   var DATA = root.getAttribute('data-data') || BASE + 'data/'; // its data files
