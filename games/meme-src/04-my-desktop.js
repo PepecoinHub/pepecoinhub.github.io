@@ -168,7 +168,7 @@
     showCtx([['Open', function () { openAny(k); }], null,
       [fav ? '☆ Take out of favourites' : '⭐ Add to favourites', function () { mdStar(k, !fav); }],
       stay ? ['This one always stays', null] : ['🗑️ Move to Recycle Bin', function () { mdThrow(k); }], null,
-      ['Choose my icons…', function () { wallsApp('icons'); }]], x, y);
+      ['Add or remove icons…', function () { wallsApp('icons'); }]], x, y);
     return true;
   }
   function mdStartMenu(b, x, y) {   // the same in the Start menu: send it to the desktop
@@ -194,8 +194,10 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, stop, true); });
     document.addEventListener('click', function (e) { if (held && Date.now() - up < 400) { e.preventDefault(); e.stopPropagation(); } held = null; }, true);   // that click can land on the menu itself
     document.addEventListener('contextmenu', function (e) {
+      // Android sends its own long press a moment after ours, and by then the finger is on the menu that just opened (owner's phone, 28 Dec 2026)
+      if (held) { e.preventDefault(); e.stopPropagation(); return; }
       var a = e.target.closest && e.target.closest(sel); if (!a) return;
-      if (e.pointerType === 'touch' || held === a || t) { e.preventDefault(); return; }
+      if (e.pointerType === 'touch' || t) { e.preventDefault(); return; }
       var r = a.getBoundingClientRect(), key = !e.clientX && !e.clientY;   // the menu key of a keyboard has no place
       if (menu(a, key ? r.left + 20 : e.clientX, key ? r.bottom : e.clientY)) { e.preventDefault(); e.stopPropagation(); }
     }, true);

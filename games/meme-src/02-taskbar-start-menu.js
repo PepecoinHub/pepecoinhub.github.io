@@ -151,7 +151,7 @@
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);
-    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
+    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
     // Wallpaper: opens the Wallpapers folder (also on the desktop, and a right click on the wallpaper)
     var wpItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('walls-folder') + '" alt="" width="24" height="24"><span><b>Wallpaper…</b> <small class="sm-wall"></small></span>');

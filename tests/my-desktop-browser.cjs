@@ -25,6 +25,9 @@ const SHOTS = process.env.SHOTS;
         await loc.scrollIntoViewIfNeeded(); const b = await loc.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
         if (!phone) return page.mouse.click(x, y, { button: 'right' });
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(620);
+        // Android's own long press comes now, on whatever is under the finger: the edge of our menu or a button in it
+        assert.equal(await page.evaluate(([x, y]) => [document.elementFromPoint(x, y), document.querySelector('.ctx')].every(n => !n.dispatchEvent(new PointerEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'touch' }))), [x, y]), true);
+        assert.equal(await page.locator('.ctx', { hasText: 'Arrange windows' }).count(), 0, 'the menu of the icon stays, not the one of the wallpaper');
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(80);
       };
       const pick = async t => { await page.locator('.ctx button', { hasText: t }).click(); };
