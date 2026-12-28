@@ -2571,7 +2571,7 @@
   // PEPEGOCHI.EXE: your frog on the server (one per Discord account)
   function pepegochiApp() {
     var A = openApp('pepegochi', 'PEPEGOCHI.EXE', 'pep-logo', function (A) {
-      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261220tricks" title="PEPEGOCHI.EXE"></iframe>';
+      A.body.innerHTML = '<iframe class="app-frame" src="' + BASE + 'games/pepegochi-live.html?embed=1&amp;v=20261228face1" title="PEPEGOCHI.EXE"></iframe>';
       var roomFrame = A.body.querySelector('iframe');
       A._roomTV = function (e) {
         if (GOCHI && e.origin === location.origin && e.source === roomFrame.contentWindow && roomFrame.isConnected &&
@@ -2604,7 +2604,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261227party').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261228face1').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -4453,7 +4453,7 @@
   function adPhone(text) { return '<p class="ad-phone">' + text + '</p>'; }
   function adTesti(face, quote, who) { return '<div class="ad-testi"><span class="ad-testi-pic">' + face + '<small>REAL FROG*</small></span><div><p class="ad-testi-q">“' + quote + '”</p><p class="ad-testi-who">' + who + '</p></div></div>'; }
   // the pond duels' own pixel art (docs/games/img/pond/), scaled up in whole steps, never smoothed
-  function adGochi(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pepegochi/' + name + '.png" alt="">'; }
+  function adGochi(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pepegochi/' + name + '.png?v=20261228face1" alt="">'; }
   function adPx(name, cls) { return '<img class="ad-px' + (cls ? ' ' + cls : '') + '" src="../games/img/pond/' + name + '.png" alt="">'; }
   function adLiliesUnused() { return '<span class="ad-lilies" aria-hidden="true">' + ['a', 'b', 'c'].map(function (k) { return '<span>' + adPx('lily-pad-' + k) + '<i>?</i></span>'; }).join('') + '</span>'; }
   // a special avatar (one picture over a background), as the online list shows it
@@ -4537,7 +4537,7 @@
     { file: 'pepegochi.mpg', added: '2026-11-30', look: 'toy', kitsch: true, ms: 4800, title: 'PepeGochi: a frog of your own', ch: 'CH 98 · SATURDAY MORNING TOYS', icon: 'pep-logo', scenes: [
       adBurst('NEW!', 'b-tr', 'b-pink') + '<div class="ad-row">' + adGochi('pepegochi_egg_idle', 'ad-px-xl ad-wobble') + '<div><p class="ad-kick">Tired of frogs that never need you?</p><h3 class="ad-big">Meet your<br><em>PepeGochi!</em></h3><p class="ad-sub">A real frog egg on your PondOS desktop. One per Discord fren. It is waiting for you right now.</p></div></div>',
       '<p class="ad-kick">Collect all four stages!*</p><div class="ad-gochi-stages">' + adGochi('pepegochi_egg_idle') + '<b>→</b>' + adGochi('pepegochi_tadpole_idle') + '<b>→</b>' + adGochi('pepegochi_froglet_idle') + '<b>→</b>' + adGochi('pepegochi_adult_idle') + '</div><h3 class="ad-big">It hatches. It grows.<br><em>It judges you.</em></h3><p class="ad-sub">Feed it, clean it, play with it, let it sleep. Your very first care hatches the egg.</p><p class="ad-fine">*You get one frog. The stages come with good care, not with your wallet.</p>',
-      '<div class="ad-row"><img class="ad-gochi-card" src="' + '../games/img/pepegochi/a12/postcard_moon.png" alt=""><div><p class="ad-kick">What does it do while you are away?</p><h3 class="ad-big">It has a<br><em>life of its own!</em></h3><p class="ad-sub">It keeps a diary. It goes on trips and sends postcards. It paints, it knocks on your screen, it hides in the Recycle Bin. Keep an eye on your taskbar.</p></div></div>',
+      '<div class="ad-row"><img class="ad-gochi-card" src="' + '../games/img/pepegochi/a12/postcard_moon.png?v=20261228face1" alt=""><div><p class="ad-kick">What does it do while you are away?</p><h3 class="ad-big">It has a<br><em>life of its own!</em></h3><p class="ad-sub">It keeps a diary. It goes on trips and sends postcards. It paints, it knocks on your screen, it hides in the Recycle Bin. Keep an eye on your taskbar.</p></div></div>',
       adBurst('CAUTION!', 'b-br', 'b-red') + '<div class="ad-row">' + adGochi('pepegochi_adult_packing', 'ad-px-xl') + '<div><p class="ad-kick">Warning: batteries not included. Feelings are.</p><h3 class="ad-big">Forget it too long and…<br><em>it packs a suitcase.</em></h3><p class="ad-sub">How long is too long? Nobody will tell you. Your frog will. In a letter.</p></div></div>',
       adTesti(adFren('clothing_shirt_tie', 'mouth_flat', 'eyes_bloodshot', 'hat_beanie', 'accessory_none'), 'I went to my cousin\'s wedding for a few days. My frog wrote about it in his diary. It was not kind.', 'A forgetful parent, illustrated') + '<p class="ad-fine">*A drawing. The diary is real.</p>',
       adGlitter() + '<div class="ad-row"><img class="ad-gochi-stamp ad-shine" src="' + '../games/img/pepegochi/a12/stamp_tourist.png" alt=""><div><p class="ad-kick">And that is not all, folks!</p><h3 class="ad-big">17 new stamps<br>for your <em>Passport!</em></h3><p class="ad-sub">First Hatch, Good Parent, Tourist, Golden Harvest… plus a question from your frog every day, with a ranking. 99 right answers make you Keeper of the Pond.</p></div></div>',
@@ -4723,10 +4723,10 @@
   }
   var EVE_AT = '2026-12-24T00:00:00+01:00';
   var EVE_AD = { file: 'pepmas_eve_premium.mpg', added: '2026-12-24', from: EVE_AT, look: 'gala', ms: 3500, times: [2500],   // owner: the opening is shorter than the rest
-    title: 'Pepmas Eve: the premium broadcast', nfa: 'Real gifts, drawn frogs. Not financial advice.', ch: 'CH 24K \u00b7 PREMIUM', iconSrc: 'img/pepboy-98.webp', scenes: [
+    title: 'Pepmas Eve: the premium broadcast', nfa: 'Real gifts, drawn frogs. Not financial advice.', ch: 'CH 24K \u00b7 PREMIUM', iconSrc: 'img/pepboy-98.webp?v=20261228face1', scenes: [
     '<p class="ad-kick">The Pond Gazette presents</p><h3 class="ad-big">Pepmas<br><em>Eve</em></h3><p class="ad-sub">One night. One pond. One tree.</p>',
     '<p class="ad-kick">The gift</p>' + adReel('250,000') + '<h3 class="ad-big gala-mid"><em>PEP</em> for the whole pond</h3><p class="ad-sub">Split equally. Guests too.<br>Until 24 December, 23:00 UTC.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-lanbtn">Join the drop</button></div>',
-    '<div class="gala-row"><div><p class="ad-kick">Unwrapped for everyone</p><h3 class="ad-big">PEP Boy<br><em>98</em></h3><p class="ad-sub">One cartridge. <b>9999 games in 1.</b><br>No logon needed.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-go="pepboy">Press start</button></div></div><span class="gala-pack"><img src="img/pepboy-98.webp" alt="The PEP Boy 98 console"></span></div>',
+    '<div class="gala-row"><div><p class="ad-kick">Unwrapped for everyone</p><h3 class="ad-big">PEP Boy<br><em>98</em></h3><p class="ad-sub">One cartridge. <b>9999 games in 1.</b><br>No logon needed.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-go="pepboy">Press start</button></div></div><span class="gala-pack"><img src="img/pepboy-98.webp?v=20261228face1" alt="The PEP Boy 98 console"></span></div>',
     '<div class="gala-row"><div><p class="ad-kick">Last call</p><h3 class="ad-big gala-book">101 tricks.<br><em>16 free ebooks.</em></h3><p class="ad-sub"><b>Dogecoin Tricks</b> by chromatic.<br>Closes 26 December, 04:00 UTC.</p><div class="ad-ctas"><a class="ad-cta" href="/scrypt/">Enter the draw</a></div></div><span class="gala-pack is-book"><img src="img/dogecoin-tricks.jpg" alt="The cover of Dogecoin Tricks"></span></div>',
     '<div class="gala-frens">' + adFren('clothing_suit', 'mouth_smirk', 'eyes_sleepy', 'hat_none', 'accessory_shades') + adFren('clothing_blue', 'mouth_smile', 'eyes_happy', 'hat_beanie', 'accessory_none') + adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_classic', 'hat_crown', 'accessory_none') + adFren('clothing_purple_hoodie', 'mouth_tongue', 'eyes_side', 'hat_bucket', 'accessory_none') + adFren('clothing_camo', 'mouth_open', 'eyes_hearts', 'hat_explorer', 'accessory_none') + '</div><p class="ad-kick">The guest list is open</p><h3 class="ad-big">Bring<br><em>your frens.</em></h3><p class="ad-sub">All they need is a PEP address.</p><div class="ad-ctas"><button type="button" class="ad-cta ad-invite">Copy the invitation</button><button type="button" class="ad-cta is-quiet ad-lanbtn">See you inside</button></div><p class="ad-fine">Nobody here ever asks for a seed phrase.</p>'
   ] };

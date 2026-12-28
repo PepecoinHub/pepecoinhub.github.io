@@ -82,7 +82,7 @@ export function mountDesktopCompanion({ slot, img, getView, eligible, mayStart, 
       { transform: at(mouth.x, mouth.y), opacity: 0 },
     ], { duration: 1350, easing: 'linear' });
     const frog = add('img', 'pg-desktop-frog-frame');
-    frog.src = young ? img.src : base + 'games/img/pepegochi/taskbar/anim/tb_curious_03.png?v=20261113stand'; frog.alt = '';
+    frog.src = young ? img.src : base + 'games/img/pepegochi/taskbar/anim/tb_curious_03.png?v=20261228face1'; frog.alt = '';
     // Hold the catch pose until the tongue has fully retracted.
     animate(frog, [
       { transform: at(r.left, r.top) },

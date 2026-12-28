@@ -2,18 +2,18 @@
 // The frog lives on the server (games/supabase/update_pepegochi_v2.sql), one per Discord account.
 // PondOS opens this page in a window; it also works on its own.
 import { getBackend, userHasDiscord } from './backend.js?v=20261206nick';
-import { LiveGame } from './pepegochi-live-view.mjs?v=20261130shelf';
-import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261205notes';
-import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261227party';
+import { LiveGame } from './pepegochi-live-view.mjs?v=20261228face1';
+import { renderRoom, playDeparture, playRareVisitor, playFrames, playTvStatic, frogLook, careFrames, animationFramesForStage, HATCH_FRAMES, HATCH_MS, CARE_MS, versionSprite } from './pepegochi-room.mjs?v=20261228face1';
+import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261228face1';
 import { partyOf, roomLine, OUT } from '../../meme/pepegochi-party.mjs?v=20261227party';
-import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261227party';
+import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261228face1';
 import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261227party';
 import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
 // A12 on the server (update_pepegochi_life.sql): trips, postcards, souvenirs, the golden lemon, the night signal
 import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
-import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261227photo';
+import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261228face1';
 import { rareOfDay, localDay } from '../../meme/pepegochi-rare.mjs?v=20261121a12';
 import { renderCarePanel } from './pepegochi-care-ui.mjs?v=20261121compact';
 
