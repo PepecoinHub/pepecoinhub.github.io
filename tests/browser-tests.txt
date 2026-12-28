@@ -44,3 +44,4 @@
 3 tests/pepegochi-party-browser.cjs full
 3 tests/share-links-browser.cjs full
 8 tests/drop-guide-line-browser.cjs
+15 tests/haze-frog-post-browser.cjs
