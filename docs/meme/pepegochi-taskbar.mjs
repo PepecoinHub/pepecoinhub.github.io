@@ -5,12 +5,12 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // Loaded only behind the existing ?beta=gochi gate. Local conversations are cosmetic; no polling, rewards or fake pet.
 // Based on PR #299; adds the Pond Quiz (one server question a day once the frog has hatched; update_pond_quiz.sql)
 // and the hop out of the PEPEGOCHI.EXE window.
-import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261205notes';
+import { frogLook, LOOK_BELOW } from '../games/js/pepegochi-room.mjs?v=20261228face1';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
 import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261228face';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
-import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261123toys';
+import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261228face1';
 
 import { createBond } from './pepegochi-bond.mjs?v=20261120notes3';
 import { createNotebook } from './pepegochi-notes.mjs?v=20261227party';
@@ -35,7 +35,7 @@ export const POSES = ['tb_egg', 'tb_tadpole', 'tb_froglet', 'tb_adult_sit', 'tb_
   'tb_adult_talk', 'tb_adult_think', 'tb_adult_laugh', 'tb_adult_wave', 'tb_letter'];
 export const pose = id => 'taskbar/' + id + '.png';
 // bumped when a pose file is redrawn under the same name, so browsers do not keep the old picture
-export const POSE_VERSION = '20261113stand';
+export const POSE_VERSION = '20261228face1';
 // The 9 short animations (A3, 33 frames in img/pepegochi/taskbar/anim/, approved 2026-11-13). Each one is drawn from
 // one pose and is played only while the frog shows that pose; otherwise the old whole-pixel CSS move is used.
 export const ANIMS = {

@@ -1,6 +1,6 @@
 // A13: local room interaction, with care delegated to the existing validated actions.
-import { LOOK_BELOW, roomScene, PROP_BOUNDS, SPRITE_BOUNDS, ROOM_W, ROOM_H, FROG_PX, ROOM_LAMP, ROOM_HORSE } from './pepegochi-room.mjs?v=20261205notes';
-import { mountGestures, reactionFor, TRICK_LINES } from './pepegochi-room-gestures.mjs?v=20261220tricks';
+import { LOOK_BELOW, roomScene, PROP_BOUNDS, SPRITE_BOUNDS, ROOM_W, ROOM_H, FROG_PX, ROOM_LAMP, ROOM_HORSE } from './pepegochi-room.mjs?v=20261228face1';
+import { mountGestures, reactionFor, TRICK_LINES } from './pepegochi-room-gestures.mjs?v=20261228face1';
 import { mountRoomEffects } from './pepegochi-room-fx.mjs?v=20261121chrom';
 
 const PROPS = {

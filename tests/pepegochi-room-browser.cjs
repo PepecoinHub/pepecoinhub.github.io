@@ -26,7 +26,7 @@ let browser;const server=http.createServer((req,res)=>{
  assert.ok(sizes.some(i=>i.src.includes('/hd/chrome_rocking_horse.png')&&i.w===256&&i.h===256));
  assert.ok(sizes.some(i=>i.src.includes('/hd/pepe_table_lamp.png')&&i.w===256&&i.h===256));
  assert.ok(sizes.some(i=>i.src.includes('/hd/room_pond_den_v1.png')&&i.w===640&&i.h===400));
- assert.ok(sizes.some(i=>i.src.endsWith('p_poster.png?v=20261120dialog2')&&i.w===128));
+ assert.ok(sizes.some(i=>i.src.endsWith('p_poster.png?v=20261228face1')&&i.w===128));
  await capture('room-after.png');
  await page.evaluate(()=>document.querySelector('.pgr-bg').src='/games/img/pepegochi/room_clean_base.png');
  await page.waitForFunction(()=>document.querySelector('.pgr-bg').complete);
