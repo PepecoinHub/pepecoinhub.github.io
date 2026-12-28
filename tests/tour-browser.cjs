@@ -48,7 +48,11 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await page.goto(base + '/meme/?n=9', { waitUntil: 'load' }); await page.waitForTimeout(900); assert.equal(await page.locator('.tour').count(), 0);
       await page.goto(base + '/meme/?tour=1&n=10', { waitUntil: 'load' }); await page.locator('.tour-hello').waitFor(); await page.keyboard.press('Escape'); assert.equal(await page.locator('.tour').count(), 0);
       const two = await browser.newContext({ viewport: { width: w, height: h } }); await two.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
-      const link = await two.newPage(); await link.goto(base + '/meme/#guide', { waitUntil: 'load' }); await link.waitForTimeout(4200); assert.equal(await link.locator('.tour').count(), 0, 'a shared link opens what it points at'); await two.close();
+      const link = await two.newPage(); await link.goto(base + '/meme/#guide', { waitUntil: 'load' }); await link.waitForTimeout(4200); assert.equal(await link.locator('.tour').count(), 0, 'a shared link opens what it points at'); await link.close();
+      // somebody quicker than the frog is left alone; the frog tries again on the next visit
+      const busy = await two.newPage(); await busy.goto(base + '/meme/', { waitUntil: 'load' }); await busy.locator('[data-id="Find"]').evaluate(a => { for (const t of ['click', 'dblclick']) a.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true })); });
+      await busy.waitForTimeout(4200); assert.equal(await busy.locator('.tour').count(), 0, 'an open window is not covered'); await busy.close();
+      const next = await two.newPage(); await next.goto(base + '/meme/', { waitUntil: 'load' }); await next.locator('.tour-hello').waitFor({ timeout: 15000 }); await two.close();
       assert.deepEqual(errors, [], name); await ctx.close();
     }
     console.log('tour-browser: ok');
