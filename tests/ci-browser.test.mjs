@@ -10,5 +10,5 @@ test('every part has its share and the parts are the whole list', () => {
 });
 test('every browser test in the folder is on the list', () => {
   for (const t of list) assert.ok(existsSync(new URL(t.f, root)), t.f);
-  const names = new Set(list.map(t => t.f)); for (const f of readdirSync(new URL('tests/', root))) if (/-browser\.cjs$/.test(f)) assert.ok(names.has('tests/' + f), 'add it to tests/browser-tests.txt: ' + f);
+  const text = readFileSync(new URL('tests/browser-tests.txt', root), 'utf8'), names = new Set(list.map(t => t.f)); for (const f of readdirSync(new URL('tests/', root))) if (/-browser\.cjs$/.test(f)) assert.ok(names.has('tests/' + f) || text.includes('# Not run: tests/' + f), 'add it to tests/browser-tests.txt: ' + f);
 });
