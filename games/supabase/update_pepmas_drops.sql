@@ -105,6 +105,7 @@ begin
 end $$;
 
 -- ----- joining -----
+-- OLD VERSION of the join rules: the live one is in update_gdrop_human.sql. If you run this file again, run that one right after it.
 create or replace function public.gry_gdrop_join(p_address text, p_nick text default '') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare u uuid := auth.uid(); a text := btrim(coalesce(p_address, '')); g games.gdrops; ip text := games.client_ip_hash();

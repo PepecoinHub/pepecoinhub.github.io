@@ -73,7 +73,8 @@
         // stamps that cannot be earned yet keep their name to themselves: '???' and "Coming soon"
         function shown(x, e) { return e || x.status==='live' || x.id===MYTHIC_ID; }
         function nameOf(x, e) { return shown(x, e) ? (x.title||x.id) : '???'; }
-        function stateOf(x) { return x.status!=='live' ? 'Coming soon' : x.limited ? 'Closed' : 'Locked'; }
+        function shut(x) { return !!x.limited || !!x.closes && Date.now() > Date.parse(x.closes); }   // a one-time stamp whose day is over
+        function stateOf(x) { return x.status!=='live' ? 'Coming soon' : shut(x) ? 'Closed' : 'Locked'; }
         // the server's own counters (gry_passport_state.progress) for the stamps that have a count:
         // [now, goal, what is still missing]. Letters and chat have no counter on purpose, so nobody is
         // nudged to spam the editor or the lobby; those stamps can still be earned.
@@ -92,7 +93,7 @@
           like_it_here: [num(P.login_streak), 30, function(n){ return more(n, 'day in a row', 'days in a row'); }]
         };
         // never suggested as the next goal: closed stamps, one-day chances, and anything that could invite spam
-        var NOT_NEXT = { pond_pioneer: 1, welcome_back: 1, first_words: 1, hey_fren: 1, community_fren: 1, dear_editor: 1, junior_editor: 1, senior_editor: 1 };
+        var NOT_NEXT = { pond_pioneer: 1, bali_nye_2027: 1, welcome_back: 1, first_words: 1, hey_fren: 1, community_fren: 1, dear_editor: 1, junior_editor: 1, senior_editor: 1 };
         function openMaker() { OS.avatarMaker(); }
         box.replaceChildren();
 
@@ -165,7 +166,7 @@
         // Next Milestone: the unearned LIVE stamp the player is closest to (catalog order breaks ties);
         // a progress bar only where the server state gives a true measure (PROG above).
         var near = function(x){ var p = PROG[x.id]; return p ? Math.min(p[0] / p[1], 0.999) : 0; };
-        var next = regular.filter(function(x){ return x.status==='live' && !x.limited && !NOT_NEXT[x.id] && !earnedOf(x.id); })
+        var next = regular.filter(function(x){ return x.status==='live' && !shut(x) && !NOT_NEXT[x.id] && !earnedOf(x.id); })
           .reduce(function(best, x){ return !best || near(x) > near(best) ? x : best; }, null);
         var soon = !next;
         var mile = OS.el('section', {class:'pp-panel pp-mile'});

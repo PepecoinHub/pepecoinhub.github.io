@@ -8,7 +8,7 @@
   // allow-same-origin means the GAME'S own origin (it needs it to save its progress), never this site: the server and
   // the CSP only let in other hosts.
   var SANDBOX = 'allow-scripts allow-same-origin allow-pointer-lock', ALLOW = 'fullscreen; autoplay; gamepad';
-  var HOSTS = /^https:\/\/(?:itch\.io\/embed-upload\/|(?!pepecoinhub\.)[a-z0-9-]+\.(?:github\.io|netlify\.app|pages\.dev|vercel\.app)(?:\/|$))/;
+  var HOSTS = /^https:\/\/(?:itch\.io\/embed-upload\/|froppergames\.com(?:\/|$)|(?!pepecoinhub\.)[a-z0-9-]+\.(?:github\.io|netlify\.app|pages\.dev|vercel\.app)(?:\/|$))/;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // the last whole day before a deadline at midnight UTC: "27 January"
   function lastDay(t) { var d = new Date(Date.parse(t) - 1000); return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; }
@@ -224,7 +224,7 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
         const likes = L.some(g => g.likes != null), by = sort === 'top' && !likes ? 'mix' : sort;
         if (by === 'az') L.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })); else if (by === 'new') L.sort((a, b) => b.id - a.id); else if (by === 'top') L.sort((a, b) => b.likes - a.likes || b.id - a.id);
         else if (D.phase === 'done') L.sort((a, b) => (b.award ? 1 : 0) - (a.award ? 1 : 0) || (b.votes || 0) - (a.votes || 0)); else L.sort((a, b) => (a.id * 97.13 * (1 + seed)) % 1 - (b.id * 97.13 * (1 + seed)) % 1);
-        L.forEach(dress); if (D.phase === 'open' && !D.mine.some(g => g.status !== 'rejected')) for (let i = Math.max(2, 6 - L.length); i--;) L.push({ free: true, title: 'Your game here', s: 'empty', c: '#9fb4c4' });
+        L.forEach(dress); if (D.phase === 'open' && !D.mine.some(g => g.status !== 'rejected')) for (let i = L.length ? Math.max(2, 6 - L.length) : innerWidth > 1000 ? 5 : 6; i--;) L.push({ free: true, title: 'Your game here', s: 'empty', c: '#9fb4c4' });
         const grid = $('.ps-grid'); grid.textContent = ''; S.list = L;
         L.forEach((g, i) => { const b = btn('', 'ps-cell', () => { pick(i); choose(); }), n = el('i'); if (g.award) n.appendChild(el('em', '', AWARD[g.award])); n.appendChild(document.createTextNode((g.voted && D.phase === 'vote' ? '✓ ' : '') + g.title)); if (g.likes) n.appendChild(el('b', '', ' +' + g.likes)); b.appendChild(n); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pick(i); }); b.addEventListener('focus', () => pick(i)); grid.appendChild(b); });
         S.cells = [...grid.children]; $('.ps-phase').textContent = phaseLine(D); const k = L.findIndex(g => g.id && g.id === old); S.sel = -1; if (L.length) pick(k < 0 ? 0 : k, true); else { $('.ps-info h3').textContent = 'No games yet'; $('.ps-info p').textContent = 'Come back soon, fren.'; }
@@ -300,7 +300,7 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       const form = (t, g) => {
         const f = el('form', 'ps-form'); f.innerHTML = '<h2>' + (g ? 'Change your game' : 'Your game here') + '</h2><p>Your game stays on your server. We need the link and a few words, no files.</p>' +
           '<label>Link to the game<input class="ps-in" name="url" maxlength="600" required inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></label>' +
-          '<details><summary>Which link do I paste?</summary><p><b>itch.io:</b> Edit game → Distribute → Embed game. Paste that code, or the link that starts with <code>https://itch.io/embed-upload/</code>. The normal game page does not work inside other sites.</p><p><b>GitHub Pages, Netlify, Cloudflare Pages, Vercel:</b> the address where the game starts, for example <code>https://fren.github.io/my-game/</code></p></details>' +
+          '<details><summary>Which link do I paste?</summary><p><b>itch.io:</b> Edit game → Distribute → Embed game. Paste that code, or the link that starts with <code>https://itch.io/embed-upload/</code>. The normal game page does not work inside other sites.</p><p><b>GitHub Pages, Netlify, Cloudflare Pages, Vercel:</b> the address where the game starts, for example <code>https://fren.github.io/my-game/</code></p><p><b>Your own domain?</b> Write a letter in Frog Mail first and we will add it.</p></details>' +
           '<label>Name<input class="ps-in" name="title" maxlength="40" required autocomplete="off" placeholder="Lily Pad Tycoon"></label><label>One line about it<input class="ps-in" name="pitch" maxlength="140" required autocomplete="off" placeholder="What do you do in it?"></label>' +
           '<fieldset><legend>Shape on the shelf</legend><div class="ps-acts">' + Object.keys(SHAPES).map(k => '<button type="button" class="ps-b" data-s="' + k + '">' + SHAPES[k] + '</button>').join('') + '</div></fieldset>' +
           '<label>Your PEP address, for tips and prizes <i>(optional, everybody sees it)</i><input class="ps-in" name="address" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="P…"><small class="ps-dim">Frens can tip you for your game. Haze Wallet works best here, any other PEP wallet is fine too.</small></label>' +

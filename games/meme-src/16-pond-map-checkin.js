@@ -186,6 +186,44 @@
       }, function () { /* the migration may not be installed yet; nothing to show */ });
     }, 2500);
   })();
+  // ---------- the "Bali 2027?" stamp (owner, 27 Dec 2026; games/supabase/update_passport_nye.sql) ----------
+  // For being here on New Year's Eve, 22:00 to 02:00 by the player's own clock. One question to the server when that
+  // evening is on: at the visit, at 22:00 in a tab that was open before, after sleep and after a lost connection. The server
+  // checks the time itself. No polling, and ?season=nye gives nothing: it does not move any clock.
+  // A log-on in the browser lasts an hour, so an expired one is renewed first (freshSession): a tab open since the afternoon,
+  // or yesterday's visitor coming back, must not miss the evening.
+  if (mainEl) (function () {
+    var ID = 'bali_nye_2027', busy = false, last = 0, fails = 0, timer = 0;
+    if (!FREN || FREN_TEST || Date.now() > Date.UTC(2027, 0, 1, 14)) return;
+    function player() { try { var u = JSON.parse(localStorage.getItem(SB_STORE) || 'null').user; return u && !u.is_anonymous && discordOf(u).linked ? u.id : ''; } catch (e) { return ''; } }
+    function key(id) { return 'pondos-nye27:' + id; }
+    function got(id) { try { return localStorage.getItem(key(id)) === '1'; } catch (e) { return false; } }
+    function later(ms) { clearTimeout(timer); timer = setTimeout(ask, Math.min(ms, 2e9)); }
+    function ask() {
+      var now = Date.now(), from = new Date(2026, 11, 31, 22).getTime(), id = player();
+      if (busy || !id || got(id) || now >= new Date(2027, 0, 1, 2).getTime()) return;
+      if (now < from) { later(from - now + 1000 + Math.random() * 20000); return; }   // not everybody in the same second
+      if (now - last < 15000) { later(15000 - (now - last)); return; }
+      var zone = ''; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      busy = true; last = now;
+      freshSession().then(function () {
+        var s = sbSession(); if (!s || !s.discord || s.userId !== id) throw new Error('no session');
+        return rpc('gry_passport_nye', { p_zone: zone });
+      }).then(function (r) {
+        busy = false; fails = 0;
+        if (r && r.opens_in > 0 && r.opens_in < 7200) { later(r.opens_in * 1000 + 1000); return; }
+        if (!r || !r.got) return;
+        try { localStorage.setItem(key(id), '1'); } catch (e) {}
+        if (!r['new']) return;
+        if (passportCache && passportCache.userId === id) passportCache = null;   // the next Passport opens fresh
+        rewardNotice({ bar: 'Fren Passport - New Stamp', stamp: { id: ID, title: 'Bali 2027?' }, title: 'Bali 2027?', text: 'You were here for New Year’s Eve. Still waiting for Bali.' });
+        notifyGochi('stamp', id, [ID]);
+      }, function () { busy = false; if (++fails < 6) later(30000 * fails); });
+    }
+    later(4000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) ask(); });
+    addEventListener('online', ask); addEventListener('pageshow', function (e) { if (e.persisted) ask(); });
+  })();
   // ?fren=<user id> opens that fren's passport (a verified name in the PEP Games lobby chat links here). Beta only.
   if (mainEl && FREN) (function () {
     var id = ''; try { id = new URLSearchParams(location.search).get('fren') || ''; } catch (e) {}

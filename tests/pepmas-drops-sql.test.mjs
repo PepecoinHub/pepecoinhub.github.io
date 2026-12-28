@@ -163,5 +163,16 @@ test('Pepmas: 24h drops from a schedule, Discord frens on one network, 450 entri
     // the event block itself: 30 days, 999 750 PEP
     sql(pm);assert.equal(sql(`select count(*)||' '||sum(pool_pep)::int from games.gdrop_schedule where slot between '2026-12-02' and '2026-12-31'`),'30 999750');
     assert.equal(sql(`select to_char(daily_at,'HH24:MI')||' '||minutes||' '||max_entries||' '||until_day from games.gdrop_settings`),'00:00 1440 10000 2026-12-31');
+    // the rules that are live (update_gdrop_human.sql): an address from another guest login is refused, the message says
+    // that Discord helps, and it does (owner, 27 Dec 2026, asked in the LAN chat by a fren with a new phone)
+    sql(`alter table auth.users add column if not exists is_anonymous boolean not null default false;`);sql(file('update_gdrop_human.sql'));
+    sql(`insert into auth.users(id,is_anonymous) values(${q(uid(600))},true),(${q(uid(601))},true),(${q(uid(602))},false);insert into auth.identities(user_id,provider) values(${q(uid(602))},'discord');
+      update games.gdrop_settings set enabled=false where id;delete from games.gdrops;
+      insert into games.gdrops(slot,title,pool_pep,opens_at,closes_at,max_entries,state) values('2020-01-01','Before',5000,now()-interval '2 days',now()-interval '1 day',5000,'paid');
+      insert into games.gdrop_entries(drop_id,user_id,nick,address,verified,ip_hash) values((select max(id) from games.gdrops),${q(uid(600))},'Old phone',${q(address(1300))},false,'old');
+      insert into games.gdrops(slot,title,pool_pep,opens_at,closes_at,max_entries,state) values('2020-01-02','Now',5000,now()-interval '1 minute',now()+interval '1 hour',5000,'live');`);
+    assert.throws(()=>rpc(601,'gry_gdrop_join',q(address(1300))+",''",'new'),/another guest login.*Log on with Discord to use it here/);
+    assert.equal(rpc(602,'gry_gdrop_join',q(address(1300))+",''",'new').joined,true);
+    assert.throws(()=>rpc(600,'gry_gdrop_join',q(address(1300))+",''",'old'),/already in this drop/);
   }finally{sql('drop database '+db+' with(force)','postgres');}
 });

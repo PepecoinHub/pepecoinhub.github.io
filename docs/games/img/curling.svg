@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <!-- POND CURLING icon: a frog sliding at the lily target, 16x16 pixels -->
-  <rect x="0" y="0" width="16" height="16" fill="#0d3541"/>
-  <rect x="3" y="1" width="10" height="1" fill="#2e7a38"/><rect x="2" y="2" width="12" height="1" fill="#3f9a49"/>
-  <rect x="1" y="3" width="14" height="5" fill="#3f9a49"/><rect x="2" y="8" width="12" height="1" fill="#3f9a49"/>
-  <rect x="3" y="9" width="10" height="1" fill="#2e7a38"/>
-  <rect x="5" y="2" width="6" height="1" fill="#efe6c8"/><rect x="4" y="3" width="1" height="4" fill="#efe6c8"/>
-  <rect x="11" y="3" width="1" height="4" fill="#efe6c8"/><rect x="5" y="7" width="6" height="1" fill="#efe6c8"/>
-  <rect x="6" y="4" width="4" height="2" fill="#e98fb0"/><rect x="7" y="3" width="2" height="1" fill="#e98fb0"/><rect x="7" y="6" width="2" height="1" fill="#e98fb0"/>
-  <rect x="7" y="11" width="1" height="1" fill="#9fd36b"/><rect x="8" y="12" width="1" height="1" fill="#9fd36b"/>
-  <rect x="9" y="12" width="5" height="3" fill="#6bdc5a"/><rect x="8" y="13" width="1" height="2" fill="#2f7a2a"/>
-  <rect x="9" y="11" width="2" height="2" fill="#ffffff"/><rect x="12" y="11" width="2" height="2" fill="#ffffff"/>
-  <rect x="10" y="12" width="1" height="1" fill="#142016"/><rect x="13" y="12" width="1" height="1" fill="#142016"/>
-  <rect x="10" y="14" width="3" height="1" fill="#2f7a2a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- POND CURLING icon: a frog of a curling stone, parked on the lily pad target -->
+  <g stroke="#10291a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 36C16 36 3 41.5 3 48.500S16 61.500 32 61.500 61 55.500 61 48.500C61 45.500 58.800 42.800 55 40.600L45 45 47.500 38C43 36.700 37.700 36 32 36Z" fill="#2f8a3f"/>
+    <path d="M32 36C16 36 3 40.500 3 46.500S16 57.500 32 57.500 61 52.500 61 46.500C61 44 58.800 42 55 40.300L45 45 47.500 37.600C43 36.500 37.700 36 32 36Z" fill="#6cc65f"/>
+  </g>
+  <ellipse cx="31" cy="47.500" rx="22.500" ry="7.600" fill="none" stroke="#fbf1d2" stroke-width="3"/>
+  <ellipse cx="31" cy="48" rx="15" ry="5" fill="#f08fb4"/>
+  <ellipse cx="31" cy="47.500" rx="17" ry="4.500" fill="#10291a" opacity=".35"/>
+  <g stroke="#10291a" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 33C12 28 20 25.500 31 25.500S50 28 50 33V39C50 45 42 48.500 31 48.500S12 45 12 39Z" fill="#aab6c2"/>
+    <path d="M12 34C15 38.500 22 40 31 40S47 38.500 50 34V39C50 45 42 48.500 31 48.500S12 45 12 39Z" fill="#7d8b99"/>
+    <path d="M15 29C15 20.500 21 16.500 31 16.500S47 20.500 47 29C47 33 40 35.500 31 35.500S15 33 15 29Z" fill="#3fa34d"/>
+    <path d="M28 17V8.500C28 5.800 29.800 4 32.500 4H45.500C50 4 50 10.500 45.500 10.500H35V17Z" fill="#e0342f"/>
+    <circle cx="21" cy="18.500" r="6.600" fill="#3fa34d"/><circle cx="41" cy="18.500" r="6.600" fill="#3fa34d"/>
+  </g>
+  <circle cx="21" cy="18.500" r="4.700" fill="#fff"/><circle cx="41" cy="18.500" r="4.700" fill="#fff"/>
+  <circle cx="22.500" cy="19" r="2.500" fill="#10291a"/><circle cx="39.500" cy="19" r="2.500" fill="#10291a"/>
+  <path d="M23 28.500Q31 33 39 28.500" fill="none" stroke="#10291a" stroke-width="2.400" stroke-linecap="round"/>
+  <path d="M17 36.500V41M22 38.500V41.500" stroke="#dbe3ea" stroke-width="2" stroke-linecap="round" opacity=".8"/>
 </svg>

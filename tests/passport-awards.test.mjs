@@ -45,7 +45,8 @@ test('every live stamp has a server award path, and only live stamps do', () => 
     file('games/supabase/update_pond_quiz.sql') +   // the five Pond Quiz stamps
     file('games/supabase/update_pepegochi_life.sql') +   // A12: Tourist, Globetrotter, Moon Frog, Golden Harvest, Dear Diary, Snoop
     file('games/supabase/update_passport_arcade_x7.sql') +   // Gold Digger, Gold Rush (expansion 7)
-    file('games/supabase/update_passport_december_wave.sql');   // the December wave (2026-12-19)
+    file('games/supabase/update_passport_december_wave.sql') +   // the December wave (2026-12-19)
+    file('games/supabase/update_passport_nye.sql');   // Bali 2027? (New Year's Eve 2026)
   for (const id of allowed) assert.match(rest, new RegExp("'" + id + "'"), id + ' has no award');
   for (const gone of ['seven_day_fren', 'ten_day_fren', 'frog_detective'])
     assert.ok(!catalog.achievements.some(x => x.id === gone), gone + ' was removed');

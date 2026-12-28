@@ -147,7 +147,7 @@ export const AWAY_LINES = { bed: 'The bed is made. Your Fren is away on a trip.'
 
 // onProp(id, say, frame) runs after a prop's own line (A12: watering the lemon tree, the TV at 3 AM); returning true
 // means it took over (the TV does not open Pond TV then). isAway() tells whether the frog is on a trip.
-export function createRoomInteractions({ getView, isBusy, care, openTV, openPainting = () => {}, reduced = () => false, now = Date.now, onProp = () => false, isAway = () => false } = {}) {
+export function createRoomInteractions({ getView, isBusy, care, openTV, openPainting = () => {}, reduced = () => false, now = Date.now, onProp = () => false, isAway = () => false, awayLines = () => null, lineFor = () => null } = {}) {
   let trickIndex = 0, idleIndex = 0;
   let life = null, lampOn = true, dispose = () => {}, lastClick = -Infinity, pats = [], patIndex = 0, propIndices = {}, lastSpeech = null;
   return {
@@ -159,7 +159,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
       if (!targets.length) return;
       const feedback = doc.createElement('p');
       feedback.className = 'pgr-response'; feedback.setAttribute('role', 'status');
-      feedback.textContent = isAway() ? 'Your Fren is away on a trip. The room waits for them.' : 'Your Fren is here. Pick something to do together.';   // not 'here' while on a trip (Lemon, 2026-12-06)
+      feedback.textContent = isAway() ? awayLines()?.hello || 'Your Fren is away on a trip. The room waits for them.' : 'Your Fren is here. Pick something to do together.';   // not 'here' while on a trip (Lemon, 2026-12-06)
       const toolbar = doc.createElement('div'); toolbar.className = 'pgr-toolbar';
       toolbar.append(feedback); frame.append(toolbar);
       const quick = doc.createElement('div'); quick.className = 'pgr-quick'; toolbar.append(quick);
@@ -207,7 +207,7 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
           if (!frame.isConnected || now() - lastClick < 300 || isBusy()) return;
           gestures.stop();
           const at=now(); pats=pats.filter(p=>at-p<3500);
-          if (isAway() && Object.hasOwn(AWAY_LINES, t.id)) { lastClick = at; feedback.textContent = AWAY_LINES[t.id]; return; }
+          if (isAway() && Object.hasOwn(AWAY_LINES, t.id)) { lastClick = at; feedback.textContent = awayLines()?.[t.id] || AWAY_LINES[t.id]; return; }
           if (t.unlockDay) {
             lastClick = at; clearSpeech(); lastSpeech = null;
             feedback.textContent = lockedLine(t.id, t.unlockDay, opts.day, propIndices[t.id] || 0);
@@ -219,6 +219,9 @@ export function createRoomInteractions({ getView, isBusy, care, openTV, openPain
           const result = roomResponse(t.id, getView(), { lampOn, busy: isBusy(), embedded, patIndex, patBurst:pats.length, propIndex:propIndices[t.id]||0 });
           if (!result) return;
           const count = t.id === 'frog' ? patIndex : propIndices[t.id] || 0;
+          // the frog may have its own words for the day (1 January, pepegochi-party.mjs); what the click does stays the same
+          const own = lineFor(t.id, propIndices[t.id] || 0);
+          if (own) { result.text = own; result.speech = { speaker: 'frog', line: own }; }
           lastClick = at; feedback.textContent = result.text; propIndices[t.id]=(propIndices[t.id]||0)+1;
           lastSpeech=result.speech ? {...result.speech,text:result.text,until:at+3500} : null;
           showSpeech();

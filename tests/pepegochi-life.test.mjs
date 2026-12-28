@@ -1,3 +1,4 @@
+import { ENTRIES as DIARY_ENTRIES } from '../docs/meme/pepegochi-diary.mjs';
 // A12 "life of its own": diary, rare events, trips (owner spec 2026-11-21).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -356,11 +357,25 @@ test('the red count on DIARY clears once the diary is opened, and comes back onl
   } finally { globalThis.localStorage = old; }
 });
 
-import { inkFrog, DIARY } from '../docs/games/js/pepegochi-cards.mjs';
-test('diary picture: writing starts right of the red margin; the frog doodle turns clear green, paper and grid stay', () => {
-  assert.ok(DIARY.x > 143 && DIARY.x + DIARY.w < 834, 'between the two red margin lines');
-  const px = new Uint8ClampedArray([146, 144, 115, 255, 244, 237, 207, 255, 211, 216, 198, 255]);
-  inkFrog(px);
-  assert.ok(px[1] > px[0] && px[1] > px[2], 'the doodle pixel is green now');
-  assert.deepEqual([...px.slice(4)], [244, 237, 207, 255, 211, 216, 198, 255], 'paper and grid untouched');
+import { DIARY, DIARY_CARD, DIARY_SITE, PHOTO, CARD_W, CARD_H } from '../docs/games/js/pepegochi-cards.mjs';
+import { SCENES, ART, BACK, SCENE_W, SCENE_H, sceneOf, frogSrc } from '../docs/games/js/pepegochi-scenes.mjs';
+test('diary picture: every entry has its own photo made of files that exist, under the writing, with the /pondOS address', () => {
+  const games = f => new URL('../docs/games/' + f.split('?')[0], import.meta.url);
+  assert.ok(DIARY.x > 143 && DIARY.x + DIARY.w < 834, 'writing stays between the two red margin lines');
+  assert.ok(existsSync(games(DIARY_CARD))); assert.equal(DIARY_SITE, 'pepecoinhub.com/pondOS'); assert.ok(existsSync(new URL('../docs/pondOS/index.html', import.meta.url)), 'the printed address opens');
+  assert.ok(PHOTO.x - PHOTO.w / 2 > 143 && PHOTO.x + PHOTO.w / 2 < CARD_W && PHOTO.y + PHOTO.h / 2 < CARD_H - 40, 'the photo is on the page');
+  assert.deepEqual(Object.keys(SCENES).sort(), DIARY_ENTRIES.map(e => e[0]).sort(), 'one scene per entry');
+  for (const f of [...Object.values(ART), ...Object.values(BACK).map(b => b[0])]) assert.ok(existsSync(games(f)), f);
+  for (const [id, , text] of DIARY_ENTRIES) {
+    const s = sceneOf({ id, text }); assert.ok(BACK[s.back], id);
+    for (const [k, x, y, h] of s.items) {
+      assert.ok(x > 0 && x < SCENE_W && y > 0 && y <= SCENE_H + 20 && h > 0, id + ' ' + k);
+      if (k.startsWith('frog:')) for (const day of [1, 5, 42]) assert.ok(existsSync(games(frogSrc(k.slice(5), day))), id + ' ' + k + ' day ' + day);
+      else assert.ok(ART[k] || /^(say:.+|cursor|paper|glasses)$/.test(k), id + ' ' + k);
+    }
+  }
+  assert.equal(sceneOf({ id: 'trip_2', text: 'went to the Moon. my legs are tired.' }).back, 'moon'); assert.equal(sceneOf({ id: 'trip_1', text: 'back from somewhere.' }).back, 'unknown');
+  // the longest pages still fit the four lines above the photo (Space Mono advance)
+  const vars = { days: 123, change: '+123%', block: '12,351,100', fren: 'x', place: 'the Swamp of Forgotten Coins', item: 'a tiny mining rig' };
+  for (const [id, , text] of DIARY_ENTRIES) { const t = text.replace(/\{(\w+)\}/g, (m, k) => vars[k]); assert.ok(DIARY.sizes.some(n => wrap(t, DIARY.w, w => w.length * n * 0.6125).length <= DIARY.maxLines), id); }
 });

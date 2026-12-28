@@ -81,6 +81,25 @@ def convert(css, every, frames):
     return out
 
 
+# the fuse with the rocket (owner, 27 Dec 2026): --nye-p is how much of it has burnt, 0 to 1. Only the spark moves.
+FUSE = """/* the fuse */
+.season-nye .nye-fuse { --w: calc(100% - 44px); position: absolute; top: 0; left: 8px; right: 6px; height: 26px; z-index: 4; pointer-events: none; }
+.season-nye .nye-fuse i { position: absolute; }
+.season-nye .nf-ash { left: 0; width: calc(var(--nye-p, .03) * var(--w)); top: 13px; height: 3px; border-radius: 2px; background: repeating-linear-gradient(90deg, #6d6791 0 7px, #4a4570 7px 10px, transparent 10px 12px); }
+.season-nye .nf-rope { left: calc(var(--nye-p, .03) * var(--w)); right: 34px; top: 11px; height: 7px; border-radius: 4px; background: repeating-linear-gradient(115deg, #e6c084 0 4px, #a9763a 4px 6px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.season-nye .nf-spark { left: calc(var(--nye-p, .03) * var(--w) - 15px); top: -1px; width: 30px; height: 30px; will-change: transform; animation: nf-fizz .9s steps(5) infinite; background: radial-gradient(circle, #fff 0 12%, #ffe58a 20%, rgba(255,150,40,.75) 34%, transparent 52%), repeating-conic-gradient(rgba(255,213,74,.95) 0 7deg, transparent 7deg 45deg); -webkit-mask: radial-gradient(circle, #000 0 55%, transparent 72%); mask: radial-gradient(circle, #000 0 55%, transparent 72%); }
+@keyframes nf-fizz { 0% { transform: rotate(0) scale(1); } 40% { transform: rotate(50deg) scale(1.18); } 70% { transform: rotate(100deg) scale(.86); } 100% { transform: rotate(135deg) scale(1); } }
+.season-nye .nf-rocket { position: absolute; right: 4px; top: -7px; transform: rotate(40deg); transform-origin: 50% 60%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.season-nye .nye-fuse.nf-days { position: relative; left: 0; right: 0; height: 34px; margin: 2px 0 8px; }
+.season-nye .lan-drop.pepmas > .nye-fuse.nf-days { position: relative; }
+.season-nye .nye-fuse small { position: absolute; top: 21px; left: calc(var(--at) * var(--w)); transform: translateX(-50%); font: 700 10px/1.2 var(--f-chrome, sans-serif); color: #c3bce8; }
+.season-nye.nye-lit .nf-rope, .season-nye.nye-lit .nf-spark, .season-nye.nye-lit .nf-rocket { display: none; }
+.season-nye.nye-lit .nf-ash { width: 100%; }
+.season-nye.nye-show .balloon, .season-nye.nye-show .reward98, .season-nye.nye-show .pg-fact { visibility: hidden; }
+.season-nye .pm-card { padding-top: 36px; }
+@media (prefers-reduced-motion: reduce) { .season-nye .nf-spark { animation: none; } }"""
+
+
 def main():
     parts = ["/* Made by scripts/build_nye_css.py. Do not edit by hand. Frog Year's Eve colours of the Pepmas pieces, 27 Dec - 1 Jan. */"]
     for name, every in (('meme/meme.css', False), ('pepmas/scene.css', True), ('pepmas/pepmas.css', True)):
@@ -92,6 +111,7 @@ def main():
                 frames.append(n)
                 parts.append('@keyframes nye-' + n + ' {' + recolour(body) + '}')
         parts += convert(css, every, frames)
+    parts.append(FUSE)
     (DOCS / 'meme/nye.css').write_text('\n'.join(parts) + '\n', encoding='utf-8')
     print('nye.css:', len(parts), 'rules')
 

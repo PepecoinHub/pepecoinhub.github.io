@@ -22,7 +22,7 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const origin = 'http://127.0.0.1:' + server.address().port;
   const browser = await chromium.launch({ executablePath: process.env.HAZE_CHROMIUM || undefined, args: ['--no-sandbox'] });
-  const open = async (state, { width = 1200, dark = false, hash = '', signed = true, notes = null, ballots = null } = {}) => {
+  const open = async (state, { width = 1200, dark = false, hash = '', signed = true, notes = null, ballots = null, clock = false } = {}) => {
     const items = state.items || [], ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 800 : 900 }, colorScheme: dark ? 'dark' : 'light' });
     const out = ballots || items.map(r => ({ id: 'r' + r.id, q: r.question, from: r.opens_at, to: r.closes_at })).concat(state.arcade ? [{ id: 'arcade', q: 'Which game is the best?', from: state.arcade.vote_from, to: state.arcade.vote_to }] : []);
     if (signed) await ctx.addInitScript(() => localStorage.setItem('sb-azbwciqfbsdpwubznncg-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: '00000000-0000-4000-8000-000000000005', is_anonymous: false, identities: [{ provider: 'discord' }], app_metadata: { provider: 'discord', providers: ['discord'] } } })));
@@ -45,6 +45,7 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
       if (u.includes('/data/pepstation/')) return r.fulfill({ body: PICS[+/(\d+)-abcd/.exec(u)[1] % PICS.length], contentType: 'image/webp' });
       return u.startsWith(origin) ? r.continue() : r.fulfill({ json: null });
     });
+    if (clock) await page.clock.install();
     await page.goto(origin + '/meme/' + hash); await page.keyboard.press('Shift'); await page.waitForTimeout(700);
     return page;
   };
@@ -89,6 +90,16 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
     { // the result rings once for a fren who had the letter, never for a newcomer
       const p = await open({ items: [over()] }, { notes: { r2: 'v' } }); await p.locator('.tray-mail[data-votes="1"]').first().waitFor({ timeout: 6000 }); await p.locator('.tray-mail').first().click(); await p.getByText('Discord frens · 40 votes').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); await p.context().close();
       const n = await open({ items: [over()] }); await n.waitForTimeout(3200); assert.equal(await n.locator('.tray-mail[data-votes]').count(), 0); await n.context().close(); }
+    for (const [width, dark] of [[1200, false], [390, true], [360, false]]) { // the host sees the result so far, the pond does not
+      const peek = { a: { discord: 4, guests: 4 }, b: { discord: 2, guests: 0 }, c: { discord: 3, guests: 0 }, d: { discord: 1, guests: 2 }, e: { discord: 1, guests: 3 }, f: { discord: 10, guests: 2 } }, items = [away({ ...G, discord_n: 14, guest_n: 7, peek })];
+      const p = await open({ items, owner: true }, { width, dark, hash: '#pondvote=4' }), b = p.locator('.rf-peek'); await b.waitFor();
+      assert.match(await b.locator('.gz-bars li.lead').first().textContent(), /every day.*57% \(12\)/); assert.match(await b.textContent(), /21 votes so far/); assert.equal(await b.locator('details .gz-bars').first().isVisible(), false);
+      await b.locator('summary').click(); await b.getByText('Guests · 7 votes').waitFor(); assert.equal(await p.locator('.rf-ballot').count(), 1, 'the host can still vote');
+      assert.equal(await p.evaluate(() => { const x = document.querySelector('.rf'); return x.scrollWidth <= x.clientWidth + 1; }), true); await b.scrollIntoViewIfNeeded(); await snap(p, 'peek-' + width); assert.deepEqual(p.errors, []); await p.context().close();
+      const f = await open({ items }, { width, dark, hash: '#pondvote=4' }); await f.locator('.rf-ballot').waitFor(); assert.equal(await f.locator('.rf-peek, .gz-bars').count(), 0, 'nobody else has the box'); assert.equal(await f.getByText('only the host sees the result').count(), 1); assert.equal(await f.getByText('Tick the closest answer so your vote counts').count(), 1, 'a letter alone is not a vote, and the ballot says so'); await f.context().close(); }
+    { // the box refreshes by itself and keeps the ticks
+      const it = away({ discord_n: 1, guest_n: 0, peek: { a: { discord: 1, guests: 0 } } }), p = await open({ items: [it], owner: true }, { hash: '#pondvote=4', clock: true });
+      await p.locator('.rf-peek').waitFor(); await p.locator('.rf-o').nth(2).click(); it.discord_n = 2; it.peek = { a: { discord: 2, guests: 0 } }; await p.clock.runFor(61000); await p.getByText('2 votes so far').waitFor(); assert.equal(await p.locator('.rf-o input:checked').count(), 1); assert.deepEqual(p.errors, []); await p.context().close(); }
     { // the host: writes a letter, two clicks to send
       const p = await open({ items: [ref({ discord_n: 0, guest_n: 0, shared_net: 2 })], owner: true }, { hash: '#pondvote' }); await p.getByText('2 Discord votes share a network').waitFor(); assert.equal(await p.getByText('Tear it up').count(), 1); await p.getByText('New Pond Vote').click(); await p.locator('.rf-form').waitFor(); await snap(p, 'host-1200');
       await p.fill('[name=question]', 'A new question?'); await p.locator('[name=o]').nth(0).fill('Yes'); await p.locator('[name=o]').nth(1).fill('No'); await p.fill('[name=goal]', '200'); await p.fill('[name=goal_text]', 'More PEP'); await p.check('[name=pep]'); await p.locator('.rf-form .go').click(); assert.equal(p.calls.filter(c => c[0] === 'gry_referendum_host').length, 0); await p.locator('.rf-form .go').click(); await p.waitForTimeout(300);
