@@ -15,7 +15,7 @@
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'PEPSTATION', 'pep-console']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
-      ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
+      ['low', [['./', 'Pond HQ', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, PEP on Kraken (a plain link, no referral code: the page says so), the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#kraken', 'Kraken', 'kraken-pond']]
         .concat(X_ON ? [['#twitter', 'Twitter', 'twitter-bird']] : [], [['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']])],
