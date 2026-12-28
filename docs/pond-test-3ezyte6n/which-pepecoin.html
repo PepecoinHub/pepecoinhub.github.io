@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<!-- csp:begin (managed by scripts/add_csp.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://challenges.cloudflare.com 'sha256-zdsOIKUPj8m3bxH5mxAWGsuCm+eGQsprX9TsuSPYhlE=' 'sha256-LJpSZ51BlN34Cc7DU8cJ5efc4jPXO14ZxrrXCF9AbKo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gc.zgo.at https://pepecoinhub.goatcounter.com https://tile.openstreetmap.org https://server.arcgisonline.com https://azbwciqfbsdpwubznncg.supabase.co https://static.klipy.com; media-src 'self' blob:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co https://pepecoinhub.goatcounter.com https://api.coingecko.com https://www.deribit.com https://stablecoins.llama.fi https://coins.llama.fi https://api.alternative.me https://challenges.cloudflare.com; frame-src 'self' https://hazewallet.com https://itch.io https://*.github.io https://*.netlify.app https://*.pages.dev https://*.vercel.app https://froppergames.com https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- csp:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PEP vs PEPE vs PEPECOIN: which frog is which? | Pepecoin Hub, meme edition</title>
+<meta name="description" content="Pepecoin (PEP) has its own proof-of-work blockchain. Pepe (PEPE) and PepeCoin (PEPECOIN) are ERC-20 tokens on Ethereum. Side by side, with sources and memes.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="meme.css?v=20261228hold">
+<link rel="stylesheet" href="paint.css?v=20261228hold">
+<script src="boot.js?v=20261228hold"></script>
+<style>
+[hidden] { display: none !important; }
+code { font: 700 0.92em/1.3 var(--f-mono); background: var(--paper); border: 1.5px solid color-mix(in srgb, var(--line) 30%, transparent); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
+.alloc b { display: block; font: 800 1.5rem/1 var(--f-display); }
+.addr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.addr .panel { padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.prefix { font: 800 2.6rem/1 var(--f-mono); }
+.addr .pepx .prefix { color: var(--frog-deep); }
+.addr .ethx .prefix { color: var(--lips); }
+.addr-row { display: grid; gap: 6px; min-width: 0; padding-top: 10px; border-top: 2px dashed color-mix(in srgb, var(--line) 30%, transparent); }
+.addr-line { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.addr-line code { min-width: 0; font-size: 0.8rem; }
+.copy { flex: none; font: 700 0.75rem var(--f-mono); padding: 5px 9px; border: 2px solid var(--line); border-radius: 8px; background: var(--gold); color: #142016; cursor: pointer; box-shadow: 2px 2px 0 var(--hard); }
+.facts { margin: 0; display: grid; grid-template-columns: 170px minmax(0, 1fr); }
+.facts dt, .facts dd { margin: 0; padding: 14px 0; border-bottom: 2px dashed color-mix(in srgb, var(--line) 22%, transparent); }
+.facts dt { font: 700 0.75rem/1.6 var(--f-mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding-right: 14px; }
+.facts dd .src { display: block; margin-top: 4px; }
+.facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
+.factsbox { padding: 6px 22px; }
+.freeze { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.freeze .callout p { max-width: none; }
+.links { align-items: start; }
+.cmp tbody th[scope="row"] { white-space: normal; width: 120px; }
+@media (max-width: 560px) { .cmp tbody th[scope="row"] { width: 86px; min-width: 86px; font-size: 0.66rem; padding-inline: 8px; } .cmp thead th:first-child { width: 86px; min-width: 86px; padding-inline: 8px; } }
+@media (max-width: 760px) { .addr, .freeze { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr; } .facts dt { padding-bottom: 0; border-bottom: 0; } .facts dd { padding-top: 4px; } }
+/* Why PEP? (owner, 2026-12-22) */
+.why { display: grid; gap: 52px; }
+.why > div { min-width: 0; }
+.why h2.why-name { font: 700 0.8rem/1.3 var(--f-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--frog-deep); }
+.why-h { margin-top: 6px; font: 800 clamp(2.1rem, 5.4vw, 3.6rem)/1.04 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.why h3 { font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.15; margin-bottom: 14px; }
+.why h4 { margin: 4px 0 8px; font: 800 1.45rem/1.2 var(--f-display); letter-spacing: -0.01em; }
+.why p + p { margin-top: 12px; }
+.why .src { margin-top: 12px; }
+.why img { display: block; width: 100%; height: auto; }
+.why .why-cap { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
+.why-top .lede { margin: 14px 0 22px; }
+.why-duo, .why-who { display: flex; flex-wrap: wrap; gap: 14px; }
+.why-who { gap: 28px; }
+.why-duo > div { flex: 1 1 260px; min-width: 0; padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); background: var(--card); }
+.why-duo > .pepx { background: #1f7a40; color: #fff; }
+.why-duo b { display: block; }
+.why-duo .big { font: 800 clamp(3.2rem, 8vw, 4.4rem)/1.05 var(--f-display); }
+.why-duo p { margin-top: 8px; }
+.why-duo + p { margin-top: 16px; }
+.why-who > div { flex: 1 1 300px; min-width: 0; }
+.why-vid { display: grid; gap: 12px; align-content: start; }
+main .why-vid a.vid:not(.btn):not(.ex):not(.chip) { display: flex; align-items: center; gap: 14px; padding: 16px 18px; color: var(--ink); text-decoration: none; background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+main .why-vid a.vid.main:not(.btn):not(.ex):not(.chip) { min-height: 150px; background: #1f7a40; color: #fff; }
+.vid svg { flex: none; }
+.vid b, .vid small { display: block; } .vid.main b { font-size: 1.3rem; line-height: 1.2; } .vid small { margin-top: 3px; font-size: 0.88rem; }
+.why-ev { display: grid; gap: 14px; }
+.why-ev article { display: flex; flex-wrap: wrap; align-items: center; background: var(--card); border: 1px solid color-mix(in srgb, var(--line) 35%, transparent); }
+.why-ev figure { flex: 1 1 260px; min-width: 0; margin: 0; }
+.why-ev figure.wide { flex-basis: 360px; }
+.why-ev article > div { flex: 1 1 280px; min-width: 0; padding: 22px 24px; }
+.why-ev .when { font-size: 0.88rem; font-weight: 700; color: var(--frog-deep); }
+.why-shirt { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.why-shirt img { flex: none; width: 120px; }
+.why-ev .rio { align-items: stretch; }
+.why-ev .rio > div { flex: 999 1 340px; padding: 0; }
+.why-ev .rio > div > div { padding: 20px 24px 22px; }
+.why-ev .rio > figure { flex: 1 1 200px; }
+.why-ev .rio > figure img { height: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: right center; }
+.why-end { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.why-end .note { flex: 1 1 100%; margin: 0; }
+</style>
+<script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
+<script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/count.js?v=20261223all" defer></script>
+</head>
+<body data-page="which-pepecoin">
+<a class="skip" href="#main">Skip to content</a>
+<div class="ticker"></div>
+<header class="top" id="top"></header>
+<noscript><p class="in">Menu needs JavaScript. <a href="../which-pepecoin.html">Open the serious version of this page</a>.</p></noscript>
+
+<main id="main">
+  <div class="in pagehead">
+    <div>
+      <p class="kicker">Which Pepecoin is which?</p>
+      <h1>Pepecoin vs Pepe: <mark>three frogs</mark>, one name.</h1>
+      <p class="lede"><b>Short answer:</b> Pepecoin (PEP) is a coin on its own proof-of-work blockchain, merge-mined with Litecoin and Dogecoin. Pepe (PEPE) and PepeCoin (PEPECOIN) are ERC-20 tokens on Ethereum. All three go by some version of the name <b>Pepecoin</b>, and Kraken lists all three. Below: a sourced comparison, freezes and public identity included. No hype.</p>
+      <div class="badges"><span class="sticker green">PEP: own chain</span><span class="sticker red">PEPE: Ethereum</span><span class="sticker blue">PEPECOIN: Ethereum</span></div>
+      <p style="margin-top:20px"><a class="btn go" href="#why-pep">Why PEP? See the receipts ↓</a></p>
+    </div>
+    <figure class="panel meme red"><img src="img/distracted.webp" alt="Distracted-boyfriend meme with Pepes in $PEP and $PEPE shirts" width="640" height="640" loading="lazy"><figcaption>same name, different frog</figcaption></figure>
+  </div>
+
+  <section class="in" aria-labelledby="compare" style="padding-block:44px 30px">
+    <div class="head pic">
+      <div><p class="kicker">The big table</p><h2 id="compare">Side by side</h2><p class="muted">Scroll sideways on a phone. The PEP column is the green one.</p></div>
+      <figure class="panel meme blue"><picture><source srcset="img/gif-032-still.webp" media="(prefers-reduced-motion: reduce)"><img src="img/gif-032.webp" alt="Pepe inspecting with a magnifying glass" width="240" height="170" loading="lazy" decoding="async"></picture><figcaption>the case of the three tickers</figcaption></figure>
+    </div>
+    <div class="tablebox" role="region" aria-labelledby="compare" tabindex="0">
+      <table class="cmp" style="min-width:760px">
+        <thead><tr>
+          <th scope="col"><small>Ticker</small></th>
+          <th scope="col" class="pep"><img src="img/pep-logo.webp" alt="" width="40" height="40" loading="lazy">PEP<small>Pepecoin · this site</small></th>
+          <th scope="col"><img src="img/pepe.png" alt="" width="40" height="40" loading="lazy">PEPE<small>Pepe</small></th>
+          <th scope="col"><img src="img/pepecoin2016.webp" alt="" width="40" height="40" loading="lazy">PEPECOIN<small>PepeCoin / Memetic</small></th>
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">Launch allocation</th>
+            <td class="pep alloc"><b class="up">0%</b><div class="meter" role="img" aria-label="0 percent on a 0 to 10 percent scale"><i style="width:0%"></i></div>no premine, no pre-allocation, no ICO, no funding round</td>
+            <td class="alloc"><b class="dn">6.9%</b><div class="meter" role="img" aria-label="6.9 percent on a 0 to 10 percent scale"><i style="width:69%"></i></div>to a team multisig wallet; 93.1% to the liquidity pool</td>
+            <td class="alloc"><b class="dn">3.5%</b><div class="meter" role="img" aria-label="3.5 percent on a 0 to 10 percent scale"><i style="width:35%"></i></div>premine for a development fund, per the project's own 2016 repository</td></tr>
+          <tr><th scope="row">Address</th><td class="pep">Starts with <code>P</code></td><td>Starts with <code>0x</code></td><td>Starts with <code>0x</code></td></tr>
+          <tr><th scope="row">Cost of a transfer</th><td class="pep">Recommended fee 0.01 PEP per kB, under $0.000001 at the October 2026 price (<a href="https://github.com/pepecoinppc/pepecoin/blob/master/src/policy/policy.h">Pepecoin Core</a>)</td><td>Depends on the Ethereum gas price at the moment. See the <a href="https://etherscan.io/gastracker">Etherscan gas tracker</a></td><td>Depends on the Ethereum gas price at the moment. See the <a href="https://etherscan.io/gastracker">Etherscan gas tracker</a></td></tr>
+          <tr><th scope="row">Protocol freeze</th><td class="pep"><b>No protocol blacklist.</b> Like Bitcoin/Dogecoin UTXO coins, nobody can freeze an arbitrary address at the chain layer. An exchange or custodial wallet can still freeze balances <i>it</i> holds.</td><td>Contract has blacklist/transfer rules. Deployer blacklisted one address early, then renounced ownership (owner = zero). New owner-only freezes via Ownable are disabled; that one address stays frozen.</td><td>Separate ERC-20. Check that contract’s own admin status; do not assume it matches PEPE.</td></tr>
+          <tr><th scope="row">What it is</th><td class="pep">Its own layer-1 blockchain, a fork of Dogecoin Core</td><td>ERC-20 token on Ethereum</td><td>ERC-20 token on Ethereum. Ran its own chain from 2016, bridged to Ethereum in 2023</td></tr>
+          <tr><th scope="row">Secured by</th><td class="pep">Scrypt proof of work, merge-mined with Litecoin and Dogecoin</td><td>Ethereum validators (proof of stake)</td><td>Ethereum validators today. Originally X11 proof of work, then proof of stake</td></tr>
+          <tr><th scope="row">Can you mine it?</th><td class="pep"><span class="yes">Yes</span>, with a Scrypt ASIC on a pool that merge-mines PEP. <a href="mining.html">How to mine PEP</a></td><td><span class="no">No.</span> A token on Ethereum, which uses proof of stake, is not mined</td><td><span class="no">No</span>, not since it moved to Ethereum</td></tr>
+          <tr><th scope="row">Fees paid in</th><td class="pep">PEP, to the miners of the Pepecoin chain</td><td>ETH, as Ethereum gas, even when only PEPE moves</td><td>ETH, as Ethereum gas, even when only PEPECOIN moves</td></tr>
+          <tr><th scope="row">Account model</th><td class="pep">UTXO, like Bitcoin and Dogecoin: coins sit in unspent outputs that only the key holder can spend</td><td>ERC-20: a balance recorded inside the token's smart contract on Ethereum</td><td>ERC-20: a balance recorded inside the token's smart contract on Ethereum</td></tr>
+          <tr><th scope="row">Who's behind it</th><td class="pep">Pepecoin LLC, a registered company that published its own MiCA whitepaper. <a href="#identity">More</a></td><td>No legal issuer. Created by anonymous developers whose identities are not publicly known (<a href="https://wp.lcx.com/wp-content/uploads/PEPE-MiCA-Whitepaper-v-1.1.docx.pdf">LCX MiCA whitepaper for PEPE</a>, B.2 and D.5)</td><td>No verified data</td></tr>
+          <tr><th scope="row">Launched</th><td class="pep">January 30, 2024</td><td>April 2023</td><td>March 2016</td></tr>
+          <tr><th scope="row">Supply</th><td class="pep"><b>~<span data-m="supply-b">106.0</span> billion</b>, plus 10,000 per block, no cap</td><td><b>420.69 trillion</b>, fixed</td><td><b>~107.6 million</b> total supply on Ethereum (max 133.8 million)</td></tr>
+          <tr><th scope="row">On Kraken</th><td class="pep">Since February 11, 2026</td><td>Since May 16, 2023</td><td>Since February 18, 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:14px">Allocation bars share one scale, 0 to 10%.</p>
+  </section>
+
+  <section class="block in why" id="why-pep" aria-labelledby="why-name">
+    <div class="why-top">
+      <h2 class="why-name" id="why-name">Why PEP?</h2>
+      <p class="why-h">Nobody got a head start.</p>
+      <p class="lede">Three frogs share one name. This is the one where every coin was mined, the makers can be found, and the community shows up in person. Check it all yourself.</p>
+      <img src="img/why/rio-banner.webp" alt="A long green Pepecoin banner with the frog, laid out on the grass before the Rio flight" width="1080" height="450" loading="lazy" decoding="async">
+      <p class="why-cap">The Rio banner, ready to fly.</p>
+    </div>
+
+    <div>
+      <h3>Who got coins before you?</h3>
+      <div class="why-duo">
+        <div class="pepx"><b>Pepecoin (PEP)</b><span class="big">0%</span><p>No premine, no ICO, no private round. The company behind it states that it keeps no PEP.</p></div>
+        <div><b>Pepe (PEPE)</b><span class="big">6.9%</span><p>Went to a team wallet. In August 2023 about $15 million of it was sent to exchanges and sold. The project blamed three former team members.</p></div>
+      </div>
+      <p>PEP never had a launch wallet like that. New coins come one way only: miners find a block.</p>
+      <p class="src">Receipts: <a href="https://pepecoin.com/mica-whitepaper.xhtml" target="_blank" rel="noopener">PEP whitepaper, D.9 and G.5</a> · <a href="https://www.theblock.co/post/247576/pepe-team-members-stole-15-million-from-multisig" target="_blank" rel="noopener">The Block, Aug 26, 2023</a> · <a href="https://www.coindesk.com/tech/2023/08/28/pepecoin-says-bad-actors-on-team-stole-15m-pepe/" target="_blank" rel="noopener">CoinDesk</a></p>
+    </div>
+
+    <div class="why-who">
+      <div>
+        <h3>You can find the people who made it</h3>
+        <p>Zordiak and Karzo are two brothers and old-school Dogecoin shibes. Their legal names are in the whitepaper Pepecoin LLC published for the EU.</p>
+        <p>Zordiak talks on camera, sits on panels and answers people on Reddit and Discord. If something breaks, you know who to ask.</p>
+        <p class="src">Receipts: <a href="https://pepecoin.com/faq.php" target="_blank" rel="noopener">Pepecoin FAQ</a> · <a href="https://pepecoin.com/mica-whitepaper.xhtml" target="_blank" rel="noopener">PEP whitepaper, A.12</a> · <a href="https://www.youtube.com/watch?v=gXlM1ND6GoA" target="_blank" rel="noopener">Tangem podcast</a></p>
+      </div>
+      <div class="why-vid">
+        <a class="vid main" href="https://www.youtube.com/watch?v=ojKWt9geW9k" target="_blank" rel="noopener"><svg width="50" height="50" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#fff"/><path d="M18 14l16 9-16 9z" fill="#1f7a40"/></svg><span><b>The Litecoin Summit interview</b><small>Pepecoin co-founder with Randi Hipper, Amsterdam 2026</small></span></a>
+        <a class="vid" href="https://www.youtube.com/watch?v=gXlM1ND6GoA" target="_blank" rel="noopener"><svg width="50" height="50" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22" fill="#1f7a40"/><path d="M18 14l16 9-16 9z" fill="#fff"/></svg><span><b>Zordiak on the Tangem Podcast</b><small>Episode 2, on YouTube</small></span></a>
+      </div>
+    </div>
+
+    <div>
+      <h3>The frog goes places</h3>
+      <div class="why-ev">
+      <article>
+        <figure class="wide"><img src="img/why/las-vegas.webp" alt="Pepecoin.org billboard at night in Las Vegas, with the green MGM Grand behind it" width="1000" height="750" loading="lazy" decoding="async"></figure>
+        <div><p class="when">2025</p><h4>Bright lights, big frog</h4><p>A PEP billboard in Las Vegas, with the MGM Grand glowing green right behind it. Perfect match.</p></div>
+      </article>
+      <article>
+        <figure><img src="img/why/cheyenne.webp" alt="Billboard: got pepecoin? Below it a fren with a Pepe head raises both hands" width="760" height="1139" loading="lazy" decoding="async"></figure>
+        <div><p class="when">2025, Cheyenne, Wyoming</p><h4>got pepecoin?</h4><p>Kraken moved its headquarters to Cheyenne. So the frog moved in too. In August 2025 it looked down on the exchange for a whole month.</p><p class="src">Receipts: <a href="https://x.com/PepecoinNetwork/highlights" target="_blank" rel="noopener">PEP on X</a> · <a href="https://www.sltrib.com/news/2025/07/14/crypto-giant-kraken-moved-cheyenne/" target="_blank" rel="noopener">Kraken in Cheyenne</a></p></div>
+      </article>
+      <article class="rio">
+        <div><img src="img/why/rio-sky.webp" alt="Pepecoin banner with the frog flying in a clear blue sky" width="1029" height="580" loading="lazy" decoding="async">
+          <div><p class="when">January 11, 2026</p><h4>PEP in Rio</h4><p>A plane pulled the frog along the beaches of Rio de Janeiro. Peak season, full beach, blue sky.</p><p class="src">Receipts: <a href="https://pepin-rio.vercel.app/en" target="_blank" rel="noopener">PEPinRio</a> · <a href="https://x.com/PepecoinNetwork/status/2008970596412215424" target="_blank" rel="noopener">PEP on X, Jan 7</a></p></div></div>
+        <figure><img src="img/why/rio-beach.webp" alt="The same banner over the sea at Barra da Tijuca, photo stamped January 11, 2026, 14:29" width="620" height="1102" loading="lazy" decoding="async"></figure>
+      </article>
+      <article>
+        <figure><img src="img/why/frog-suit.webp" alt="Seen from behind: someone in a green frog suit and a Pepecoin.com T-shirt walks past casino slot machines" width="720" height="1022" loading="lazy" decoding="async"></figure>
+        <div><p class="when">Spring 2026</p><h4>A frog walks into Bitcoin 2026</h4><p>Kraken asked people what is in their crypto portfolio. One of us answered in a full frog suit, and Kraken posted it on its own X account.</p><p class="src">Receipts: <a href="https://x.com/krakenfx" target="_blank" rel="noopener">@krakenfx on X</a> · <a href="https://pepecoin.news/news/2026-05-02-bitcoin-2026-wrapup/" target="_blank" rel="noopener">Pepecoin News</a></p><div class="why-shirt"><img src="img/why/frog-shirt.webp" alt="Black T-shirt: I went to BTC 2026 and all I got was this frog shirt" width="350" height="490" loading="lazy" decoding="async"><p>The shirts were gone by the end. All of them.</p></div></div>
+      </article>
+      <article>
+        <figure class="wide"><img src="img/why/litecoin-summit.webp" alt="Pepecoin booth with a mural of the frog and the words PEP now on Kraken" width="1000" height="561" loading="lazy" decoding="async"></figure>
+        <div><p class="when">June 2026</p><h4>Litecoin Summit, Amsterdam</h4><p>A booth of our own, and a PEP co-founder on the merge mining panel, at the event hosted by the Litecoin Foundation.</p><p class="src">Receipts: <a href="https://news.bitcoin.com/pepecoin-co-founder-david-eichel-to-speak-on-merge-mining-panel-at-litecoin-summit-2026/" target="_blank" rel="noopener">Bitcoin.com</a> · <a href="https://www.youtube.com/watch?v=ojKWt9geW9k" target="_blank" rel="noopener">Interview</a></p></div>
+      </article>
+      </div>
+      <p style="margin-top:20px"><b>And Kraken?</b> PEP appeared on its asset listings page in November 2025. Trading opened on February 11, 2026.</p>
+      <p class="src">Receipts: <a href="https://x.com/PepecoinNetwork/status/1986262963419025665" target="_blank" rel="noopener">PEP on X, Nov 5, 2025</a> · <a href="https://blog.kraken.com/product/asset-listings/pep-is-available-for-trading" target="_blank" rel="noopener">Kraken blog</a></p>
+    </div>
+
+    <div class="why-end">
+      <a class="btn go" href="buy.html">How to buy the right frog</a>
+      <a class="btn" href="./#lan">Ask the frens in LAN Party</a>
+      <p class="note">Made by the community, not by the Pepecoin team. The author holds PEP. A fair start is not a price promise.</p>
+    </div>
+  </section>
+
+  <section class="block in" aria-labelledby="freeze">
+    <div class="head pic">
+      <div><p class="kicker">Admin keys, anyone?</p><h2 id="freeze">Who can freeze what</h2></div>
+      <figure class="panel meme green"><picture><source srcset="img/gif-038-still.webp" media="(prefers-reduced-motion: reduce)"><img src="img/gif-038.webp" alt="Police Pepe wagging a finger" width="240" height="230" loading="lazy" decoding="async"></picture><figcaption>no admin key, fren</figcaption></figure>
+    </div>
+    <div class="freeze">
+      <div class="panel callout red"><h3>PEPE (Ethereum token)</h3><p>The verified contract includes blacklist logic. Around launch, one address that bought a large amount was blacklisted; ownership was then renounced, so further owner-only blacklist changes via Ownable no longer work. The already-blacklisted balance stays stuck. Many other ERC-20s keep an active owner with pause/blacklist, so always read the contract.</p></div>
+      <div class="panel callout green"><h3>PEP (this chain)</h3><p>There is no admin key in the protocol that can blacklist your address or stop a signed spend. That is the same model as Bitcoin and Dogecoin. It does <i>not</i> mean you cannot lose coins: wrong network, phishing, or a custodian freezing a deposit still apply.</p></div>
+    </div>
+    <p class="src" style="margin-top:14px">Sources: <a href="https://etherscan.io/address/0x6982508145454ce325ddbe47a25d4ec3d2311933#code">PEPE contract on Etherscan</a> <code>0x6982508145454Ce325dDbE47a25d4ec3d2311933</code> (<a href="https://etherscan.io/tx/0x91c9a6caf8e7b5419a7e597982a0cf9b4fc01413279ab840bb57a2e9c528f252">renounce transaction</a>); <a href="https://www.cointime.ai/news/pepe-tokens-blacklist-functionality-used-to-block-address-holding-8-million-in-tokens-87311">Cointime, May 6, 2023</a> (one address blacklisted, then ownership renounced); <a href="https://www.fairyproof.com/doc/Pepe-Token-Audit-Report-082123.pdf">Fairyproof audit, Aug 21, 2023</a> (blacklist function present, owner is the zero address); Pepecoin Core UTXO design.</p>
+  </section>
+
+  <section class="block in" aria-labelledby="identity" style="padding-top:10px">
+    <div class="panel callout gold withpic">
+      <img src="img/mentioned.webp" alt="Pepe peeking out of a box labelled Pepecoin mentioned" width="640" height="393" loading="lazy">
+      <div>
+        <p class="kicker">Real names, real filings</p>
+        <h2 id="identity">Public identity (PEP project)</h2>
+        <p>Pepecoin LLC’s MiCA crypto-asset whitepaper (admission to trading) names the offeror’s management body. A Pepecoin co-founder also spoke on the merged-mining panel at <b>Litecoin Summit</b>, Amsterdam, <b>22–23 June 2026</b> (Dutch Blockchain Week). That is voluntary public identification and a regulatory filing, not involuntary exposure of private persons.</p>
+        <p class="src">Sources: <a href="https://pepecoin.com/mica-whitepaper.xhtml">MiCA whitepaper</a>; <a href="https://news.bitcoin.com/pepecoin-co-founder-david-eichel-to-speak-on-merge-mining-panel-at-litecoin-summit-2026/">Bitcoin.com announcement</a>; <a href="https://www.cryptotimes.io/2026/06/24/litecoin-summit-day-2-litvms-50m-bet-and-basicswapdexs-bold-vision/">CryptoTimes summit recap</a> (panel participants).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block in" aria-labelledby="check">
+    <div class="head"><p class="kicker">Five-second test</p><h2 id="check">Check an address in five seconds</h2><p class="lede">The first letters tell you which chain you are on. Wrong network, wrong frog.</p></div>
+    <div class="addr">
+      <div class="panel pepx">
+        <span class="prefix">P…</span>
+        <p>Pepecoin (PEP). Native coin on its own chain. Check it on <a href="https://pepeplorer.com">pepeplorer.com</a> or <a href="https://pepeblocks.com">pepeblocks.com</a>. Sending PEP to an Ethereum <code>0x</code> address will not credit the token.</p>
+      </div>
+      <div class="panel ethx">
+        <span class="prefix">0x…</span>
+        <p>An Ethereum token. Match the contract:</p>
+        <div class="addr-row">
+          <b>PEPE</b>
+          <div class="addr-line"><code id="c-pepe">0x6982508145454Ce325dDbE47a25d4ec3d2311933</code><button class="copy" type="button" data-target="c-pepe">Copy</button></div>
+          <a class="src" href="https://etherscan.io/token/0x6982508145454ce325ddbe47a25d4ec3d2311933">PEPE on Etherscan</a>
+        </div>
+        <div class="addr-row">
+          <b>PEPECOIN</b>
+          <div class="addr-line"><code id="c-pepecoin">0xA9E8aCf069C58aEc8825542845Fd754e41a9489A</code><button class="copy" type="button" data-target="c-pepecoin">Copy</button></div>
+          <a class="src" href="https://etherscan.io/token/0xa9e8acf069c58aec8825542845fd754e41a9489a">PEPECOIN on Etherscan</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block in" aria-labelledby="pep">
+    <div class="head pic">
+      <div><p class="kicker">Just the PEP</p><h2 id="pep">Pepecoin (PEP) in numbers</h2><p class="muted">Each line names its source.</p></div>
+      <figure class="panel meme"><img src="img/empty-pool.webp" alt="Pepe standing alone in an empty swimming pool" width="640" height="439" loading="lazy"><figcaption>the PEP premine pool. Still empty.</figcaption></figure>
+    </div>
+    <div class="panel factsbox">
+      <dl class="facts">
+        <dt>Genesis</dt><dd>Network live January 30, 2024. The genesis block embeds a <i>Wall Street Journal</i> headline dated January 22, 2024. <span class="src">MiCA whitepaper; chainparams.cpp</span></dd>
+        <dt>Allocation</dt><dd>None. Every PEP came from block rewards to miners. Pepecoin LLC holds no PEP. <span class="src">MiCA whitepaper, sections D.9 and G.5</span></dd>
+        <dt>Mining</dt><dd>Scrypt proof of work. Merged mining (AuxPoW) with Litecoin and Dogecoin since block <b>42,000</b>, chain ID <b>63</b>. <span class="src">chainparams.cpp</span></dd>
+        <dt>Blocks</dt><dd>About one every <b>60</b> seconds, <b>10,000</b> PEP each, no supply cap. <span class="src">MiCA whitepaper, section G.13</span></dd>
+        <dt>Pools (examples)</dt><dd>Among others: <a href="https://www.viabtc.com/en/blog/what-is-pepecoin-pep-how-to-mine-pepecoin-pep-369?category=0">ViaBTC</a>, <a href="https://ultramining.com/news/en/antpool-launches-joint-mining-of-ltc-with-lky-pep-and-jkc/">AntPool</a>, <a href="https://www.kupool.com/">KuPool</a>, <a href="https://www.mining-dutch.nl/pools/pepecoin.php">Mining-Dutch</a>, <a href="https://www.litecoinpool.org/help">litecoinpool.org</a>, <a href="https://cryptonews.net/news/market/30268800/">Binance Pool</a>, <a href="https://www.f2pool.com/coin/pepecoin">F2Pool</a>, <a href="https://emcd.io/pool/pepecoin/">EMCD</a>. Live list: <a href="https://miningpoolstats.stream/pepecoin">miningpoolstats</a>. See also <a href="rich-list.html">rich list</a> pool tags and <a href="https://peppool.space/mining">peppool.space</a>. <span class="src">Pool pages and announcements; miningpoolstats; explorer coinbase</span></dd>
+        <dt>Supply</dt><dd><b>~<span data-m="supply-b">106.0</span> billion</b> PEP per explorers such as Pepeplorer. Aggregators can list less: CoinGecko gave a circulating supply of ~102.7 billion on October 4–5, 2026. Prefer a live explorer with a date. <span class="src">Pepeplorer; CoinGecko, October 4–5, 2026</span></dd>
+        <dt>Kraken / MiCA</dt><dd>PEP trading on Kraken from <b>11 February 2026</b>. MiCA whitepaper for Pepecoin LLC (notification context cited on pepecoin.com: notified April 7, 2026, published May 8, 2026). Geographic availability can differ by region: that is exchange policy and regulation, not a chain feature. <span class="src">Kraken blog; pepecoin.com/mica-whitepaper.xhtml</span></dd>
+        <dt>Code</dt><dd>MIT-licensed, public at <a href="https://github.com/pepecoinppc/pepecoin">github.com/pepecoinppc/pepecoin</a>.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block in" aria-labelledby="faq">
+    <div class="head"><p class="kicker">Frens keep asking</p><h2 id="faq">Common questions</h2></div>
+    <div class="faq">
+      <details class="panel" open><summary>Is Pepecoin (PEP) the same as PEPE?</summary><p>No. PEPE is an ERC-20 token on Ethereum. Pepecoin (PEP) is a native coin on its own Scrypt proof-of-work blockchain. Check the address prefix: <code>P…</code> vs <code>0x…</code>.</p></details>
+      <details class="panel"><summary>Is PEPE Ethereum based? Does PEP have a contract address?</summary><p>Yes, Pepe (PEPE) is an ERC-20 token on Ethereum, launched in April 2023. PepeCoin (PEPECOIN) has been an ERC-20 token on Ethereum since 2023 too. Pepecoin (PEP) is not on Ethereum: it is the native coin of its own blockchain, so it has no contract address. A PEP address starts with <code>P</code>.</p></details>
+      <details class="panel"><summary>Is Pepecoin (PEP) related to Rare Pepe?</summary><p>No. Rare Pepes are collectible Pepe trading cards issued since 2016 as Counterparty assets on Bitcoin. Pepecoin (PEP) is a separate coin on its own Scrypt blockchain, launched in 2024.</p></details>
+      <details class="panel"><summary>Which wallet do I need?</summary><p>For PEP, a wallet that supports the Pepecoin network: the official <a href="https://github.com/pepecoinppc/pepecoin/releases">Pepecoin Core</a>, a <a href="https://tangem.com/en/cryptocurrencies/pepecoin-network/">Tangem</a> card, or the others in our <a href="wallets.html">wallet guide</a>. PEPE and PEPECOIN are Ethereum tokens, so they live in Ethereum wallets such as MetaMask, which is built for Ethereum-type networks and does not list Pepecoin.</p></details>
+      <details class="panel"><summary>Can someone freeze my PEP on the protocol?</summary><p>No protocol admin blacklist. Custodians (exchanges, hosted wallets) can still freeze balances they hold. PEPE’s Ethereum contract is a different story: see “Who can freeze what” above.</p></details>
+      <details class="panel"><summary>Why might Kraken show geographic restrictions?</summary><p>Exchange policy and regulation (including MiCA in the EEA), not a Pepecoin consensus rule.</p></details>
+      <details class="panel"><summary>How do I verify the ticker when withdrawing?</summary><p>Pick <b>Pepecoin (PEP)</b> on the <b>Pepecoin</b> network. A PEP address starts with <code>P</code>. PEPE and PEPECOIN are Ethereum tokens; their addresses start with <code>0x</code> and live on a different network. See the address check above.</p></details>
+      <details class="panel"><summary>What if I send to the wrong network?</summary><p>Wrong-network sends are usually irreversible. PEP on the Pepecoin chain and PEPE on Ethereum are not interchangeable. Always match ticker, network, and address format before sending. Check PEP transfers on <a href="https://pepeblocks.com/">PepeBlocks</a> or <a href="https://pepeplorer.com/">Pepeplorer</a>; check Ethereum tokens on <a href="https://etherscan.io/">Etherscan</a>.</p></details>
+      <details class="panel"><summary>Why might CoinMarketCap show a different supply than explorers?</summary><p>Explorers such as Pepeplorer show about <b><span data-m="supply-b">106.0</span> billion</b> PEP. Aggregators can list less: CoinGecko gave a circulating supply of about 102.7 billion on October 4–5, 2026. Prefer a live explorer with a date. See “Pepecoin (PEP) in numbers” above.</p></details>
+      <details class="panel"><summary>Does a rich-list address equal one person?</summary><p>No. An address is not a person: exchanges and custodians hold coins for many users. See the <a href="rich-list.html">rich list</a> notes.</p></details>
+    </div>
+  </section>
+
+  <section class="block in" aria-labelledby="sources" style="padding-top:10px">
+    <div class="head"><p class="kicker">Receipts</p><h2 id="sources">Sources</h2></div>
+    <div class="links">
+      <div class="panel"><h3>PEP · Pepecoin</h3><ul>
+        <li><a href="https://pepecoin.com/mica-whitepaper.xhtml">MiCA whitepaper</a></li>
+        <li><a href="https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp">chainparams.cpp (AuxPoW, genesis)</a></li>
+        <li><a href="https://pepeplorer.com/network">Pepeplorer network stats</a></li>
+        <li><a href="https://blog.kraken.com/product/asset-listings/pep-is-available-for-trading">Kraken listing, Feb 2026</a></li>
+        <li><a href="https://news.bitcoin.com/pepecoin-co-founder-david-eichel-to-speak-on-merge-mining-panel-at-litecoin-summit-2026/">Litecoin Summit (Bitcoin.com)</a></li>
+        <li><a href="https://www.cryptotimes.io/2026/06/24/litecoin-summit-day-2-litvms-50m-bet-and-basicswapdexs-bold-vision/">Litecoin Summit recap (CryptoTimes)</a></li>
+        <li><a href="https://www.viabtc.com/en/blog/what-is-pepecoin-pep-how-to-mine-pepecoin-pep-369?category=0">ViaBTC on PEP merged mining</a></li>
+        <li><a href="https://peppool.space/mining">peppool.space mining pools</a></li>
+        <li><a href="https://miningpoolstats.stream/pepecoin">miningpoolstats: Pepecoin pools</a></li>
+        <li><a href="https://www.mining-dutch.nl/pools/pepecoin.php">Mining-Dutch: Pepecoin pool, paid in PEP</a></li>
+        <li><a href="https://ultramining.com/news/en/antpool-launches-joint-mining-of-ltc-with-lky-pep-and-jkc/">AntPool adds PEP merged mining, Dec 2024 (Ultramining)</a></li>
+        <li><a href="https://www.kupool.com/">KuPool: coin list with PEP</a></li>
+        <li><a href="https://www.coingecko.com/en/coins/pepecoin-network">CoinGecko: Pepecoin (supply snapshot, Oct 4–5, 2026)</a></li>
+        <li><a href="https://github.com/pepecoinppc/pepecoin">Pepecoin Core (UTXO model, fees in PEP)</a></li>
+        <li><a href="https://tangem.com/en/cryptocurrencies/pepecoin-network/">Tangem: Pepecoin support</a></li>
+      </ul></div>
+      <div class="panel"><h3>PEPECOIN · PepeCoin / Memetic</h3><ul>
+        <li><a href="https://github.com/memeticproject/memetic-core">2016 repository (3.5% premine)</a></li>
+        <li><a href="https://bitcointalk.org/index.php?topic=1391598.0">Bitcointalk announcement</a></li>
+        <li><a href="https://etherscan.io/token/0xa9e8acf069c58aec8825542845fd754e41a9489a">Etherscan token page</a></li>
+        <li><a href="https://www.coingecko.com/en/coins/pepecoin">CoinGecko: PepeCoin supply (total 107.6M, max 133.8M), Oct 12, 2026</a></li>
+        <li><a href="https://blog.kraken.com/product/asset-listings/pepecoin-is-available-for-trading">Kraken listing, Feb 2026</a></li>
+      </ul></div>
+      <div class="panel"><h3>PEPE · Pepe</h3><ul>
+        <li><a href="https://etherscan.io/token/0x6982508145454ce325ddbe47a25d4ec3d2311933">Etherscan token page</a></li>
+        <li><a href="https://blog.kraken.com/post/18691/trading-for-pepe-pepe-starts-now/">Kraken: trading for PEPE starts, May 16, 2023</a></li>
+        <li><a href="https://www.cointime.ai/news/pepe-tokens-blacklist-functionality-used-to-block-address-holding-8-million-in-tokens-87311">Cointime: one address blacklisted, ownership renounced (May 6, 2023)</a></li>
+        <li><a href="https://www.fairyproof.com/doc/Pepe-Token-Audit-Report-082123.pdf">Fairyproof audit report (Aug 21, 2023)</a></li>
+        <li><a href="https://www.techopedia.com/definition/pepe-coin-pepe">Techopedia: launch tokenomics</a></li>
+        <li><a href="https://www.sec.gov/Archives/edgar/data/2109686/000199937126007908/canarypepe-s1.htm">Canary PEPE ETF, Form S-1</a></li>
+      </ul></div>
+      <div class="panel"><h3>Ethereum tokens in general</h3><ul>
+        <li><a href="https://eips.ethereum.org/EIPS/eip-20">ERC-20 token standard (EIP-20)</a></li>
+        <li><a href="https://ethereum.org/en/developers/docs/gas/">ethereum.org: gas is paid in ETH</a></li>
+        <li><a href="https://docs.metamask.io/wallet/how-to/use-non-evm-networks/">MetaMask: supported non-EVM networks</a></li>
+      </ul></div>
+    </div>
+    <p class="note" style="margin-top:16px">“No protocol freeze” is not a guarantee against scams, wrong-network sends, or custodial freezes.</p>
+  </section>
+</main>
+
+<footer class="foot"></footer>
+<script src="../prices.js?v=20261106quote"></script>
+<script src="meme.js?v=20261228hold"></script><script>(function () {
+  // copy buttons for the contract addresses
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var code = document.getElementById(b.getAttribute('data-target')), text = code.textContent;
+      var done = function () { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { window.getSelection().selectAllChildren(code); });
+      else window.getSelection().selectAllChildren(code);
+    });
+  });
+  // live supply, in billions, from the daily network snapshot
+  Meme.json('network.json').then(function (n) {
+    var last = n.rows[n.rows.length - 1];
+    Meme.fill({ 'supply-b': (last[2] / 1e9).toFixed(1) });
+  }).catch(function () { /* keep the saved figure */ });
+})();
+</script>
+</body>
+</html>
