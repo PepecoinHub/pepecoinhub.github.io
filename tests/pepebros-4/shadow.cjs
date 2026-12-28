@@ -94,6 +94,19 @@ const until=async(f,expr)=>{for(let i=0;i<100;i++){if(await f.evaluate(expr))ret
    await hit('#again');await run(f,1,0,1);await done(f);assert.equal(await f.evaluate('q.verdict.text'),'LEMON PIE SAVED 2 BROS. YOU SAVED 1');
    // the next stage is an ordinary run
    await hit('#A');await until(f,"scene==='play'");assert.deepEqual(await f.evaluate('[n,!!q.race?.name]'),[10004,false]);
+   // the duel switches off and on (owner, 2026-12-28): on the card (tap or G) and in the pause panel; a run that turns it off
+   // on the way does not count and sends no result; the next run has the shadow again
+   // each part runs in one go, so the page's own frames never step the run in between
+   const tapeRun=(f,from,to,before='',after='')=>f.evaluate(([m,from,to,before,after])=>{eval(before);const s=m.slice(Math.floor(m.length*from),Math.floor(m.length*to));
+    s.forEach((v,i)=>{if(i===5&&from===0)pbToggle();q.step(1/120,{right:!!(v&1),left:!!(v&2),a:!!(v&4),b:!!(v&8)},!!(v&16),!!(v&32))});if(to===1)for(let k=0;k<140;k++)q.step(1/120,{});eval(after)},[tape[0],from,to,before,after]);
+   f=await boot('#bros='+slow);await until(f,'ShadowRace.ready()');
+   await f.evaluate('pbToggle()');assert.equal(await f.evaluate('ShadowRace.isOff()'),true);await shot('card-off');
+   await f.evaluate('pbToggle()');assert.equal(await f.evaluate('ShadowRace.isOff()'),false);
+   await tapeRun(f,0,.3,'start()',"setMode('paused')");assert.deepEqual(await f.evaluate('[!!q.race?.name,q.duelOff,q.duelName]'),[false,true,'LEMON PIE']);await shot('pause-off');
+   await f.evaluate('pbToggle()');assert.equal(await f.evaluate('q.race.name'),'LEMON PIE','back on in the same run');
+   await tapeRun(f,.3,1,"setMode('play')");await done(f);assert.equal(await f.evaluate('!!q.verdict'),false,'a run with the duel off does not count');
+   await hit('#again');assert.deepEqual(await f.evaluate('[q.race.name,!!q.duelOff]'),['LEMON PIE',false],'the next run races the shadow again');
+   await f.evaluate("menu()");
    // gone, silent
    f=await boot('#bros=ffffffffffff');await page.waitForTimeout(400);assert.equal(await f.evaluate('ShadowRace.card()&&!ShadowRace.ready()'),true);await shot('gone');await hit('#A');assert.equal(await f.evaluate('scene'),'menu');
    down=true;f=await boot('#bros='+slow);await page.waitForTimeout(400);assert.equal(await f.evaluate('ShadowRace.ready()'),false);await hit('#B');assert.equal(await f.evaluate('scene'),'menu');
