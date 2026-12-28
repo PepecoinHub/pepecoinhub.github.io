@@ -185,8 +185,10 @@ jobs:
           ls docs/data/snapshots/*.json | sort | head -n -14 | xargs -r rm -f
           echo "snapshots published: $(ls docs/data/snapshots | wc -l), site size: $(du -sh docs | cut -f1)"
 
+      # its own name for every try: a second run of this job found two of the same name and gave up (28 Dec 2026)
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs
 
       # Pages sometimes hangs in "syncing_files" and the action gives up after 10 minutes
@@ -196,12 +198,18 @@ jobs:
         continue-on-error: true
         with:
           timeout: 900000
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # GitHub sometimes needs a moment before it sees the package (28 Dec 2026, 21:31)
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
 
       - id: deploy2
         if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           timeout: 900000
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - id: deployment
         run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
