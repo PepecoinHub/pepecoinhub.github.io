@@ -65,6 +65,10 @@ def main(name):
     s = swap(s, '../../assets/pepstation-og.jpg', 'pepstation-og.jpg')
     if year: s = s.replace('="../../', '="../../../')
     (out / 'rules/index.html').write_text(s, encoding='utf-8'); shutil.copy(DOCS / 'assets/pepstation-og.jpg', out / 'rules')
+    sys.path.insert(0, str(Path(__file__).parent)); import add_csp   # the inline scripts changed with their paths
+    for p in out.rglob('*.html'):
+        new = add_csp.process(str(p))
+        if new: p.write_text(new, encoding='utf-8')
     print('built', out, sum(1 for f in out.rglob('*') if f.is_file()), 'files')
 
 
