@@ -462,7 +462,7 @@
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);
-    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
+    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
     // Wallpaper: opens the Wallpapers folder (also on the desktop, and a right click on the wallpaper)
     var wpItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('walls-folder') + '" alt="" width="24" height="24"><span><b>Wallpaper…</b> <small class="sm-wall"></small></span>');
@@ -1205,7 +1205,7 @@
     showCtx([['Open', function () { openAny(k); }], null,
       [fav ? '☆ Take out of favourites' : '⭐ Add to favourites', function () { mdStar(k, !fav); }],
       stay ? ['This one always stays', null] : ['🗑️ Move to Recycle Bin', function () { mdThrow(k); }], null,
-      ['Choose my icons…', function () { wallsApp('icons'); }]], x, y);
+      ['Add or remove icons…', function () { wallsApp('icons'); }]], x, y);
     return true;
   }
   function mdStartMenu(b, x, y) {   // the same in the Start menu: send it to the desktop
@@ -1231,8 +1231,10 @@
     ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, stop, true); });
     document.addEventListener('click', function (e) { if (held && Date.now() - up < 400) { e.preventDefault(); e.stopPropagation(); } held = null; }, true);   // that click can land on the menu itself
     document.addEventListener('contextmenu', function (e) {
+      // Android sends its own long press a moment after ours, and by then the finger is on the menu that just opened (owner's phone, 28 Dec 2026)
+      if (held) { e.preventDefault(); e.stopPropagation(); return; }
       var a = e.target.closest && e.target.closest(sel); if (!a) return;
-      if (e.pointerType === 'touch' || held === a || t) { e.preventDefault(); return; }
+      if (e.pointerType === 'touch' || t) { e.preventDefault(); return; }
       var r = a.getBoundingClientRect(), key = !e.clientX && !e.clientY;   // the menu key of a keyboard has no place
       if (menu(a, key ? r.left + 20 : e.clientX, key ? r.bottom : e.clientY)) { e.preventDefault(); e.stopPropagation(); }
     }, true);
@@ -1529,12 +1531,13 @@
     if (!wallTipShown) { wallTipShown = true; balloon('Windows minimized', 'You clicked the wallpaper. Your windows wait on the taskbar: click one to bring it back.', 'pep-logo'); }
   });
   document.addEventListener('contextmenu', function (e) {
+    if (e.target.closest('.ctx')) { e.preventDefault(); return; }   // a menu has no menu of its own
     if (!mainEl || e.target.closest('.win, .desk a, .desk button, header.top, dialog, a, button, input')) return;
     e.preventDefault(); closeMenus();
     showCtx([['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
       ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
-      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Colours…', function () { wallsApp('colours'); }], ['Choose my icons…', function () { wallsApp('icons'); }],
+      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
       null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]], e.clientX, e.clientY);
   });
   document.addEventListener('click', closeCtx);
@@ -3012,7 +3015,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228face').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261228hold').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3352,7 +3355,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228face'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228hold'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
