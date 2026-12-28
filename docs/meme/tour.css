@@ -62,7 +62,18 @@
 @keyframes tour-ring { 50% { border-color: #fff; } }
 @keyframes tour-fly { 25% { transform: translate(14px, -18px); opacity: .35; } 50% { transform: translate(-6px, -30px); opacity: 1; } 75% { transform: translate(-16px, -10px); opacity: .5; } }
 
-@media (min-width: 600px) and (max-width: 899px) { .tour-sc { background-image: url(img/tour/frens-wide.webp); background-size: cover; background-position: center; padding-top: 24dvh; } }
+@media (min-width: 600px) and (max-width: 899px) and (orientation: landscape) { .tour-sc { background-image: url(img/tour/frens-wide.webp); background-size: cover; background-position: center; padding-top: 24dvh; } }
+/* a big phone or a tablet held upright (the owner's own phone is 630 wide, 28 Dec 2026): the tall picture, and everything on it grows */
+@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+  .tour-sc { gap: 20px; padding: min(55vw, 32dvh) 24px 20px; }
+  .tour-frog { max-height: min(56vw, 30dvh); }
+  .tour-say, .tour-ask { max-width: 580px; }
+  .tour-say .tour-in { padding: 16px 20px 18px; font-size: 19px; }
+  .tour-say h2 { font-size: 27px; } .tour-say p { margin-top: 8px; } .tour-say .tour-pep { font-size: 16px; }
+  .tour-say .tour-tb { min-height: 46px; padding-left: 64px; font-size: 18px; } .tour-say .tour-tb img { width: 50px; height: 50px; }
+  .tour .tour-start { min-height: 78px; font-size: 22px; } .tour-gifts .tour-b { min-height: 74px; font-size: 19px; } .tour-b small { font-size: 15px; }
+  .tour-gifts { gap: 13px; } .tour-skip { font-size: 17px; min-height: 46px; }
+}
 @media (min-width: 900px) {
   .tour-win { width: min(1120px, 95vw); height: min(720px, 94vh); overflow: hidden; border: 2px solid; border-color: color-mix(in srgb, var(--title) 70%, #000); border-radius: 12px; box-shadow: 0 14px 50px #000a; }
   /* the frens keep the two sides, the fire keeps the right: the middle fifth to four fifths is ours */
