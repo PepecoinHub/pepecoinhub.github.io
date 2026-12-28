@@ -4180,4 +4180,5 @@ footer.foot a { color: #edf3e3; }
 @media (min-width: 1101px) { .pnow { margin: 0; } .pnow .nws-l { max-height: 190px; } }
 @media (max-width: 480px) { .nw-b { padding-left: 10px; } }
 .app-win.is-max .app-body > .nws, .app-win.is-sized .app-body > .nws { flex: 1 1 0; min-height: 90px; display: flex; flex-direction: column; } .app-win.is-max .nws-l, .app-win.is-sized .nws-l { flex: 1 1 0; min-height: 60px; max-height: none; }
-@media (min-width: 1101px) { .pondos.big-icons body .desk a[href="#nerds"] span:not([class]) { font-size: 12px; letter-spacing: 0; white-space: nowrap; } }
+/* names stay on one line whatever the font of the device, so a row never grows into the next one or the taskbar */
+@media (min-width: 1101px) { .pondos.big-icons body .icons a span:not([class]) { max-width: 102px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pondos.big-icons body .desk a[href="#nerds"] span:not([class]) { font-size: 12px; letter-spacing: 0; } }
