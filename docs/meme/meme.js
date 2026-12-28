@@ -7246,12 +7246,13 @@
     setTimeout(function () { location.replace(location.pathname.replace(/\/meme\/(?:index\.html)?/, '/meme/2027/') + (hash || '')); }, 500);
   }
   function move2027() {   // true = on the way
+    if (!window.PondClock27) return false;
     var ids = Object.keys(apps), chat = apps.lan && apps.lan.body && apps.lan.body.querySelector('.lan-form input, .lan-form textarea');
     if (ids.some(function (k) { return EASY27.indexOf(k) < 0 && !apps[k].host.classList.contains('app-gadget'); }) || (chat && chat.value.trim())) return false;
     go2027(apps.lan ? '#lan' : ''); return true;
   }
   function wait2027() {
-    if (BOT || move2027()) return;
+    if (BOT || !window.PondClock27 || move2027()) return;
     var b = balloon('PondOS 2027 is here! 🎆', 'New desktop, new frens. Finish what you are doing, or click here to go now.', 'pep-logo'); b.classList.add('is-link');
     b.addEventListener('click', function (e) { if (!e.target.closest('button')) go2027(); });
     var t = setInterval(function () { if (move2027()) clearInterval(t); }, 4000);

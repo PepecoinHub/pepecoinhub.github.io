@@ -11,7 +11,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
     const at = async (zone, utc, url, phone) => {
       const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1366, height: 800 }, timezoneId: zone });
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
-      await ctx.addInitScript(() => { localStorage.setItem('pondos-pepmas26', '1'); localStorage.setItem('pondos-welcome', 'seen'); localStorage.setItem('pondos-guide-open', '1'); if (!localStorage.getItem('pondos-now')) localStorage.setItem('pondos-now', JSON.stringify({ n: 30 })); });
+      await ctx.addInitScript(() => { localStorage.setItem('pondos-clock-test', '1'); localStorage.setItem('pondos-pepmas26', '1'); localStorage.setItem('pondos-welcome', 'seen'); localStorage.setItem('pondos-guide-open', '1'); if (!localStorage.getItem('pondos-now')) localStorage.setItem('pondos-now', JSON.stringify({ n: 30 })); });
       const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message)); await page.clock.install({ time: new Date(utc) });
       await page.goto(base + url, { waitUntil: 'load' }); return page;
     };

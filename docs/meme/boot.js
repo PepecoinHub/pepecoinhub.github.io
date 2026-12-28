@@ -9,7 +9,10 @@
   // /meme/ itself; after 8 January this does nothing.
   try {
     var at = /^(.*\/meme\/)([a-z-]+\.html)?(?:index\.html)?$/.exec(location.pathname), t = Date.now();
-    if (at && t >= new Date(2027, 0, 1).getTime() && t < new Date(2027, 0, 9).getTime() && window.self === window.top && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
+    // only on the real site: the tests that visit January on this version stay here (their own test asks for the clock)
+    var on = /(^|\.)pepecoinhub\.com$/.test(location.hostname) || localStorage.getItem('pondos-clock-test') === '1';
+    window.PondClock27 = on;
+    if (on && at && t >= new Date(2027, 0, 1).getTime() && t < new Date(2027, 0, 9).getTime() && window.self === window.top && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
       location.replace(at[1] + '2027/' + (at[2] && at[2] !== 'index.html' ? at[2] : '') + location.search + location.hash); return;
     }
   } catch (e) {}
