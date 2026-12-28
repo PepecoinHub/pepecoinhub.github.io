@@ -4218,7 +4218,3 @@ html:root .app-win .app-body .ps-con select.ps-sort { width: auto; padding: 4px 
 .app-win.is-max .app-body > .nws, .app-win.is-sized .app-body > .nws { flex: 1 1 0; min-height: 90px; display: flex; flex-direction: column; } .app-win.is-max .nws-l, .app-win.is-sized .nws-l { flex: 1 1 0; min-height: 60px; max-height: none; }
 /* names stay on one line whatever the font of the device, so a row never grows into the next one or the taskbar */
 @media (min-width: 1101px) { .pondos.big-icons body .icons a span:not([class]) { max-width: 102px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pondos.big-icons body .desk a[href="#nerds"] span:not([class]) { font-size: 12px; letter-spacing: 0; } }
-
-/* test copy: a small mark, so nobody takes it for the real pond */
-.pond-test-mark{position:fixed;z-index:99999;top:0;left:50%;transform:translateX(-50%);padding:1px 10px 2px;background:#ffd54a;color:#1b1b1b;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;border-radius:0 0 6px 6px;pointer-events:none;opacity:.92}
-@media(max-width:600px){.pond-test-mark{left:59%}}

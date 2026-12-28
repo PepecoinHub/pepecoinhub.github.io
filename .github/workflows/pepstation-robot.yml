@@ -1,0 +1,87 @@
+name: PEPSTATION robot
+# Pictures and window shapes for the frens' games, taken by itself after the owner approved a game (scripts/pepstation_robot.mjs).
+# Every hour: new games only. Once a day: is every game still online and still the same? If not, the last job is red and
+# GitHub mails the owner. What it commits goes live with the next hourly run of "Daily snapshot".
+on:
+  schedule:
+    - cron: "11 * * * *"
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: pepstation-robot
+  cancel-in-progress: false
+jobs:
+  look:                        # opens strangers' pages: may read this public repo and nothing else
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      found: ${{ steps.sum.outputs.found }}
+      tell: ${{ steps.sum.outputs.tell }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: need
+        run: |
+          curl -sS --max-time 30 -X POST https://azbwciqfbsdpwubznncg.supabase.co/rest/v1/rpc/gry_ca_list -H 'apikey: sb_publishable_GRByiqlX6v67phR8xcM6VA_6eXXwTKX' -H 'Content-Type: application/json' -d '{}' > /tmp/list.json || echo '{}' > /tmp/list.json
+          node -e 'const fs=require("fs"),l=JSON.parse(fs.readFileSync("/tmp/list.json","utf8")),k=fs.existsSync("docs/data/pepstation.json")?JSON.parse(fs.readFileSync("docs/data/pepstation.json","utf8")):{};const n=(l.items||[]).filter(g=>!k[g.id]).length,o=Object.keys(k).filter(i=>!(l.items||[]).some(g=>String(g.id)===i)).length;fs.appendFileSync(process.env.GITHUB_OUTPUT,"work="+(n>0||(l.items&&o>0)||process.env.ALL==="yes")+"\n")'
+        env:
+          ALL: ${{ github.event.schedule != '11 * * * *' && 'yes' || 'no' }}
+      - if: steps.need.outputs.work == 'true'
+        run: npm install --no-save --no-package-lock playwright@1.57.0 && npx playwright install --with-deps chromium
+      - if: steps.need.outputs.work == 'true'
+        run: node scripts/pepstation_robot.mjs /tmp/look ${{ github.event.schedule != '11 * * * *' && '--all' || '' }}
+      - id: sum
+        if: steps.need.outputs.work == 'true'
+        run: |
+          [ -f /tmp/look/found.json ] && echo "found=yes" >> "$GITHUB_OUTPUT" || true
+          [ -s /tmp/look/tell.txt ] && echo "tell=yes" >> "$GITHUB_OUTPUT" || true
+      - if: steps.sum.outputs.found == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: look
+          path: /tmp/look
+          retention-days: 3
+  shelve:
+    needs: look
+    if: needs.look.outputs.found == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: look
+          path: /tmp/look
+      - run: python3 -m pip install --quiet --break-system-packages pillow && python3 scripts/pepstation_shelve.py /tmp/look
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/data/pepstation.json docs/data/pepstation
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "data: pictures of the games on PEPSTATION"
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true; sleep $((i * 10))
+          done
+          exit 1
+  tell:                        # red on purpose: GitHub mails the owner. Nothing is switched off by itself.
+    needs: look
+    if: always() && needs.look.outputs.tell == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: look
+          path: /tmp/look
+      - run: cat /tmp/look/tell.txt; echo; echo "Look at it on PEPSTATION, Host desk. Switch it off if something is wrong."; exit 1
