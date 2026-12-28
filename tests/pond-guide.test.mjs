@@ -50,7 +50,7 @@ test('every icon on the desktop has its own entry', () => {
 });
 
 // Every window PondOS can open has a page in the guide. A new window without one fails here, so the book stays complete.
-const PAGE_OF = { frenarcade: 'frenarcade', 'ca-tip': 'frenarcade', 'ca-report': 'frenarcade', about: 'about', addr: 'addr', ads: 'ads', 'ads-arch': 'ads', avatar: 'avatar', bin: 'bin', bulletin: 'bulletin', curling: 'curling', dg: 'pepaint', droprules: 'drop', find: 'find', fud: 'fud', goldhook: 'goldhook', golf: 'golf',
+const PAGE_OF = { frenarcade: 'frenarcade', 'ca-desk': 'frenarcade', about: 'about', addr: 'addr', ads: 'ads', 'ads-arch': 'ads', avatar: 'avatar', bin: 'bin', bulletin: 'bulletin', curling: 'curling', dg: 'pepaint', droprules: 'drop', find: 'find', fud: 'fud', goldhook: 'goldhook', golf: 'golf',
   haze: 'haze', hazehowto: 'hazelink', hazereadme: 'haze', hs: 'leaders', lan: 'lan', laptop: 'laptop', logon: 'logon', mail: 'gazette', miner: 'miner', nerds: 'nerds', news: 'news', notify: 'notify', pepegochi: 'gochi', pepesweeper: 'sweeper', pepstation: 'pepboy',
   pkgadget: 'challenge', pondking: 'king', pondwars: 'frogageddon', snake: 'snake', spotted: 'spotted', tips: 'tipsbulb', tv: 'tv', walls: 'walls', welcome: 'startmenu', wp: 'guesser', 'wp-folder': 'guesser', 'wp-hof': 'hof', 'wp-readme': 'guesser', yeet: 'yeet' };
 const NOT_IN_BOOK = ['guide', 'lilies', 'newsroom', 'wp-host', 'notes', 'nerdreadme'];   // itself, a retired game, the owner's tools, and two that would spoil a secret

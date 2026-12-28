@@ -51,8 +51,8 @@
   // The official @PepecoinNetwork account on X is suspended (owner, 27 Dec 2026): no Twitter icon on the desktop and no X button
   // in the Pond Guide. When the account works again, set this to true and both come back.
   var X_ON = false;
-  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Never opens by itself (owner,
-  // 27 Dec 2026: PEPSTATION takes its place); a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
+  // COMMUNITY ARCADE (owner, 22 Dec 2026), on screen it is PEPSTATION since 26 Dec: frens' own games and the January contest. Opens by itself on 1 January 2027,
+  // 00:00 UTC; a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
   var CA_ON = (function () {
     var early = false;
     try {
@@ -61,7 +61,7 @@
       if (q === 'off') localStorage.removeItem('pondos-ca-beta');
       early = localStorage.getItem('pondos-ca-beta') === '1';
     } catch (e) {}
-    return early;
+    return early || Date.now() >= Date.UTC(2027, 0, 1);
   })();
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;
@@ -167,7 +167,7 @@
   var cache = {};
   // icons (desktop, Start menu, title bars, taskbar, folders, balloons) use small still copies in img/ico/,
   // made by scripts/make_meme_icons.py, instead of the full animated pictures
-  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'fren-arcade') return 'img/ico/fren-arcade.svg'; if (n === 'kraken-pond') return 'img/ico/kraken-pond.svg'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
+  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'pep-console') return 'img/ico/pep-console.png'; if (n === 'fren-arcade') return 'img/ico/fren-arcade.svg'; if (n === 'kraken-pond') return 'img/ico/kraken-pond.svg'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
   // Hall of Fame icon: the owner's art (gold cup + open Pepe passport) goes to img/ico/hall-of-fame.webp, then this
   // line becomes 'img/ico/hall-of-fame.webp'. Until then the LEADERS trophy stands in (no new art is made here).
   var HOF_ICON = 'img/ico/leaders.webp';
@@ -422,7 +422,7 @@
       ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }, '#snake'],
       ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }, 'miner']])
       .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }, 'goldhook']] : [])
-      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }, '#frenarcade']] : [])
+      .concat(CA_ON ? [['PEPSTATION', 'Games made by frens', 'pep-console', function () { communityArcade(); }, '#frenarcade']] : [])
       .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
       ['What’s new', 'Everything that happened lately', 'news', function () { pondNewsApp(); }, 'news'],
@@ -1252,7 +1252,7 @@
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'],
-        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'Community Arcade', 'fren-arcade']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
+        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'PEPSTATION', 'pep-console']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
       ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, PEP on Kraken (a plain link, no referral code: the page says so), the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#kraken', 'Kraken', 'kraken-pond']]
@@ -1872,9 +1872,9 @@
     if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
     if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
-    if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
+    if (location.hash === '#pepstation' && !CA_ON) setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut of the PEP Boy test
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
-    var cah = /^#frenarcade(?:=([0-9]{1,6}|send))?$/.exec(location.hash);   // the Community Arcade, a game in it, or the form: #frenarcade=12
+    var cah = /^#(?:pepstation|frenarcade)(?:=([0-9]{1,6}|send|desk))?$/.exec(location.hash);   // PEPSTATION, a game on it, or the form: #pepstation=12
     if (cah && CA_ON) setTimeout(function () { communityArcade(cah[1]); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var adh = /^#ad=([a-z0-9_]{2,40}\.mpg)$/.exec(location.hash);   // a shared PEP-TV ad: #ad=pepmas_eve_premium.mpg
@@ -1961,7 +1961,7 @@
         }, function () {});
       }, 0);
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
-      if (CA_ON) game('fren-arcade', 'Community Arcade', 'Games made by frens', function () { communityArcade(); });
+      if (CA_ON) game('pep-console', 'PEPSTATION', 'Games made by frens', function () { communityArcade(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
       var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
@@ -3171,7 +3171,7 @@
       ['Create Your Fren', 'Avatar Maker for your Fren Passport', 'fresh-fren', 'avatar maker profile picture face hat outfit glasses look character fresh fren', function () { avatarMaker(); }]
     ] : []).concat(GOCHI ? [
       ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
-    ] : []).concat(CA_ON ? [['Community Arcade', 'Games made by frens, and the game contest', 'fren-arcade', 'game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
+    ] : []).concat(CA_ON ? [['PEPSTATION', 'A console with games made by frens, and the game contest', 'pep-console', 'pepstation console playstation arcade game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
     NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@#\/-]/g, ' ') + ' ' + (p[4] || ''), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
@@ -4335,7 +4335,8 @@
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
     pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
     guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }],
-    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }]
+    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }],
+    pepstation: ['PEPSTATION', function () { if (CA_ON) communityArcade(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -4934,6 +4935,15 @@
       adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
       adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
       adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
+    ] },
+    // PEPSTATION and its contest (owner, January 2027): on the air from 1 to 26 January by itself, dressed like the console
+    // (look "pepst", owner, 28 Dec 2026). Real facts only, the rules are on /pepstation/.
+    { file: 'press_start_fren.mpg', added: '2027-01-01', from: '2027-01-01T00:00:00Z', until: '2027-01-27T00:00:00Z', look: 'pepst', ms: 5400, title: 'The console that waits for YOUR game', nfa: 'A real contest. The attic is drawn.', ch: 'CH 32 · SIGNAL FOUND', icon: 'pep-console', scenes: [
+      '<div class="ps-ad ps-ad-boot"><img src="img/ico/pep-console.png" alt="" width="132" height="132"><h3 class="ad-big">PEPSTATION</h3><p class="ad-kick">It was in the attic. It was still on.</p></div>',
+      '<div class="ps-ad"><p class="ad-kick">Reading shelf</p><h3 class="ad-big">0 games found</h3><img class="ps-ad-shelf" src="img/pepst-shelf.webp" alt="An empty shelf"><p class="ad-sub">No discs. One very confused moth.</p></div>',
+      '<div class="ps-ad ps-ad-two"><img class="ps-ad-case" src="img/pepst-case.webp" alt="A game case that says YOUR GAME"><div><p class="ad-kick">Slot 1</p><h3 class="ad-big">Made a browser game?</h3><p class="ad-sub">Put it on the shelf. It stays on your server, frens play it in PondOS, your name is on it. Old, new or made with AI, it only needs some Pepe in it.</p></div></div>',
+      '<div class="ps-ad"><p class="ad-kick">January contest</p><h3 class="ad-big ps-ad-num">400,000 <small>PEP</small></h3><ul class="ps-ad-menu"><li><b>Jury Pick</b><span>up to 300,000</span></li><li><b>Community Choice</b><span>up to 100,000</span></li></ul><p class="ad-sub">The better the winner, the bigger the prize.</p></div>',
+      '<div class="ps-ad"><ul class="ps-ad-menu"><li><b>Send your game</b><span>1 to 26 January</span></li><li><b>Frens vote</b><span>27 to 29 January</span></li><li><b>Winners</b><span>30 January</span></li></ul><p class="ad-sub">Free to enter. Moth not included.</p><div class="ps-ad-keys"><button type="button" class="ad-cta" data-any="#frenarcade"><i>A</i>Turn it on</button><a class="ad-cta" href="../pepstation/" target="_blank" rel="noopener"><i>B</i>The rules</a></div></div>'
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
@@ -6056,7 +6066,7 @@
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261220link').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
