@@ -1,0 +1,35 @@
+/* PondOS: the colours of the windows (owner, 27 Dec 2026). Personalize > Colours, kept in 'pondos-paint', switched on by boot.js.
+   Every paint has two sets: --l* for light windows and --d* for dark ones. The rules at the end hand the right set to the
+   names meme.css draws with. No data-paint = Pond Green, straight from meme.css: this file then changes nothing.
+   A new paint: one line here and one in boot.js (PAINTS). Letters must stay readable: tests/my-desktop.test.mjs measures it.
+   c window, f/h/l its edges, t t2 title bar, s selection, g green buttons, i letters, p lists and fields, m small print. */
+[data-paint="green"] { --lc: #c3c3bd; --lf: #dfdfdf; --lh: #ffffff; --ll: #808080; --lt: #0c4a24; --lt2: #3f9c5c; --ls: #0c5a2c; --lg: #2e8a3a; --li: #142016; --lp: #ffffff; --lm: #4c5a4e;
+  --dc: #3c403c; --df: #4a4f4a; --dh: #6a706a; --dl: #1c1e1c; --dt: #1f7a40; --dt2: #4fb36d; --ds: #2f8a4c; --dg: #2e8a3a; --di: #eef6e8; --dp: #17211a; --dm: #a9bbab; }
+[data-paint="purple"] { --lc: #cbc5d8; --lf: #e5dff0; --lh: #ffffff; --ll: #857b99; --lt: #3b1a78; --lt2: #8a55e0; --ls: #5a2db0; --lg: #6a35c9; --li: #1b1230; --lp: #fdfbff; --lm: #574c6b;
+  --dc: #37323f; --df: #474052; --dh: #6b6279; --dl: #1a171f; --dt: #5a2db0; --dt2: #9a6bea; --ds: #7443cc; --dg: #7443cc; --di: #f1ebfa; --dp: #1d1826; --dm: #b9aecb; }
+[data-paint="terminal"] { --lc: #c5d3c5; --lf: #dde8dc; --lh: #ffffff; --ll: #7f907f; --lt: #0b3d17; --lt2: #1f8a38; --ls: #146b2a; --lg: #1b7a33; --li: #0c2412; --lp: #f7fdf5; --lm: #425a46;
+  --dc: #1c2820; --df: #26352b; --dh: #46604f; --dl: #0a100c; --dt: #0a3a16; --dt2: #1c8f39; --ds: #176b2c; --dg: #1b7a33; --di: #b6f5c2; --dp: #0d1510; --dm: #86b892; }
+[data-paint="moon"] { --lc: #c4cad6; --lf: #dfe4ee; --lh: #ffffff; --ll: #7b8496; --lt: #14264f; --lt2: #5b7fc0; --ls: #27468a; --lg: #2f5aa8; --li: #101a30; --lp: #fbfcff; --lm: #47526b;
+  --dc: #2d3442; --df: #3b4456; --dh: #5f6b82; --dl: #141821; --dt: #27468a; --dt2: #7598d6; --ds: #365fa8; --dg: #365fa8; --di: #e8eef9; --dp: #151b27; --dm: #a9b5cb; }
+[data-paint="ember"] { --lc: #d6cbc2; --lf: #ece4dc; --lh: #ffffff; --ll: #93857a; --lt: #7a2c08; --lt2: #d9691c; --ls: #a2400e; --lg: #b04a12; --li: #2a1409; --lp: #fffcf8; --lm: #6a5548;
+  --dc: #332c28; --df: #433934; --dh: #6a5a50; --dl: #171312; --dt: #8f3a0c; --dt2: #e07a26; --ds: #b04a12; --dg: #b04a12; --di: #f8ebe0; --dp: #1d1714; --dm: #c9b3a3; }
+[data-paint="cola"] { --lc: #d8cac6; --lf: #eee4e1; --lh: #ffffff; --ll: #97827e; --lt: #5a0f1c; --lt2: #b23a4c; --ls: #8c1f31; --lg: #9c2538; --li: #2b0f13; --lp: #fffbfa; --lm: #6d4e4e;
+  --dc: #382c2d; --df: #483839; --dh: #70585a; --dl: #191314; --dt: #7a1728; --dt2: #c24c5e; --ds: #9c2538; --dg: #9c2538; --di: #f8e9e8; --dp: #1f1617; --dm: #ccb0af; }
+[data-paint="dragonfly"] { --lc: #c2d2d3; --lf: #dde9ea; --lh: #ffffff; --ll: #788d90; --lt: #086a78; --lt2: #7a4fc8; --ls: #0b6b7a; --lg: #0c7384; --li: #0b2227; --lp: #f9feff; --lm: #43595e;
+  --dc: #2a3639; --df: #384649; --dh: #5b6e73; --dl: #121a1c; --dt: #0a6f7f; --dt2: #8a63d8; --ds: #0e7486; --dg: #0c7384; --di: #e4f5f7; --dp: #131d20; --dm: #a5bfc5; }
+[data-paint="mud"] { --lc: #cdc9b4; --lf: #e6e3d2; --lh: #ffffff; --ll: #8b866c; --lt: #3f3a12; --lt2: #8d8432; --ls: #5c5520; --lg: #686026; --li: #221f0b; --lp: #fefdf6; --lm: #5a5540;
+  --dc: #34332a; --df: #444337; --dh: #6b6955; --dl: #191811; --dt: #58521c; --dt2: #a09640; --ds: #6f672a; --dg: #686026; --di: #f3f0dd; --dp: #1c1b13; --dm: #c1bca0; }
+:root.pondos[data-paint] { --chrome: var(--lc); --chrome-face: var(--lf); --chrome-hi: var(--lh); --chrome-lo: var(--ll); --title: var(--lt); --title-2: var(--lt2); --sel: var(--ls); --go: var(--lg); --ink: var(--li); --pane: var(--lp); --muted: var(--lm); }
+@media (prefers-color-scheme: dark) { :root.pondos[data-paint]:not([data-theme="light"]) { --chrome: var(--dc); --chrome-face: var(--df); --chrome-hi: var(--dh); --chrome-lo: var(--dl); --title: var(--dt); --title-2: var(--dt2); --sel: var(--ds); --go: var(--dg); --ink: var(--di); --pane: var(--dp); --muted: var(--dm); } }
+:root.pondos[data-paint][data-theme="dark"] { --chrome: var(--dc); --chrome-face: var(--df); --chrome-hi: var(--dh); --chrome-lo: var(--dl); --title: var(--dt); --title-2: var(--dt2); --sel: var(--ds); --go: var(--dg); --ink: var(--di); --pane: var(--dp); --muted: var(--dm); }
+/* the little windows in Personalize > Colours wear their own paint, light or dark like the rest of PondOS */
+.pnt { --chrome: var(--lc); --chrome-face: var(--lf); --chrome-hi: var(--lh); --chrome-lo: var(--ll); --title: var(--lt); --title-2: var(--lt2); --sel: var(--ls); --go: var(--lg); --ink: var(--li); --pane: var(--lp); --muted: var(--lm); }
+@media (prefers-color-scheme: dark) { :root.pondos:not([data-theme="light"]) .pnt { --chrome: var(--dc); --chrome-face: var(--df); --chrome-hi: var(--dh); --chrome-lo: var(--dl); --title: var(--dt); --title-2: var(--dt2); --sel: var(--ds); --go: var(--dg); --ink: var(--di); --pane: var(--dp); --muted: var(--dm); } }
+:root.pondos[data-theme="dark"] .pnt { --chrome: var(--dc); --chrome-face: var(--df); --chrome-hi: var(--dh); --chrome-lo: var(--dl); --title: var(--dt); --title-2: var(--dt2); --sel: var(--ds); --go: var(--dg); --ink: var(--di); --pane: var(--dp); --muted: var(--dm); }
+/* pictures of selected icons are tinted green in meme.css; with another paint only the label changes */
+:root[data-paint] .icons a.sel img, :root[data-paint] .icons button.sel img { filter: brightness(.75); }
+/* the big buttons in the colour of the paint */
+:root[data-paint] .app-btn.go { background: var(--go); }
+/* the – □ × of a dark window are light, not black on dark */
+@media (prefers-color-scheme: dark) { :root[data-paint]:not([data-theme="light"]) .win-ctl button { color: var(--ink) !important; } }
+:root[data-paint][data-theme="dark"] .win-ctl button { color: var(--ink) !important; }

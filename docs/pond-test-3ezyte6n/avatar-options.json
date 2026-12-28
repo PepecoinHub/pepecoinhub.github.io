@@ -1,0 +1,437 @@
+{
+  "schema_version": 2,
+  "coordinate_system": "512x512 shared canvas; every layer is a 512x512 transparent WebP with its part already in place, so layers stack with no per-part offsets. Built by scripts/build_avatar_layers.py from the owner's part sheets in games/fren-avatar/source-v3/ (head and shoulders from games/fren-avatar/source/base.webp). Each option also has a small picture of the part itself in avatar-assets/thumbs/ for the maker rows.",
+  "palette": "Owner's part sheets (2026-11-06): bright Pepe green, thick black outlines, flat fills; pixel-art backgrounds.",
+  "layers_order": [
+    "bg",
+    "base",
+    "clothing",
+    "mouth",
+    "eyes",
+    "hat",
+    "accessory",
+    "special"
+  ],
+  "defaults": {
+    "bg": "bg_sky",
+    "base": "base_frog",
+    "clothing": "clothing_blue",
+    "mouth": "mouth_flat",
+    "eyes": "eyes_sleepy",
+    "hat": "hat_none",
+    "accessory": "accessory_none",
+    "special": "special_none"
+  },
+  "unlock_note": "Options with an unlock key are rewards for server-verified stamps. The maker shows them with a lock until the player has the stamp, and the save RPC checks the stamp again. Sunset background: Adept (planned). Detective hat and jacket: Detective Fren. Hard hat: Miner Fren. Headphones: Gamer Fren (planned). Explorer hat and Explorer Pepe: Scout Fren. King Fren: Long Live the King. Crown Breaker Knight: Crown Breaker. Dragon's Den and Moon Dust backgrounds: the legendary souvenir (dragon scale, moon dust) your PepeGochi brought home from a trip.",
+  "options": {
+    "bg": [
+      {
+        "id": "bg_sky",
+        "label": "Blue sky"
+      },
+      {
+        "id": "bg_night",
+        "label": "Moonlit night"
+      },
+      {
+        "id": "bg_city",
+        "label": "City lights"
+      },
+      {
+        "id": "bg_snow",
+        "label": "Snowy peaks"
+      },
+      {
+        "id": "bg_forest",
+        "label": "Forest pond"
+      },
+      {
+        "id": "bg_sunset",
+        "label": "Sunset",
+        "unlock": "yeet_adept"
+      },
+      {
+        "id": "bg_dragons_den",
+        "label": "Dragon's Den",
+        "unlock": "souv_dragon_scale"
+      },
+      {
+        "id": "bg_moon_dust",
+        "label": "Moon Dust",
+        "unlock": "souv_moon_dust"
+      }
+    ],
+    "mouth": [
+      {
+        "id": "mouth_flat",
+        "label": "Classic",
+        "corner": [
+          350,
+          307
+        ]
+      },
+      {
+        "id": "mouth_smile",
+        "label": "Smile",
+        "corner": [
+          346,
+          301
+        ]
+      },
+      {
+        "id": "mouth_open",
+        "label": "Laugh",
+        "corner": [
+          344,
+          302
+        ]
+      },
+      {
+        "id": "mouth_tongue",
+        "label": "Tongue out",
+        "corner": [
+          344,
+          306
+        ]
+      },
+      {
+        "id": "mouth_teeth",
+        "label": "Gritted teeth",
+        "corner": [
+          344,
+          305
+        ]
+      },
+      {
+        "id": "mouth_smirk",
+        "label": "Smirk",
+        "corner": [
+          346,
+          304
+        ]
+      },
+      {
+        "id": "mouth_shout",
+        "label": "Ooh",
+        "corner": [
+          332,
+          300
+        ]
+      },
+      {
+        "id": "mouth_wide_tongue",
+        "label": "Silly tongue",
+        "corner": [
+          342,
+          291
+        ]
+      },
+      {
+        "id": "mouth_laugh",
+        "label": "Big laugh",
+        "corner": [
+          346,
+          302
+        ]
+      }
+    ],
+    "eyes": [
+      {
+        "id": "eyes_classic",
+        "label": "Big eyes"
+      },
+      {
+        "id": "eyes_sleepy",
+        "label": "Sleepy"
+      },
+      {
+        "id": "eyes_angry",
+        "label": "Angry"
+      },
+      {
+        "id": "eyes_bloodshot",
+        "label": "Bloodshot"
+      },
+      {
+        "id": "eyes_3d",
+        "label": "3D glasses"
+      },
+      {
+        "id": "eyes_hypno",
+        "label": "Hypnotized"
+      },
+      {
+        "id": "eyes_side",
+        "label": "Side-eye"
+      },
+      {
+        "id": "eyes_happy",
+        "label": "Happy"
+      },
+      {
+        "id": "eyes_hearts",
+        "label": "Heart eyes"
+      }
+    ],
+    "hat": [
+      {
+        "id": "hat_none",
+        "label": "None"
+      },
+      {
+        "id": "hat_pep_cap",
+        "label": "PEP cap"
+      },
+      {
+        "id": "hat_beanie",
+        "label": "Beanie"
+      },
+      {
+        "id": "hat_bucket",
+        "label": "Bucket hat"
+      },
+      {
+        "id": "hat_crown",
+        "label": "Crown"
+      },
+      {
+        "id": "hat_hardhat",
+        "label": "Hard hat",
+        "unlock": "rookie_miner"
+      },
+      {
+        "id": "hat_detective",
+        "label": "Detective hat",
+        "unlock": "detective_fren"
+      },
+      {
+        "id": "hat_explorer",
+        "label": "Explorer hat (14 days)",
+        "unlock": "scout_fren"
+      }
+    ],
+    "clothing": [
+      {
+        "id": "clothing_none",
+        "label": "No shirt"
+      },
+      {
+        "id": "clothing_blue",
+        "label": "Blue tee"
+      },
+      {
+        "id": "clothing_purple_hoodie",
+        "label": "Purple hoodie"
+      },
+      {
+        "id": "clothing_black_hoodie",
+        "label": "Black hoodie"
+      },
+      {
+        "id": "clothing_shirt_tie",
+        "label": "Shirt and tie"
+      },
+      {
+        "id": "clothing_camo",
+        "label": "Camo jacket"
+      },
+      {
+        "id": "clothing_suit",
+        "label": "Detective jacket",
+        "unlock": "detective_fren"
+      }
+    ],
+    "accessory": [
+      {
+        "id": "accessory_none",
+        "label": "None"
+      },
+      {
+        "id": "accessory_shades",
+        "label": "Pixel shades"
+      },
+      {
+        "id": "accessory_round",
+        "label": "Round glasses"
+      },
+      {
+        "id": "accessory_orange",
+        "label": "Orange glasses"
+      },
+      {
+        "id": "accessory_cigarette",
+        "label": "Cigarette",
+        "in_mouth": [
+          356,
+          314
+        ]
+      },
+      {
+        "id": "accessory_pipe",
+        "label": "Pipe",
+        "in_mouth": [
+          352,
+          304
+        ]
+      },
+      {
+        "id": "accessory_headphones",
+        "label": "Headphones",
+        "unlock": "arcade_hopper"
+      }
+    ],
+    "special": [
+      {
+        "id": "special_none",
+        "label": "None"
+      },
+      {
+        "id": "special_explorer",
+        "label": "Explorer Pepe (Pepe Guesser)",
+        "unlock": "scout_fren"
+      },
+      {
+        "id": "special_batman",
+        "label": "Batfren (secret)",
+        "unlock": "why_tho"
+      },
+      {
+        "id": "special_vampire",
+        "label": "Vampire (secret)",
+        "unlock": "midnight_fren"
+      },
+      {
+        "id": "special_smile",
+        "label": "Smiley (secret)",
+        "unlock": "happy_fren"
+      },
+      {
+        "id": "special_nerd",
+        "label": "Nerd (secret)",
+        "unlock": "nerd_alert"
+      },
+      {
+        "id": "special_soldier",
+        "label": "Born to Fren (secret)",
+        "unlock": "born_to_fren"
+      },
+      {
+        "id": "special_straw",
+        "label": "Bali Dreamer (secret)",
+        "unlock": "bali_dreamer"
+      },
+      {
+        "id": "special_knight",
+        "label": "Knight (Good Game)",
+        "unlock": "good_game"
+      },
+      {
+        "id": "special_seeker",
+        "label": "Secret Seeker (Secret Starter)",
+        "unlock": "secret_starter"
+      },
+      {
+        "id": "special_looking",
+        "label": "Looking Glass (secret)",
+        "unlock": "find_fren"
+      },
+      {
+        "id": "special_sherlock",
+        "label": "Sherlock (secret)",
+        "unlock": "address_check"
+      },
+      {
+        "id": "special_scribe",
+        "label": "Scribe (Dear Editor)",
+        "unlock": "dear_editor"
+      },
+      {
+        "id": "special_editor",
+        "label": "Old Editor (Senior Editor)",
+        "unlock": "senior_editor"
+      },
+      {
+        "id": "special_birthday",
+        "label": "Birthday Fren (30 January)",
+        "unlock": "pep_birthday"
+      },
+      {
+        "id": "special_santa",
+        "label": "Santa Fren (Pepmas 2026)",
+        "unlock": "frogmas"
+      },
+      {
+        "id": "special_turkey",
+        "label": "Turkey Fren (Thanksgiving)",
+        "unlock": "thanksgiving_fren"
+      },
+      {
+        "id": "special_gamer",
+        "label": "Gamer Fren (Arcade Hopper)",
+        "unlock": "arcade_hopper"
+      },
+      {
+        "id": "special_gigachad",
+        "label": "Gigafren (Share Fren)",
+        "unlock": "share_fren"
+      },
+      {
+        "id": "special_party",
+        "label": "Party Fren (one year)",
+        "unlock": "old_frog"
+      },
+      {
+        "id": "special_cupid",
+        "label": "Cupid Fren (Valentine's Day)",
+        "unlock": "valentine_fren"
+      },
+      {
+        "id": "special_juice",
+        "label": "Juice Box Fren (Welcome Back)",
+        "unlock": "welcome_back"
+      },
+      {
+        "id": "special_beanie",
+        "label": "Beanie Fren (14 days)",
+        "unlock": "streak_14"
+      },
+      {
+        "id": "special_chill",
+        "label": "Chill Fren (30 days)",
+        "unlock": "like_it_here"
+      },
+      {
+        "id": "special_bigfren",
+        "label": "Big Fren (100 days)",
+        "unlock": "certified_fren"
+      },
+      {
+        "id": "special_dolphin",
+        "label": "Dolphin Fren (NASA Is Hiring)",
+        "unlock": "nasa_is_hiring"
+      },
+      {
+        "id": "special_retro",
+        "label": "Retro Fren (FUD Buster)",
+        "unlock": "fud_buster"
+      },
+      {
+        "id": "special_king",
+        "label": "King Fren (Long Live the King)",
+        "unlock": "long_live_the_king"
+      },
+      {
+        "id": "special_crown_breaker",
+        "label": "Crown Breaker Knight",
+        "unlock": "crown_breaker"
+      }
+    ]
+  },
+  "paths": {
+    "base": "avatar-assets/layers/base_frog.webp",
+    "layer_template": "avatar-assets/layers/{id}.webp?v=20261118crown",
+    "thumb_template": "avatar-assets/thumbs/{id}.webp?v=20261118crown"
+  },
+  "special_note": "A special avatar is a whole character (Lily's drawing for a big milestone, or a classic Pepe meme for a secret). When one is picked it replaces every part layer except the background (bg).",
+  "mouth_note": "Cigarette and pipe (in_mouth) are drawn under the mouth layer and moved so their in_mouth point lands on the chosen mouth's corner (512 canvas pixels), so the filter or mouthpiece is held in every mouth."
+}
