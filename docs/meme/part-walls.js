@@ -8,7 +8,6 @@
   // [setting, picture, name, what it does, said when switched on, said when switched off]
   var COMFORT = [
     ['calm', '🧘', 'Calm mode', 'No falling dots, no burning fuse, no blinking. Lighter on slow phones. Games still move.', 'Calm mode is on. A refresh calms the sky too.', 'The pond moves again. A refresh wakes up the sky too.'],
-    ['noboot', '⚡', 'Skip the loading screen', 'Straight to the desktop, without $PEP LOADING.', 'Next time you go straight to the desktop.', 'The loading screen is back.'],
     ['big', '🔍', 'Bigger icons', 'Larger pictures and names on the desktop.', 'Bigger icons are on.', 'Back to the normal size.']
   ];
   // Personalize (owner, 27 Dec 2026): the Wallpapers folder grew more tabs: Colours, Icons and Comfort (28 Dec). tab: 'wall', 'colours', 'icons' or 'comfort'
@@ -87,7 +86,7 @@
       all.addEventListener('change', function (e) { var l = e.target.closest('[data-k]'); D.show(l.getAttribute('data-k'), e.target.checked); msg.textContent = l.querySelector('span').firstChild.textContent.trim() + (e.target.checked ? ' is on your desktop.' : ' is off your desktop. It is still in the Start menu.'); });
       all.addEventListener('click', function (e) { var b = e.target.closest('.md-star'); if (b) { var k = b.closest('[data-k]').getAttribute('data-k'); D.star(k, !D.fav(k)); } });
 
-      // ---- comfort: three switches (boot.js reads them before the page is drawn) ----
+      // ---- comfort: two switches (boot.js reads them before the page is drawn) ----
       var cf = A.body.querySelector('.cf-box');
       cf.querySelectorAll('input').forEach(function (i) { try { i.checked = localStorage.getItem('pondos-' + i.getAttribute('data-c')) === '1'; } catch (e) {} });
       cf.addEventListener('change', function (e) {
