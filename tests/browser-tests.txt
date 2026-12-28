@@ -1,0 +1,52 @@
+# Every browser test of the site checks: seconds it takes on GitHub (roughly, only to share the work evenly) and the file.
+# A new test: add a line. scripts/ci_browser.mjs runs them, several at a time.
+# "full" = in the whole Chromium instead of the small headless one.
+# Not run: tests/haze-client-browser.cjs (a local review tool from November 2026).
+# Not run: tests/haze-playground-browser.cjs (did not pass on its own on 28 December 2026, was not on the list before either)
+# Not run: tests/haze-groups-browser.cjs (did not pass on its own on 28 December 2026, was not on the list before either)
+120 tests/community-arcade-browser.cjs
+97 tests/pepboy-gift-browser.cjs full
+90 tests/new-year-clock-browser.cjs
+62 tests/pepboy-rotate-browser.cjs full
+60 tests/pond-guide-browser.cjs
+45 tests/pepebros-4/shadow.cjs full
+43 tests/pepegochi-playtest-browser.cjs full
+40 tests/haze-drop-layout.cjs
+40 tests/nye-fuse-browser.cjs
+40 tests/home-gm-book-browser.cjs full
+33 tests/duel-results-browser.cjs full
+30 tests/pepebros-4/top10.cjs full
+27 tests/pepboy-duel-browser.cjs full
+27 tests/pepboy-alltime-browser.cjs full
+26 tests/pepegochi-desktop-browser.cjs full
+20 tests/haze-fren-tip-browser.cjs
+20 tests/haze-link-lifecycle-browser.cjs
+20 tests/pep-spotted-browser.cjs
+20 tests/referendum-browser.cjs
+20 tests/drop-vote-line-browser.cjs
+20 tests/nye-stamp-browser.cjs
+20 tests/diary-photo-browser.cjs
+20 tests/curling-bell-browser.cjs
+20 tests/meme-on-demand-browser.cjs
+20 tests/no-boot-browser.cjs
+20 tests/gazette-icon-browser.cjs
+20 tests/window-resize-browser.cjs
+20 tests/haze-frame-persist-browser.cjs
+20 tests/haze-coins-browser.cjs
+20 tests/haze-test-pondos-browser.cjs
+17 tests/pepegochi-room-interactions-browser.cjs full
+17 tests/pepegochi-companion-browser.cjs full
+11 tests/pepboy-exit-browser.cjs full
+11 tests/pepboy-buttons-browser.cjs full
+10 tests/chat-links-browser.cjs full
+8 tests/pepebros-4/pondos.cjs full
+6 tests/pepebros-4/browser.cjs full
+4 tests/bulletin-duels-browser.cjs full
+3 tests/pepegochi-room-browser.cjs full
+3 tests/pepegochi-party-browser.cjs full
+3 tests/share-links-browser.cjs full
+8 tests/drop-guide-line-browser.cjs
+15 tests/haze-frog-post-browser.cjs
+20 tests/haze-tip-command-browser.cjs
+20 tests/pepaint-word-choice-browser.cjs
+20 tests/pepegochi-post-browser.cjs

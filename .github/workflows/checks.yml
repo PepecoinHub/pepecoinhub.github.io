@@ -5,7 +5,28 @@ on:
 permissions:
   contents: read
 jobs:
-  validate:
+  # A pull request that only changes the hidden copies of PondOS (docs/pond-test-*, docs/meme/2027) is tested where those copies
+  # are made (the pond-next branch), so here it gets the quick checks and the test of the New Year clock.
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      copies: ${{ steps.look.outputs.copies }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: scripts
+      - id: look
+        run: |
+          copies=false
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only HEAD^1 HEAD > /tmp/files
+            if [ -s /tmp/files ] && ! grep -qvE '^docs/(pond-test-[a-z0-9]+|meme/2027)/' /tmp/files; then copies=true; fi
+          fi
+          echo "copies=$copies" | tee -a "$GITHUB_OUTPUT"
+  core:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -32,59 +53,44 @@ jobs:
         run: docker rm -f haze-ph-qa-ci || true
       - run: python -m unittest discover -s tests -p 'test_*.py'
 
-      - name: Check community drop panel, fren card tips and chat commands
+  # The browser tests, four machines at once, two or three tests at a time on each (owner, 28 Dec 2026: an hour from a change to
+  # the site was far too long). The list is tests/browser-tests.txt.
+  browser:
+    needs: scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Chromium
         run: |
           npm install --prefix /tmp/haze-layout playwright@1.57.0 --ignore-scripts --no-audit --no-fund
           /tmp/haze-layout/node_modules/.bin/playwright install --with-deps chromium
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-drop-layout.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-fren-tip-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright HAZE_PH_QA_OUTPUT="$RUNNER_TEMP/haze-link" node tests/haze-link-lifecycle-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pep-spotted-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/community-arcade-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/referendum-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/drop-vote-line-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/nye-fuse-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/nye-stamp-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/diary-photo-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/curling-bell-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/meme-on-demand-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/pond-guide-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/no-boot-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/new-year-clock-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/gazette-icon-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/window-resize-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-frame-persist-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-coins-browser.cjs
-          PLAYWRIGHT_MODULE=/tmp/haze-layout/node_modules/playwright node tests/haze-test-pondos-browser.cjs
-      # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: haze-drop-layout
-          retention-days: 3
-          path: /tmp/haze-layout-*.png
-          if-no-files-found: ignore
-      - name: Exercise PepeGochi integrated beta in Chromium
-        if: always()
+      - name: Browser tests, part ${{ matrix.part }} of 4
         env:
           PLAYWRIGHT_MODULE: /tmp/haze-layout/node_modules/playwright
           PEPEGOCHI_QA_SCREENSHOTS: /tmp/pepegochi-qa
+          HAZE_PH_QA_OUTPUT: ${{ runner.temp }}/haze-link
+          ONLY: ${{ needs.scope.outputs.copies == 'true' && 'new-year-clock' || '' }}
         run: |
           mkdir -p "$PEPEGOCHI_QA_SCREENSHOTS"
           export HAZE_CHROMIUM="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"
-          status=0
-          for test_file in tests/pepegochi-room-browser.cjs tests/pepegochi-room-interactions-browser.cjs tests/pepegochi-desktop-browser.cjs tests/pepegochi-companion-browser.cjs tests/pepegochi-playtest-browser.cjs tests/pepboy-gift-browser.cjs tests/pepegochi-party-browser.cjs tests/pepboy-duel-browser.cjs tests/duel-results-browser.cjs tests/share-links-browser.cjs tests/chat-links-browser.cjs tests/bulletin-duels-browser.cjs tests/pepboy-exit-browser.cjs tests/pepboy-rotate-browser.cjs tests/pepboy-alltime-browser.cjs tests/pepboy-buttons-browser.cjs tests/pepebros-4/browser.cjs tests/pepebros-4/pondos.cjs tests/pepebros-4/top10.cjs tests/pepebros-4/shadow.cjs tests/home-gm-book-browser.cjs; do
-            echo "Running $test_file"
-            node "$test_file" || status=1
-          done
-          exit "$status"
+          node scripts/ci_browser.mjs ${{ matrix.part }}/4
       # screenshots only when a check failed, kept 3 days (free plan: 500 MB of artifacts; owner, 30 Nov 2026)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: pepegochi-beta-screenshots
+          name: browser-screenshots-${{ matrix.part }}
           retention-days: 3
-          path: /tmp/pepegochi-qa/*.png
+          path: |
+            /tmp/pepegochi-qa/*.png
+            /tmp/haze-layout-*.png
           if-no-files-found: ignore
   pepegochi-database:
     runs-on: ubuntu-24.04
@@ -116,3 +122,35 @@ jobs:
         run: |
           npm install --prefix /tmp/pepegochi-pg pg@8.16.3 --ignore-scripts --no-audit --no-fund
           node --test --test-concurrency=2 tests/passport-nye-sql.test.mjs tests/pepegochi*-sql.test.mjs tests/pepegochi-parity.test.mjs tests/pond-quiz-sql.test.mjs
+
+  # One answer for everything above. A pull request that passed leaves a note with its own commit and the one it was tested on
+  # top of: the deploy after the merge (snapshot.yml, job "gate") then knows this very version was tested and does not do it twice.
+  validate:
+    needs: [core, browser, pepegochi-database]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: scripts
+      - if: github.event_name == 'pull_request'
+        id: note
+        run: |
+          echo "tested" > /tmp/tested.txt
+          echo "name=tested-$(git rev-parse HEAD^2)-$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.note.outputs.name }}
+          path: /tmp/tested.txt
+          retention-days: 3
+          overwrite: true
