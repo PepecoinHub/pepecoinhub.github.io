@@ -1236,7 +1236,7 @@ begin
       'gold_digger', 'gold_rush', 'frogageddon_beta',
       'curling_first_stone', 'curling_skip', 'golf_fore', 'golf_under_par', 'golf_hole_in_one', 'golf_regular',
       'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor',
-      'souvenir_collector', 'souvenir_full_shelf') then
+      'souvenir_collector', 'souvenir_full_shelf', 'bali_nye_2027') then
     raise exception 'Unknown passport stamp %', b;
   end if;
   if u is null or games.discord_identity(u) is null then return false; end if;
