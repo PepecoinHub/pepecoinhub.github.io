@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-afF7Vnn7Xx7yE8n74Zx7wvHoKYeiUBHa0VJQVCFdB1Q='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-SWR9uzgsCnxolVV79OvCxX0QCnkwdQvBnilD6l/HNdE='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>PEP Boy 98 · PondOS</title>
 <!-- share:begin (managed by scripts/share_pages.py) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PondOS 98 · Pepecoin Hub">
@@ -1121,7 +1121,8 @@ function pausePanel(ctx,q,enabled){
  label('TIME '+q.elapsed.toFixed(2)+'S    RETRIES '+q.downs,160,91,1,snow);
  if(!q.practice){
   label('3 BROS     NO RETRY     '+targets[q.index]+'S',160,109,1,mint);
-  tile(50,128,220,28,'#28556c');label(q.race?.name?'SHADOW OF '+q.race.name+'   '+q.race.seconds.toFixed(2)+'S':'GHOST  '+(enabled?'ON':'OFF')+'   /   TAP TO CHANGE',160,138,1,q.race?.name?gold:aqua)
+  tile(50,128,220,28,'#28556c');label(q.race?.name?'DUEL '+q.race.name+'  TAP: OFF':q.duelName?'DUEL '+q.duelName+' OFF  TAP: ON':'GHOST  '+(enabled?'ON':'OFF')+'   /   TAP TO CHANGE',160,138,1,q.race?.name?gold:aqua);
+  if(q.duelOff)label(q.race?.name?'THIS RUN DOES NOT COUNT':'PLAYING ALONE',160,158,1,'#ffadb2')
  }else label('TAP B WHEN THE SHIELD DROPS',160,127,1,aqua);
  tile(50,166,220,24,mint);label('A  RESUME',160,175,1,ink,'center',1);
  label('MENU  EXIT',160,198,1,snow)
@@ -1998,7 +1999,13 @@ const pbRaces=pbRecords.map((_,i)=>{
 });
 let pbGhost=read('pb4.ghost',true)!==false;
 function pbToggle(){
- if(q?.race?.name)return;   // a race against a fren keeps its shadow
+ // a fren's duel on this stage: on and off like the own ghost; a run that turned it off does not count
+ const stage=q&&!q.practice&&PB.is(n)?q.index:n-10003;
+ if(ShadowRace.fren(stage)&&(scene==='info'||q&&!q.practice&&PB.is(n))){
+  const on=ShadowRace.toggle();
+  if(q&&!q.practice&&PB.is(n)&&scene!=='info'){if(!on)q.duelOff=true;q.race=on?ShadowRace.track(q.index):pbGhost?pbRaces[q.index]:null}
+  blip(on?600:290,.07);sync();return
+ }
  pbGhost=!pbGhost;write('pb4.ghost',pbGhost);
  if(q&&!q.practice&&PB.is(n))q.race=pbGhost?pbRaces[q.index]:null;
  blip(pbGhost?600:290,.07)
@@ -3162,7 +3169,7 @@ function recordKey(){return PB.is(n)&&n<10018&&(n-10002)%3===0?'pb3.'+n:'v2.'+n}
 function setMode(mode){scene=mode;keys={};tapped={};lastHeld='';document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));sync()}
 function load(num,target=null){if(!inCatalog(num))return;rival=target;n=num;setMode('info');tune([330,493,660])}
 function start(){q=traceGame(n);
- if(PB.is(n)&&!q.practice){q.race=ShadowRace.track(q.index)??(pbGhost?pbRaces[q.index]:null);q.owned=PB.totalStars(pbStars)}acc=0;runDay=pondDay();setMode('play');tune([392,523,659,784])}
+ if(PB.is(n)&&!q.practice){q.race=ShadowRace.track(q.index)??(pbGhost?pbRaces[q.index]:null);q.duelName=ShadowRace.fren(q.index);q.owned=PB.totalStars(pbStars)}acc=0;runDay=pondDay();setMode('play');tune([392,523,659,784])}
 function menu(){q=null;rival=null;ShadowRace.leave();setMode('menu');blip(325)}
 function scrollCart(k){
  rival=null;
@@ -3489,7 +3496,7 @@ const BrosTop=(()=>{
 const ShadowRace=(()=>{
  const post=m=>window.parent.postMessage({type:'pondos-open',...m},location.origin);
  const sec=ms=>(ms/1000).toFixed(2)+' s',short=s=>String(s).replace(/ł/gi,'L').normalize('NFD').toUpperCase().replace(/[^A-Z0-9 _.-]/g,'').replace(/ +/g,' ').trim().slice(0,12).trim()||'FREN';
- let duel=null,wait=0,run=null,signing=null;
+ let duel=null,wait=0,run=null,signing=null,off=false;   // off: the player turned the duel off (owner, 2026-12-28)
  // the race somebody sent you
  function invite(id){
   if(!/^[0-9a-f]{12}$/.test(id||'')||!nyOpen)return false;
@@ -3511,12 +3518,14 @@ const ShadowRace=(()=>{
  const on=i=>duel?.state==='ready'&&duel.stage===i+1;
  const words=()=>({ready:duel.mine?'Your own shadow. Fair fight.':'Ready? The shadow is.',load:'One moment, fren.',gone:'Ask your fren for a new one.'}[duel.state]||'Give it another try, fren.');
  const card=()=>!!duel,ready=()=>duel?.state==='ready';
- function track(i){return on(i)?{seconds:duel.seconds,path:duel.path,name:duel.name}:null}
+ function track(i){return on(i)&&!off?{seconds:duel.seconds,path:duel.path,name:duel.name}:null}
+ function toggle(){off=!off;return !off}
+ const fren=i=>on(i)?duel.name:'';
  function watch(q){
   if(q.race?.name&&!q.late&&!q.won&&q.elapsed>q.race.seconds){q.late=true;q.line=duel.nick.slice(0,16)+' rang the bell!';q.say=2.6;blip(240,.3,'triangle',120)}
  }
  function judge(q){
-  if(!q.race?.name||!on(q.index))return;
+  if(!q.race?.name||!on(q.index)||q.duelOff)return;   // a run with the duel switched off does not count
   const ms=Math.round(q.elapsed*1000),gap=Math.abs(ms-duel.ms),by=(gap/1000).toFixed(2)+'S',few=q.bros<duel.bros;
   const won=ms<duel.ms&&!few;
   if(inPond)post({open:'duel-result',tag:'bros:'+duel.id,nick:AllTime.nick(),value:ms,ms,stage:duel.stage,bros:q.bros});   // the line under the challenge in LAN Party
@@ -3537,7 +3546,8 @@ const ShadowRace=(()=>{
   txt(duel.seconds.toFixed(2)+'S    '+duel.bros+(duel.bros===1?' BRO':' BROS')+' SAVED',160,120,1,ice,'center',1);
   txt('RING THE BELL BEFORE THE SHADOW',160,148,1,cream,'center',1);
   txt(duel.bros?'AND SAVE AT LEAST '+duel.bros+(duel.bros===1?' BRO':' BROS'):'ANY WAY YOU LIKE',160,164,1,cream,'center',1);
-  txt('A  RACE',160,192,2,honey,'center',1);txt('B  BACK',160,222,1,cream)
+  box(46,176,228,14,off?'#3e435b':'#195053');txt(off?'DUEL OFF   /   TAP OR G: ON':'DUEL ON   /   TAP OR G: OFF',160,180,1,off?cream:ice,'center',1);
+  txt(off?'A  PLAY ALONE':'A  RACE',160,196,2,honey,'center',1);txt('B  BACK',160,222,1,cream)
  }
  // your own run as a link
  const status=(text,done=false)=>{$('shareNote').textContent=text;$('shareNote').hidden=false;$('copy').disabled=$('post').disabled=!done};
@@ -3582,7 +3592,7 @@ const ShadowRace=(()=>{
   const why=String(m.error||'Try again').slice(0,90);
   if(/nickname/i.test(why)&&!discordId()){$('share').close();sign(why)}else status(why)
  });
- return {invite,track,watch,judge,draw,card,ready,words,offer,signed,skip:()=>{signing=null},id:()=>duel?.id||'',leave:()=>{clearTimeout(wait);duel=null}}
+ return {invite,track,watch,judge,draw,card,ready,words,offer,signed,toggle,fren,isOff:()=>off,skip:()=>{signing=null},id:()=>duel?.id||'',leave:()=>{clearTimeout(wait);duel=null;off=false}}
 })();
 $('copy').onclick=async()=>{
  const input=$('msg'),s=input.value;
@@ -3788,7 +3798,7 @@ addEventListener('keydown',e=>{
  if(PB.is(n)&&!map[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')){
   if(e.code==='KeyM'&&['menu','map'].includes(scene)){e.preventDefault();if(!e.repeat){if(scene==='map')menu();else pbMap()}return}
   if(e.code==='KeyT'&&['menu','map','result'].includes(scene)){e.preventDefault();if(!e.repeat&&!(scene==='result'&&delay>0))BrosTop.here();return}
-  if(e.code==='KeyG'&&(scene==='map'||scene==='paused'&&!q?.practice)){e.preventDefault();if(!e.repeat)pbToggle();return}
+  if(e.code==='KeyG'&&(scene==='map'||scene==='paused'&&!q?.practice||scene==='info'&&ShadowRace.ready())){e.preventDefault();if(!e.repeat)pbToggle();return}
  }
  const dlg=[...document.querySelectorAll('dialog[open]')].pop();if(dlg){dialogKeys(e,dlg);return}if(e.target.tagName==='BUTTON'&&['Enter','Space'].includes(e.code)&&e.target.matches(':focus-visible')&&!e.target.dataset.k)return;let k=map[e.code];if(!k)return;e.preventDefault();if(!e.repeat){press(k);controls.find(b=>b.dataset.k===k)?.classList.add('pressed')}});
 addEventListener('keyup',e=>{let k=map[e.code];if(k){release(k);controls.find(b=>b.dataset.k===k)?.classList.remove('pressed')}});
@@ -3821,7 +3831,7 @@ tv.onclick=ev=>{
    if(x<62)pbPick(-1);else if(x>258)pbPick(1);else pbPlay();return
   }
   if(scene==='result'){if(delay>0)return;if(!q.practice&&x>238&&y<37){BrosTop.here();return}if(y>208&&x<150)pbPlay();else if(y>208)menu();else pbNext();return}
-  if(scene==='info'){if(ShadowRace.card()&&!ShadowRace.ready())menu();else pbPlay();return}
+  if(scene==='info'){if(ShadowRace.card()&&!ShadowRace.ready())menu();else if(ShadowRace.ready()&&y>=170&&y<=194)pbToggle();else pbPlay();return}
  }
  if(scene==='info'||scene==='result'&&delay<=0)start();else if(scene==='play')setMode('paused');else if(scene==='paused')setMode('play')};
 function band(y,col){for(let j=0;j<4;j++)box(0,y+j*3,320,2,col[j])}
