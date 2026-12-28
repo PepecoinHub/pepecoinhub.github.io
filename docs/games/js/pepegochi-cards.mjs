@@ -1,12 +1,12 @@
 // PepeGochi A12 cards: the postcard a frog sends from a trip and a diary page, drawn on a canvas from the A12c art
 // (img/pepegochi/a12/postcard_<place>.png, diary_card.png; 1200 x 675) so the owner can keep or share them as a
 // picture. The art leaves the writing areas blank; the text is written here. No network, nothing saved.
-import { drawScene } from './pepegochi-scenes.mjs?v=20261227photo';
+import { drawScene } from './pepegochi-scenes.mjs?v=20261228face1';
 import { PLACE, SOUVENIR, postcardText } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
 
 export const CARD_W = 1200, CARD_H = 675;
 export const A12_IMG = 'img/pepegochi/a12/';
-export const CARD_VERSION = '20261122life';   // the art files' cache tag (unchanged)
+export const CARD_VERSION = '20261228face1';   // postcard cache version
 export const postcardSrc = place => A12_IMG + 'postcard_' + (PLACE[place] ? place : 'unknown') + '.png?v=' + CARD_VERSION;
 export const souvenirSrc = id => A12_IMG + (id === 'souv_mini_miner' ? 'souv_mini_miner_01' : id) + '.png?v=' + CARD_VERSION;
 // the page without the old doodle frog and without the printed address (owner, 2026-12-27)

@@ -20,7 +20,7 @@ function makePng(w, h, pixel) {
 }
 
 test('the decoder reads the game PNGs: same boxes as the art manifest', () => {
-  assert.deepEqual(bbox(png(IMG + 'pepegochi_adult_idle.png')), [27, 9, 100, 124]);
+  assert.deepEqual(bbox(png(IMG + 'pepegochi_adult_idle.png')), [23, 9, 104, 124]);
   assert.deepEqual(bbox(png(IMG + 'pepegochi_egg_idle.png')), [31, 42, 96, 124]);
   assert.deepEqual(bbox(png(IMG + 'room_clean_base.png')), [0, 0, 640, 400]);
   for (const [id, [top, foot]] of Object.entries(SPRITES)) {
@@ -51,8 +51,9 @@ test('the checks: a good sprite passes, every kind of mistake is named', () => {
   assert.equal(formatFor('pepegochi_adult_hungry.png'), 'FINE');
   assert.equal(formatFor('pepegochi_froglet_idle.png'), 'FINE');
   assert.equal(formatFor('pepegochi_tadpole_hungry.png'), 'FINE');
-  assert.equal(formatFor('pepegochi_tadpole_idle.png'), 'A');
-  assert.equal(formatFor('pepegochi_adult_idle.png'), 'A');
+  assert.equal(formatFor('pepegochi_tadpole_idle.png'), 'FINE');
+  assert.equal(formatFor('pepegochi_adult_idle.png'), 'FINE');
+  assert.equal(formatFor('pepegochi_egg_idle.png'), 'A');
   assert.equal(formatFor('lava_lamp.png'), 'A');
   assert.equal(formatFor('care_froglet_feed_01.png'), 'FINE');
   assert.equal(formatFor('care_froglet_feed_04.png'), 'FINE');

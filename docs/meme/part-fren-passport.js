@@ -518,7 +518,7 @@
       return m.createHazeTips({ rpc: OS.chatRpc, session: OS.anySession, login: OS.logOn, invoke: OS.hazeInvoke, messageTips: false, frogPost: true, withGroups: false,
         notify: function (text) {
           OS.rewardNotice({ bar: 'Frog Post', title: text, text: 'Thank you for keeping the pond generous.',
-            img: OS.BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', go: 'Open LAN Party', open: OS.lanParty });
+            img: OS.BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png?v=20261228face1', go: 'Open LAN Party', open: OS.lanParty });
         } });
     }, function () { OS.postTips = null; return null; }))).then(function (t) { if (t) t.tipUser(userId, nick); });
   }
