@@ -35,6 +35,15 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
         assert.equal(await page.evaluate(() => window.opened), 'https://discord.gg/pepecoin'); await seen('.tour-take.tour-go', 'the egg waits'); await shot('5-back');
         await page.locator('.tour-take').click(); await page.locator('.app-win', { hasText: 'Log On' }).first().waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('pondos-egg')), '1'); assert.equal(await page.locator('.tour').count(), 0);
       }
+      // January (the console is on, PR PEPSTATION): the contest takes the third stop, and leaves it by itself
+      for (const [n, day, want, what] of [[20, '2027-01-05', 'PEPSTATION', /26 January[\s\S]*300,000 PEP/], [21, '2027-01-28', 'PEPSTATION', /winners come out on 30 January/], [22, '2027-02-03', 'Pepe Guesser', /world map/]]) {
+        const jan = await ctx.newPage(); await jan.clock.setFixedTime(new Date(day + 'T12:00:00Z')); await jan.goto(base + '/meme/?tour=1&beta=arcade&season=none&n=' + n, { waitUntil: 'load' }); await jan.locator('.tour-start').click();
+        for (let i = 0; i < 2; i++) await jan.locator('.tour-go').click();
+        await jan.waitForTimeout(500); assert.equal(await jan.locator('.tour-name b').innerText(), want, day); assert.match(await jan.locator('.tour-what').innerText(), what);
+        const box = async s => jan.locator(s).boundingBox(), spot = await box('.tour-spot'), card = await box('.tour-card'), frog = await box('.tour-point');
+        assert.ok(apart(spot, card) && apart(spot, frog) && apart(card, frog) && card.y >= 0 && card.y + card.height <= h, name + ' ' + day + ': nothing covers anything');
+        if (n === 20 && process.env.TOUR_SHOTS) await jan.screenshot({ path: path.join(process.env.TOUR_SHOTS, 'tour-' + name + '-6-contest.png') }); await jan.close();
+      }
       // never again by itself; Escape closes; a link to one thing is not interrupted
       await page.goto(base + '/meme/?n=9', { waitUntil: 'load' }); await page.waitForTimeout(900); assert.equal(await page.locator('.tour').count(), 0);
       await page.goto(base + '/meme/?tour=1&n=10', { waitUntil: 'load' }); await page.locator('.tour-hello').waitFor(); await page.keyboard.press('Escape'); assert.equal(await page.locator('.tour').count(), 0);

@@ -8,10 +8,19 @@
   'use strict';
   (window.PondParts = window.PondParts || {})['tour'] = function (OS) {
   var el = OS.el, IMG = 'img/tour/';
+  // The third stop is the January game contest while it runs (owner, 28 Dec 2026), by itself: games come in until 26 January, frens
+  // vote on 27 to 29, winners on the 30th. A new fren usually cannot vote yet, so nobody is promised that. The rules: /pepstation/.
+  function third() {
+    var t = Date.now(), D = function (d) { return Date.UTC(2027, 0, d); };
+    if (OS.CA_ON && t < D(31)) return ['#frenarcade', 'PEPSTATION', t < D(27)
+      ? 'Make a game about Pepe, send it by 26 January and win up to 300,000 PEP. Not a maker? Come and play what the others send.'
+      : 'Games made by frens, on a console from the attic. Play them all: the winners come out on 30 January.'];
+    return ['#wp', 'Pepe Guesser', 'I got lost again. One photo a day, two minutes: find me on the world map.', 'guesser'];
+  }
   var STOPS = [
     ['#lan', 'LAN Party', 'The chat of the pond. Frogs from everywhere, day and night. Say gm, somebody always answers.'],
     ['#gazette', 'The Pond Gazette', 'Our newspaper. Everything that happened while you were touching grass.'],
-    ['#wp', 'Pepe Guesser', 'I got lost again. One photo a day, two minutes: find me on the world map.', 'guesser'],
+    third(),
     ['#walls', 'Personalize', 'Your desktop, your rules. Pick a wallpaper, paint the windows, throw out icons you don’t like.'],
     ['#guide', 'Pond Guide', 'Forgot everything I just said? It is all in this book. Every game, every icon, even the weird ones.']];
   var css = null, box = null, at = 0, done = null, chip = null, was = null;
