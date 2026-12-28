@@ -44,6 +44,7 @@
       var on = b.dataset.tab === tab || (tab === 'game' && b.dataset.tab === (G.kind === 'create' ? 'create' : 'mine'));
       b.setAttribute('aria-pressed', String(on));
     });
+    bellPaint(tab);
     $('signin').hidden = !!me || !(tab === 'create' || tab === 'mine');
     if (tab === 'open' && !GADGET) { loadOpen(); loadLeaders(); }
     if (tab === 'mine') loadMine();
@@ -266,6 +267,29 @@
       var b = mk('button', a.cls || '', a.label); b.type = 'button'; b.addEventListener('click', a.go); box.appendChild(b);
     });
   }
+  // The bell under the menu (owner, 27 Dec 2026): always there in PondOS, so nobody has to wait for a match to find it.
+  // On = this device gets pings and "my challenges" is ticked. PondOS asks the browser, or explains what a phone still needs.
+  var bellOn = null, bellTab = 'open', bellT = 0;
+  function bellPaint(tab) {
+    if (tab) bellTab = tab; var box = $('bell'); if (!box) return;
+    box.hidden = window.parent === window || GADGET || !me || bellOn == null || (bellTab !== 'open' && bellTab !== 'mine');
+    box.classList.toggle('is-on', !!bellOn);
+    $('bell-t').textContent = bellOn ? '🔔 You get a ping when it is your turn or a fren plays your challenge.' : '🔔 Want a ping when a fren plays your challenge, or when it’s your turn?';
+    $('bell-b').textContent = bellOn ? 'Settings' : 'Turn on';
+  }
+  function bellCheck() {
+    var set = function (v) { if (v !== bellOn) { bellOn = v; if (v) pingOk = false; bellPaint(); } };
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || Notification.permission !== 'granted') { set(false); return; }
+    navigator.serviceWorker.getRegistration('/meme/').then(function (r) { return r && r.pushManager.getSubscription(); }).then(function (s) {
+      var p = null; try { p = JSON.parse(localStorage.getItem('pondos-push-prefs') || 'null'); } catch (e) {}
+      set(!!s && !(p && p.challenge_mine === false));
+    }, function () { set(false); });
+  }
+  $('bell-b').addEventListener('click', function () {
+    try { window.parent.postMessage({ type: 'pondos-open', open: bellOn ? 'notify' : 'ping' }, location.origin); } catch (e) {}
+    var n = 0; clearInterval(bellT); bellT = setInterval(function () { bellCheck(); if (++n > 40) clearInterval(bellT); }, 1500);   // the answer comes in a moment
+  });
+  window.addEventListener('focus', bellCheck); setTimeout(bellCheck, 0);
   // 🔔 while you wait for the other frog: one tap turns on "your turn" notifications (PondOS does the asking).
   // Shown only inside PondOS, when this device can get them, has not got them yet and nobody said no here.
   var pingOk = false;
@@ -699,7 +723,7 @@
     } catch (e) {}
     return null;
   }
-  function who() { $('who').textContent = me ? (me.name || 'guest') + (me.discord ? ' ✓' : ' (guest)') : 'not logged on'; }
+  function who() { bellPaint(); $('who').textContent = me ? (me.name || 'guest') + (me.discord ? ' ✓' : ' (guest)') : 'not logged on'; }
   N.session().then(function (s) {
     me = N.me(s); who();
     if (me && me.name) nick.value = me.name;
