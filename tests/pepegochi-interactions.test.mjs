@@ -80,16 +80,21 @@ function harness(initial = adult, options = {}) {
 }
 function group(panel,id) {
   const target=panel.querySelector('.pg-menu-'+id+'-group');
-  if(target.hidden){const back=panel.querySelector('.pg-menu-back');if(!back.hidden)back.emit('click');panel.querySelector('.pg-menu-'+id).emit('click');}
+  if(target.hidden){
+    const back=panel.querySelector('.pg-menu-back');while(!back.hidden)back.emit('click');
+    // chatting is one step behind Ask me…, toys and tricks one step behind Play
+    if(id==='talk'){panel.querySelector('.pg-menu-ask').emit('click');panel.querySelector('.pg-ask-actions').children.find(b=>b.textContent==='Just chatting…').emit('click');}
+    else{if(['toys','tricks'].includes(id))panel.querySelector('.pg-menu-play').emit('click');panel.querySelector('.pg-menu-'+id).emit('click');}
+  }
   assert.equal(target.hidden,false);return target;
 }
-function choose(panel,id,label){group(panel,id).children.find(b=>b.textContent===label).emit('click');}
+function choose(panel,id,label){const g=group(panel,id);(id==='ask'?panel.querySelector('.pg-ask-actions'):g).children.find(b=>b.textContent===label).emit('click');}
 
 test('categories expose only their own actions, Back restores root, room remains direct',()=>{
   const h=harness({...adult,needAttention:'hunger'},{care:async()=>({ok:true})});h.button.emit('click',{detail:0});
   const p=h.doc.body.children[0],root=p.querySelector('.pg-menu-root');
-  assert.equal(root.children.length,5);assert.match(p.querySelector('.pg-menu-care').className,/pg-menu-needs-care/);
-  for(const id of ['care','talk','play','more'])assert.equal(p.querySelector('.pg-menu-'+id+'-group').hidden,true);
+  assert.equal(root.children.length,4);assert.match(p.querySelector('.pg-menu-care').className,/pg-menu-needs-care/);
+  for(const id of ['ask','care','talk','play','toys','tricks'])assert.equal(p.querySelector('.pg-menu-'+id+'-group').hidden,true);
   group(p,'play');assert.equal(root.hidden,true);assert.equal(p.querySelector('.pg-menu-talk-group').hidden,true);
   p.querySelector('.pg-menu-back').emit('click');assert.equal(root.hidden,false);assert.equal(p.querySelector('.pg-menu-play-group').hidden,true);
   p.querySelector('.pg-menu-room').emit('click');assert.equal(h.opened,1);assert.equal(h.doc.body.children.length,0);h.controller.dispose();
@@ -99,7 +104,7 @@ test('eggs and tadpoles never show adult market or locked desk-toy buttons',()=>
     const h=harness({...adult,adult:false,motion,sprite:'tb_'+motion+'.png'},{bond:{take:()=>null}});
     h.button.emit('click',{detail:0});const p=h.doc.body.children[0];
     assert.ok(!group(p,'talk').children.some(b=>b.textContent==='How is PEP?'));
-    assert.ok(!group(p,'play').children.some(b=>b.textContent==='Roll the ball'));
+    assert.ok(!group(p,'play').children.some(b=>b.textContent==='Toys…'||b.textContent==='Tricks…'));
     h.controller.dispose();
   }
 });
@@ -137,18 +142,16 @@ test('keyboard, outside click, right click, quiz and account reset', () => {
 
 test('desktop commands open real PondOS destinations and close the conversation', () => {
   const opened = [];
-  const commands = Object.fromEntries(['games', 'news', 'passport', 'tv'].map(name => [name, () => opened.push(name)]));
+  const commands = Object.fromEntries(['games', 'tv'].map(name => [name, () => opened.push(name)]));
   const h = harness(adult, { commands });
   const click = label => {
     h.button.emit('click', { detail: 0 });
-    choose(h.doc.body.children[0], ["Let's play!",'Watch Pond TV'].includes(label)?'play':'more',label);
+    choose(h.doc.body.children[0], 'play',label);
     assert.equal(h.doc.body.children.length, 0, label);
   };
   click("Let's play!");
-  click("What's new?");
-  click('Open Fren Passport');
   click('Watch Pond TV');
-  assert.deepEqual(opened, ['games', 'news', 'passport', 'tv']);
+  assert.deepEqual(opened, ['games', 'tv']);
   assert.equal(h.opened, 0);
   h.controller.dispose();
 });
@@ -159,7 +162,7 @@ test('each desk toy requests its own long play story and visible prop', () => {
   const h = harness(adult, { bond, animate: action => animations.push(action), showToy: id => toys.push(id) });
   const choices = [['Roll the ball', 'toyBall', 'ball'], ['Squeak the duck', 'toyDuck', 'duck'], ['Toss the bottle cap', 'toyCap', 'cap']];
   for (const [label, animation, toy] of choices) {
-    h.button.emit('click', { detail: 0 }); choose(h.doc.body.children[0], 'play', label);
+    h.button.emit('click', { detail: 0 }); choose(h.doc.body.children[0], 'toys', label);
     assert.equal(animations.at(-1), animation); assert.equal(toys.at(-1), toy);
     h.controller.close({ reset: true });
   }
@@ -211,7 +214,7 @@ test('care and journal coexist without late replies replacing the currently sele
   group(panel,'care');
   const feed = panel.querySelector('.pg-care-actions').children[0];
   feed.emit('click');
-  choose(panel,'more','Secret Journal');
+  choose(panel,'ask','Secret Journal');
   resolveJournal({ status: 'ok', progress: { found: ['A mystery'], total: 12 } });
   await Promise.resolve();
   resolveCare({ ok: true, action: 'fed' });
@@ -242,7 +245,7 @@ test('journal is available even without trust, but never offers a clue or detail
   const h = harness({ ...adult, adult: false, motion: 'froglet' }, { readRumors: async () => { reads++; return { status: 'ok', progress }; }, openPassport: () => opened++ });
   h.button.emit('click', { detail: 0 });
   assert.equal(reads, 0);
-  const panel = h.doc.body.children[0], actions = group(panel,'more'), reply = panel.querySelector('.pg-fact-q');
+  const panel = h.doc.body.children[0], actions = (group(panel,'ask'), panel.querySelector('.pg-ask-actions')), reply = panel.querySelector('.pg-fact-q');
   assert.ok(!actions.children.some(b => b.textContent === 'Pond Rumors'));
   actions.children.find(b => b.textContent === 'Secret Journal').emit('click'); await Promise.resolve();
   assert.match(reply.textContent, /One mystery/); assert.equal(reads, 1);
@@ -293,7 +296,7 @@ test('late rumor responses cannot overwrite another action, a new discovery or a
   const h = harness(adult, { readRumors: () => new Promise(r => resolvers.push(r)) });
   h.button.emit('click', { detail: 0 });
   const panel = h.doc.body.children[0], reply = panel.querySelector('.pg-fact-q');
-  const click = label => choose(panel,label==='Secret Journal'?'more':'talk',label);
+  const click = label => choose(panel,label==='Secret Journal'?'ask':'talk',label);
   const result = { status: 'ok', progress: { found: [], total: 12, hint: 'Late clue', detail: 'Late detail' } };
   click('Secret Journal'); click('Tell me a joke'); const joke = reply.textContent; resolvers[0](result); await Promise.resolve(); assert.equal(reply.textContent, joke);
   click('Secret Journal'); h.controller.invalidateRumors(); resolvers[1](result); await Promise.resolve(); assert.match(reply.textContent, /new discovery/);
