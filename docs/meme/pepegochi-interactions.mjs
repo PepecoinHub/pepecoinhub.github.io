@@ -140,6 +140,18 @@ export function companionReply(view, action = 'hello', n = 0, context = {}) {
   return { text: pick(group, n), pose: ['pet', 'familiar', 'joke', 'quizWin', 'grown', 'stamp', 'stampBatch'].includes(action) ? 'tb_adult_laugh' : action === 'secret' ? 'tb_adult_think' : action === 'annoyed' ? 'tb_adult_moody' : 'tb_adult_talk', openRoom: false };
 }
 
+// Ask me… (owner, 28 Dec 2026): small talk stays with the frog, everything else is looked up in the Pond Guide (commands.ask).
+export const ASK_FIRST = ['Where do I start?', 'How do I get free PEP?', 'What’s new today?'];
+const ASK_HELLO = 'Ask me anything about the pond. I read the whole guide. Twice. It has pictures.';
+const ASK_LOST = ['I asked the duck. The duck does not know either.', 'Hmm. That page of my book is wet.', 'I nodded, but I have no idea.', 'Good question. Too good. I am a frog.'];
+export function smallTalk(q) {
+  const t = String(q).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(gm|gn|hi|hey|hello|yo|siema|hej|cześć|czesc)( .{0,12})?$/.test(t)) return t.startsWith('gn') ? 'gn, fren. I will watch the pond.' : 'gm, fren. Now ask me something.';
+  if (/^(thanks|thank you|thx|ty|dzięki|dzieki)( .{0,12})?$/.test(t)) return 'Any time. I accept flies.';
+  if (/^(who are you|what are you|are you (an? )?(ai|bot|robot|real))$/.test(t)) return 'A frog with a book. No AI, just a good memory and a lot of free time.';
+  return null;
+}
+
 // Only one user-initiated balloon at a time. Touch and keyboard users get the same menu.
 // No polling. Optional care delegates to the host's existing validated server action; bond memories stay cosmetic.
 export function mountFrogInteractions({ button, img, slot, getView, setPose, animate = () => {}, showToy = () => {}, openRoom, closeQuiz, quizAvailable, openQuiz, commands = {}, care, bond, getQuote = () => null, canReact = () => true, fireflyAvailable = () => false, catchFirefly = () => {}, readRumors, notebook = null, lifeId = () => null, openPassport, now = () => Date.now() }) {
@@ -308,7 +320,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       reply.setAttribute('aria-live', 'polite');
       const root = el('div', 'pg-menu-root');
       root.setAttribute('role','group'); root.setAttribute('aria-label','PepeGochi interactions');
-      const groups = Object.fromEntries(['care','talk','play','tricks','more'].map(id=>{
+      const groups = Object.fromEntries(['ask','care','talk','play','tricks','more'].map(id=>{
         const group=el('div','pg-fact-answers pg-menu-group pg-menu-'+id+'-group');
         group.hidden=true; group.setAttribute('role','group'); group.setAttribute('aria-label',id+' interactions');
         return [id,group];
@@ -318,14 +330,54 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       back.setAttribute('aria-label','Back to interactions');
       const category = el('b','pg-menu-heading'); category.hidden=true;
       const nav=el('div','pg-menu-nav');nav.hidden=true;nav.append(back,category);
-      let lastCategory=null;
+      let lastCategory=null, askHome=()=>{};
+      // Ask me…: one line to type in, three questions to press; the answer is the frog's own bubble, with buttons that go there
+      function buildAsk(box) {
+        box.className+=' pg-ask';
+        const form=el('form','pg-ask-form'), input=el('input','pg-ask-in'), send=el('button','pg-fact-a pg-ask-go','Ask'), out=el('div','pg-ask-actions');
+        input.type='text'; input.maxLength=120; input.autocomplete='off'; input.placeholder='Type a question…'; input.enterKeyHint='send';
+        input.setAttribute('aria-label','Your question'); send.type='submit';
+        form.append(input,send); box.append(form,out);
+        const chip=(label,fn,main)=>{const b=el('button','pg-fact-a'+(main?' pg-ask-main':''),label);b.type='button';b.addEventListener('click',fn);out.append(b);return b;};
+        const leave=(name,arg)=>{const run=commands[name];close({reset:true});if(typeof run==='function')run(arg);};
+        const clear=()=>{for(const c of [...out.children])c.remove();};
+        askHome=()=>{clear();input.value='';reply.textContent=ASK_HELLO;for(const q of ASK_FIRST)chip(q,()=>ask(q));};
+        let lost=0;
+        async function ask(q) {
+          q=String(q).trim(); if(!q) return;
+          const ticket=++careTicket, target=panel;
+          clearRumors(); input.value=q; input.blur?.();
+          const chat=smallTalk(q); let a=null, broken=false;
+          if(!chat) {
+            reply.textContent='Let me look it up…'; setPose(getView()?.adult?'tb_adult_think':null);
+            try{a=await commands.ask(q);}catch(_){broken=true;}
+            if(!panel||panel!==target||ticket!==careTicket) return;
+          }
+          clear();
+          if(chat){reply.textContent=chat;for(const x of ASK_FIRST)chip(x,()=>ask(x));}
+          else if(a){
+            reply.textContent=a.text;
+            for(const [label,where] of a.go) chip(label,()=>leave('goTo',where),true);
+            chip('Read more',()=>leave('guidePage',a.id));
+            if(a.also.length) chip('Or: '+a.also[0].name,()=>leave('guidePage',a.also[0].id));
+          } else {
+            reply.textContent=broken?'My book is stuck. Try again in a moment.':ASK_LOST[lost++%ASK_LOST.length];
+            if(!broken) chip('Ask Byl',()=>leave('letter'),true);
+            chip('Open the Pond Guide',()=>leave('guidePage'));
+          }
+          setPose(getView()?.adult?(a||chat?'tb_adult_talk':'tb_adult_think'):null);
+          panel.scrollTop=0; reposition();
+        }
+        form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
+      }
       function navigate(id,focus=true) {
         careTicket++; clearRumors();
         root.hidden=!!id; nav.hidden=!id; back.hidden=!id; category.hidden=!id;
-        category.textContent=id ? ({care:'Care',talk:'Talk',play:'Play',tricks:'Tricks',more:'More'}[id]) : '';
+        category.textContent=id ? ({ask:'Ask me…',care:'Care',talk:'Talk',play:'Play',tricks:'Tricks',more:'More'}[id]) : '';
         for(const [name,group] of Object.entries(groups)) group.hidden=name!==id;
         for(const [name,b] of Object.entries(categoryButtons)) if(name!=='room') b.setAttribute('aria-expanded',String(name===id));
         if(panel) { panel.scrollTop=0; reposition(); }
+        if(id==='ask') askHome();
         if(id) lastCategory=id;
         if(focus) (id ? back : categoryButtons[lastCategory] || categoryButtons.talk)?.focus();
       }
@@ -338,6 +390,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
         b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse' && healthyCompanion(getView()) && now()-lastHover>1200){lastHover=now();animate('hover');}});
         root.append(b); categoryButtons[id]=b; return b;
       }
+      if(typeof commands?.ask==='function') { menu('ask','Ask me…'); buildAsk(groups.ask); }
       if(typeof care==='function') {
         const careMenu=menu('care','Care…');
         if(getView()?.needAttention || getView()?.warning){careMenu.className+=' pg-menu-needs-care';careMenu.setAttribute('aria-label','Care… Needs attention');}
