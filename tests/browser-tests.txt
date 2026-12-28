@@ -2,6 +2,8 @@
 # A new test: add a line. scripts/ci_browser.mjs runs them, several at a time.
 # "full" = in the whole Chromium instead of the small headless one.
 # Not run: tests/haze-client-browser.cjs (a local review tool from November 2026).
+# Not run: tests/haze-playground-browser.cjs (did not pass on its own on 28 December 2026, was not on the list before either)
+# Not run: tests/haze-groups-browser.cjs (did not pass on its own on 28 December 2026, was not on the list before either)
 120 tests/community-arcade-browser.cjs
 97 tests/pepboy-gift-browser.cjs full
 90 tests/new-year-clock-browser.cjs
@@ -45,3 +47,6 @@
 3 tests/share-links-browser.cjs full
 8 tests/drop-guide-line-browser.cjs
 15 tests/haze-frog-post-browser.cjs
+20 tests/haze-tip-command-browser.cjs
+20 tests/pepaint-word-choice-browser.cjs
+20 tests/pepegochi-post-browser.cjs
