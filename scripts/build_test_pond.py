@@ -43,7 +43,7 @@ def main(name):
         p.write_text(s, encoding='utf-8')
     with open(out / 'meme.css', 'a', encoding='utf-8') as f:
         f.write('\n/* test copy: a small mark, so nobody takes it for the real pond */\n.pond-test-mark{position:fixed;z-index:99999;top:0;left:50%;transform:translateX(-50%);padding:1px 10px 2px;'
-                'background:#ffd54a;color:#1b1b1b;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;border-radius:0 0 6px 6px;pointer-events:none;opacity:.92}\n')
+                'background:#ffd54a;color:#1b1b1b;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.08em;border-radius:0 0 6px 6px;pointer-events:none;opacity:.92}\n@media(max-width:600px){.pond-test-mark{left:59%}}\n')
     # PEPSTATION is open here without the ?beta= flag, which would follow the tester to the real pond
     edit(out / 'meme.js', ("    var early = false;\n    try {\n      var q = new URLSearchParams(location.search).get('beta');\n      if (q === 'arcade')", "    return true;   // test copy\n    var early = false;\n    try {\n      var q = new URLSearchParams(location.search).get('beta');\n      if (q === 'arcade')"))
     edit(out / 'notify.js', ("return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;", 'return false;   /* test copy: the real pond keeps the notifications */'),
