@@ -105,7 +105,7 @@
       if (!supported()) {
         if (0) blocked('First add PondOS to your Home Screen',
           'On iPhone and iPad notifications only work in the installed app (iOS 16.4 or newer): tap Share, then "Add to Home Screen", open PondOS from that icon and come back here.');
-        else blocked('No notifications in the test pond', 'Everything you set in the real PondOS keeps working there.');
+        else blocked('Notifications live in the real PondOS', 'Switch them on at pepecoinhub.com/meme. What you set there keeps working.');
         return;
       }
       if (isIos() && !standalone()) {
