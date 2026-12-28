@@ -20,14 +20,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Was exactly this version tested already? (owner, 28 Dec 2026: the same tests ran before the merge and again before the deploy,
+  # and once an hour for new prices.) Anything unclear means: test it. The daily run and the button always test everything.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      tests: ${{ steps.gate.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: echo "tests=$(python3 scripts/ci_gate.py)" | tee -a "$GITHUB_OUTPUT"
+
   validate:
+    needs: gate
+    if: ${{ needs.gate.outputs.tests != 'no' }}
     uses: ./.github/workflows/checks.yml
 
   # Job 1: collect the data. Does not need GitHub Pages, so history starts
   # piling up even before Pages is switched on.
   snapshot:
-    needs: validate
-    if: github.ref == 'refs/heads/main'   # a manual run from another branch must not commit to it or publish it
+    needs: [gate, validate]
+    if: ${{ !cancelled() && (needs.validate.result == 'success' || (needs.validate.result == 'skipped' && needs.gate.outputs.tests == 'no')) && github.ref == 'refs/heads/main' }}   # a manual run from another branch must not commit to it or publish it
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -126,8 +147,8 @@ jobs:
   # Job 2: publish the site. Fails with "HttpError: Not Found" in configure-pages
   # until Settings -> Pages -> Source is set to "GitHub Actions".
   deploy:
-    needs: [snapshot, validate]
-    if: ${{ !cancelled() && needs.validate.result == 'success' && github.ref == 'refs/heads/main' }}   # still publish (old data) if the snapshot failed
+    needs: [gate, snapshot, validate]
+    if: ${{ !cancelled() && (needs.validate.result == 'success' || (needs.validate.result == 'skipped' && needs.gate.outputs.tests == 'no')) && github.ref == 'refs/heads/main' }}   # still publish (old data) if the snapshot failed
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
