@@ -9,6 +9,8 @@
 // index.html (and */index.html): the "updated" date, the PEP price tiles and the hashrate tile
 // (data-v="home-…"). The price is fetched from CoinGecko and kept in data/price.json, so a failed
 // fetch falls back to the last saved price; home.js updates the price tiles live in the browser.
+// data-hr="…" (compare, mining, glossary, Scrypt family; every language and the meme edition): the hashrate of
+// Pepecoin and Dogecoin over the same seven whole days, from data/hashrate.json (scripts/hashrate_compare.py).
 // press.html (and */press.html): today's figures for journalists (data-v="press-…"), each with its date.
 // data/ticker.json: the figures for the data strip under the header (chrome.js).
 //
@@ -29,6 +31,23 @@ const langOf = (html) => {
   const tag = (m ? m[1] : 'en').toLowerCase();
   return tag.startsWith('zh') ? 'zh' : tag.split('-')[0];
 };
+function bakeHashrate(html, w, loc) {
+  const ph = (ths) => new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(ths / 1000) + ' PH/s';
+  const day = (d) => new Date(d + 'T12:00:00Z'), fmt = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeZone: 'UTC' });
+  const text = { pep: ph(w.pep_ths), doge: ph(w.doge_ths), to: fmt.format(day(w.to)), period: fmt.formatRange(day(w.from), day(w.to)),
+    pct: new Intl.NumberFormat(loc, { style: 'percent', maximumFractionDigits: 0 }).format(w.pep_percent_of_doge / 100) };
+  const x = (ths) => Math.min(100, ths / 40).toFixed(1);   // 4 PH/s = 100%
+  const css = {};
+  for (const c of ['pep', 'doge']) {
+    const [lo, hi] = w[c + '_daily_min_max'];
+    css[c + '-band'] = `left:${x(lo)}%;width:${(x(hi) - x(lo)).toFixed(1)}%`;
+    css[c + '-dot'] = `left:${x(w[c + '_ths'])}%`;
+  }
+  return html
+    .replace(/(<span data-hr="([a-z]+)">)[^<]*(<\/span>)/g, (m, a, k, b) => (k in text ? a + esc(text[k]) + b : m))
+    .replace(/(data-hr-style="([a-z-]+)" style=")[^"]*/g, (m, a, k) => (k in css ? a + css[k] : m))
+    .replace(/(data-hr-label="(pep|doge)" aria-label=")[^"]*/g, (m, a, k) => a + (k === 'pep' ? 'Pepecoin' : 'Dogecoin') + ': ' + text[k]);
+}
 // optional: node scripts/prebake.mjs pl de   (only these languages; "en" is the root folder)
 const ONLY = process.argv.slice(2);
 function pages(name) {
@@ -275,6 +294,22 @@ for (const f of pages('press.html')) {
   try { press(f, sum, net, mining, price); console.log('numbers baked into', path.relative(DOCS, f)); }
   catch (e) { failed++; console.error(`${path.relative(DOCS, f)} skipped: ${e.message}`); }
 }
+// The hashrate comparison: the same seven whole UTC days for both chains. Without a newer window the page keeps its
+// last figures, and they always carry their dates. The scale of the picture on compare.html is 0 to 4 PH/s.
+try {
+  const file = path.join(DOCS, 'data', 'hashrate.json');
+  const w = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')).windows || {})['7'] : null;
+  if (w) {
+    const names = ['compare.html', 'mining.html', 'glossary.html', 'scrypt-family.html'];
+    const list = names.flatMap((n) => pages(n).concat(['meme', 'meme/2027'].map((d) => path.join(DOCS, d, n)).filter((f) => fs.existsSync(f))));
+    for (const f of list) {
+      const html = fs.readFileSync(f, 'utf8');
+      const next = bakeHashrate(html, w, LOCALE[langOf(html)] || 'en-US');
+      if (next !== html) fs.writeFileSync(f, next);
+    }
+    console.log('hashrate comparison baked into', list.length, 'pages:', JSON.stringify(w));
+  }
+} catch (e) { failed++; console.error('hashrate comparison not baked:', e.message); }
 // price.html (and */price.html): the "Market details" block (data-pm="…"), from data/pep-market.json.
 // pep-market.js does the formatting, so the build and the browser show exactly the same figures.
 try {
