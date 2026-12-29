@@ -1,0 +1,22 @@
+# Temporary: first data for the research pages. Removed before the merge.
+name: Research first fill
+on:
+  push:
+    branches: [seo/research-pages]
+    paths: [".github/workflows/research-first-fill.yml"]
+permissions:
+  contents: write
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/hashrate_compare.py --budget 8 --pep 60
+      - run: python scripts/family_stats.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data && git commit -m "data: research pages, first fill" && git pull --rebase origin seo/research-pages && git push origin HEAD:seo/research-pages
