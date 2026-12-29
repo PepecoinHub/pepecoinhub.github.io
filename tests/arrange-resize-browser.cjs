@@ -9,6 +9,14 @@ const SHOTS = process.env.SHOTS;
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(process.env.HAZE_CHROMIUM ? { executablePath: process.env.HAZE_CHROMIUM } : {});
   try {
+    // laptops: no icon stands on another one, normal and big icons (the seventh community icon did, 29 Dec 2026)
+    for (const big of ['0', '1']) for (const [W, H] of [[1110, 700], [1280, 720], [1366, 650], [1366, 768], [1536, 700]]) {
+      const p = await browser.newPage({ viewport: { width: W, height: H } }); await p.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
+      await p.addInitScript(b => { localStorage.setItem('pondos-welcome', 'seen'); localStorage.setItem('pondos-big', b); }, big);
+      await p.goto(base + '/meme/?season=none'); await p.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await p.waitForTimeout(500);
+      const hit = await p.evaluate(() => { document.querySelectorAll('.boot, .tour, .balloon').forEach(x => x.remove()); document.documentElement.classList.add('desk-view'); const r = [...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => [a.getAttribute('href'), a.getBoundingClientRect()]).filter(x => x[1].width); return r.flatMap(([n, b], i) => r.slice(i + 1).filter(([, c]) => b.left < c.right - 4 && c.left < b.right - 4 && b.top < c.bottom - 14 && c.top < b.bottom - 14).map(x => n + ' on ' + x[0])); });
+      assert.deepEqual(hit, [], W + 'x' + H + (big === '1' ? ', big icons' : '')); await p.close();
+    }
     for (const [name, W, H] of [['pc', 1440, 860], ['tel', 390, 780], ['big', 632, 1290]]) {
       const phone = name !== 'pc', ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: phone, isMobile: phone }), errors = [];
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
