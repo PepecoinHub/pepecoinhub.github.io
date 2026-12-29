@@ -7,7 +7,7 @@ import { createArcadeObserver } from './pepegochi-arcade.mjs?v=20261202curl';
 // and the hop out of the PEPEGOCHI.EXE window.
 import { frogLook, LOOK_BELOW } from '../../games/js/pepegochi-room.mjs?v=20261228face1';
 import { dayNumber, remark } from './pepegochi-facts.mjs';
-import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261228tel';
+import { mountFrogInteractions } from './pepegochi-interactions.mjs?v=20261229ord';
 import { createSiteEventObserver } from './pepegochi-events.mjs?v=20261118events1';
 import { createRumorReader } from './pepegochi-rumors.mjs?v=20261120notes3';
 import { mountDesktopCompanion } from './pepegochi-desktop.mjs?v=20261228face1';

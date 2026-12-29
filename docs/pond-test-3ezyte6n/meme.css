@@ -1978,10 +1978,10 @@ footer.foot a { color: #edf3e3; }
 .gazette p.gz-count { display: block; width: fit-content; }
 .gazette p.gz-count:empty { display: none; }
 
-/* Resizable windows (mouse only): drag the bottom-right corner. A maximized or resized window lets its content
+/* Resizable windows (mouse only): pull any edge or corner (szDown in 06-screensaver…js). A maximized or resized window lets its content
    fill it, instead of keeping the fixed-height boxes (newspaper, letters, chat log) from the small window. */
 @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  .app-win:not(.app-full):not(.is-max) { resize: both; overflow: auto; min-width: 300px; min-height: 160px; max-width: calc(100vw - 8px); max-height: calc(100vh - 56px); }
+  .app-win:not(.app-full):not(.is-max) { overflow: auto; min-width: 300px; min-height: 160px; max-width: calc(100vw - 8px); max-height: calc(100vh - 56px); }
 }
 .app-win.is-sized > .win { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
 .app-win.is-sized .app-body { flex: 1; min-height: 0; overflow: auto; }
@@ -4269,3 +4269,19 @@ html:root .app-win .app-body .ps-con select.ps-sort { width: auto; padding: 4px 
 .hq-on body[data-page="index"] .hq > .win-launch { margin: 0; }
 @media (max-width: 1300px) { .hq-cols { grid-template-columns: minmax(0, 1.2fr) minmax(230px, .85fr) minmax(230px, .85fr); } .hq-top { grid-template-columns: minmax(0, 1fr) 290px; } .hq-top #gm-fig .cap { display: none; } }
 .hq-now { position: relative; } .hq-now .nye-fuse.nye-fuse { top: 37px !important; left: 10px; right: 10px; width: auto; z-index: 2; } .hq-now:has(.nye-fuse) .hq-feat { padding-top: 34px; }
+
+/* A fren asked for it (29 Dec 2026): the order of the icons and windows that stretch */
+.icons a.ins-l::before, .icons a.ins-r::before { content: ""; position: absolute; z-index: 4; top: 2px; bottom: 2px; left: -3px; width: 4px; background: #ffd54a; box-shadow: 0 0 0 1px #0008; border-radius: 2px; } .icons a.ins-r::before { left: auto; right: -3px; }
+.pondos.desk-try .pg-companion, .pondos.desk-try .pg-companion * { visibility: hidden; }   /* it stood on the buttons of the bar */
+.desk-pane { position: fixed; z-index: 9440; inset: 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } .desk-pane:active { cursor: grabbing; }
+.desk-ghost { position: fixed; left: 0; top: 0; display: block; pointer-events: none; filter: drop-shadow(0 8px 8px #000a); } .desk-ghost a { transform: scale(1.12) !important; } .pondos .desk-ghost a > span:not([class]) { padding: 1px 4px; background: #000c; color: #fff; }
+.desk-arr .icons li.is-gap a { opacity: .28; outline: 2px dashed #ffd54a; outline-offset: -2px; } .desk-arr .icons a:focus-visible { outline: 2px solid #ffd54a; }
+@media (prefers-reduced-motion: no-preference) { .desk-arr .desk .icons li:not(.is-gap) img, .desk-arr .desk-corner li:not(.is-gap) img { animation: desk-wob .5s ease-in-out infinite alternate; } .desk-arr .icons li:nth-child(2n) img { animation-delay: -.25s !important; } } @keyframes desk-wob { from { rotate: -1.6deg; } to { rotate: 1.6deg; } } .calm.desk-arr .icons img { animation: none !important; }
+.desk-order .app-btn { padding: 12px 6px; } .md-arr { justify-self: start; margin: 0 0 6px; }
+.rz, .rz * { user-select: none; } .rz-e, .rz-e *, .rz-w, .rz-w * { cursor: ew-resize !important; } .rz-n, .rz-n *, .rz-s, .rz-s * { cursor: ns-resize !important; } .rz-se, .rz-se *, .rz-nw, .rz-nw * { cursor: nwse-resize !important; } .rz-ne, .rz-ne *, .rz-sw, .rz-sw * { cursor: nesw-resize !important; } .rz-on iframe { pointer-events: none !important; }
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) { .app-win:not(.app-full, .is-max, .app-gadget, .pst-win)::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; pointer-events: none; background: repeating-linear-gradient(135deg, #0000 0 2px, var(--chrome-lo) 2px 3px, var(--chrome-hi) 3px 4px); clip-path: polygon(100% 0, 100% 100%, 0 100%); } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1101px) {
+  .hq-on .win-host.hq-sized:not(.is-max) { width: min(var(--hq-w), calc(100vw - 20px)); max-width: none; justify-self: start; } .hq-on .win-host.hq-tall:not(.is-max) { height: var(--hq-h); }
+  .hq-on .win-host.hq-tall:not(.is-max) > .win { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; } .hq-on .win-host.hq-tall:not(.is-max) > .win > .win-body { flex: 1; min-height: 0; overflow: auto; }
+  .hq-slim .hq-top { grid-template-columns: minmax(0, 1fr); } .hq-slim .hq-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hq-slim .hq-cols > .hq-news { grid-column: 1 / -1; }
+}
