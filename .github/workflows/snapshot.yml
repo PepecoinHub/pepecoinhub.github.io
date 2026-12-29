@@ -3,7 +3,8 @@ name: Daily snapshot
 on:
   schedule:
     - cron: "17 3 * * *"          # every day at 03:17 UTC: the rich list snapshot
-    - cron: "41 * * * *"          # every hour: republish with fresh prices (no snapshot)
+    - cron: "11,26,41,56 * * * *"   # fresh prices once an hour (no snapshot). Four tries, because GitHub drops most of them
+                                   # (none ran from 14:28 to 19:40 on 29 Dec 2026); a try with prices under 45 minutes old ends at the gate
   workflow_dispatch:               # the "Run workflow" button
   push:
     branches: [main]
@@ -41,7 +42,7 @@ jobs:
 
   validate:
     needs: gate
-    if: ${{ needs.gate.outputs.tests != 'no' }}
+    if: ${{ needs.gate.outputs.tests != 'no' && needs.gate.outputs.tests != 'fresh' }}   # fresh: tested, and the prices are new enough; nothing to do
     uses: ./.github/workflows/checks.yml
 
   # Job 1: collect the data. Does not need GitHub Pages, so history starts
@@ -73,7 +74,7 @@ jobs:
           today="$(date -u +%F)"
           if [ "${{ github.event_name }}" = "schedule" ] && [ -f "docs/data/snapshots/${today}.json" ]; then
             echo "Scheduled run, today's snapshot already exists."
-          elif [ "${{ github.event.schedule }}" = "41 * * * *" ] && [ "$(date -u +%H)" -lt 3 ]; then
+          elif [ "${{ github.event.schedule }}" = "11,26,41,56 * * * *" ] && [ "$(date -u +%H)" -lt 3 ]; then
             echo "Hourly price run before 03:00 UTC, the daily snapshot comes later."
           elif [ "${{ github.event_name }}" = "push" ] && [ -f "docs/data/snapshots/${today}.json" ]; then
             echo "Today's snapshot already exists, not taking another one on a push."
@@ -92,7 +93,7 @@ jobs:
 
       # latest videos of youtube.com/@pepecoin for Pond TV (meme edition), once a day; never fails the run
       - name: YouTube channel
-        if: github.event.schedule != '41 * * * *'   # once a day is plenty (not on the hourly price runs)
+        if: github.event.schedule != '11,26,41,56 * * * *'   # once a day is plenty (not on the hourly price runs)
         run: python scripts/fetch_youtube.py || echo "youtube list not updated"
 
       - name: Build summary
@@ -226,6 +227,6 @@ jobs:
       # tell Bing (IndexNow) about the pages changed today; the "Run workflow" button sends all
       # of them. Not on the hourly price runs, so the same pages aren't sent 24 times a day.
       - name: IndexNow
-        if: ${{ github.event.schedule != '41 * * * *' }}
+        if: ${{ github.event.schedule != '11,26,41,56 * * * *' }}
         continue-on-error: true
         run: python3 scripts/indexnow.py ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}

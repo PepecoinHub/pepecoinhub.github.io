@@ -48,9 +48,9 @@
   // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
   var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
   var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
-  // The official @PepecoinNetwork account on X is suspended (owner, 27 Dec 2026): no Twitter icon on the desktop and no X button
-  // in the Pond Guide. When the account works again, set this to true and both come back.
-  var X_ON = false;
+  // The official @PepecoinNetwork account on X gets suspended now and then (last: 27 to 28 Dec 2026). While it is: false, and the
+  // Twitter icon on the desktop and the X button in the Pond Guide are gone. It is back since 28 Dec (owner: show it from New Year).
+  var X_ON = true;
   // COMMUNITY ARCADE (owner, 22 Dec 2026), on screen it is PEPSTATION since 26 Dec: frens' own games and the January contest. Opens by itself on 1 January 2027,
   // 00:00 UTC; a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
   var CA_ON = (function () {
