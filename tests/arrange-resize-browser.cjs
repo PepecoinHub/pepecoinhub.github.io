@@ -29,10 +29,11 @@ const SHOTS = process.env.SHOTS;
       const top = '.desk .g-top .icons', low = '.desk .g-low .icons', first = await row(top), under = await row(low);
 
       // the menu of an icon → Change the order; go back changes nothing
-      const arrange = async (tries = 3) => {
+      const arrange = async () => {
         let [x, y] = await mid(icon('#king')); for (let i = 0; i < 20; i++) { await page.waitForTimeout(150); const n = await mid(icon('#king')); if (n[0] === x && n[1] === y && i > 1) break; [x, y] = n; }   // the news above the icons may still be loading and push them down
-        if (phone) { await down(x, y); await page.waitForTimeout(620); await up(); await page.waitForTimeout(80); } else await page.mouse.click(x, y, { button: 'right' });
-        const go = page.locator('.ctx button', { hasText: 'Change the order' }); if (tries > 1 && !await go.waitFor({ timeout: 2500 }).then(() => true, () => false)) { await page.keyboard.press('Escape'); return arrange(tries - 1); } await go.click(); await page.locator('.desk-order').waitFor(); await page.waitForTimeout(80);
+        const go = page.locator('.ctx button', { hasText: 'Change the order' });   // a finger holds on until the menu is there: a busy machine is late with it
+        if (phone) { await down(x, y); await go.waitFor({ timeout: 8000 }); await page.waitForTimeout(120); await up(); await page.waitForTimeout(80); } else await page.mouse.click(x, y, { button: 'right' });
+        await go.click(); await page.locator('.desk-order').waitFor(); await page.waitForTimeout(80);
       };
       await arrange(); await drag(icon('#king'), icon('#guide'), '1-order'); assert.equal((await row(top))[0], '#king'); assert.deepEqual((await row(top)).slice(1), first.filter(k => k !== '#king'), 'the others made room');
       assert.equal(await saved(), null, 'nothing is saved yet'); assert.equal(await page.locator('.desk-ghost, .is-gap').count(), 0); await page.locator('.desk-no').click(); assert.deepEqual(await row(top), first, 'Go back'); assert.equal(await page.locator('.desk-pane').count(), 0);
