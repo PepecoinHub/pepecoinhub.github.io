@@ -445,7 +445,10 @@ def llms_txt():
 
 def main():
     failed = 0
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]      # e.g. build_research.py fair_launch
     for build in (pow_memecoins, security, fair_launch, open_data, llms_txt):
+        if only and build.__name__ not in only:
+            continue
         try:
             build()
         except Exception as err:  # keep yesterday's page
