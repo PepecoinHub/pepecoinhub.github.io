@@ -114,6 +114,10 @@ jobs:
       - name: Bake numbers into the pages
         run: node scripts/prebake.mjs
 
+      # the launch page (English): its shares of today's supply; if it can't be built, the last version stays
+      - name: Launch page
+        run: python scripts/build_research.py fair_launch || echo "launch page not updated"
+
       - name: Date the sitemap
         run: python scripts/build_sitemap.py || echo "sitemap dates not updated"
 
