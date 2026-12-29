@@ -38,7 +38,7 @@ def top_pool(data, days=7):
     named = {k: v for k, v in count.items() if k.lower() not in ("other", "unidentified", "unknown")}
     ranked = sorted(named.items(), key=lambda kv: -kv[1])
     return {"from": rows[0]["d"], "to": rows[-1]["d"], "blocks": total,
-            "pools": [{"name": k, "percent": round(v / total * 100, 1)} for k, v in ranked[:6]]}
+            "pools": [{"name": k, "percent": round(v / total * 100, 1)} for k, v in ranked[:8]]}
 
 
 def main():
@@ -67,16 +67,18 @@ def main():
             print(f"  {coin}: hashrate not read: {err}", file=sys.stderr)
         time.sleep(1)
         try:
-            pools = top_pool(get("pools/" + coin))
-            if pools:
-                row["pools_7d"] = pools
+            raw = get("pools/" + coin)
+            for days in (7, 30):
+                pools = top_pool(raw, days)
+                if pools:
+                    row[f"pools_{days}d"] = pools
         except Exception as err:
             print(f"  {coin}: pools not read: {err}", file=sys.stderr)
         time.sleep(1)
     if not ok:
         return 0
     data = {"schema": 1, "checked": today, "source": "BasinTwo (basintwo.com), own full nodes", "license": "CC BY-NC 4.0",
-            "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 whole UTC days",
+            "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 and 30 whole UTC days",
             "coins": coins}
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=1)

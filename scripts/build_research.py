@@ -53,6 +53,14 @@ def ph(ths):
     return f"{ths / 1000:.2f} PH/s"
 
 
+def pc(x):
+    """Whole percent, halves up, the same way the browser and prebake.mjs round."""
+    return f"{int(x + 0.5)}%"
+
+
+NAMES = {"kupool": "KuPool", "litecoinpool": "litecoinpool.org", "MadeInUSA": "“Made in USA”"}
+
+
 def strip(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 
@@ -169,7 +177,7 @@ def pow_memecoins():
         pools = (r.get("pools_7d") or {}).get("pools")
         size.append(star(c, [label(c), usd(cap[c["t"]]) if cap[c["t"]] else "not tracked here",
                              f"{ths:,} TH/s" if ths else "not measured", f"{ths / ltc * 100:.0f}%" if ths else "–",
-                             f'{pools[0]["name"]}, {pools[0]["percent"]:.0f}%' if pools else "not measured"]))
+                             f'{NAMES.get(pools[0]["name"], pools[0]["name"])}, {pc(pools[0]["percent"])}' if pools else "not measured"]))
     sizes = table(["Coin", ">Market cap", ">Hashrate", ">Of Litecoin's", "Largest pool's share of blocks, 7 days"], size,
                   label="Size and hashrate of each coin today", min_width=720)
     code = table(["Coin", "Latest release", "Commits to the main branch, 12 months"],
@@ -202,7 +210,7 @@ def pow_memecoins():
 <p class="src">Counted from each public repository, {CHECKED}. Commits say that someone is working, not how good the work is.</p></section>
 
 <section aria-labelledby="read"><h2 id="read">What it says about Pepecoin</h2><div class="prose">
-<p><strong>In its favour.</strong> PEP is {place} by market cap here. {f["pep"]["hashrate_ths"] / ltc * 100:.0f}% of Litecoin's hashrate also mines PEP. Its largest pool finds {tops["PEP"]:.0f}% of the blocks{", against " + ", ".join(f"{v:.0f}% for {k}" for k, v in sorted(tops.items(), key=lambda kv: -kv[1]) if k not in ("PEP", "DOGE") and v > tops["PEP"]) if any(v > tops["PEP"] for k, v in tops.items() if k not in ("PEP", "DOGE")) else ""}. It had no premine and no ICO.</p>
+<p><strong>In its favour.</strong> PEP is {place} by market cap here. {f["pep"]["hashrate_ths"] / ltc * 100:.0f}% of Litecoin's hashrate also mines PEP. Its largest pool finds {pc(tops["PEP"])} of the blocks{", against " + ", ".join(f"{pc(v)} for {k}" for k, v in sorted(tops.items(), key=lambda kv: -kv[1]) if k != "PEP" and v > tops["PEP"]) if any(v > tops["PEP"] for k, v in tops.items() if k != "PEP") else ""}. It had no premine and no ICO.</p>
 <p><strong>Against it.</strong> Dogecoin is about {cap["DOGE"] / cap["PEP"]:,.0f} times bigger. Pepecoin Core has had no new release since December 2024, although work continues on separate branches. PEP is also the youngest coin here after Shibacoin, so it has the shorter record. More on this: <a href="security.html">how secure is Pepecoin, and what are the risks</a>.</p></div></section>
 
 {faq(qa)}
@@ -226,22 +234,27 @@ def pow_memecoins():
 # ---------------------------------------------------------------- how secure is Pepecoin
 def security():
     h, s, m = load("hashrate.json"), load("summary.json"), load("pep-market.json")
-    w, p7, p30 = h["windows"]["7"], h["pools"]["7"], h["pools"].get("30")
+    pools = load("pow-memecoins.json")["coins"]
+    w, p7, p30, own = h["windows"]["7"], pools["pep"]["pools_7d"], pools["pep"].get("pools_30d"), h["pools"]["7"]
+    for block in (p7, p30 or p7):
+        block["pools"] = [{**x, "name": NAMES.get(x["name"], x["name"])} for x in block["pools"]]
     top = p7["pools"]
+    doge_top = pools["doge"]["pools_7d"]["pools"][0]
+    own_first = next((x["percent"] for x in own["pools"] if x["name"] == top[0]["name"]), 0)
     first, three = top[0], sum(x["percent"] for x in top[:3])
     month = {x["name"]: x["percent"] for x in p30["pools"]} if p30 else {}
     rows = [[x["name"], f'{x["percent"]:.1f}%'] + ([f'{month.get(x["name"], 0):.1f}%'] if p30 else []) for x in top if x["percent"] >= 0.5]
     rest7 = 100 - sum(x["percent"] for x in top if x["percent"] >= 0.5)
     rows.append(["Everyone else", f"{rest7:.1f}%"] + ([f"{100 - sum(month.get(x['name'], 0) for x in top if x['percent'] >= 0.5):.1f}%"] if p30 else []))
-    pools = table(["Pool", ">7 days"] + ([">30 days"] if p30 else []), rows, label="Share of Pepecoin blocks by pool", min_width=0)
+    listing = table(["Pool", ">7 days"] + ([">30 days"] if p30 else []), rows, label="Share of Pepecoin blocks by pool", min_width=0)
     t = s["tops"]
     share = lambda n, view="all": s["views"][view]["shares"][t.index(n)]
     ex = m["exchanges"]
     supply = s["latest"]["supply"]
     period = f'{day(w["from"], w["from"][:4] != w["to"][:4])} to {day(w["to"])}'
     risks = table(["Risk", "What the numbers say"], [
-        ["Pools could stop mining PEP", "The hashrate comes from Litecoin pools that add PEP for extra income. If they dropped it, most of the hashrate would go with them. KuPool's share fell from about 8% to almost nothing between December 25 and 27, 2026."],
-        ["A few pools find most blocks", f'{first["name"]} found {first["percent"]:.0f}% and the three largest {three:.0f}% of the blocks in the last seven days. A pool is many miners who can leave, but it decides which blocks they build.'],
+        ["Pools could stop mining PEP", "The hashrate comes from Litecoin pools that add PEP for extra income. If they dropped it, most of the hashrate would go with them. It can happen fast: KuPool found 9% of PEP's blocks on December 24, 2026 and almost none from December 26."],
+        ["A few pools find most blocks", f'{first["name"]} found {pc(first["percent"])} and the three largest {pc(three)} of the blocks in the last seven days. A pool is many miners who can leave, but it decides which blocks they build.'],
         ["Thin trading", f'About {usd(m["volume_24h"])} changed hands in 24 hours, {ex[0]["share"]:.0f}% of it on {ex[0]["name"]}. A large order moves the price. CoinEx ended PEP trading on September 29, 2026.'],
         ["Large holders", f"The top 10 addresses hold {share(10):.1f}% of all PEP, and the top 100 hold {share(100):.1f}%. Some are exchanges and pools; without the ones we could tag it is {share(10, 'ex'):.1f}% and {share(100, 'ex'):.1f}%."],
         ["Supply keeps growing", f"10,000 PEP a block with no cap, about {5.256e9 / supply * 100:.1f}% more a year at most. The rate falls slowly as the supply grows."],
@@ -250,28 +263,29 @@ def security():
         ["Mix-ups with PEPE and PEPECOIN", 'Three assets share the name. Sending one to the address of another usually loses it. <a href="which-pepecoin.html">How to tell them apart.</a>'],
     ], label="Risks of Pepecoin", min_width=560)
     qa = [
-        ("Is Pepecoin safe?", f'The network has strong mining behind it for its size: {ph(w["pep_ths"])}, {w["pep_percent_of_doge"]:.0f}% of Dogecoin\'s hashrate over the same seven days. As something to buy it is risky: a small market, few exchanges and a price that has fallen a long way. Those are two different questions.'),
+        ("Is Pepecoin safe?", f'The network has strong mining behind it for its size: {ph(w["pep_ths"])}, {pc(w["pep_percent_of_doge"])} of Dogecoin\'s hashrate over the same seven days. As something to buy it is risky: a small market, few exchanges and a price that has fallen a long way. Those are two different questions.'),
         ("Is Pepecoin a scam?", "Its code, its blocks and its supply are public, it had no premine and no ICO, and Kraken lists it with a published risk statement. None of that protects you from losing money on the price. Scams that borrow the name exist, so check the ticker (PEP) and the address (it starts with P)."),
         ("Can Pepecoin be rug pulled?", "Not in the way a token can. There is no contract owner who could mint coins, freeze balances or empty a liquidity pool. New PEP comes only from mining, at a fixed 10,000 a block. Large holders can still sell, and developers can stop working on it."),
         ("Who controls Pepecoin?", "No single party. Nodes check the rules, miners build the blocks, and a small group of developers maintains Pepecoin Core. A change of rules only works if the people who run nodes and pools install it. In practice the few large pools and developers carry the most weight."),
-        ("Could someone 51% attack Pepecoin?", f'It would take more than half of its hashrate. The largest pool, {first["name"]}, finds {first["percent"]:.0f}% of the blocks, so today no pool could do it alone{", but two of the largest together could" if top[0]["percent"] + top[1]["percent"] > 50 else ""}. They earn from the same machines on Litecoin and Dogecoin, so an attack would put that business at risk, but nothing in the code rules it out. For larger sums, wait for more confirmations.'
-         if first["percent"] < 50 else f'It would take more than half of its hashrate, and the largest pool, {first["name"]}, found {first["percent"]:.0f}% of the blocks in the last seven days. That is a real risk. For larger sums, wait for more confirmations.'),
-        ("Is Pepecoin decentralized?", f'Partly. Anyone can run a node or mine, and no company issues the coin. Mining is concentrated: three pools find {three:.0f}% of the blocks.'),
+        ("Could someone 51% attack Pepecoin?", f'It would take more than half of its hashrate. The largest pool, {first["name"]}, finds {pc(first["percent"])} of the blocks, so today no pool could do it alone{", but two of the largest together could" if top[0]["percent"] + top[1]["percent"] > 50 else ""}. They earn from the same machines on Litecoin and Dogecoin, so an attack would put that business at risk, but nothing in the code rules it out. For larger sums, wait for more confirmations.'
+         if first["percent"] < 50 else f'It would take more than half of its hashrate, and the largest pool, {first["name"]}, found {pc(first["percent"])} of the blocks in the last seven days. That is a real risk. For larger sums, wait for more confirmations.'),
+        ("Is Pepecoin decentralized?", f'Partly. Anyone can run a node or mine, and no company issues the coin. Mining is concentrated: three pools find {pc(three)} of the blocks.'),
     ]
     body = stats([
         ("Hashrate", ph(w["pep_ths"]), f"7-day average, {period}"),
-        ("Of Dogecoin's", f'{w["pep_percent_of_doge"]:.0f}%', f'DOGE {ph(w["doge_ths"])}, the same seven days'),
-        ("Largest pool", f'{first["percent"]:.0f}%', f'{first["name"]}, share of blocks, 7 days'),
-        ("Three largest pools", f"{three:.0f}%", ", ".join(x["name"] for x in top[:3])),
+        ("Of Dogecoin's", f'{pc(w["pep_percent_of_doge"])}', f'DOGE {ph(w["doge_ths"])}, the same seven days'),
+        ("Largest pool", f'{pc(first["percent"])}', f'{first["name"]}, share of blocks, 7 days'),
+        ("Three largest pools", f"{pc(three)}", ", ".join(x["name"] for x in top[:3])),
     ]) + f"""
 <section aria-labelledby="short"><h2 id="short">The short answer</h2><div class="prose">
-<p>Rewriting Pepecoin's history would take a lot of machines: about {w["pep_percent_of_doge"]:.0f}% of what the same attack on Dogecoin would need. PEP gets that hashrate because Litecoin miners can mine it at the same time, for no extra electricity.</p>
+<p>Rewriting Pepecoin's history would take a lot of machines: about {pc(w["pep_percent_of_doge"])} of what the same attack on Dogecoin would need. PEP gets that hashrate because Litecoin miners can mine it at the same time, for no extra electricity.</p>
 <p>The weak spot is the same fact. The miners are there for Litecoin and Dogecoin, and a handful of pools decide whether PEP stays in the mix.</p></div></section>
 
 <section aria-labelledby="pools"><h2 id="pools">Who finds the blocks</h2>
-<p class="note">Read from the blockchain: which pool's address got the reward of every 30th block. These are blocks found, not the hashrate that pools advertise.</p>
-{pools}
-<p class="src">Seven days: {period}, {p7["blocks_read"]} blocks read, {p7["unlabelled_percent"]:.1f}% of them to addresses we can't name. A share can be off by about {196 * (0.24 / p7["blocks_read"]) ** 0.5:.0f} points because it is a sample. <a href="data/hashrate.json">Data (JSON)</a>. An independent count of every block, by pool tag: {link(BASIN + "coin/pool-attribution", "BasinTwo")}.</p></section>
+<p class="note">Every block from {day(p7["from"])} to {day(p7["to"])}, {p7["blocks"]:,} of them, by the name the pool wrote into it. These are blocks found, not the hashrate that pools advertise.</p>
+{listing}
+<p class="src">Source: {link(BASIN + "coin/pool-attribution", "BasinTwo (basintwo.com)")}, own full nodes, CC BY-NC 4.0. Our own check reads who was paid for every 30th block and gives {first["name"]} {pc(own_first)}, a sample that can be off by about 5 points: <a href="data/hashrate.json">data (JSON)</a>.</p>
+<div class="prose"><p>Dogecoin looks much the same: {doge_top["name"]} found {pc(doge_top["percent"])} of its blocks in those days. The pools that dominate one Scrypt coin tend to dominate the others.</p></div></section>
 
 <section aria-labelledby="how"><h2 id="how">How merged mining protects a small coin</h2><div class="prose">
 <p>A Scrypt machine that works for Litecoin can offer the same work to Dogecoin and Pepecoin. Each chain checks it and pays its own reward. PEP's own reward could never pay for this much hashrate; Litecoin and Dogecoin already do.</p>
