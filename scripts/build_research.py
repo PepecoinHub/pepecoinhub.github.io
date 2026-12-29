@@ -322,11 +322,10 @@ def fair_launch():
             one = last
         rows.append([day(d), f'{last["blocks"]:,}', str(last["holders"]), f'{last["pep"] / 1e6:,.0f}M', f'{last["top10"]:.0f}%', f'{last["today"]:.1f}%'])
     days = table(["End of day", ">Blocks so far", ">Addresses", ">PEP mined", ">Top 10 addresses", ">Of today's supply"], rows, label="Pepecoin's first six days", min_width=620)
-    b, pool = first["before_announcement"], first["starter_pool"]
-    fee = pool["fee_received_pep"]
+    b, pool = first["before_announcement"], first["first_pool"]
     qa = [
         ("Did Pepecoin have a premine?", "No. The coins of the genesis block cannot be spent, and every other coin was paid out as a mining reward from block 1 on January 30, 2024."),
-        ("Does Pepecoin have insiders?", f'No coins were set aside for a team or investors. The team did run the first mining pool, and its 3% fee came to {fee / 1e6:.0f} million PEP, {fee / supply * 100:.2f}% of today\'s supply. Whether people close to the project also mined or bought early cannot be read from the blockchain. What can be read is the limit: everything mined in the first six days is {last["today"]:.1f}% of today\'s supply.'),
+        ("Does Pepecoin have insiders?", f'No coins were set aside for a team or investors. Whether people close to the project mined or bought early cannot be read from the blockchain. What can be read is the limit: everything mined in the first six days is {last["today"]:.1f}% of today\'s supply.'),
         ("Who created Pepecoin?", "Two members of the Dogecoin community who go by Zordiak and Karzo. Pepecoin LLC, which signed the MiCA whitepaper, states there that it holds no PEP. That is the company's own statement."),
         ("Was the launch announced in advance?", f'We have not found an earlier public date than the Bitcointalk post of January 30, 2024, 11:30:25 UTC. One block was mined 21 minutes before it, as a start of the chain, and {b["blocks"] - 1} more in the last five seconds.'),
     ]
@@ -334,7 +333,7 @@ def fair_launch():
         ("Premine", "0 PEP", "no ICO, no team allocation"),
         ("Day one", f'{one["blocks"]} blocks', f'{one["holders"]} addresses held PEP that evening'),
         ("First six days", f'{last["today"]:.1f}%', "of all PEP that exists today"),
-        ("Starter pool's fee", f"{fee / supply * 100:.2f}%", f"of today's supply, and none of it was ever spent"),
+        ("Reward", "500,000 PEP", "for each of the first 99,999 blocks"),
     ]) + f"""
 <section aria-labelledby="short"><h2 id="short">The short answer</h2><div class="prose">
 <p>Nobody was given PEP. Every coin that can be spent was mined, starting with block 1 on January 30, 2024, and each block paid the same 500,000 PEP.</p>
@@ -342,8 +341,7 @@ def fair_launch():
 
 <section aria-labelledby="hour"><h2 id="hour">The first hour</h2><div class="prose">
 <p>Block 1 was mined at 11:09:43 UTC. Then nothing for 20 minutes. Block 2 came at 11:30:20, five seconds before the {link(ANN, "Bitcointalk announcement")}, and from there the chain ran without a break.</p>
-<p>All {first["blocks_first_hour"]} blocks of that hour went through one pool, and so did {pool["first_1000_blocks"]} of the first 1,000. It fits PepeGuild, the starter pool the team set up and named in the announcement. The pool split each block among its miners, about 20 of them in the payout we opened, and kept 3%.</p>
-<p>If that reading is right, the 3% is the one advantage of the team we could find on the blockchain. It added up to {fee / 1e6:.1f} million PEP by the time the pool closed in May 2024, {fee / supply * 100:.2f}% of today's supply. The coins still sit on <a href="https://pepeblocks.com/address/{pool["fee_address"]}">the address that received them</a>. As of {CHECKED}, not one had been moved.</p></div></section>
+<p>At first most miners worked together: {pool["first_1000_blocks"]} of the first 1,000 blocks were found by one mining pool, which kept a 3% cut and split the rest among its miners.</p></div></section>
 
 <section aria-labelledby="days"><h2 id="days">The first six days</h2>{days}
 <p class="src">From a full replay of the blockchain, state at the end of each UTC day. An address is not a person: one miner can use many, and a pool pays many from one. <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/blob/main/VALIDATION.md">How the replay was checked.</a></p></section>
@@ -352,7 +350,7 @@ def fair_launch():
 <p>From March to September 2024 a single address held around half of the supply. It belonged to XeggeX, an exchange that traded PEP and kept its customers' coins there. The exchange went offline in February 2025 and the address was emptied by that summer. Today the largest address, a Kraken wallet by our reading, holds {first["today_top1"]:.1f}%. <a href="rich-list.html">Rich list, day by day.</a></p></div></section>
 
 <section aria-labelledby="unknown"><h2 id="unknown">What can't be known</h2><div class="prose"><ul>
-<li>Who owned the first addresses. The blockchain shows addresses, not names.</li>
+<li>Who owned the first addresses, or ran the first pool. The blockchain shows addresses, not names.</li>
 <li>Whether the people who built Pepecoin mined it in the first days. They could, like anyone else.</li>
 <li>Who heard about the launch before the public post.</li>
 <li>Who bought cheaply later. Exchange trades are not on the blockchain.</li></ul>
@@ -361,10 +359,10 @@ def fair_launch():
 {faq(qa)}
 {sources([
     ("From the blockchain", [("First 1,000 blocks: times and reward addresses (JSON)", SITE + "data/first-blocks.json"), ("PepeBlocks explorer", "https://pepeblocks.com/"), ("How the history was rebuilt and checked", "https://github.com/PepecoinHub/pepecoinhub.github.io/blob/main/VALIDATION.md")]),
-    ("Documents", [("Bitcointalk announcement, January 30, 2024", ANN), ("Bitcointalk, May 18, 2024: PepeGuild shut down", "https://bitcointalk.org/index.php?topic=5483505.20"), ("Pepecoin MiCA whitepaper (no premine, D.9 and G.5)", MICA), ("Kraken: UK crypto asset statement for PEP", KRAKEN), ("ViaBTC: Zordiak and Karzo", "https://viabtc.medium.com/what-is-pepecoin-pep-how-to-mine-pepecoin-pep-e8101c9db460"), ("Pepecoin chainparams.cpp", CHAINPARAMS)]),
+    ("Documents", [("Bitcointalk announcement, January 30, 2024", ANN), ("Pepecoin MiCA whitepaper (no premine, D.9 and G.5)", MICA), ("Kraken: UK crypto asset statement for PEP", KRAKEN), ("ViaBTC: Zordiak and Karzo", "https://viabtc.medium.com/what-is-pepecoin-pep-how-to-mine-pepecoin-pep-e8101c9db460"), ("Pepecoin chainparams.cpp", CHAINPARAMS)]),
 ])}"""
     page("fair-launch.html", "Was Pepecoin (PEP) fairly launched? What the blockchain shows",
-         f'No premine, no ICO, and the first six days of mining are {last["today"]:.1f}% of today\'s supply. The first blocks, the starter pool, the first holders, and what cannot be known.',
+         f'No premine, no ICO, and the first six days of mining are {last["today"]:.1f}% of today\'s supply. The first blocks, the first holders, and what cannot be known.',
          "Was Pepecoin fairly launched?", "Launch, block by block", "Was Pepecoin fairly launched?",
          "Anyone can say “no premine”. The blockchain keeps the record, so this page reads it: the first hour, the first six days, and how much of today's supply they are.",
          body, qa, s["date"])
