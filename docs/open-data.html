@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- csp:begin (managed by scripts/add_csp.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://challenges.cloudflare.com 'sha256-zdsOIKUPj8m3bxH5mxAWGsuCm+eGQsprX9TsuSPYhlE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gc.zgo.at https://pepecoinhub.goatcounter.com https://tile.openstreetmap.org https://server.arcgisonline.com https://azbwciqfbsdpwubznncg.supabase.co https://static.klipy.com; media-src 'self' blob:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co https://pepecoinhub.goatcounter.com https://api.coingecko.com https://www.deribit.com https://stablecoins.llama.fi https://coins.llama.fi https://api.alternative.me https://challenges.cloudflare.com; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- csp:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pepecoin open data: supply, holders, hashrate and pools (JSON, CSV)</title>
+<meta name="description" content="Free data files about Pepecoin (PEP), read from the blockchain and updated every day: supply, holders, hashrate, mining pools and market.">
+<link rel="canonical" href="https://pepecoinhub.com/open-data.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pepecoin Hub">
+<meta property="og:title" content="Pepecoin open data: supply, holders, hashrate and pools (JSON, CSV)">
+<meta property="og:description" content="Free data files about Pepecoin (PEP), read from the blockchain and updated every day: supply, holders, hashrate, mining pools and market.">
+<meta property="og:url" content="https://pepecoinhub.com/open-data.html">
+<meta property="og:image" content="https://pepecoinhub.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pepecoin logo: facts, numbers and sources about PEP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pepecoinhub.com/assets/og-image.png">
+<link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="facts.css?v=20261125mm">
+<script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
+<script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pepecoin Hub", "item": "https://pepecoinhub.com/"}, {"@type": "ListItem", "position": 2, "name": "Open data", "item": "https://pepecoinhub.com/open-data.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Pepecoin open data", "description": "Free data files about Pepecoin (PEP), read from the blockchain and updated every day: supply, holders, hashrate, mining pools and market.", "url": "https://pepecoinhub.com/open-data.html", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}, "publisher": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Pepecoin open data", "url": "https://pepecoinhub.com/open-data.html", "description": "Daily data about Pepecoin (PEP): supply, holders, hashrate, mining pools and market, read from the blockchain.", "creator": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}, "isAccessibleForFree": true, "temporalCoverage": "2024-01-30/..", "dateModified": "2026-12-29", "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/pepecoin.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/hashrate.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/network.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/summary.json"}, {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://pepecoinhub.com/data/shares.csv"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/labels.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/pep-market.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/pow-memecoins.json"}, {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://pepecoinhub.com/data/first-blocks.json"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand brand-hub-link" href="./" aria-label="Pepecoin Hub"><img class="lockup on-light" src="assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
+  <nav class="site-nav" aria-label="Pages"><a href="which-pepecoin.html">PEP vs PEPE</a><a href="compare.html">PEP and DOGE</a><a href="calculator.html">Calculator</a><a href="price.html">Price</a><a href="supply.html">Supply</a><a href="scrypt-family.html">Scrypt family</a><a href="network.html">Network</a><a href="rich-list.html">Rich list</a><a href="guides.html" aria-current="page">Guides</a></nav>
+</header>
+<main class="wrap" id="main">
+<header class="page-head">
+  <p class="eyebrow">For developers, analysts and AI agents</p>
+  <h1>Pepecoin open data</h1>
+  <p class="lede">The numbers behind this site, in files you can open yourself.</p>
+</header>
+
+
+<section aria-labelledby="files"><h2 id="files">The files</h2><div class="table-scroll " role="region" aria-label="Data files" tabindex="0"><table style="min-width: 560px"><thead><tr><th scope="col">File</th><th scope="col">What is in it</th><th scope="col">Updated</th></tr></thead><tbody>
+<tr><th scope="row"><a href="data/pepecoin.json"><code>pepecoin.json</code></a></th><td>Facts about Pepecoin, each with its source and the date it was checked</td><td>when a fact changes</td></tr>
+<tr><th scope="row"><a href="data/hashrate.json"><code>hashrate.json</code></a></th><td>PEP and DOGE hashrate over the same days, and each pool's share of PEP blocks</td><td>every hour</td></tr>
+<tr><th scope="row"><a href="data/network.json"><code>network.json</code></a></th><td>Block height, supply and addresses with a balance, since January 30, 2024</td><td>every day</td></tr>
+<tr><th scope="row"><a href="data/summary.json"><code>summary.json</code></a></th><td>Share of the supply held by the top 10 to top 1,000 addresses, and its changes</td><td>every day</td></tr>
+<tr><th scope="row"><a href="data/shares.csv"><code>shares.csv</code></a></th><td>The same shares as a table for a spreadsheet, since January 30, 2024</td><td>every day</td></tr>
+<tr><th scope="row"><a href="data/labels.json"><code>labels.json</code></a></th><td>Addresses we could tag as exchanges and pools</td><td>when a tag changes</td></tr>
+<tr><th scope="row"><a href="data/pep-market.json"><code>pep-market.json</code></a></th><td>Price, volume and exchanges (CoinGecko)</td><td>every hour</td></tr>
+<tr><th scope="row"><a href="data/pow-memecoins.json"><code>pow-memecoins.json</code></a></th><td>Hashrate and pools of proof-of-work memecoins (BasinTwo, CC BY-NC 4.0)</td><td>every day</td></tr>
+<tr><th scope="row"><a href="data/first-blocks.json"><code>first-blocks.json</code></a></th><td>Pepecoin's first 1,000 blocks: time and reward address</td><td>never, it is history</td></tr>
+</tbody></table></div>
+<p class="src">No key and no sign-up. Please don't fetch a file more often than it changes. If you publish something with it, a link to pepecoinhub.com helps readers check it.</p></section>
+
+<section aria-labelledby="how"><h2 id="how">Where it comes from</h2><div class="prose">
+<p>Supply, holders and hashrate are read from the blockchain through public explorers. The history before October 5, 2026 was rebuilt by replaying the whole chain on a full node, then checked against archived rich lists. <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/blob/main/VALIDATION.md">How it was checked.</a></p>
+<p>Pool and exchange names are our own tags. An untagged address can still belong to an exchange. The scripts that write these files are <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/tree/main/scripts">public</a>.</p></div></section>
+
+<section aria-labelledby="used"><h2 id="used">Pages built on it</h2><div class="cards">
+<a class="card" href="security.html"><h3>How secure is Pepecoin?</h3><p>Hashrate, pools and risks.</p></a>
+<a class="card" href="fair-launch.html"><h3>Was Pepecoin fairly launched?</h3><p>The first hour and the first six days.</p></a>
+<a class="card" href="pow-memecoins.html"><h3>Memecoins with their own blockchain</h3><p>Eight coins, the same questions.</p></a>
+<a class="card" href="network.html"><h3>Network stats</h3><p>Blocks, supply and addresses, day by day.</p></a>
+</div></section>
+</main>
+<footer class="site-foot">
+  <p><strong>Community fact pages</strong>, made by a regular guy from r/pepecoin, just like you. Not an official Pepecoin publication.</p>
+  <p>Not investment advice. The compiler holds PEP. Prices and network figures change daily; each page gives its dates and sources.</p>
+  <p class="correction">Spotted a mistake? <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/issues/new?template=correction.yml" data-correction>Report a correction</a> (with a source) on GitHub.</p>
+  <details class="support"><summary>Like this site? You can support its further development.</summary><p>Any amount, however small, helps. Thank you!</p><dl><div><dt>Pepecoin (PEP)</dt><dd><code>PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t</code></dd></div><div><dt>Litecoin (LTC)</dt><dd><code>ltc1qs05pfynke7ekd66cywkh235rvnykdqrnn4r58j</code></dd></div><div><dt>Dogecoin (DOGE)</dt><dd><code>DHLfH7Zk4nRLc41KpuDQNazY3qyNnjnT9v</code></dd></div><div><dt>Bitcoin (BTC)</dt><dd><code>bc1q4uxmuqrpg4znmmj3ccnt0ezf9mx6augrxuet5p</code></dd></div></dl></details>
+</footer>
+
+<script src="prices.js?v=20261104lazy" defer></script>
+<script src="chrome.js?v=20261223all" defer></script>
+</body>
+</html>

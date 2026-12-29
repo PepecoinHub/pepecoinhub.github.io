@@ -141,7 +141,7 @@ COINS = [
     dict(id="dogecoin", key="doge", name="Dogecoin", t="DOGE", since="Dec 2013", algo="Scrypt", merged="Sept 2014, block 371,337",
          premine="None", reward="10,000 a block, no cap", release="1.14.9, Nov 2024", commits="83"),
     dict(id="pepecoin-network", key="pep", name="Pepecoin", t="PEP", since="Jan 2024", algo="Scrypt", merged="May 2024, block 42,000",
-         premine="None", reward="10,000 a block, no cap", release="1.1.0, Dec 2024", commits="0 (168 on work branches)"),
+         premine="None", reward="10,000 a block, no cap", release="1.1.0, Dec 2024", commits="0 (170 on work branches)"),
     dict(id="monacoin", key=None, name="MonaCoin", t="MONA", since="Jan 2014", algo="Lyra2REv2", merged="No",
          premine="None", reward="halves, 105.12M cap", release="0.20.6, Nov 2026", commits="30"),
     dict(id="bellscoin", key=None, name="Bellscoin", t="BELLS", since="Nov 2013, revived Dec 2023", algo="Scrypt", merged="2024, block 144,000",
@@ -193,7 +193,7 @@ def pow_memecoins():
         ("Which memecoins can be mined?", "All eight on this page. Seven use Scrypt, the algorithm of Litecoin, and need a Scrypt ASIC. MonaCoin uses Lyra2REv2."),
         ("Which memecoins can be mined together with Litecoin?", "Dogecoin, Pepecoin, Bellscoin, Dingocoin, Luckycoin, Junkcoin and Shibacoin. One Scrypt machine does the work once and can earn all of them; which ones it is paid depends on the pool."),
         ("Which memecoins had no premine and no ICO?", "Dogecoin, Pepecoin, MonaCoin, Luckycoin and Shibacoin are documented as launched without a premine. Bellscoin and Dingocoin say the same about themselves. For Junkcoin we found no statement either way."),
-        ("What are the proof-of-work alternatives to Dogecoin?", f"By market cap, the next ones are {', '.join(label(c) for c in order[1:4])}. All of them are thousands of times smaller than Dogecoin or close to it, trade on few exchanges and carry much more risk."),
+        ("What are the proof-of-work alternatives to Dogecoin?", f"By market cap, the next ones are {', '.join(label(c) for c in order[1:4])}. Each is at least a thousand times smaller than Dogecoin, trades on few exchanges and carries much more risk."),
     ]
     body = f"""
 <section aria-labelledby="short"><h2 id="short">The short answer</h2>
@@ -219,7 +219,7 @@ def pow_memecoins():
         ("Dingocoin chainparams.cpp", "https://github.com/dingocoincrypto/dingocoin/blob/master/src/chainparams.cpp"), ("Luckycoin chainparams.cpp", "https://github.com/LuckycoinFoundation/Luckycoin/blob/master/src/chainparams.cpp"),
         ("Junkcoin Core", "https://github.com/Junkcoin-Foundation/junkcoin-core"), ("Shibacoin chainparams.cpp (archived repository)", "https://github.com/shibacoinppc/shibacoin/blob/master/src/chainparams.cpp"),
         ("Bells Core", "https://github.com/Nintondo/bellscoinV3"), ("Monacoin Core", "https://github.com/monacoinproject/monacoin")]),
-    ("Launch and premine", [("Pepecoin MiCA whitepaper", MICA), ("Kraken: UK crypto asset statement for PEP", KRAKEN), ("The Block: MonaCoin, no premine", "https://www.theblock.co/price/monacoin"),
+    ("Launch and premine", [("CoinDesk: Dogecoin, no premine", "https://www.coindesk.com/price/doge"), ("Pepecoin MiCA whitepaper", MICA), ("Kraken: UK crypto asset statement for PEP", KRAKEN), ("The Block: MonaCoin, no premine", "https://www.theblock.co/price/monacoin"),
         ("Dingocoin whitepaper", "https://c3.coinlore.com/pdf/dingocoin-white-paper.pdf"), ("ViaBTC: Luckycoin, no premine", VIABTC + "what-is-luckycoin-lky-how-to-mine-luckycoin-lky-368"),
         ("CoinEx Academy: Shibacoin, no premine", "https://www.coinex.com/en/academy/detail/2860-shic-explained-a-community-crafted-meme-coin-you-can-actually-mine"), ("Bellscoin.com", "https://bellscoin.com/")]),
     ("Today's figures", [("BasinTwo: hashrate and pools", BASIN), ("BasinTwo study: which pools mine the memecoins", BASIN + "coin/pool-attribution"), ("CoinGecko", "https://www.coingecko.com/"), ("This table as data (JSON)", SITE + "data/pow-memecoins.json")]),
@@ -261,7 +261,7 @@ def security():
         ["Few people write the code", "The latest Pepecoin Core release is 1.1.0 from December 2024. Work continues on separate branches: 170 commits in the 12 months to December 29, 2026, 164 of them by one developer."],
         ["Price", f'PEP is {abs(m["change"]["1y"]):.0f}% {"below" if m["change"]["1y"] < 0 else "above"} its price of a year ago and {100 - m["price"] / m["ath"] * 100:.0f}% below its high of {day(m["ath_date"])}.'],
         ["Mix-ups with PEPE and PEPECOIN", 'Three assets share the name. Sending one to the address of another usually loses it. <a href="which-pepecoin.html">How to tell them apart.</a>'],
-    ], label="Risks of Pepecoin", min_width=560)
+    ], label="Risks of Pepecoin")
     qa = [
         ("Is Pepecoin safe?", f'The network has strong mining behind it for its size: {ph(w["pep_ths"])}, {pc(w["pep_percent_of_doge"])} of Dogecoin\'s hashrate over the same seven days. As something to buy it is risky: a small market, few exchanges and a price that has fallen a long way. Those are two different questions.'),
         ("Is Pepecoin a scam?", "Its code, its blocks and its supply are public, it had no premine and no ICO, and Kraken lists it with a published risk statement. None of that protects you from losing money on the price. Scams that borrow the name exist, so check the ticker (PEP) and the address (it starts with P)."),
@@ -343,7 +343,7 @@ def fair_launch():
 <section aria-labelledby="hour"><h2 id="hour">The first hour</h2><div class="prose">
 <p>Block 1 was mined at 11:09:43 UTC. Then nothing for 20 minutes. Block 2 came at 11:30:20, five seconds before the {link(ANN, "Bitcointalk announcement")}, and from there the chain ran without a break.</p>
 <p>All {first["blocks_first_hour"]} blocks of that hour went through one pool, and so did {pool["first_1000_blocks"]} of the first 1,000. It fits PepeGuild, the starter pool the team set up and named in the announcement. The pool split each block among its miners, about 20 of them in the payout we opened, and kept 3%.</p>
-<p>That 3% is the one advantage of the team that the blockchain does show. It added up to {fee / 1e6:.1f} million PEP by the time the pool closed in May 2024, {fee / supply * 100:.2f}% of today's supply. The coins still sit on <a href="https://pepeblocks.com/address/{pool["fee_address"]}">the address that received them</a>. As of {CHECKED}, not one had been moved.</p></div></section>
+<p>If that reading is right, the 3% is the one advantage of the team we could find on the blockchain. It added up to {fee / 1e6:.1f} million PEP by the time the pool closed in May 2024, {fee / supply * 100:.2f}% of today's supply. The coins still sit on <a href="https://pepeblocks.com/address/{pool["fee_address"]}">the address that received them</a>. As of {CHECKED}, not one had been moved.</p></div></section>
 
 <section aria-labelledby="days"><h2 id="days">The first six days</h2>{days}
 <p class="src">From a full replay of the blockchain, state at the end of each UTC day. An address is not a person: one miner can use many, and a pool pays many from one. <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/blob/main/VALIDATION.md">How the replay was checked.</a></p></section>
@@ -428,12 +428,26 @@ def open_data():
     page("open-data.html", "Pepecoin open data: supply, holders, hashrate and pools (JSON, CSV)",
          "Free data files about Pepecoin (PEP), read from the blockchain and updated every day: supply, holders, hashrate, mining pools and market.",
          "Open data", "For developers, analysts and AI agents", "Pepecoin open data",
-         "Every number on this site comes from a file you can open yourself. Here they all are.", body, [], latest, ld)
+         "The numbers behind this site, in files you can open yourself.", body, [], latest, ld)
+
+
+def llms_txt():
+    """A plain-text map of the facts for AI assistants. Google ignores such files; it costs nothing to offer one."""
+    lines = ["# Pepecoin Hub", "", "> Facts, data and sources about Pepecoin (PEP), a proof-of-work coin on its own blockchain, merge-mined with Litecoin and Dogecoin. "
+             "Community site, not an official Pepecoin publication; the author holds PEP. PEP is not PEPE (Ethereum token, 2023) and not PEPECOIN (2016 project, Ethereum token since 2023).", "", "## Facts"]
+    for f, t in (("which-pepecoin.html", "Which Pepecoin is which: PEP, PEPE and PEPECOIN"), ("security.html", "How secure is Pepecoin: hashrate, pools, risks"),
+                 ("fair-launch.html", "Was Pepecoin fairly launched: the first blocks and what can't be known"), ("pow-memecoins.html", "Memecoins with their own blockchain, compared"),
+                 ("compare.html", "Pepecoin and Dogecoin"), ("scrypt-family.html", "How merged mining with Litecoin works"), ("supply.html", "Supply and inflation"),
+                 ("network.html", "Network, day by day"), ("rich-list.html", "Rich list"), ("press.html", "Facts for media")):
+        lines.append(f"- [{t}]({SITE}{f})")
+    lines += ["", "## Data"] + [f"- [{n}]({SITE}data/{n}): {what}" for n, what, _ in FILES]
+    with open(os.path.join(DOCS, "llms.txt"), "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
 
 
 def main():
     failed = 0
-    for build in (pow_memecoins, security, fair_launch, open_data):
+    for build in (pow_memecoins, security, fair_launch, open_data, llms_txt):
         try:
             build()
         except Exception as err:  # keep yesterday's page

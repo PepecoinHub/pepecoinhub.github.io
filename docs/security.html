@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- csp:begin (managed by scripts/add_csp.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://challenges.cloudflare.com 'sha256-zdsOIKUPj8m3bxH5mxAWGsuCm+eGQsprX9TsuSPYhlE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gc.zgo.at https://pepecoinhub.goatcounter.com https://tile.openstreetmap.org https://server.arcgisonline.com https://azbwciqfbsdpwubznncg.supabase.co https://static.klipy.com; media-src 'self' blob:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co https://pepecoinhub.goatcounter.com https://api.coingecko.com https://www.deribit.com https://stablecoins.llama.fi https://coins.llama.fi https://api.alternative.me https://challenges.cloudflare.com; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- csp:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How secure is Pepecoin (PEP)? Hashrate, mining pools and risks</title>
+<meta name="description" content="Pepecoin&#x27;s hashrate against Dogecoin&#x27;s over the same days, which pools find its blocks, and what could go wrong. Read from the blockchain and updated every day.">
+<link rel="canonical" href="https://pepecoinhub.com/security.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pepecoin Hub">
+<meta property="og:title" content="How secure is Pepecoin (PEP)? Hashrate, mining pools and risks">
+<meta property="og:description" content="Pepecoin&#x27;s hashrate against Dogecoin&#x27;s over the same days, which pools find its blocks, and what could go wrong. Read from the blockchain and updated every day.">
+<meta property="og:url" content="https://pepecoinhub.com/security.html">
+<meta property="og:image" content="https://pepecoinhub.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pepecoin logo: facts, numbers and sources about PEP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pepecoinhub.com/assets/og-image.png">
+<link rel="icon" href="assets/brand/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="facts.css?v=20261125mm">
+<script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
+<script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pepecoin Hub", "item": "https://pepecoinhub.com/"}, {"@type": "ListItem", "position": 2, "name": "How secure is Pepecoin?", "item": "https://pepecoinhub.com/security.html"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How secure is Pepecoin?", "description": "Pepecoin's hashrate against Dogecoin's over the same days, which pools find its blocks, and what could go wrong. Read from the blockchain and updated every day.", "url": "https://pepecoinhub.com/security.html", "dateModified": "2026-12-29", "inLanguage": "en", "author": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}, "publisher": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is Pepecoin safe?", "acceptedAnswer": {"@type": "Answer", "text": "The network has strong mining behind it for its size: 1.84 PH/s, 83% of Dogecoin's hashrate over the same seven days. As something to buy it is risky: a small market, few exchanges and a price that has fallen a long way. Those are two different questions."}}, {"@type": "Question", "name": "Is Pepecoin a scam?", "acceptedAnswer": {"@type": "Answer", "text": "Its code, its blocks and its supply are public, it had no premine and no ICO, and Kraken lists it with a published risk statement. None of that protects you from losing money on the price. Scams that borrow the name exist, so check the ticker (PEP) and the address (it starts with P)."}}, {"@type": "Question", "name": "Can Pepecoin be rug pulled?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the way a token can. There is no contract owner who could mint coins, freeze balances or empty a liquidity pool. New PEP comes only from mining, at a fixed 10,000 a block. Large holders can still sell, and developers can stop working on it."}}, {"@type": "Question", "name": "Who controls Pepecoin?", "acceptedAnswer": {"@type": "Answer", "text": "No single party. Nodes check the rules, miners build the blocks, and a small group of developers maintains Pepecoin Core. A change of rules only works if the people who run nodes and pools install it. In practice the few large pools and developers carry the most weight."}}, {"@type": "Question", "name": "Could someone 51% attack Pepecoin?", "acceptedAnswer": {"@type": "Answer", "text": "It would take more than half of its hashrate. The largest pool, F2Pool, finds 39% of the blocks, so today no pool could do it alone, but two of the largest together could. They earn from the same machines on Litecoin and Dogecoin, so an attack would put that business at risk, but nothing in the code rules it out. For larger sums, wait for more confirmations."}}, {"@type": "Question", "name": "Is Pepecoin decentralized?", "acceptedAnswer": {"@type": "Answer", "text": "Partly. Anyone can run a node or mine, and no company issues the coin. Mining is concentrated: three pools find 86% of the blocks."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand brand-hub-link" href="./" aria-label="Pepecoin Hub"><img class="lockup on-light" src="assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
+  <nav class="site-nav" aria-label="Pages"><a href="which-pepecoin.html">PEP vs PEPE</a><a href="compare.html">PEP and DOGE</a><a href="calculator.html">Calculator</a><a href="price.html">Price</a><a href="supply.html">Supply</a><a href="scrypt-family.html">Scrypt family</a><a href="network.html">Network</a><a href="rich-list.html">Rich list</a><a href="guides.html" aria-current="page">Guides</a></nav>
+</header>
+<main class="wrap" id="main">
+<header class="page-head">
+  <p class="eyebrow">Hashrate, pools and risks</p>
+  <h1>How secure is Pepecoin?</h1>
+  <p class="lede">Pepecoin shares its miners with Litecoin and Dogecoin. That gives a small coin a lot of hashrate, and it makes the coin depend on a few pools. Both sides are here, in numbers.</p>
+</header>
+
+<section aria-label="Key facts"><div class="stats"><div class="stat"><span class="label">Hashrate</span><span class="value">1.84 PH/s</span><span class="sub">7-day average, Dec 22 to Dec 28, 2026</span></div><div class="stat"><span class="label">Of Dogecoin's</span><span class="value">83%</span><span class="sub">DOGE 2.23 PH/s, the same seven days</span></div><div class="stat"><span class="label">Largest pool</span><span class="value">39%</span><span class="sub">F2Pool, share of blocks, 7 days</span></div><div class="stat"><span class="label">Three largest pools</span><span class="value">86%</span><span class="sub">F2Pool, AntPool, ViaBTC</span></div></div></section>
+<section aria-labelledby="short"><h2 id="short">The short answer</h2><div class="prose">
+<p>Rewriting Pepecoin's history would take a lot of machines: about 83% of what the same attack on Dogecoin would need. PEP gets that hashrate because Litecoin miners can mine it at the same time, for no extra electricity.</p>
+<p>The weak spot is the same fact. The miners are there for Litecoin and Dogecoin, and a handful of pools decide whether PEP stays in the mix.</p></div></section>
+
+<section aria-labelledby="pools"><h2 id="pools">Who finds the blocks</h2>
+<p class="note">Every block from Dec 22, 2026 to Dec 28, 2026, 9,669 of them, by the name the pool wrote into it. These are blocks found, not the hashrate that pools advertise.</p>
+<div class="table-scroll " role="region" aria-label="Share of Pepecoin blocks by pool" tabindex="0"><table><thead><tr><th scope="col">Pool</th><th scope="col" class=r>7 days</th><th scope="col" class=r>30 days</th></tr></thead><tbody>
+<tr><th scope="row">F2Pool</th><td class=r>39.0%</td><td class=r>34.8%</td></tr>
+<tr><th scope="row">AntPool</th><td class=r>26.6%</td><td class=r>25.2%</td></tr>
+<tr><th scope="row">ViaBTC</th><td class=r>20.6%</td><td class=r>21.8%</td></tr>
+<tr><th scope="row">KuPool</th><td class=r>4.9%</td><td class=r>6.7%</td></tr>
+<tr><th scope="row">litecoinpool.org</th><td class=r>4.2%</td><td class=r>3.8%</td></tr>
+<tr><th scope="row">LuxxPool</th><td class=r>1.0%</td><td class=r>1.1%</td></tr>
+<tr><th scope="row">Hash700</th><td class=r>0.8%</td><td class=r>2.3%</td></tr>
+<tr><th scope="row">Mining-Dutch</th><td class=r>0.6%</td><td class=r>1.7%</td></tr>
+<tr><th scope="row">Everyone else</th><td class=r>2.3%</td><td class=r>2.6%</td></tr>
+</tbody></table></div>
+<p class="src">Source: <a href="https://basintwo.com/coin/pool-attribution">BasinTwo (basintwo.com)</a>, own full nodes, CC BY-NC 4.0. Our own check reads who was paid for every 30th block and gives F2Pool 42%, a sample that can be off by about 5 points: <a href="data/hashrate.json">data (JSON)</a>.</p>
+<div class="prose"><p>Dogecoin looks much the same: F2Pool found 40% of its blocks in those days. The pools that dominate one Scrypt coin tend to dominate the others.</p></div></section>
+
+<section aria-labelledby="how"><h2 id="how">How merged mining protects a small coin</h2><div class="prose">
+<p>A Scrypt machine that works for Litecoin can offer the same work to Dogecoin and Pepecoin. Each chain checks it and pays its own reward. PEP's own reward could never pay for this much hashrate; Litecoin and Dogecoin already do.</p>
+<p>Pepecoin has worked this way since block 42,000 in May 2024. From that block on, every block must be merge-mined. Before that, the young chain had to rely on its own miners, and block times jumped to 8–13 minutes in March and April 2024. <a href="scrypt-family.html">How merged mining works.</a></p></div></section>
+
+<section aria-labelledby="risks"><h2 id="risks">What could go wrong</h2><div class="table-scroll " role="region" aria-label="Risks of Pepecoin" tabindex="0"><table><thead><tr><th scope="col">Risk</th><th scope="col">What the numbers say</th></tr></thead><tbody>
+<tr><th scope="row">Pools could stop mining PEP</th><td>The hashrate comes from Litecoin pools that add PEP for extra income. If they dropped it, most of the hashrate would go with them. It can happen fast: KuPool found 9% of PEP's blocks on December 24, 2026 and almost none from December 26.</td></tr>
+<tr><th scope="row">A few pools find most blocks</th><td>F2Pool found 39% and the three largest 86% of the blocks in the last seven days. A pool is many miners who can leave, but it decides which blocks they build.</td></tr>
+<tr><th scope="row">Thin trading</th><td>About $77.9K changed hands in 24 hours, 82% of it on Nonkyc.io. A large order moves the price. CoinEx ended PEP trading on September 29, 2026.</td></tr>
+<tr><th scope="row">Large holders</th><td>The top 10 addresses hold 23.2% of all PEP, and the top 100 hold 44.6%. Some are exchanges and pools; without the ones we could tag it is 14.6% and 36.4%.</td></tr>
+<tr><th scope="row">Supply keeps growing</th><td>10,000 PEP a block with no cap, about 5.0% more a year at most. The rate falls slowly as the supply grows.</td></tr>
+<tr><th scope="row">Few people write the code</th><td>The latest Pepecoin Core release is 1.1.0 from December 2024. Work continues on separate branches: 170 commits in the 12 months to December 29, 2026, 164 of them by one developer.</td></tr>
+<tr><th scope="row">Price</th><td>PEP is 69% below its price of a year ago and 96% below its high of Dec 9, 2024.</td></tr>
+<tr><th scope="row">Mix-ups with PEPE and PEPECOIN</th><td>Three assets share the name. Sending one to the address of another usually loses it. <a href="which-pepecoin.html">How to tell them apart.</a></td></tr>
+</tbody></table></div>
+<p class="src">Figures from Dec 29, 2026, updated every day. Large holders: <a href="rich-list.html">rich list</a>. Trading: CoinGecko.</p></section>
+
+<section aria-labelledby="faq"><h2 id="faq">Common questions</h2><div class="faq"><details><summary>Is Pepecoin safe?</summary><p>The network has strong mining behind it for its size: 1.84 PH/s, 83% of Dogecoin's hashrate over the same seven days. As something to buy it is risky: a small market, few exchanges and a price that has fallen a long way. Those are two different questions.</p></details><details><summary>Is Pepecoin a scam?</summary><p>Its code, its blocks and its supply are public, it had no premine and no ICO, and Kraken lists it with a published risk statement. None of that protects you from losing money on the price. Scams that borrow the name exist, so check the ticker (PEP) and the address (it starts with P).</p></details><details><summary>Can Pepecoin be rug pulled?</summary><p>Not in the way a token can. There is no contract owner who could mint coins, freeze balances or empty a liquidity pool. New PEP comes only from mining, at a fixed 10,000 a block. Large holders can still sell, and developers can stop working on it.</p></details><details><summary>Who controls Pepecoin?</summary><p>No single party. Nodes check the rules, miners build the blocks, and a small group of developers maintains Pepecoin Core. A change of rules only works if the people who run nodes and pools install it. In practice the few large pools and developers carry the most weight.</p></details><details><summary>Could someone 51% attack Pepecoin?</summary><p>It would take more than half of its hashrate. The largest pool, F2Pool, finds 39% of the blocks, so today no pool could do it alone, but two of the largest together could. They earn from the same machines on Litecoin and Dogecoin, so an attack would put that business at risk, but nothing in the code rules it out. For larger sums, wait for more confirmations.</p></details><details><summary>Is Pepecoin decentralized?</summary><p>Partly. Anyone can run a node or mine, and no company issues the coin. Mining is concentrated: three pools find 86% of the blocks.</p></details></div></section>
+<section aria-labelledby="sources"><h2 id="sources">Sources</h2><div class="sources"><div><h3>From the blockchain</h3><ul><li><a href="https://api.pepecoinservice.org/">PepecoinService API: PEP blocks</a></li><li><a href="https://www.blockcypher.com/dev/dogecoin/">BlockCypher API: DOGE blocks</a></li><li><a href="https://github.com/PepecoinHub/pepecoinhub.github.io/blob/main/scripts/hashrate_compare.py">How the hashrate is calculated (script)</a></li><li><a href="https://basintwo.com/api/pools/pep">BasinTwo: PEP blocks by pool</a></li></ul></div><div><h3>Rules and code</h3><ul><li><a href="https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp">Pepecoin chainparams.cpp (merged mining from 42,000)</a></li><li><a href="https://github.com/pepecoinppc/pepecoin/releases">Pepecoin Core releases</a></li><li><a href="https://assets-cms.kraken.com/files/51n36hrp/facade/30fb25799a3de169095a5cc7d8953596a5e67929.pdf">Kraken: UK crypto asset statement for PEP</a></li><li><a href="https://pepecoin.com/mica-whitepaper.xhtml">Pepecoin MiCA whitepaper</a></li></ul></div><div><h3>Market</h3><ul><li><a href="https://www.coingecko.com/en/coins/pepecoin-network">CoinGecko: Pepecoin</a></li><li><a href="https://miningpoolstats.stream/pepecoin">MiningPoolStats: PEP pools</a></li></ul></div></div></section>
+</main>
+<footer class="site-foot">
+  <p><strong>Community fact pages</strong>, made by a regular guy from r/pepecoin, just like you. Not an official Pepecoin publication.</p>
+  <p>Not investment advice. The compiler holds PEP. Prices and network figures change daily; each page gives its dates and sources.</p>
+  <p class="correction">Spotted a mistake? <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/issues/new?template=correction.yml" data-correction>Report a correction</a> (with a source) on GitHub.</p>
+  <details class="support"><summary>Like this site? You can support its further development.</summary><p>Any amount, however small, helps. Thank you!</p><dl><div><dt>Pepecoin (PEP)</dt><dd><code>PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t</code></dd></div><div><dt>Litecoin (LTC)</dt><dd><code>ltc1qs05pfynke7ekd66cywkh235rvnykdqrnn4r58j</code></dd></div><div><dt>Dogecoin (DOGE)</dt><dd><code>DHLfH7Zk4nRLc41KpuDQNazY3qyNnjnT9v</code></dd></div><div><dt>Bitcoin (BTC)</dt><dd><code>bc1q4uxmuqrpg4znmmj3ccnt0ezf9mx6augrxuet5p</code></dd></div></dl></details>
+</footer>
+
+<script src="prices.js?v=20261104lazy" defer></script>
+<script src="chrome.js?v=20261223all" defer></script>
+</body>
+</html>
