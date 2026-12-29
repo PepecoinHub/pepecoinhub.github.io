@@ -1,0 +1,246 @@
+{
+ "schema": 1,
+ "checked": "2026-12-29",
+ "source": "BasinTwo (basintwo.com), own full nodes",
+ "license": "CC BY-NC 4.0",
+ "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 whole UTC days",
+ "coins": {
+  "ltc": {
+   "hashrate_ths": 2104,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 3976,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 39.9
+     },
+     {
+      "name": "AntPool",
+      "percent": 23.5
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 16.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.2
+     },
+     {
+      "name": "kupool",
+      "percent": 4.3
+     },
+     {
+      "name": "NiceHash",
+      "percent": 1.8
+     }
+    ]
+   }
+  },
+  "doge": {
+   "hashrate_ths": 2193,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9555,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 40.0
+     },
+     {
+      "name": "AntPool",
+      "percent": 21.7
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 17.0
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.7
+     },
+     {
+      "name": "kupool",
+      "percent": 4.5
+     },
+     {
+      "name": "NiceHash",
+      "percent": 1.7
+     }
+    ]
+   }
+  },
+  "pep": {
+   "hashrate_ths": 1848,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9669,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 39.0
+     },
+     {
+      "name": "AntPool",
+      "percent": 26.6
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 20.6
+     },
+     {
+      "name": "kupool",
+      "percent": 4.9
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.0
+     }
+    ]
+   }
+  },
+  "dingo": {
+   "hashrate_ths": 1802,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9580,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 44.1
+     },
+     {
+      "name": "AntPool",
+      "percent": 26.4
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 20.6
+     },
+     {
+      "name": "kupool",
+      "percent": 5.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.1
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 0.7
+     }
+    ]
+   }
+  },
+  "lky": {
+   "hashrate_ths": 1444,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9554,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 51.7
+     },
+     {
+      "name": "AntPool",
+      "percent": 33.9
+     },
+     {
+      "name": "kupool",
+      "percent": 6.0
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.7
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.2
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 0.8
+     }
+    ]
+   }
+  },
+  "shic": {
+   "hashrate_ths": 877,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9771,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 84.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 10.5
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.2
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.8
+     },
+     {
+      "name": "okminer",
+      "percent": 0.5
+     }
+    ]
+   }
+  },
+  "jkc": {
+   "hashrate_ths": 825,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 10374,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 94.8
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.4
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.8
+     },
+     {
+      "name": "okminer",
+      "percent": 0.5
+     },
+     {
+      "name": "MadeInUSA",
+      "percent": 0.4
+     }
+    ]
+   }
+  }
+ }
+}
