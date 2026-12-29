@@ -283,7 +283,7 @@ function bakeFacts(file) {
   }
   fs.writeFileSync(file, html);
 }
-for (const file of fs.readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith('.html'))) {
+for (const file of fs.readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith('.html') && !/^(pond-test-[a-z0-9]+|meme[\\/]2027)[\\/]/.test(f))) {   // the hidden copies of PondOS load their prices live
   try { bakeFacts(path.join(DOCS, file)); } catch (e) { failed++; console.error(file + ': ' + e.message); }
 }
 for (const f of pages('index.html')) {

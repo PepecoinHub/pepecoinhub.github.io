@@ -57,6 +57,19 @@
     zh: { label: 'PEP 今日', price: 'PEP 价格', d24: '24 小时', hash: '算力', yday: '较昨日', tops: '前 10 / 50 / 400 个地址持有', supply: '的供应',
       fresh: '新进前 2000 的地址', since: '较昨日', pause: '暂停', play: '继续', hide: '隐藏', src: '数据来源', snap: '快照' }
   };
+  // A notice above the header of every page, for something urgent with a deadline. After `until` it is gone by itself.
+  // For a new notice change the id, the date, the link and the words: [what happened, what to do, link, hide].
+  var NOTICE = { id: 'mexc-2026-12', until: Date.UTC(2027, 0, 23), href: 'buy.html#mexc' };
+  var NOTICE_T = {
+    en: ["MEXC has delisted Pepecoin (PEP).", "Withdraw your PEP to your own wallet before January 22, 2027.", "How to withdraw", "Hide this notice"],
+    pl: ["MEXC usunął Pepecoina (PEP).", "Wypłać swoje PEP na własny portfel przed 22 stycznia 2027.", "Jak wypłacić", "Ukryj komunikat"],
+    es: ["MEXC ha retirado Pepecoin (PEP).", "Retira tus PEP a tu propia billetera antes del 22 de enero de 2027.", "Cómo retirarlos", "Ocultar este aviso"],
+    de: ["MEXC hat Pepecoin (PEP) entfernt.", "Zahle deine PEP vor dem 22. Januar 2027 auf deine eigene Wallet aus.", "So geht’s", "Hinweis ausblenden"],
+    fr: ["MEXC a retiré Pepecoin (PEP).", "Retirez vos PEP vers votre propre portefeuille avant le 22 janvier 2027.", "Comment faire", "Masquer ce message"],
+    tr: ["MEXC, Pepecoin’i (PEP) listeden çıkardı.", "PEP’lerinizi 22 Ocak 2027’den önce kendi cüzdanınıza çekin.", "Nasıl çekilir", "Bildirimi gizle"],
+    it: ["MEXC ha rimosso Pepecoin (PEP).", "Preleva i tuoi PEP sul tuo wallet prima del 22 gennaio 2027.", "Come fare", "Nascondi questo avviso"],
+    zh: ["MEXC 已下架 Pepecoin（PEP）。", "请在 2027年1月22日之前把 PEP 提到自己的钱包。", "如何提币", "隐藏此提示"]
+  };
   // the site root (where chrome.js lives), for links and data from any folder
   var ROOT = (function () {
     var s = document.currentScript || document.querySelector('script[src*="chrome.js"]');
@@ -176,6 +189,7 @@
     backToTop();
     bgLayer();
     langHint(alt);
+    noticeBar();
     dataStrip();
     supportCopy();
     pageCopy();
@@ -541,6 +555,26 @@
   // Data strip right under the header: a slow, endless line of today's figures, each a link to its page. It stops
   // while the pointer or keyboard focus is on it and has its own pause button; with reduced motion it stands still
   // and scrolls sideways by hand. Hidden on the game screens; a reader can hide it until STRIP_ID changes.
+  function noticeBar() {
+    var head = document.querySelector('.site-head');
+    if (!head || Date.now() >= NOTICE.until || document.querySelector('.alert-bar')) return;
+    if (/\/games\/(room|table|host|miner)\.html$/.test(location.pathname)) return;
+    try { if (localStorage.getItem('phw-notice-off') === NOTICE.id) return; } catch (e) {}
+    var n = NOTICE_T[pageKey] || NOTICE_T.en;
+    var bar = document.createElement('aside'), p = document.createElement('p'), b = document.createElement('strong');
+    var a = document.createElement('a'), x = document.createElement('button');
+    bar.className = 'alert-bar'; bar.setAttribute('aria-label', n[0]);
+    b.textContent = n[0];
+    a.href = ROOT + (pageKey === 'en' ? '' : pageKey + '/') + NOTICE.href; a.textContent = n[2];
+    p.appendChild(b); p.appendChild(document.createTextNode(' ' + n[1] + ' ')); p.appendChild(a);
+    x.type = 'button'; x.setAttribute('aria-label', n[3]); x.title = n[3]; x.textContent = '×';
+    x.addEventListener('click', function () {
+      bar.remove();
+      try { localStorage.setItem('phw-notice-off', NOTICE.id); } catch (e) {}
+    });
+    bar.appendChild(p); bar.appendChild(x);
+    head.insertAdjacentElement('beforebegin', bar);
+  }
   function dataStrip() {
     var head = document.querySelector('.site-head');
     if (!head || document.querySelector('.news') || document.querySelector('.mn')) return;

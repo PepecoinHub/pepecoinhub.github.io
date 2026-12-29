@@ -32,7 +32,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pepecoinhub.com/assets/og-image.png">
 <link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../facts.css?v=20261125mm">
+<link rel="stylesheet" href="../facts.css?v=20261229mexc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
@@ -161,7 +161,7 @@
         <tr><th scope="row">供应上限</th><td>无</td><td>无 <span class="same">相同</span></td></tr>
         <tr><th scope="row">每年新增币量</th><td>最多约 52.6 亿</td><td>最多约 52.6 亿 <span class="same">相同</span></td></tr>
         <tr><th scope="row">合并挖矿</th><td>自区块 371,337（2014年9月）起与 Litecoin</td><td>自区块 42,000（2024年）起与 Litecoin 和 Dogecoin</td></tr>
-        <tr><th scope="row">算力</th><td>约 2.1–3.4 PH/s<br><span class="src">2026年9月28日 – 10月4日</span></td><td>约 2.9 PH/s <span class="same">相近</span><br><span class="src">2026年10月5日</span></td></tr>
+        <tr><th scope="row">算力</th><td>约 <span data-hr="doge">2.23 PH/s</span><br><span class="src"><span data-hr="period">2026/12/22 – 2026/12/28</span></span></td><td>约 <span data-hr="pep">1.84 PH/s</span> <span class="same">DOGE 的 <span data-hr="pct">83%</span></span><br><span class="src"><span data-hr="period">2026/12/22 – 2026/12/28</span></span></td></tr>
         <tr><th scope="row">每天支付给矿工</th><td>最多 1440 万 DOGE ≈ <span id="doge-pay">$136 万</span></td><td>最多 1440 万 PEP ≈ <span id="pep-pay">$1,302</span></td></tr>
         <tr><th scope="row">地址开头</th><td><code>D</code></td><td><code>P</code></td></tr>
         <tr><th scope="row">当前供应量</th><td><span id="doge-supply">1562 亿</span></td><td><span id="pep-supply">1048 亿</span></td></tr>
@@ -171,7 +171,7 @@
       </tbody>
     </table>
   </div>
-  <p class="src" id="status">2026/12/28 19:13:56 · CoinGecko</p>
+  <p class="src" id="status">2026/12/29 14:27:52 · CoinGecko</p>
   <p class="note">两条链每个区块都新增同样的 10,000 枚币。按一分钟的出块目标（每天 1,440 个区块）计算，每天最多 1440 万枚、每年约 52.6 亿枚，因此 Pepecoin 的供应量沿着 Dogecoin 的曲线增长，大约落后十年。过去一年 Pepecoin 的平均出块时间约为 62.6 秒，据此每天约为 1380 万枚 PEP（<a href="network.html">网络数据</a>）。<a href="supply.html">查看供应量与通胀图表。</a></p>
 </section>
 
@@ -216,34 +216,34 @@
 </section>
 
 <section aria-labelledby="mining">
-  <h2 id="mining">算力相同，报酬迥异</h2>
+  <h2 id="mining">算力相近，报酬迥异</h2>
   <p class="note">算力是挖一条链所用的计算能力。两条链的目标都是每 60 秒一个区块，因此算力等于难度 × 2<sup>32</sup> ÷ 60 秒，难度相同就意味着算力相同。</p>
   <figure class="hr">
     <div class="hr-plot">
-      <span class="hr-name"><strong>Dogecoin</strong><b>2.1–3.4 PH/s</b><small>区间，9月28日 – 10月4日</small></span>
-      <div class="hr-track" role="img" aria-label="Dogecoin 的算力在每秒 2.1 至 3.4 PH 之间">
+      <span class="hr-name"><strong>Dogecoin</strong><b><span data-hr="doge">2.23 PH/s</span></b><small>7 天均值</small></span>
+      <div class="hr-track" role="img" data-hr-label="doge" aria-label="Dogecoin: 2.23 PH/s">
         <span class="hr-grid" style="left:25%"></span><span class="hr-grid" style="left:50%"></span><span class="hr-grid" style="left:75%"></span>
-        <span class="hr-band" style="left:51.5%;width:33.5%"></span>
+        <span class="hr-band" data-hr-style="doge-band" style="left:47.0%;width:13.2%"></span><span class="hr-dot" data-hr-style="doge-dot" style="left:55.7%"></span>
       </div>
-      <span class="hr-name"><strong>Pepecoin</strong><b>2.9 PH/s</b><small>10月5日</small></span>
-      <div class="hr-track" role="img" aria-label="Pepecoin 的算力为每秒 2.9 PH，处于 Dogecoin 的区间内">
+      <span class="hr-name"><strong>Pepecoin</strong><b><span data-hr="pep">1.84 PH/s</span></b><small>7 天均值</small></span>
+      <div class="hr-track" role="img" data-hr-label="pep" aria-label="Pepecoin: 1.84 PH/s">
         <span class="hr-grid" style="left:25%"></span><span class="hr-grid" style="left:50%"></span><span class="hr-grid" style="left:75%"></span>
-        <span class="hr-band ghost" style="left:51.5%;width:33.5%"></span>
-        <span class="hr-dot" style="left:72.7%"></span>
+        <span class="hr-band" data-hr-style="pep-band" style="left:43.3%;width:7.6%"></span>
+        <span class="hr-dot" data-hr-style="pep-dot" style="left:46.0%"></span>
       </div>
       <span class="hr-axis-unit" aria-hidden="true">PH/s</span>
       <div class="hr-axis" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">1</span><span style="left:50%">2</span><span style="left:75%">3</span><span style="left:100%">4</span></div>
     </div>
-    <figcaption class="src">根据挖矿难度计算：Pepecoin 2026年10月5日为 4060 万（<a href="https://pepeplorer.com/network">Pepeplorer</a>），Dogecoin 2026年9月28日至10月4日为 2880 万至 4750 万（<a href="https://www.coinwarz.com/dogecoin-difficulty">CoinWarz</a>）。浅色带在 Pepecoin 一行重复显示 Dogecoin 的区间。</figcaption>
+    <figcaption class="src">同样七个 UTC 日（<span data-hr="period">2026/12/22 – 2026/12/28</span>）的平均值，根据两条链区块头中的难度和实际出块速度计算。色带：最低日到最高日。圆点：平均值。每天更新。 <a href="../data/hashrate.json">数据 (JSON)</a></figcaption>
   </figure>
   <div class="stats">
-    <div class="stat"><span class="label">算力</span><span class="value">基本相同</span><span class="sub">PEP 2.9 PH/s，处于 DOGE 的 2.1–3.4 PH/s 区间内</span></div>
+    <div class="stat"><span class="label">算力</span><span class="value">DOGE 的 <span data-hr="pct">83%</span></span><span class="sub">PEP <span data-hr="pep">1.84 PH/s</span>, DOGE <span data-hr="doge">2.23 PH/s</span>, <span data-hr="period">2026/12/22 – 2026/12/28</span></span></div>
     <div class="stat"><span class="label">每天支付给矿工</span><span class="value" id="pay-ratio">少 1,043×</span><span class="sub">PEP <span id="pay-pep2">$1,302</span>，DOGE <span id="pay-doge2">$136 万</span>，按一分钟出块目标计算</span></div>
     <div class="stat"><span class="label">市值</span><span class="value" id="mcap-ratio">1/1,555</span><span class="sub">（相对 Dogecoin）</span></div>
   </div>
   <div class="prose">
     <p><strong>小币为何能拥有这么高的算力。</strong>因为合并挖矿。挖 Pepecoin 的 Scrypt 矿机已经由 Litecoin 和 Dogecoin 支付报酬，两者的区块奖励合计每天约 <span id="pay-ltc-doge">$161 万</span>。把 PEP 加入合并挖矿的矿池会额外支付 PEP，所用的工作和电力完全相同。<a href="scrypt-family.html">合并挖矿的原理。</a></p>
-    <p><strong>对安全性意味着什么。</strong>要在算力上压过 Pepecoin，所需的 Scrypt 硬件大致与压过 Dogecoin 相当，远超 PEP 自身区块奖励所能负担的规模。</p>
+    <p><strong>对安全性意味着什么。</strong>要在算力上压过 Pepecoin，所需的 Scrypt 硬件相当于压过 Dogecoin 所需的 <span data-hr="pct">83%</span>，远超 PEP 自身区块奖励所能负担的规模。</p>
     <p><strong>隐患。</strong>这些算力之所以存在，是因为大型矿池把 PEP 纳入了合并挖矿。如果它们放弃 PEP，Pepecoin 的算力也会随之下降。实时矿池列表见 <a href="https://miningpoolstats.stream/pepecoin">miningpoolstats</a>。想要参与：<a href="mining.html">如何挖 PEP</a>。</p>
   </div>
 </section>
@@ -300,8 +300,8 @@
       <ul>
         <li><a href="https://www.coingecko.com/en/coins/pepecoin-network">CoinGecko: Pepecoin</a></li>
         <li><a href="https://www.coingecko.com/en/coins/dogecoin">CoinGecko: Dogecoin</a></li>
-        <li><a href="https://pepeplorer.com/network">Pepeplorer network stats (PEP difficulty)</a></li>
-        <li><a href="https://www.coinwarz.com/dogecoin-difficulty">CoinWarz: Dogecoin difficulty</a></li>
+        <li><a href="https://api.pepecoinservice.org/">PepecoinService API: PEP block headers</a></li>
+        <li><a href="https://www.blockcypher.com/dev/dogecoin/">BlockCypher API: DOGE block headers</a></li>
         <li><a href="https://defillama.com/docs/api">DefiLlama price API (price history chart)</a></li>
         <li>币种标志：<a href="https://github.com/0xa3k5/web3icons">web3icons</a>（MIT 许可）</li>
       </ul>
@@ -779,6 +779,6 @@
   <p class="foot-langs">语言：<a href="/compare.html" hreflang="en" lang="en">English</a>&nbsp;· <a href="/pl/compare.html" hreflang="pl" lang="pl">Polski</a>&nbsp;· <a href="/es/compare.html" hreflang="es" lang="es">Español</a>&nbsp;· <a href="/de/compare.html" hreflang="de" lang="de">Deutsch</a>&nbsp;· <a href="/fr/compare.html" hreflang="fr" lang="fr">Français</a>&nbsp;· <a href="/tr/compare.html" hreflang="tr" lang="tr">Türkçe</a>&nbsp;· <a href="/it/compare.html" hreflang="it" lang="it">Italiano</a></p>
 </footer>
 <script src="../prices.js?v=20261104lazy" defer></script>
-<script src="../chrome.js?v=20261223all" defer></script>
+<script src="../chrome.js?v=20261229mexc" defer></script>
 </body>
 </html>

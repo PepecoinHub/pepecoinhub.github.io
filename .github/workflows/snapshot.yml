@@ -20,14 +20,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Was exactly this version tested already? (owner, 28 Dec 2026: the same tests ran before the merge and again before the deploy,
+  # and once an hour for new prices.) Anything unclear means: test it. The daily run and the button always test everything.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      tests: ${{ steps.gate.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: echo "tests=$(python3 scripts/ci_gate.py)" | tee -a "$GITHUB_OUTPUT"
+
   validate:
+    needs: gate
+    if: ${{ needs.gate.outputs.tests != 'no' }}
     uses: ./.github/workflows/checks.yml
 
   # Job 1: collect the data. Does not need GitHub Pages, so history starts
   # piling up even before Pages is switched on.
   snapshot:
-    needs: validate
-    if: github.ref == 'refs/heads/main'   # a manual run from another branch must not commit to it or publish it
+    needs: [gate, validate]
+    if: ${{ !cancelled() && (needs.validate.result == 'success' || (needs.validate.result == 'skipped' && needs.gate.outputs.tests == 'no')) && github.ref == 'refs/heads/main' }}   # a manual run from another branch must not commit to it or publish it
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -64,6 +85,11 @@ jobs:
       - name: Mining stats
         run: python scripts/mining_stats.py || echo "mining stats not updated"
 
+      # hashrate of PEP and DOGE over the same days and the pools' share of PEP blocks; never fails the run
+      - name: Hashrate comparison
+        timeout-minutes: 8
+        run: python scripts/hashrate_compare.py || echo "hashrate comparison not updated"
+
       # latest videos of youtube.com/@pepecoin for Pond TV (meme edition), once a day; never fails the run
       - name: YouTube channel
         if: github.event.schedule != '41 * * * *'   # once a day is plenty (not on the hourly price runs)
@@ -87,6 +113,10 @@ jobs:
       # The same saved quotes feed both editions and every generated HTML fallback.
       - name: Bake numbers into the pages
         run: node scripts/prebake.mjs
+
+      # the launch page (English): its shares of today's supply; if it can't be built, the last version stays
+      - name: Launch page
+        run: python scripts/build_research.py fair_launch || echo "launch page not updated"
 
       - name: Date the sitemap
         run: python scripts/build_sitemap.py || echo "sitemap dates not updated"
@@ -126,8 +156,8 @@ jobs:
   # Job 2: publish the site. Fails with "HttpError: Not Found" in configure-pages
   # until Settings -> Pages -> Source is set to "GitHub Actions".
   deploy:
-    needs: [snapshot, validate]
-    if: ${{ !cancelled() && needs.validate.result == 'success' && github.ref == 'refs/heads/main' }}   # still publish (old data) if the snapshot failed
+    needs: [gate, snapshot, validate]
+    if: ${{ !cancelled() && (needs.validate.result == 'success' || (needs.validate.result == 'skipped' && needs.gate.outputs.tests == 'no')) && github.ref == 'refs/heads/main' }}   # still publish (old data) if the snapshot failed
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -164,8 +194,10 @@ jobs:
           ls docs/data/snapshots/*.json | sort | head -n -14 | xargs -r rm -f
           echo "snapshots published: $(ls docs/data/snapshots | wc -l), site size: $(du -sh docs | cut -f1)"
 
+      # its own name for every try: a second run of this job found two of the same name and gave up (28 Dec 2026)
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs
 
       # Pages sometimes hangs in "syncing_files" and the action gives up after 10 minutes
@@ -175,12 +207,18 @@ jobs:
         continue-on-error: true
         with:
           timeout: 900000
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      # GitHub sometimes needs a moment before it sees the package (28 Dec 2026, 21:31)
+      - if: steps.deploy1.outcome == 'failure'
+        run: sleep 45
 
       - id: deploy2
         if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           timeout: 900000
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       - id: deployment
         run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
