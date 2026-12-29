@@ -85,6 +85,11 @@ jobs:
       - name: Mining stats
         run: python scripts/mining_stats.py || echo "mining stats not updated"
 
+      # hashrate of PEP and DOGE over the same days and the pools' share of PEP blocks; never fails the run
+      - name: Hashrate comparison
+        timeout-minutes: 8
+        run: python scripts/hashrate_compare.py || echo "hashrate comparison not updated"
+
       # latest videos of youtube.com/@pepecoin for Pond TV (meme edition), once a day; never fails the run
       - name: YouTube channel
         if: github.event.schedule != '41 * * * *'   # once a day is plenty (not on the hourly price runs)
