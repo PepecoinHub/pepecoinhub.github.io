@@ -193,7 +193,7 @@ def pow_memecoins():
         ("Which memecoins can be mined?", "All eight on this page. Seven use Scrypt, the algorithm of Litecoin, and need a Scrypt ASIC. MonaCoin uses Lyra2REv2."),
         ("Which memecoins can be mined together with Litecoin?", "Dogecoin, Pepecoin, Bellscoin, Dingocoin, Luckycoin, Junkcoin and Shibacoin. One Scrypt machine does the work once and can earn all of them; which ones it is paid depends on the pool."),
         ("Which memecoins had no premine and no ICO?", "Dogecoin, Pepecoin, MonaCoin, Luckycoin and Shibacoin are documented as launched without a premine. Bellscoin and Dingocoin say the same about themselves. For Junkcoin we found no statement either way."),
-        ("What are the proof-of-work alternatives to Dogecoin?", f"By market cap, the next ones are {', '.join(label(c) for c in order[1:4])}. Each is at least a thousand times smaller than Dogecoin, trades on few exchanges and carries much more risk."),
+        ("What are the proof-of-work alternatives to Dogecoin?", f"By market cap, the next ones are {', '.join(label(c) for c in order[1:4])}. Each is hundreds or thousands of times smaller than Dogecoin, trades on few exchanges and carries much more risk."),
     ]
     body = f"""
 <section aria-labelledby="short"><h2 id="short">The short answer</h2>
