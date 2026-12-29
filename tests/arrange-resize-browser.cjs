@@ -30,9 +30,10 @@ const SHOTS = process.env.SHOTS;
 
       // the menu of an icon → Change the order; go back changes nothing
       const arrange = async () => {
+        await icon('#king').evaluate(n => n.scrollIntoView({ block: 'center' }));   // with a row of favourites and wide letters it can start below the edge of a small phone
         let [x, y] = await mid(icon('#king')); for (let i = 0; i < 20; i++) { await page.waitForTimeout(150); const n = await mid(icon('#king')); if (n[0] === x && n[1] === y && i > 1) break; [x, y] = n; }   // the news above the icons may still be loading and push them down
         const go = page.locator('.ctx button', { hasText: 'Change the order' });   // a finger holds on until the menu is there: a busy machine is late with it
-        if (phone) { await down(x, y); await go.waitFor({ timeout: 8000 }); await page.waitForTimeout(120); await up(); await page.waitForTimeout(80); } else await page.mouse.click(x, y, { button: 'right' });
+        if (phone) { await down(x, y); await go.waitFor({ timeout: 8000 }).catch(async e => { throw new Error(name + ' ' + x + ',' + y + ': no menu over ' + await page.evaluate(([a, b]) => { const n = document.elementFromPoint(a, b); return n ? n.outerHTML.slice(0, 200) : 'nothing'; }, [x, y])); }); await page.waitForTimeout(120); await up(); await page.waitForTimeout(80); } else await page.mouse.click(x, y, { button: 'right' });
         await go.click(); await page.locator('.desk-order').waitFor(); await page.waitForTimeout(80);
       };
       await arrange(); await drag(icon('#king'), icon('#guide'), '1-order'); assert.equal((await row(top))[0], '#king'); assert.deepEqual((await row(top)).slice(1), first.filter(k => k !== '#king'), 'the others made room');
