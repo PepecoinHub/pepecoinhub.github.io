@@ -200,7 +200,8 @@
     for (var i = 0; i < list.length; i++) {
       if (!szCan(list[i])) continue;
       var r = list[i].getBoundingClientRect(), x = e.clientX, y = e.clientY; if (x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4) continue;
-      var w = x < r.left + 4, ea = x > r.right - 4, no = y < r.top + 3, s = y > r.bottom - 4; if (!(w || ea || no || s)) continue;
+      var w = x < r.left + 4, ea = x > r.right - 4, no = y < r.top + 3, s = y > r.bottom - 4; if (!W && x > r.right - 15 && y > r.bottom - 15) ea = s = true;   // the whole little grip, as before
+      if (!(w || ea || no || s)) continue;
       if (no || s) { w = w || x < r.left + 14; ea = ea || x > r.right - 14; } else { no = y < r.top + 14; s = y > r.bottom - 14; }   // a corner is easier to catch
       return { host: list[i], W: W && W.host === list[i] ? W : null, r: r, d: (no ? 'n' : s ? 's' : '') + (w ? 'w' : ea ? 'e' : '') };
     }
