@@ -9,7 +9,7 @@
   };
   function winTitle(host, body) {
     var app = (APP[PAGE] || ['PEP.exe'])[0], lab = host.getAttribute('aria-labelledby') || '';
-    if (body.classList.contains('hero')) return 'Internet - Pepecoin Hub, meme edition';
+    if (body.classList.contains('hero')) return 'POND HQ - Pepecoin Hub, meme edition';
     if (body.classList.contains('pagehead')) { var h1 = body.querySelector('h1'); return app + ' - ' + (h1 ? h1.textContent.replace(/\s+/g, ' ').trim().split(/[.?:!]/)[0] : 'Pepecoin'); }
     if (body.classList.contains('chooser')) return 'Choose your frog';
     if (body.classList.contains('loading')) return 'Loading…';

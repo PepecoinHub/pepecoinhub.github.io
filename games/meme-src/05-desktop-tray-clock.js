@@ -15,7 +15,7 @@
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'],
         ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'PEPSTATION', 'pep-console']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
-      ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
+      ['low', [['./', 'Pond HQ', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, PEP on Kraken (a plain link, no referral code: the page says so), the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#kraken', 'Kraken', 'kraken-pond']]
         .concat(X_ON ? [['#twitter', 'Twitter', 'twitter-bird']] : [], [['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']])],
@@ -144,13 +144,16 @@
         var left = dr.left, right = Math.max(dr.left, dr.right - r0.width), top = Math.max(0, dr.top);
         var bottom = Math.min(window.innerHeight - 44, dr.bottom) - r0.height;   // and above the taskbar
         try { a.setPointerCapture(e.pointerId); } catch (err) {}
-        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false;
+        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false, at = null, after = false;
+        var mark = function (t) { document.querySelectorAll('.ins-l, .ins-r').forEach(function (x) { x.classList.remove('ins-l', 'ins-r'); }); if (t) t.querySelector('a').classList.add(after ? 'ins-r' : 'ins-l'); };
         var mv = function (ev) {
           var dx = ev.clientX - sx, dy = ev.clientY - sy;
           if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
           moved = true; a.classList.add('dragging'); root.classList.add('icon-drag');
           var br = canBin && bin.getBoundingClientRect(); overBin = !!br && ev.clientX > br.left - 6 && ev.clientX < br.right + 6 && ev.clientY > br.top - 6 && ev.clientY < br.bottom + 6;
           if (canBin) bin.classList.toggle('bin-over', overBin);
+          // on top of another icon: a yellow line shows where it goes
+          at = overBin ? null : mdUnder(ev.clientX, ev.clientY, a.parentNode); if (at) { var tr = at.getBoundingClientRect(); after = ev.clientX > tr.left + tr.width / 2; } mark(at);
           // the icon follows the mouse all the way (to the Recycle Bin, for one); let go anywhere else and it lands inside its own area
           a.style.transform = 'translate(' + (base[0] + dx) + 'px,' + (base[1] + dy) + 'px)';
           cur = [Math.round(Math.max(left - x0, Math.min(base[0] + dx, right - x0))),
@@ -158,8 +161,9 @@
         };
         var up = function () {
           a.removeEventListener('pointermove', mv); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up);
-          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over');
+          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over'); mark(null);
           if (moved && overBin) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdThrow(key); return; }
+          if (moved && at) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdPlaceAt(a.parentNode, at, after); a.focus({ preventScroll: true }); return; }
           if (moved) { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
@@ -296,7 +300,7 @@
     showCtx([['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
       ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
-      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
+      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Change the order of icons…', mdArrange], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
       null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]], e.clientX, e.clientY);
   });
   document.addEventListener('click', closeCtx);

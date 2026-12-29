@@ -22,6 +22,7 @@ const contrast = (page, sel) => page.evaluate(sel => {
   const browser = await chromium.launch({ executablePath: process.env.HAZE_CHROMIUM || undefined, args: ['--no-sandbox'] });
   try {
     for (const day of ['2026-12-25T23:30:00Z', '2026-12-26T00:30:00Z', '2026-12-28T12:00:00Z', '2027-01-05T12:00:00Z']) for (const [width, height] of [[1366, 768], [1700, 900], [1040, 800], [390, 780]]) for (const theme of ['light', 'dark']) {
+      if (width >= 1100 && day < '2026-12-26') continue;   // Pond HQ came after Lily's event (28 Dec 2026)
       const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'UTC' }), page = await ctx.newPage(), errors = [], tag = day.slice(5, 10) + '-' + width + '-' + theme;
       page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(t => localStorage.setItem('phw-theme', t), theme);
@@ -34,7 +35,7 @@ const contrast = (page, sel) => page.evaluate(sel => {
       for (const s of [' .pm-t', ' .pm-t b', ' .pm-go'].concat(lily ? [] : [' .cap'])) assert.ok(await contrast(page, card + s) >= 4.5, tag + s + ' ' + await contrast(page, card + s));
       if (process.env.SHOTS) { await page.addStyleTag({ content: '.app-win{display:none!important}' }); await page.waitForTimeout(400); await page.locator(card).scrollIntoViewIfNeeded(); await page.locator(card).screenshot({ path: process.env.SHOTS + '/card-' + tag + '.png' }); if (theme === 'light') await page.screenshot({ path: process.env.SHOTS + '/home-' + tag + '.png' }); await page.evaluate(() => document.querySelectorAll('style').forEach(x => { if (x.textContent.startsWith('.app-win{display:none')) x.remove(); })); }
       // one way into the book on the page itself: the door or the strip before, the card after
-      const ways = await page.evaluate(() => [...document.querySelectorAll('main .pmd-book, main .pd-book, main #gm-fig')].filter(e => e.offsetParent).length); assert.equal(ways, 1, tag + ' ways into the book: ' + ways);
+      const ways = await page.evaluate(() => [...document.querySelectorAll('main .hq-book, main .pd-book, main #gm-fig')].filter(e => e.offsetParent).length); assert.equal(ways, 1, tag + ' ways into the book: ' + ways);
       // the other doors keep their order with and without the book's own door
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.pond-do .pd-door:not(.pd-book)')].map(d => /King|throne/i.test(d.textContent) ? 'king' : (d.textContent.match(/Curling|Gazette|Bulletin|LAN Party|Spotted|LEADERS|Find/) || ['?'])[0])), ['king', 'Curling', 'Gazette', 'Bulletin', 'LAN Party', 'Spotted', 'LEADERS', 'Find'], tag);
       if (!lily) {
@@ -42,7 +43,7 @@ const contrast = (page, sel) => page.evaluate(sel => {
         // top right corner, on the first screen (owner, 23 Dec 2026): never under the games again
         if (width < 760) assert.equal(await page.evaluate(() => document.getElementById('gm-fig').getBoundingClientRect().bottom <= document.querySelector('.pond-do').getBoundingClientRect().top), true, tag + ' over the doors on a phone');
         // since 28 Dec 2026 the panel "Today in the pond" stands above it: for somebody new it has its own way into the book, and folded it gives the place back
-        if (width >= 1040) { await page.evaluate(() => scrollTo(0, 0)); await page.locator('.pnow-min').click(); const top = await page.locator('#gm-fig').boundingBox(); assert.ok(top.y < height * (width < 1101 ? .52 : .46) && top.x > width * .55, tag + ' place ' + JSON.stringify(top)); if (width >= 1366) assert.ok(top.y + top.height < height - 40, tag + ' whole card without scrolling ' + JSON.stringify(top)); }
+        if (width >= 1040) { await page.evaluate(() => scrollTo(0, 0)); if (width < 1101) await page.locator('.pnow-min').click(); const top = await page.locator('#gm-fig').boundingBox(); assert.ok(top.y < height * (width < 1101 ? .52 : .46) && top.x > width * .55, tag + ' place ' + JSON.stringify(top)); if (width >= 1366) assert.ok(top.y + top.height < height - 40, tag + ' whole card without scrolling ' + JSON.stringify(top)); }
         const gm = await page.locator('#gm-pic img').getAttribute('src'); assert.match(gm, /gm-0(41|73|15|19)\.webp$/);
         await page.locator('#gm-fig').dispatchEvent('click'); await page.locator('.app-win[aria-label="Pond Guide - the Great Book of Pond Awareness"]').waitFor({ timeout: 8000 });
         assert.doesNotMatch(page.url(), /#guide/);

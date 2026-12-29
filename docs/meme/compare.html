@@ -12,9 +12,9 @@
 <meta name="robots" content="noindex, follow">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="meme.css?v=20261228fire">
-<link rel="stylesheet" href="paint.css?v=20261228fire">
-<script src="boot.js?v=20261228fire"></script>
+<link rel="stylesheet" href="meme.css?v=20261229ord">
+<link rel="stylesheet" href="paint.css?v=20261229ord">
+<script src="boot.js?v=20261229ord"></script>
 <style>
 [hidden] { display: none !important; }
 code { font: 700 0.95em/1.3 var(--f-mono); background: var(--paper); border: 1.5px solid color-mix(in srgb, var(--line) 30%, transparent); border-radius: 6px; padding: 1px 6px; }
@@ -124,7 +124,7 @@ code { font: 700 0.95em/1.3 var(--f-mono); background: var(--paper); border: 1.5
           <tr><th scope="row">Supply cap</th><td>None</td><td class="pep">None <span class="same">same</span></td></tr>
           <tr><th scope="row">New coins a year</th><td>Up to about 5.26 billion</td><td class="pep">Up to about 5.26 billion <span class="same">same</span></td></tr>
           <tr><th scope="row">Merged mining</th><td>With Litecoin since block 371,337 (September 2014)</td><td class="pep">With Litecoin and Dogecoin since block 42,000 (2024)</td></tr>
-          <tr><th scope="row">Hashrate</th><td>About 2.1–3.4 PH/s<span class="src">Sept 28 – Oct 4, 2026</span></td><td class="pep">About 2.9 PH/s <span class="same">similar</span><span class="src">October 5, 2026</span></td></tr>
+          <tr><th scope="row">Hashrate</th><td>About <span data-hr="doge">2.23 PH/s</span><span class="src"><span data-hr="period">Dec 22 – 28, 2026</span></span></td><td class="pep">About <span data-hr="pep">1.84 PH/s</span> <span class="same"><span data-hr="pct">83%</span> of DOGE</span><span class="src"><span data-hr="period">Dec 22 – 28, 2026</span></span></td></tr>
           <tr><th scope="row">Paid to miners a day</th><td>Up to 14.4M DOGE ≈ <span id="doge-pay">$1.36M</span></td><td class="pep">Up to 14.4M PEP ≈ <span id="pep-pay">$1,302</span></td></tr>
           <tr><th scope="row">Address starts with</th><td><code>D</code></td><td class="pep"><code>P</code></td></tr>
           <tr><th scope="row">Supply now</th><td><span id="doge-supply">156.2B</span></td><td class="pep"><span id="pep-supply">104.8B</span></td></tr>
@@ -182,36 +182,36 @@ code { font: 700 0.95em/1.3 var(--f-mono); background: var(--paper); border: 1.5
 
   <section class="block in sec" aria-labelledby="mining">
     <div class="head pic" style="margin:0">
-      <div><p class="kicker">Merged mining be like</p><h2 id="mining">Same hashrate, very different pay</h2>
+      <div><p class="kicker">Merged mining be like</p><h2 id="mining">Similar hashrate, very different pay</h2>
       <p class="muted">Hashrate is the computing power mining a chain. Both chains aim for one block every 60 seconds, so hashrate works out to difficulty × 2<sup>32</sup> ÷ 60 seconds, and equal difficulty means equal hashrate.</p></div>
       <figure class="panel meme"><img src="img/fren-chain.webp" alt="A row of Pepes holding hands" width="498" height="345" loading="lazy"><figcaption>one hashrate, many frens</figcaption></figure>
     </div>
     <figure class="panel hr">
       <div class="hr-plot">
-        <span class="hr-name"><strong>Dogecoin</strong><b>2.1–3.4 PH/s</b><small>range, Sept 28 – Oct 4</small></span>
-        <div class="hr-track" role="img" aria-label="Dogecoin hashrate ranged from 2.1 to 3.4 petahashes per second">
+        <span class="hr-name"><strong>Dogecoin</strong><b><span data-hr="doge">2.23 PH/s</span></b><small>7-day average</small></span>
+        <div class="hr-track" role="img" data-hr-label="doge" aria-label="Dogecoin: 2.23 PH/s">
           <span class="hr-grid" style="left:25%"></span><span class="hr-grid" style="left:50%"></span><span class="hr-grid" style="left:75%"></span>
-          <span class="hr-band" style="left:51.5%;width:33.5%"></span>
+          <span class="hr-band" data-hr-style="doge-band" style="left:47.0%;width:13.2%"></span><span class="hr-dot" data-hr-style="doge-dot" style="left:55.7%"></span>
         </div>
-        <span class="hr-name"><strong>Pepecoin</strong><b>2.9 PH/s</b><small>October 5</small></span>
-        <div class="hr-track" role="img" aria-label="Pepecoin hashrate was 2.9 petahashes per second, inside Dogecoin's range">
+        <span class="hr-name"><strong>Pepecoin</strong><b><span data-hr="pep">1.84 PH/s</span></b><small>7-day average</small></span>
+        <div class="hr-track" role="img" data-hr-label="pep" aria-label="Pepecoin: 1.84 PH/s">
           <span class="hr-grid" style="left:25%"></span><span class="hr-grid" style="left:50%"></span><span class="hr-grid" style="left:75%"></span>
-          <span class="hr-band ghost" style="left:51.5%;width:33.5%"></span>
-          <span class="hr-dot" style="left:72.7%"></span>
+          <span class="hr-band" data-hr-style="pep-band" style="left:43.3%;width:7.6%"></span>
+          <span class="hr-dot" data-hr-style="pep-dot" style="left:46.0%"></span>
         </div>
         <span class="hr-axis-unit" aria-hidden="true">PH/s</span>
         <div class="hr-axis" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">1</span><span style="left:50%">2</span><span style="left:75%">3</span><span style="left:100%">4</span></div>
       </div>
-      <figcaption class="src">From mining difficulty: Pepecoin 40.6M on October 5, 2026 (<a href="https://pepeplorer.com/network">Pepeplorer</a>), Dogecoin 28.8M to 47.5M from September 28 to October 4, 2026 (<a href="https://www.coinwarz.com/dogecoin-difficulty">CoinWarz</a>). The faint band repeats Dogecoin's range on Pepecoin's row.</figcaption>
+      <figcaption class="src">Averages for the same seven UTC days (<span data-hr="period">Dec 22 – 28, 2026</span>), from the difficulty in both chains' block headers and the real pace of blocks. Band: lowest to highest day. Dot: average. Updated every day. <a href="../data/hashrate.json">Data (JSON)</a></figcaption>
     </figure>
     <div class="tiles">
-      <div class="panel tile"><span class="label">Hashrate</span><span class="value">About the same</span><span class="sub">PEP 2.9 PH/s, inside DOGE's 2.1–3.4 PH/s</span></div>
+      <div class="panel tile"><span class="label">Hashrate</span><span class="value"><span data-hr="pct">83%</span> of DOGE</span><span class="sub">PEP <span data-hr="pep">1.84 PH/s</span>, DOGE <span data-hr="doge">2.23 PH/s</span>, <span data-hr="period">Dec 22 – 28, 2026</span></span></div>
       <div class="panel tile"><span class="label">Paid to miners a day</span><span class="value" id="pay-ratio">1,043× less</span><span class="sub">PEP <span id="pay-pep2">$1,302</span>, DOGE <span id="pay-doge2">$1.36M</span>, at the one-minute target</span></div>
       <div class="panel tile"><span class="label">Market cap</span><span class="value" id="mcap-ratio">1/1,555</span><span class="sub">of Dogecoin's</span></div>
     </div>
     <div class="prose">
       <p><b>How a small coin gets that much hashrate.</b> Merged mining. The Scrypt machines that mine Pepecoin are already paid by Litecoin and Dogecoin, about <span id="pay-ltc-doge">$1.61M</span> a day in block rewards between them. Pools that add PEP to their merged mining pay it out on top, for the same work and the same electricity. <a href="scrypt-family.html">How merged mining works.</a></p>
-      <p><b>What it means for security.</b> Out-mining Pepecoin takes roughly as much Scrypt hardware as out-mining Dogecoin, far more than PEP's own block rewards could pay for.</p>
+      <p><b>What it means for security.</b> Out-mining Pepecoin takes <span data-hr="pct">83%</span> of the Scrypt hardware it would take to out-mine Dogecoin, far more than PEP's own block rewards could pay for.</p>
       <p><b>The catch.</b> The hashrate is there because large pools include PEP in their merged mining. If they dropped it, Pepecoin's hashrate would fall with them. The live pool list is on <a href="https://miningpoolstats.stream/pepecoin">miningpoolstats</a>. To join in: <a href="mining.html">how to mine PEP</a>.</p>
     </div>
   </section>
@@ -272,7 +272,7 @@ code { font: 700 0.95em/1.3 var(--f-mono); background: var(--paper); border: 1.5
 
 <footer class="foot"></footer>
 <script src="../prices.js?v=20261106quote"></script>
-<script src="meme.js?v=20261228fire"></script><script>(function () {
+<script src="meme.js?v=20261229ord"></script><script>(function () {
   'use strict';
   // Live figures for the side-by-side table and the mining stats. calculator.html reads and writes the same cached list.
   var PEP_ID = 'pepecoin-network';

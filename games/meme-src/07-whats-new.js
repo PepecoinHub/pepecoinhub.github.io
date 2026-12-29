@@ -98,7 +98,7 @@
     var act = function (h) { return function () { h(); }; };
     var row = function (n, icon, t, s, fn, cls) { var b = el('button', { type: 'button', class: 'pnow-b' + (cls ? ' ' + cls : '') }, (n ? '<i class="pnow-no">' + n + '</i>' : '') + '<img src="' + ico(icon) + '" alt="" width="36" height="36"><span><b>' + t + '</b><small>' + s + '</small></span>'); b.addEventListener('click', act(fn)); return b; };
     var paintLeft = function () {
-      L.textContent = '';
+      L.textContent = ''; P.classList.toggle('is-starter', !!starter);
       L.appendChild(el('p', { class: 'pnow-h' }, starter ? '👋 New here? Start with these three' : '🐸 Today'));
       var box = L.appendChild(el('div', { class: 'pnow-bs' }));
       var drop = Date.now() < Date.UTC(2026, 11, 31, 23);
@@ -120,8 +120,11 @@
     fold(!!pnowSt.min);
     P.querySelector('.win-bar').addEventListener('click', function (e) { if (!e.target.closest('.pnow-min') && !P.classList.contains('is-min')) return; pnowSt.min = P.classList.contains('is-min') ? 0 : 1; pnowSave(); fold(!!pnowSt.min); });
     P.querySelector('.pnow-all').addEventListener('click', function () { pondNewsApp(); });
-    var put = function () { if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
-    put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl)) put(); }, 200); });
+    // on a computer the news live in Pond HQ (07-today-home.js), without a window of their own
+    var put = function () { var hq = window.innerWidth > 1100 && document.querySelector('.hq-news'); P.classList.toggle('in-hq', !!hq);
+      if (hq) { hq.appendChild(P); hq.querySelector('.hq-h').appendChild(badge); return; } P.querySelector('.win-bar').insertBefore(badge, P.querySelector('.win-ctl'));
+      if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
+    put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl || P.classList.contains('in-hq'))) put(); }, 200); });
     setTimeout(function () {
       newsLoad().then(function (l) {
         var n = l.filter(newsFresh).length;

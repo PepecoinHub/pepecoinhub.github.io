@@ -4,12 +4,14 @@
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
     var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    // a computer: the window is POND HQ, one layout for the whole year (below). The Pepmas look of the window stays on phones
+    var HQ = innerWidth >= 1100;
     var card;
     if (PM_HOME) {
-      document.documentElement.classList.add('pm-home');
-      var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      if (!HQ) document.documentElement.classList.add('pm-home');
+      var heroHost = ctas.closest('.win-host'); if (heroHost && !HQ) heroHost.classList.add('pm-hero-win');
       // the falling dots: a layer of their own that slides as a whole, instead of repainting the window on every frame (27 Dec 2026)
-      var fallIn = ctas.closest('.win-body.hero'); if (fallIn) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
+      var fallIn = ctas.closest('.win-body.hero'); if (fallIn && !HQ) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
       ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
         '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
         '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
@@ -155,48 +157,48 @@
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
       rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
-    // ---------- December, computer screens (owner, 2026-12-07): "layout B" ----------
-    // The whole top is the Pepmas scene (title on the left, Pepe and today's gift on the right), then three columns:
-    // the games with live lines, the chat and the Pepmas lights, Lily's event and how to join. No GIF memes until
-    // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
-    if (PM_HOME && innerWidth >= 1100) (function () {
+    // ---------- POND HQ, computer screens (owner, 28 Dec 2026) ----------
+    // The first window is the control room of the pond: what Pepecoin is, what is new, what is on right now and the chat, all
+    // without scrolling; under them every game with a live line. The news panel (07-whats-new.js) moves into .hq-news.
+    // "On now" changes by itself: the Pepmas drop, the January game contest, else the photo of the day.
+    // It wears the colours of the fren's windows. Phones and small windows keep the layout above (the card and the doors).
+    if (HQ) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
-      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
-      document.documentElement.classList.add('pm-desk');
-      var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
-      var desk = el('div', { class: 'pmd' },
-        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene">' + (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div>') + '<div class="pmd-left"></div>' +
-          '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
-          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
-          '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
-          '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
-          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div></div>' +
-        (gmOn ? '' : '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>') +
-        '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
-          '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
-            '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
-            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">' + PM_ICON + ' Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
-          '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
-            '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
-            '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
-            '<li><b>Wait for the timer.</b> It ends at 23:00 UTC. Everyone who joined gets an equal share, usually soon after, sometimes a few hours later.</li></ol>' +
-            '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
+      var copy = ctas.closest('.hero-copy'), launch = heroBody.querySelector('.win-launch');
+      document.documentElement.classList.add('hq-on'); setTimeout(szHqPut, 0);
+      var D = function (d) { return Date.UTC(2027, 0, d); }, T = Date.now(), CONTEST = !PM_HOME && CA_ON && T < D(31);
+      var feat = PM_HOME
+        ? '<img src="' + PM_PIC + '" alt="" width="92" height="90"><p class="hq-k">Pepmas Drop<span class="hq-day"></span></p><p class="hq-t">Free PEP for the whole pond</p>' +
+          '<p class="hq-line"><b class="hq-pool">Free PEP</b> today<span class="hq-n"></span></p><div class="hq-clock" hidden><small>CLOSES IN</small><b>--:--:--</b></div>' +
+          '<button type="button" class="hq-go" data-go="lan">🪂 Grab today’s PEP →</button><a class="hq-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a>'
+        : CONTEST
+        ? '<img src="' + ico('pep-console') + '" alt="" width="96" height="96"><p class="hq-k">PEPSTATION · January contest</p>' + (T < D(27)
+          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>300,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
+          : T < D(30) ? '<p class="hq-t">Vote for the best game</p><p class="hq-line">Play them, then pick the ones you like. The vote ends on <b>29 January</b>, winners on the 30th.</p><button type="button" class="hq-go" data-go="station">👍 Play and vote →</button>'
+          : '<p class="hq-t">The winners are out today</p><p class="hq-line">Come and see who made the best games of the pond.</p><button type="button" class="hq-go" data-go="station">🏆 Open PEPSTATION →</button>')
+        : '<img src="img/wp-pepe.webp" alt="" width="100" height="94"><p class="hq-k">Pepe Guesser</p><p class="hq-t">Find Pepe on the map</p><p class="hq-line">One photo a day, two minutes. A good guess gets some free PEP.</p><button type="button" class="hq-go" data-go="photo">🔎 Play today’s photo →</button>';
+      var desk = el('div', { class: 'hq' + (PM_HOME ? ' is-pepmas' : '') },
+        '<div class="hq-top"><div class="hq-about"></div>' + (gmOn ? '' : '<button type="button" class="hq-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span></button>') + '</div>' +
+        '<div class="hq-cols"><section class="hq-box hq-news"><h2 class="hq-h">📣 What’s new</h2></section>' +
+          '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' +
+          '<section class="hq-box hq-chat"><h2 class="hq-h">💬 Live in the pond<span class="hq-on"></span></h2><ul class="hq-msgs"><li class="hq-wait">Listening to the pond…</li></ul>' +
+            '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>' +
+        '<section class="hq-box"><h2 class="hq-h">🎮 Play in the pond</h2><div class="hq-games"></div></section>');
       heroBody.insertBefore(desk, heroBody.firstChild);
-      var left = desk.querySelector('.pmd-left');
+      var left = desk.querySelector('.hq-about');
       ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
       left.appendChild(ctas);
-      if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
-      if (gmOn) desk.querySelector('.pmd-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
+      if (gmOn) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
       if (launch) desk.appendChild(launch);
-      if (!gmOn) desk.querySelector('.pmd-book').addEventListener('click', function () { guideApp(); });
-      desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
-      desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
+      if (!gmOn) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
+      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); } };
+      desk.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', GO[b.getAttribute('data-go')]); });
       // the games, with a live line each
-      var gb = desk.querySelector('.pmd-games');
+      var gb = desk.querySelector('.hq-games');
       var game = function (icon, name, sub, go) {
-        var b = el('button', { type: 'button', class: 'pmd-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="pmd-live"></span>');
+        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
         b.addEventListener('click', go); gb.appendChild(b);
-        return b.querySelector('.pmd-live');
+        return b.querySelector('.hq-live');
       };
       // order (owner, 17 Dec 2026): the Gazette first, LAN Party next to it, Pond King third, then the rest
       // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
@@ -217,7 +219,7 @@
       if (CA_ON) game('pep-console', 'PEPSTATION', 'Games made by frens', function () { communityArcade(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
       game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
-      var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
+      var dropD = null, clockB = desk.querySelector('.hq-clock'), clockT = clockB && clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
       var tick = function () {
         if (!dropD) return;
@@ -226,24 +228,16 @@
         var sec = Math.floor(ms / 1000); clockB.hidden = false;
         clockT.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
       };
-      setInterval(function () { if (!document.hidden) tick(); }, 1000);
+      if (PM_HOME) setInterval(function () { if (!document.hidden) tick(); }, 1000);
       setTimeout(function () {
-        wpRpc('gry_gdrop_state').then(function (st) {
+        if (PM_HOME) wpRpc('gry_gdrop_state').then(function (st) {
           dropD = st && st.drop || null; if (!dropD) return;
-          desk.querySelector('.pmd-pool').textContent = dropPep(dropD.pool) + ' PEP';
-          desk.querySelector('.pmd-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
+          desk.querySelector('.hq-pool').textContent = dropPep(dropD.pool) + ' PEP';
+          desk.querySelector('.hq-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
           tick();
         }, function () {});
-        pepmasStats().then(function (d) {
-          if (!d || !d.days) return;
-          var di = 0, cal = d.days.map(function (x, i) {
-            var now = String(x.day) === String(d.today), past = !now && String(x.day) < String(d.today);
-            if (now) di = i + 1;
-            return '<span class="' + (now ? 'now' : past ? 'past' : '') + '" title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"><i></i>' + Number(String(x.day).slice(8, 10)) + '</span>';
-          }).join('');
-          desk.querySelector('.pmd-bulbs').innerHTML = cal;
-          if (di) desk.querySelector('.pmd-day').textContent = ' · day ' + di + ' of ' + d.days.length;
-          if (Number(d.sent) > 0) desk.querySelector('.pmd-sent').textContent = ' · ' + dropPep(d.sent) + ' PEP sent';
+        if (PM_HOME) pepmasStats().then(function (d) {
+          if (d && d.days) d.days.forEach(function (x, i) { if (String(x.day) === String(d.today)) desk.querySelector('.hq-day').textContent = ' · day ' + (i + 1) + ' of ' + d.days.length; });
         }, function () {});
         rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
         var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
@@ -253,7 +247,8 @@
           if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
-        var msgs = desk.querySelector('.pmd-msgs'), onEl = desk.querySelector('.pmd-on');
+        if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
+        var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
           var cb = e.target.closest('.lan-curl'); if (!cb) return;
@@ -277,7 +272,7 @@
             var last = chatKept.filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
             msgs.innerHTML = last.length ? last.map(function (m) {
               return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
-            }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
+            }).join('') : '<li class="hq-wait">Quiet right now. Be the first to say gm!</li>';
           }, function () {});
         };
         loadChat(); every(60000, function () { if (!document.hidden) loadChat(); });

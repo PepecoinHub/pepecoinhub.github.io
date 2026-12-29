@@ -8,7 +8,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(process.env.HAZE_CHROMIUM ? { executablePath: process.env.HAZE_CHROMIUM } : {});
   try {
-    for (const [name, w, h, phone] of [['pc', 1366, 768, false], ['phone', 390, 780, true], ['small', 320, 568, true]]) {
+    for (const [name, w, h, phone] of [['pc', 1366, 768, false], ['phone', 390, 780, true], ['small', 320, 568, true], ['big', 632, 1290, true]]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, deviceScaleFactor: phone ? 2 : 1 }), errors = [];
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
@@ -18,6 +18,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       // the very first visit: the frog says hello at once, everything on one screen
       await page.goto(base + '/meme/', { waitUntil: 'load' }); await page.locator('.tour-hello').waitFor({ timeout: 15000 }); await page.waitForTimeout(450); assert.equal(await page.locator('.boot').count(), 0, 'nothing to wait for');
       await seen('.tour-start', 'start'); await seen('.tour-frog', 'frog'); await seen('.tour-hello .tour-skip', 'way out'); await seen('.tour-hello .tour-x', 'close'); await shot('1-hello');
+      if (h > w) assert.match(await page.locator('.tour-hello .tour-sc').evaluate(n => getComputedStyle(n).backgroundImage), /frens-phone/, name + ': the tall picture on a tall screen');
       for (const last of ['egg', 'later']) {
         if (last === 'later') await page.goto(base + '/meme/?tour=1&n=2', { waitUntil: 'load' });
         await page.locator('.tour-start').click();

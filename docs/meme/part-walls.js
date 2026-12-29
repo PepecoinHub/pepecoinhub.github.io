@@ -17,7 +17,7 @@
       A.body.innerHTML = '<div class="walls"><div class="walls-tabs" role="tablist">' + TABS.map(function (t) { return '<button type="button" class="app-btn" role="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<div class="walls-pane" data-p="wall"><ul class="walls-list" role="radiogroup" aria-label="Wallpapers"></ul></div>' +
         '<div class="walls-pane" data-p="colours" hidden><ul class="walls-list" role="radiogroup" aria-label="Colours of the windows"></ul></div>' +
-        '<div class="walls-pane" data-p="icons" hidden><div class="walls-list md-box"><h4>Ready-made desktops</h4><p class="md-how">Click one to see it on your desktop first. It is saved only when you press Keep it.</p><div class="md-sets"></div><h4>Pick your own</h4><p class="md-how">Ticked = on your desktop. ⭐ = in the top row.</p><div class="md-all"></div></div></div>' +
+        '<div class="walls-pane" data-p="icons" hidden><div class="walls-list md-box"><h4>Ready-made desktops</h4><p class="md-how">Click one to see it on your desktop first. It is saved only when you press Keep it.</p><div class="md-sets"></div><h4>Pick your own</h4><p class="md-how">Ticked = on your desktop. ⭐ = in the top row.</p><button type="button" class="app-btn md-arr">↕ Change the order</button><div class="md-all"></div></div></div>' +
         '<div class="walls-pane" data-p="comfort" hidden><div class="walls-list md-box cf-box">' + COMFORT.map(function (c) {
           return '<label class="cf-row"><span class="cf-ico" aria-hidden="true">' + c[1] + '</span><span class="cf-txt"><b>' + c[2] + '</b><small>' + c[3] + '</small></span><input type="checkbox" role="switch" data-c="' + c[0] + '"><i class="cf-sw" aria-hidden="true"></i></label>';
         }).join('') + '</div></div>' +
@@ -66,6 +66,7 @@
       // ---- icons: ready-made desktops, then the list of everything ----
       var sets = A.body.querySelector('.md-sets'), all = A.body.querySelector('.md-all');
       sets.innerHTML = D.sets.map(function (s) { return '<button type="button" data-s="' + s[0] + '"><img src="' + OS.ico(s[3]) + '" alt="" width="32" height="32"><b>' + s[1] + '</b><small>' + s[2] + '</small></button>'; }).join('');
+      A.body.querySelector('.md-arr').addEventListener('click', D.arrange);
       var groups = {}; D.all().forEach(function (x) { (groups[x[3]] = groups[x[3]] || []).push(x); });
       all.innerHTML = Object.keys(groups).map(function (g) {
         return '<h5>' + OS.esc(g) + '</h5><ul>' + groups[g].map(function (x) {
