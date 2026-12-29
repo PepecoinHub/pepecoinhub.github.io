@@ -165,7 +165,7 @@
     if (HQ) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
       var copy = ctas.closest('.hero-copy'), launch = heroBody.querySelector('.win-launch');
-      document.documentElement.classList.add('hq-on');
+      document.documentElement.classList.add('hq-on'); setTimeout(szHqPut, 0);
       var D = function (d) { return Date.UTC(2027, 0, d); }, T = Date.now(), CONTEST = !PM_HOME && CA_ON && T < D(31);
       var feat = PM_HOME
         ? '<img src="' + PM_PIC + '" alt="" width="92" height="90"><p class="hq-k">Pepmas Drop<span class="hq-day"></span></p><p class="hq-t">Free PEP for the whole pond</p>' +
@@ -247,6 +247,7 @@
           if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
+        if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
         var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {

@@ -1038,12 +1038,13 @@
   // Throw an icon away (drag it to the Recycle Bin, or right-click / long press), bring it back, pin favourites on top, or send
   // anything from the Start menu to the desktop. Ready-made sets and the full list of icons: part-walls.js, tab Icons.
   // Kept in this browser ('pondos-mydesk'). Only the changes are saved, so an icon that joins PondOS later shows up for everybody.
-  // off = taken off, bin = the ones thrown away by hand (they lie in the Recycle Bin), add = extra shortcuts, fav = favourites.
+  // off = taken off, bin = the ones thrown away by hand (they lie in the Recycle Bin), add = extra shortcuts, fav = favourites,
+  // ord = the order a fren made, 'row>key' (a fren asked for it, 29 Dec 2026).
   var MD_STORE = 'pondos-mydesk', MD_STAY = ['#lan', '#guide', '#walls', '#bin'], MD_FAVS = 8;
-  var md = { off: [], add: [], fav: [], bin: [] }, mdBase = [], mdReady = false, mdMove = function (fn) { fn(); }, mdBind = function () {}, mdLineUp = function () {}, mdPlaces = function () { return '{}'; }, mdTrial = null;
+  var md = { off: [], add: [], fav: [], bin: [], ord: [] }, mdBase = [], mdReady = false, mdMove = function (fn) { fn(); }, mdBind = function () {}, mdLineUp = function () {}, mdPlaces = function () { return '{}'; }, mdTrial = null;
   try {
     var mdSaved = JSON.parse(localStorage.getItem(MD_STORE) || '{}');
-    ['off', 'add', 'fav', 'bin'].forEach(function (k) { if (Array.isArray(mdSaved[k])) md[k] = mdSaved[k].filter(function (x, i, l) { return typeof x === 'string' && x.length < 60 && l.indexOf(x) === i; }).slice(0, 80); });
+    ['off', 'add', 'fav', 'bin', 'ord'].forEach(function (k) { if (Array.isArray(mdSaved[k])) md[k] = mdSaved[k].filter(function (x, i, l) { return typeof x === 'string' && x.length < 60 && l.indexOf(x) === i; }).slice(0, 120); });
   } catch (e) {}
   // everything that can stand on the desktop: [key for openAny(), name, icon, group]. The desktop's own icons are added to it below.
   var MD_ALL = [];
@@ -1083,7 +1084,7 @@
   function mdSave(fresh) {
     var kept = true;
     if (mdTrial) mdTrialOff();   // a change of one's own while looking at a preview: that desktop is the fren's now
-    try { if (md.off.length + md.add.length + md.fav.length + md.bin.length) localStorage.setItem(MD_STORE, JSON.stringify(md)); else localStorage.removeItem(MD_STORE); } catch (e) { kept = false; }
+    try { if (md.off.length + md.add.length + md.fav.length + md.bin.length + md.ord.length) localStorage.setItem(MD_STORE, JSON.stringify(md)); else localStorage.removeItem(MD_STORE); } catch (e) { kept = false; }
     if (fresh) { mdLineUp(); mdLay(); } else mdMove(mdLay);
     ['walls', 'bin'].forEach(function (a) { if (apps[a] && apps[a].desk) apps[a].desk(); });
     return kept;
@@ -1120,7 +1121,7 @@
   function mdUse(id) {
     var s = MD_SETS.filter(function (x) { return x[0] === id; })[0]; if (!s) return;
     var all = s[4], fav = md.fav;
-    md = { off: [], add: [], fav: [], bin: [] };
+    md = { off: [], add: [], fav: [], bin: [], ord: [] };
     if (all) {
       mdBase.forEach(function (b) { if (all.indexOf(b.key) < 0 && MD_STAY.indexOf(b.key) < 0) md.off.push(b.key); });
       md.add = all.filter(function (k) { return !mdIsBase(k) && mdItem(k); });
@@ -1142,14 +1143,16 @@
     bar.querySelector('.desk-yes').focus({ preventScroll: true });
     return true;
   }
-  function mdTrialOff() { mdTrial.bar.remove(); mdTrial = null; root.classList.remove('desk-try'); }
+  function mdTrialOff() { mdTrial.bar.remove(); if (mdTrial.pane) mdTrial.pane.remove(); mdTrial = null; root.classList.remove('desk-try', 'desk-arr'); }
   function mdTryEnd(keep) {
     var t = mdTrial; if (!t) return;
+    if (keep && t.arr) mdOrder();
     mdTrialOff();
     if (!keep) { md = t.md; mdLay(); mdPlaces(t.places); window.scrollTo(0, t.y); return; }
     var kept = mdSave(true);
     if (apps.walls) apps.walls.close();
-    balloon(t.name + ' is your desktop now', kept ? 'Everything else is still in the Start menu. Another one: Personalize, Icons.' : 'This browser would not save it (a private window?). It goes back when you leave.', 'walls-folder');
+    if (t.arr) window.scrollTo(0, 0);
+    balloon(t.arr ? 'Your icons, your order' : t.name + ' is your desktop now', kept ? t.arr ? 'They stand like this every time you come back.' : 'Everything else is still in the Start menu. Another one: Personalize, Icons.' : 'This browser would not save it (a private window?). It goes back when you leave.', 'walls-folder');
   }
   document.addEventListener('keydown', function (e) { if (mdTrial && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mdTryEnd(false); } }, true);
   function mdNow() {   // which ready-made set is this? '' = the fren's own
@@ -1160,7 +1163,7 @@
     return '';
   }
   // what the Personalize window (part-walls.js) needs from here
-  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow, lay: function () { mdMove(mdLay); } };
+  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow, arrange: mdArrange, lay: function () { mdMove(mdLay); } };
   // ---- putting the icons in their places ----
   function mdAddBase(li, group) {   // called for every icon PondOS puts on the desktop, in order
     var a = li.querySelector('a'), im = a.querySelector('img');
@@ -1177,22 +1180,115 @@
     return (mdMine[k] = li);
   }
   function mdKey(a) { return a.getAttribute('data-key') || a.getAttribute('href'); }
+  // ---- the order of the icons ----
+  var MD_ROWS = ['top', 'low', 'mid', 'corner'], MD_LI = '.desk .icons > li, .desk-corner > li';
+  function mdRowOf(ul) { if (ul.classList.contains('desk-mid')) return 'mid'; if (ul.classList.contains('desk-corner')) return 'corner'; var g = ul.closest('.icon-group'), m = g && /\bg-(\w+)/.exec(g.className); return m ? m[1] : 'top'; }
+  // which icon stands in which row. One that nobody moved (or that joined PondOS later) comes after the icon it always followed
+  function mdRows(ord) {
+    var rows = { top: [], low: [], mid: [], corner: [] }, at = {}, prev = {};
+    ord.forEach(function (x) { var i = x.indexOf('>'), g = x.slice(0, i), k = x.slice(i + 1); if (MD_ROWS.indexOf(g) >= 0 && !at[k] && (mdIsBase(k) || md.add.indexOf(k) >= 0)) { rows[g].push(k); at[k] = g; } });
+    mdBase.forEach(function (b) {
+      var g = mdRowOf(b.home), p = prev[g]; prev[g] = b.key; if (at[b.key]) return;
+      var to = p ? at[p] : g; rows[to].splice(p ? rows[to].indexOf(p) + 1 : 0, 0, b.key); at[b.key] = to;
+    });
+    md.add.forEach(function (k) { if (!at[k]) { rows.top.push(k); at[k] = 'top'; } });
+    return rows;
+  }
+  function mdOrder() {   // the desktop as it stands now is the order; back to the pond's own order = nothing to remember
+    var ord = [], fav = [], was = [], rows = mdRows([]);
+    document.querySelectorAll(MD_LI).forEach(function (li) { var a = li.querySelector('a'); if (!a) return; if (li.closest('.g-fav')) fav.push(mdKey(a)); else ord.push(mdRowOf(li.parentNode) + '>' + mdKey(a)); });
+    MD_ROWS.forEach(function (g) { rows[g].forEach(function (k) { if (fav.indexOf(k) < 0) was.push(g + '>' + k); }); });
+    md.fav = fav; md.ord = ord.slice().sort().join() === was.slice().sort().join() && MD_ROWS.every(function (g) { var f = function (x) { return x.indexOf(g + '>') === 0; }; return ord.filter(f).join() === was.filter(f).join(); }) ? [] : ord;
+  }
+  function mdCanGo(li, t) { return !t.closest('.g-fav') || !!li.closest('.g-fav') || t.parentNode.children.length < MD_FAVS; }   // the favourites row takes 8
+  function mdFixed(li) { return li.classList.contains('bin-li') && window.innerWidth > 1100; }   // on a computer the bin keeps its corner
+  function mdUnder(x, y, not) {   // the icon under the mouse or the finger
+    var hit = null;
+    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var r = li.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
+    return hit;
+  }
+  // a mouse let go of an icon on top of another one: it takes that place and the rest move up
+  function mdPlaceAt(li, t, after) {
+    if (!mdCanGo(li, t)) { balloon('Favourites are full', MD_FAVS + ' fit in the top row. Take one out first.', 'walls-folder'); return; }
+    mdMove(function () { t.parentNode.insertBefore(li, after ? t.nextSibling : t); });
+    mdOrder(); mdSave();
+  }
+  // Change the order: the windows step aside like in a preview, every icon can be dragged (a finger too) and the others make room.
+  // A sheet of glass lies over the desktop and does the feeling, so the icon under the finger may change its place in the page meanwhile.
+  function mdArrange() {
+    if (mdTrial) return;
+    var bar = el('div', { class: 'desk-ask desk-order', role: 'dialog', 'aria-label': 'Change the order of the icons' }, '<img src="' + ico('walls-folder') + '" alt="" width="32" height="32"><p><b>Change the order</b> <span>Drag an icon where you want it. The others make room.</span></p>' +
+      '<div class="app-row"><button type="button" class="app-btn desk-no">↩ Go back</button><button type="button" class="app-btn desk-old">Original</button><button type="button" class="app-btn go desk-yes">✓ Done</button></div>');
+    var pane = el('div', { class: 'desk-pane' });
+    mdTrial = { md: mdCopy(), places: mdPlaces(), bar: bar, pane: pane, y: window.scrollY, arr: true };
+    mdLineUp(true); root.classList.add('desk-try', 'desk-arr'); mdLay();
+    document.body.appendChild(pane); document.body.appendChild(bar); window.scrollTo(0, 0);
+    bar.querySelector('.desk-yes').addEventListener('click', function () { mdTryEnd(true); });
+    bar.querySelector('.desk-no').addEventListener('click', function () { mdTryEnd(false); });
+    bar.querySelector('.desk-old').addEventListener('click', function () { md.ord = []; mdLay(); });
+    var li = null, ghost = null, gx = 0, gy = 0, px = 0, py = 0, pan = 0, run = 0, id = null;
+    var room = function () {
+      var t = mdUnder(px, py, null);
+      if (!t) {   // the empty end of a row
+        document.querySelectorAll('.desk .icons, .desk-corner').forEach(function (ul) { var r = ul.getBoundingClientRect(), last = ul.lastElementChild; if (!t && last && last !== li && !mdFixed(last) && r.width && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom && py >= last.getBoundingClientRect().top) t = last; });
+        if (!t || !mdCanGo(li, t)) return;
+        t.parentNode.appendChild(li); return;
+      }
+      if (t === li || !mdCanGo(li, t)) return;
+      var r = t.getBoundingClientRect(), after = t.parentNode === li.parentNode ? !!(li.compareDocumentPosition(t) & 4) : px > r.left + r.width / 2;
+      t.parentNode.insertBefore(li, after ? t.nextSibling : t);
+    };
+    var follow = function () { ghost.style.transform = 'translate(' + Math.round(px - gx) + 'px,' + Math.round(py - gy) + 'px)'; };
+    var edge = function () {   // near the top or the bottom the page rolls along
+      run = 0; if (!li) return;
+      var low = bar.getBoundingClientRect().top, v = py < 60 ? -7 : py > low - 40 ? 7 : 0;
+      if (v) { var y = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== y) room(); }
+      run = requestAnimationFrame(edge);
+    };
+    var drop = function () { cancelAnimationFrame(run); if (ghost) ghost.remove(); if (li) li.classList.remove('is-gap'); li = ghost = id = null; };
+    pane.addEventListener('pointerdown', function (e) {
+      if (id !== null || e.button) return;
+      e.preventDefault(); id = e.pointerId; px = e.clientX; py = pan = e.clientY; try { pane.setPointerCapture(id); } catch (err) {}
+      li = mdUnder(px, py, null); if (!li) return;
+      var a = li.querySelector('a'), r = a.getBoundingClientRect(), c = a.cloneNode(true); gx = px - r.left; gy = py - r.top;
+      c.removeAttribute('href'); c.removeAttribute('data-id');
+      ghost = el('div', { class: 'icons desk-ghost' }); ghost.style.width = r.width + 'px'; ghost.appendChild(c); pane.appendChild(ghost); li.classList.add('is-gap');
+      follow(); run = requestAnimationFrame(edge);
+    });
+    pane.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      px = e.clientX; py = e.clientY;
+      if (li) { follow(); room(); } else { window.scrollBy(0, pan - py); pan = py; }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { pane.addEventListener(n, function (e) { if (e.pointerId === id) drop(); }); });
+    bar.querySelector('.desk-yes').focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (e) {   // without a mouse: Tab to an icon, the arrows move it
+    if (!mdTrial || !mdTrial.arr) return;
+    var a = document.activeElement, li = a && a.closest && a.closest(MD_LI); if (!li || !/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(e.key)) return;
+    e.preventDefault(); e.stopPropagation(); if (e.key === 'Enter' || mdFixed(li)) return;
+    var back = /Left|Up/.test(e.key), t = li; do { t = back ? t.previousElementSibling : t.nextElementSibling; } while (t && t.hidden);
+    if (t && !mdFixed(t)) { t.parentNode.insertBefore(li, back ? t : t.nextSibling); a.focus(); }
+  }, true);
   function mdLay() {
     if (!mdReady) return;
     var desk = document.querySelector('.desk'), groups = desk.querySelector('.icon-groups'), topUl = desk.querySelector('.g-top .icons'), wide = window.innerWidth > 1100;
     var favs = md.fav.filter(mdOn), box = desk.querySelector('.g-fav');
     if (favs.length && !box) { box = el('div', { class: 'icon-group g-fav' }, '<p class="icon-group-name">⭐ My favourites</p><ul class="icons"></ul>'); groups.insertBefore(box, groups.firstChild); }
     var li = {};
-    mdBase.forEach(function (b) { li[b.key] = b.li; if (favs.indexOf(b.key) < 0) b.home.appendChild(b.li); b.li.hidden = !mdOn(b.key); });
+    mdBase.forEach(function (b) { li[b.key] = b.li; b.li.hidden = !mdOn(b.key); });
     Object.keys(mdMine).forEach(function (k) { if (md.add.indexOf(k) < 0) mdMine[k].remove(); });
-    md.add.forEach(function (k) { var x = mdMake(k); if (!x) return; li[k] = x; if (favs.indexOf(k) < 0) topUl.appendChild(x); });
+    md.add.forEach(function (k) { var x = mdMake(k); if (x) li[k] = x; });
+    var rows = mdRows(md.ord), rowUl = { top: topUl }, home = {};
+    mdBase.forEach(function (b) { home[b.key] = mdRowOf(b.home); rowUl[home[b.key]] = b.home; });
+    MD_ROWS.forEach(function (g) { rows[g].forEach(function (k) { if (li[k] && favs.indexOf(k) < 0) (rowUl[g] || topUl).appendChild(li[k]); }); });
     if (box) { var ul = box.querySelector('.icons'); favs.forEach(function (k) { if (li[k]) ul.appendChild(li[k]); }); if (!favs.length) box.remove(); }
     // a row without icons leaves no gap
     document.querySelectorAll('.desk .icon-group').forEach(function (g) { g.classList.toggle('is-none', !g.querySelector('li:not([hidden])')); });
     // a computer: what does not fit in the strip on the left goes to the row at the bottom of the screen
     var dock = document.querySelector('.desk-mid');
     if (wide && dock) {
-      var spare = md.add.filter(function (k) { return li[k] && favs.indexOf(k) < 0; }), room = groups.clientHeight;
+      var spare = rows.top.concat(rows.low).filter(function (k) { return li[k] && favs.indexOf(k) < 0 && mdOn(k) && !/^(top|low)$/.test(home[k] || ''); }), room = groups.clientHeight;
       var need = function () { var h = 0; groups.querySelectorAll('.icon-group').forEach(function (g) { h += g.offsetHeight; }); return h; };
       while (spare.length && need() > room) dock.appendChild(li[spare.pop()]);
     }
@@ -1204,7 +1300,7 @@
     showCtx([['Open', function () { openAny(k); }], null,
       [fav ? '☆ Take out of favourites' : '⭐ Add to favourites', function () { mdStar(k, !fav); }],
       stay ? ['This one always stays', null] : ['🗑️ Move to Recycle Bin', function () { mdThrow(k); }], null,
-      ['Add or remove icons…', function () { wallsApp('icons'); }]], x, y);
+      ['↕ Change the order…', mdArrange], ['Add or remove icons…', function () { wallsApp('icons'); }]], x, y);
     return true;
   }
   function mdStartMenu(b, x, y) {   // the same in the Start menu: send it to the desktop
@@ -1384,13 +1480,16 @@
         var left = dr.left, right = Math.max(dr.left, dr.right - r0.width), top = Math.max(0, dr.top);
         var bottom = Math.min(window.innerHeight - 44, dr.bottom) - r0.height;   // and above the taskbar
         try { a.setPointerCapture(e.pointerId); } catch (err) {}
-        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false;
+        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false, at = null, after = false;
+        var mark = function (t) { document.querySelectorAll('.ins-l, .ins-r').forEach(function (x) { x.classList.remove('ins-l', 'ins-r'); }); if (t) t.querySelector('a').classList.add(after ? 'ins-r' : 'ins-l'); };
         var mv = function (ev) {
           var dx = ev.clientX - sx, dy = ev.clientY - sy;
           if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
           moved = true; a.classList.add('dragging'); root.classList.add('icon-drag');
           var br = canBin && bin.getBoundingClientRect(); overBin = !!br && ev.clientX > br.left - 6 && ev.clientX < br.right + 6 && ev.clientY > br.top - 6 && ev.clientY < br.bottom + 6;
           if (canBin) bin.classList.toggle('bin-over', overBin);
+          // on top of another icon: a yellow line shows where it goes
+          at = overBin ? null : mdUnder(ev.clientX, ev.clientY, a.parentNode); if (at) { var tr = at.getBoundingClientRect(); after = ev.clientX > tr.left + tr.width / 2; } mark(at);
           // the icon follows the mouse all the way (to the Recycle Bin, for one); let go anywhere else and it lands inside its own area
           a.style.transform = 'translate(' + (base[0] + dx) + 'px,' + (base[1] + dy) + 'px)';
           cur = [Math.round(Math.max(left - x0, Math.min(base[0] + dx, right - x0))),
@@ -1398,8 +1497,9 @@
         };
         var up = function () {
           a.removeEventListener('pointermove', mv); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up);
-          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over');
+          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over'); mark(null);
           if (moved && overBin) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdThrow(key); return; }
+          if (moved && at) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdPlaceAt(a.parentNode, at, after); a.focus({ preventScroll: true }); return; }
           if (moved) { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
@@ -1536,7 +1636,7 @@
     showCtx([['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
       ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
-      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
+      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Change the order of icons…', mdArrange], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
       null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]], e.clientX, e.clientY);
   });
   document.addEventListener('click', closeCtx);
@@ -1640,7 +1740,7 @@
     if (width) host.style.width = 'min(' + width + 'px, calc(100vw - 16px))';
     host.innerHTML = '<div class="win active"><div class="win-bar"><img src="' + ico(icon) + '" alt="" width="16" height="16"><span class="win-t">' + esc(title) + '</span><span class="win-ctl"><button type="button" class="w-min" title="Minimize">' + ICO.min + '<span class="sr">Minimize ' + esc(title) + '</span></button><button type="button" class="w-full" title="Full screen">' + ICO.max + '<span class="sr">Full screen ' + esc(title) + '</span></button><button type="button" class="w-x" title="Close">' + ICO.x + '<span class="sr">Close ' + esc(title) + '</span></button></span></div><div class="app-body"></div></div>';
     document.body.appendChild(host);
-    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null };
+    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null, w0: host.style.width };
     var n = Object.keys(apps).length;
     host.style.top = (50 + n * 28) + 'px'; host.style.setProperty('--app-top', (50 + n * 28) + 'px');
     if (window.innerWidth > 760) { host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2 + n * 28) + 'px'; host.style.transform = 'none'; }
@@ -1658,7 +1758,7 @@
       if (go) { try { var pr = go.call(host); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
     };
     host.querySelector('.w-full').addEventListener('click', A.full);
-    // dragging the corner (CSS resize) gives the window a fixed height: then its content fills it
+    // a window pulled by an edge (szDown below) has a fixed height: then its content fills it
     if (window.ResizeObserver) new ResizeObserver(function () { host.classList.toggle('is-sized', !!host.style.height && !host.classList.contains('is-max')); }).observe(host);
     // minimize: the window hides and waits as a button on the taskbar (also on a phone); the game keeps its state
     // games: a minimized window (however it got minimized) pauses; it goes on when it comes back.
@@ -1706,6 +1806,7 @@
     });
     apps[id] = A;
     build(A);
+    szPut(A, n);
     focusApp(A);
     fitApp(A); setTimeout(function () { fitApp(A); }, 600);   // again once the content (chat log, pictures) has loaded
     if (GOCHI) window.dispatchEvent(new CustomEvent('pondos:app-opened', { detail: { id: id, host: host } }));
@@ -1730,8 +1831,82 @@
   // a phone opened a window on its side (placed in pixels) and was turned back: a phone window is centred by the CSS
   addEventListener('resize', function () {
     if (window.innerWidth > 760) return;
-    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; });
+    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; if (A.host.classList.contains('is-sized') || sz[k]) { A.host.style.width = A.w0; A.host.style.height = ''; } });
   });
+
+  // ---------- resize a window by any edge or corner, with a mouse (a fren asked, 29 Dec 2026) ----------
+  // Every window remembers its size in this browser; a double-click on an edge brings the normal size back. Pond HQ too
+  // (it stands in the page and not above it, so it gets its size through --hq-w and --hq-h, only on a computer).
+  var SZ_STORE = 'pondos-winsize', sz = {}, szFine = matchMedia('(hover: hover) and (pointer: fine)').matches, szBusy = false, szCur = '';
+  try { var szWas = JSON.parse(localStorage.getItem(SZ_STORE) || '{}'); Object.keys(szWas).slice(-60).forEach(function (k) { var v = szWas[k]; if (Array.isArray(v) && v[0] >= 200 && v[0] < 9000 && v[1] >= 0 && v[1] < 9000) sz[k] = [+v[0], +v[1]]; }); } catch (e) {}
+  function szKeep(id, w, h) { delete sz[id]; if (w) sz[id] = [Math.round(w), Math.round(h || 0)]; try { if (Object.keys(sz).length) localStorage.setItem(SZ_STORE, JSON.stringify(sz)); else localStorage.removeItem(SZ_STORE); } catch (e) {} }
+  function szCan(host) { return !!host && host.isConnected && !host.matches('.is-max, .app-full, .app-gadget, .pst-win, .is-min, .is-closed, :fullscreen'); }
+  function szPut(A, n) {   // a window opens the size it was left
+    var s = sz[A.id], h = A.host; if (!s || !szFine || window.innerWidth <= 760 || !szCan(h)) return;
+    h.style.width = Math.min(s[0], window.innerWidth - 16) + 'px'; if (s[1]) { h.style.height = Math.min(s[1], window.innerHeight - 60) + 'px'; h.classList.add('is-sized'); }
+    h.style.left = Math.max(8, Math.min((window.innerWidth - h.offsetWidth) / 2 + n * 28, window.innerWidth - h.offsetWidth - 8)) + 'px';
+  }
+  function szHq() { return window.innerWidth > 1100 && root.classList.contains('hq-on') ? wins.filter(function (w) { return w.state === 'open' && w.body.classList.contains('hero'); })[0] || null : null; }
+  function szHqPut() {
+    var W = wins.filter(function (w) { return w.body.classList.contains('hero'); })[0], s = sz.hq; if (!W) return;
+    W.host.classList.toggle('hq-sized', !!s); W.host.classList.toggle('hq-tall', !!(s && s[1]));
+    if (s) { W.host.style.setProperty('--hq-w', s[0] + 'px'); W.host.style.setProperty('--hq-h', s[1] + 'px'); }
+  }
+  function szHit(e) {   // which window and which edge is under the mouse
+    if (!szFine || e.pointerType === 'touch' || window.innerWidth <= 760 || !e.target.closest || root.classList.contains('desk-try') || e.target.closest('header.top, .startmenu, .ctx, dialog, .os-dlg, .saver, .tour, .desk-ask')) return null;
+    var on = e.target.closest('.app-win'), W = on ? null : szHq(), list = on ? [on] : [activeApp && activeApp.host, W && W.host];
+    for (var i = 0; i < list.length; i++) {
+      if (!szCan(list[i])) continue;
+      var r = list[i].getBoundingClientRect(), x = e.clientX, y = e.clientY; if (x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4) continue;
+      var w = x < r.left + 4, ea = x > r.right - 4, no = y < r.top + 3, s = y > r.bottom - 4; if (!(w || ea || no || s)) continue;
+      if (no || s) { w = w || x < r.left + 14; ea = ea || x > r.right - 14; } else { no = y < r.top + 14; s = y > r.bottom - 14; }   // a corner is easier to catch
+      return { host: list[i], W: W && W.host === list[i] ? W : null, r: r, d: (no ? 'n' : s ? 's' : '') + (w ? 'w' : ea ? 'e' : '') };
+    }
+    return null;
+  }
+  function szLook(d) { if (d === szCur) return; if (szCur) root.classList.remove('rz', 'rz-' + szCur); szCur = d; if (d) root.classList.add('rz', 'rz-' + d); }
+  function szAppOf(host) { return Object.keys(apps).map(function (k) { return apps[k]; }).filter(function (A) { return A && A.host === host; })[0] || null; }
+  if (szFine) {
+    document.addEventListener('pointermove', function (e) { if (!szBusy && !e.buttons) { var h = szHit(e); szLook(h ? h.d : ''); } }, { passive: true });
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button || szBusy) return;
+      var h = szHit(e); if (!h) return;
+      var host = h.host, W = h.W, A = W ? null : szAppOf(host), r = h.r, d = h.d, st = host.style, has = function (c) { return d.indexOf(c) >= 0; }; if (!W && !A) return;
+      e.preventDefault(); e.stopPropagation(); szBusy = true; szLook(d); root.classList.add('rz-on');
+      if (A) focusApp(A); else focusW(W);
+      try { host.setPointerCapture(e.pointerId); } catch (err) {}
+      var x0 = e.clientX, y0 = e.clientY, done = false, minW = W ? 640 : 300, minH = W ? 300 : 160, ox = W ? W.x : 0, oy = W ? W.y : 0;
+      var mv = function (ev) {
+        var dx = ev.clientX - x0, dy = ev.clientY - y0, w = r.width, t = r.height; if (!done && Math.abs(dx) + Math.abs(dy) < 3) return; done = true;
+        if (has('e')) w = Math.min(Math.max(minW, w + dx), window.innerWidth - 4 - r.left); if (has('w')) w = Math.min(Math.max(minW, w - dx), r.right - 4);
+        if (has('s')) t = Math.max(minH, Math.min(t + dy, W ? 1e4 : window.innerHeight - 44 - r.top)); if (has('n')) t = Math.max(minH, Math.min(t - dy, r.bottom - 4));
+        if (W) {
+          sz.hq = [Math.round(w), has('n') || has('s') ? Math.round(t) : (sz.hq || [0, 0])[1]]; szHqPut();
+          W.x = ox + (has('w') ? r.width - w : 0); W.y = oy + (has('n') ? r.height - t : 0); st.transform = 'translate(' + Math.round(W.x) + 'px,' + Math.round(W.y) + 'px)'; return;
+        }
+        A.moved = true; st.transform = 'none'; st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = Math.round(w) + 'px';
+        if (has('n') || has('s')) { st.height = Math.round(t) + 'px'; host.classList.add('is-sized'); }
+        if (has('w')) st.left = Math.round(r.right - host.offsetWidth) + 'px';
+        if (has('n')) st.top = Math.round(r.bottom - host.offsetHeight) + 'px';   // a window with little in it does not grow taller than that
+        st.setProperty('--app-top', st.top);
+      };
+      var up = function () {
+        ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, n === 'pointermove' ? mv : up, true); });
+        szBusy = false; root.classList.remove('rz-on'); szLook('');
+        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);   // letting go next to the window is not a click on the wallpaper
+        if (!done) return;
+        if (W) { szKeep('hq', sz.hq[0], sz.hq[1]); try { var all = JSON.parse(sessionStorage.getItem('pondos-pos-' + PAGE) || '{}'); all[W.idx] = [Math.round(W.x), Math.round(W.y)]; sessionStorage.setItem('pondos-pos-' + PAGE, JSON.stringify(all)); } catch (err) {} }
+        else szKeep(A.id, host.offsetWidth, st.height ? host.offsetHeight : 0);
+        window.dispatchEvent(new Event('resize'));
+      };
+      document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+    }, true);
+    document.addEventListener('dblclick', function (e) {
+      var h = szHit(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+      if (h.W) { szKeep('hq'); szHqPut(); return; }
+      var A = szAppOf(h.host); if (!A) return; szKeep(A.id); A.host.style.width = A.w0; A.host.style.height = ''; A.host.classList.remove('is-sized'); window.dispatchEvent(new Event('resize'));
+    }, true);
+  }
 
   // ---------- FUD Invaders: receipts versus FUD ----------
   // an embedded game (Miner, YEET, Sweeper, POND WARS…) is told to pause; each one already listens for its own message
@@ -1915,7 +2090,7 @@
     if (HQ) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
       var copy = ctas.closest('.hero-copy'), launch = heroBody.querySelector('.win-launch');
-      document.documentElement.classList.add('hq-on');
+      document.documentElement.classList.add('hq-on'); setTimeout(szHqPut, 0);
       var D = function (d) { return Date.UTC(2027, 0, d); }, T = Date.now(), CONTEST = !PM_HOME && CA_ON && T < D(31);
       var feat = PM_HOME
         ? '<img src="' + PM_PIC + '" alt="" width="92" height="90"><p class="hq-k">Pepmas Drop<span class="hq-day"></span></p><p class="hq-t">Free PEP for the whole pond</p>' +
@@ -1997,6 +2172,7 @@
           if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
+        if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
         var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
@@ -3011,7 +3187,7 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228tel').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261229ord').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
@@ -3351,7 +3527,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228tel'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261229ord'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
