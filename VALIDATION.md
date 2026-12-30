@@ -170,6 +170,22 @@ Rule: an address is tagged only if it was spent **in the same transaction as the
 
 The sources in the last column show that each pool mines PEP; which address belongs to which pool rests on the explorer labels and coinbase payouts in the third column.
 
+### Seven more pools (added 2026-12-30)
+
+BasinTwo (basintwo.com), which runs its own Pepecoin node, sent us these addresses. We checked each one ourselves in two steps: the address receives block rewards (coinbase outputs) on Blockbook, and the parent block's coinbase inside a PEP block that paid it carries the pool's own text. That text is read from the raw block (`api.pepecoinservice.org/api/v2/rawblock/<height>`).
+
+| Address | Pool | Text in the block | Block checked |
+|---|---|---|---|
+| `PvYJNHYRfz8ob9tLZCh5iQtkn5oM7oRgT4` | LuxxPool | `/LuxxPool/` | 1,356,049 |
+| `Pfz1FHLRYAW8NNc6N6n63t2DJYJrCNsLo9` | Hash700 | `Hash700` | 1,356,011 |
+| `PvSYktoNfDa2BRU5q39Ldafpx6Ei2goJLr` | EMCD | `emcd_R20` | 1,355,952 |
+| `PimfuHFEZf4GRuSpjAoiVNS65EnL4dsAej` | Made in USA | `Made in USA` | 1,355,935 |
+| `PsvZ4V4tMEXK2vwZ9d5stsBjGVhMERRRHX` | okminer | `okminer` | 1,355,697 |
+| `PrTjCWoJNwPnfHkRoCmddLzh6X1GhJuL2D` | SigmaPool | `/SigmaPool.com/` | 1,355,209 |
+| `PkNvEMT4KqeteeXFXY8oU1xQqqKNqzXvxD` | KraskusPool | `/KraskusPool/` | 1,349,597 |
+
+A pool writes this text itself, so it shows what the pool calls itself, not who runs it. For "Made in USA" the operator is not known; the tag only repeats the text in the block.
+
 ## Reproducing
 
 The replay tool is not in this repository (it needs a full node). The checks above are against public data: the snapshot files themselves, Internet Archive captures of pepeblocks.com / pepecoinexplorer.com, and Blockbook at api.pepecoinservice.org.

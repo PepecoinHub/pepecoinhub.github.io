@@ -57,13 +57,14 @@ def page(day, csp):
                 'Open until Dec 24, 23:00 UTC. Paste your PEP address, press Join. Never type a seed phrase.')
         alt = (f'Pepmas Eve on PondOS 98: an open golden gift with {pool} PEP, split equally between every fren who joins, '
                'open until Dec 24, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+    until = 'Jan 1, 11:00 UTC, the last midnight on Earth' if day == 30 else f'Dec {day + 1}, 23:00 UTC'   # the last drop: 36 hours (owner, 30 Dec 2026)
     if day >= 24:  # 25 to 31 December: by the date, each with its own card (owner, 2026-12-23)
         title = f'Dec {day + 1}: {pool} PEP today'
-        desc = (f'{pool} PEP, free, split equally between every fren who joins. Open until Dec {day + 1}, 23:00 UTC. '
+        desc = (f'{pool} PEP, free, split equally between every fren who joins. Open until {until}. '
                 'Paste your PEP address, press Join. Never type a seed phrase.')
         look = 'Pepe in a Santa hat behind a pile of gifts' if day < 26 else 'a party Pepe under the fireworks'
         alt = (f'PondOS 98: {look}, {pool} PEP split equally between every fren who joins, '
-               f'open until Dec {day + 1}, 23:00 UTC. Join at pepecoinhub.com/pepmas.')
+               f'open until {until}. Join at pepecoinhub.com/pepmas.')
         head = (f'Happy Pepmas! {pool} PEP for the whole pond' if day < 26 else
                 f"Frog Year's Eve! {pool} PEP in the last Pepmas drop" if day == 30 else
                 f"Frog Year's party: {pool} PEP for the whole pond")
@@ -95,6 +96,7 @@ def page(day, csp):
 <meta name="twitter:image" content="{img}">
 <meta name="theme-color" content="#0b1a3a">
 <style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1a3a;color:#f6f0dc;font:16px/1.5 system-ui,sans-serif;text-align:center}}a{{color:#ffd54a}}</style>
+<script src="/count.js?v=20261223all"></script>
 </head>
 <body>
 <p>{'🎆' if day >= 26 else '🎄'} {f'Dec {day + 1}' if day >= 23 else f'Happy Pepmas! Day {day}'}: {pool} PEP today. Taking you to the gift…<br><a href="/pepmas/">Open pepecoinhub.com/pepmas</a></p>
