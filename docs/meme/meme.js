@@ -2034,6 +2034,7 @@
     setTimeout(function () {
       rpc('gry_bulletin', { p_limit: 20 }).then(function (b) {
         var n = (b && b.open || []).length; pondOpenN = n; gadgetCount();
+        var hb = document.querySelector('.hq-duels b'); if (hb && n) hb.textContent = n + (n === 1 ? ' open duel' : ' open duels');
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
@@ -2109,42 +2110,56 @@
           '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' +
           '<section class="hq-box hq-chat"><h2 class="hq-h">💬 Live in the pond<span class="hq-on"></span></h2><ul class="hq-msgs"><li class="hq-wait">Listening to the pond…</li></ul>' +
             '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>' +
-        '<section class="hq-box"><h2 class="hq-h">🎮 Play in the pond</h2><div class="hq-games"></div></section>');
+        // two rows of doors (owner, 30 Dec 2026, after the Pond Vote: "I don't know where to start"): what a new fren needs, then the games
+        '<section class="hq-box"><h2 class="hq-h">👋 Start here</h2><div class="hq-games hq-start"></div></section>' +
+        '<section class="hq-box"><h2 class="hq-h">🎮 Games<button type="button" class="hq-duels" data-go="board"><b>Duels</b> on the Pond Bulletin →</button></h2><div class="hq-games hq-play"></div></section>');
       heroBody.insertBefore(desk, heroBody.firstChild);
       var left = desk.querySelector('.hq-about');
       ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
       left.appendChild(ctas);
+      // Discord, right at the top (owner, 30 Dec 2026): one click to log in; who is logged in gets the way to the passport
+      var login = el('a', { class: 'btn hq-login', href: signInHref() }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>Log in with Discord</span>');
+      ctas.insertBefore(login, ctas.firstChild);
+      setTimeout(function () {   // after the rest of this file: only then the page knows where the session is kept
+        var me = whoAmI(); if (!me || !me.discord) return;
+        var b = el('button', { type: 'button', class: 'btn hq-login is-in' }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>' + (me.name === 'guest' ? 'My passport' : esc(me.name) + ' ✓ · my passport') + '</span>');
+        b.addEventListener('click', function () { frenPassport(); }); login.replaceWith(b);
+      }, 0);
+      var exb = ctas.querySelector('.pm-explore'); if (exb) exb.remove();   // the tour is right below
       if (gmOn) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
       if (launch) desk.appendChild(launch);
       if (!gmOn) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
-      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); } };
+      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); }, board: function () { bulletinApp(); } };
       desk.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', GO[b.getAttribute('data-go')]); });
       // the games, with a live line each
-      var gb = desk.querySelector('.hq-games');
-      var game = function (icon, name, sub, go) {
-        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
+      var gb = desk.querySelector('.hq-start');
+      var game = function (icon, name, sub, go) {   // the live line, when there is one, stands in for the description
+        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + (icon.indexOf('/') < 0 ? ico(icon) : icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
         b.addEventListener('click', go); gb.appendChild(b);
         return b.querySelector('.hq-live');
       };
-      // order (owner, 17 Dec 2026): the Gazette first, LAN Party next to it, Pond King third, then the rest
-      // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
-      var lvGz = game('newspaper-still', 'The Pond Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
-      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      // Start here: the tour, the book, then what brings frens back (owner, 30 Dec 2026)
+      game('img/tour/face.webp', 'Pond Tour', 'A frog shows you around', function () { tourApp(); });
+      game('guide', 'Pond Guide', 'Everything, explained', function () { guideApp(); });
       var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
-      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
-      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
-      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
-      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
-      setTimeout(function () {
-        rpc('gry_golf_board', {}).then(function (b) {
-          if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ' leads with ' + b.top[0].strokes;
-          else if (b) lvGolf.textContent = '⛳ New course: nobody played yet';
-        }, function () {});
-      }, 0);
-      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      var lvGz = game('newspaper-still', 'Pond Gazette', 'The pond’s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
+      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      if (GOCHI) game(BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', 'PepeGochi', 'Raise your own frog', function () { pepegochiApp(); });
+      game('walls-folder', 'Personalize', 'Your desktop, your rules', function () { wallsApp(); });
+      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild', function () { pepSpotted(); });
+      // Games: Pepe Bros in front, it is the one we show around. Pond Bulletin is the link in the title of this box
+      gb = desk.querySelector('.hq-play');
+      var lvBros = game('pepstation', 'Pepe Bros', '15 stages on PEP Boy', function () { pepeBrosApp(); });
       if (CA_ON) game('pep-console', 'PEPSTATION', 'Games made by frens', function () { communityArcade(); });
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'Find Pepe on the map', function () { wheresPepe(); });
+      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors', function () { pondKingApp(); });
+      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds', function () { curlingApp(); });
+      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
-      game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
+      setTimeout(function () {
+        rpc('gry_golf_board', {}).then(function (b) { if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ': ' + b.top[0].strokes; }, function () {});
+        rpc('gry_pepbros_top', {}).then(function (b) { if (b && b.all && b.all[0]) lvBros.textContent = '🏆 ' + b.all[0].nick + ' leads'; }, function () {});
+      }, 0);
       var dropD = null, clockB = desk.querySelector('.hq-clock'), clockT = clockB && clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
       var tick = function () {
@@ -2165,12 +2180,12 @@
         if (PM_HOME) pepmasStats().then(function (d) {
           if (d && d.days) d.days.forEach(function (x, i) { if (String(x.day) === String(d.today)) desk.querySelector('.hq-day').textContent = ' · day ' + (i + 1) + ' of ' + d.days.length; });
         }, function () {});
-        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
+        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + ' today'; }, function () {});
         var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
-        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 You hold the throne' : '👑 ' + k.nick + ' holds the throne'; }, function () {});
+        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 It’s you!' : '👑 ' + k.nick; }, function () {});
         rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
           var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
-          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
+          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge' : ' challenges');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
         if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
@@ -2213,7 +2228,21 @@
   // unfolds a story, another folds it back. The same list with filters is a window (Start > Pond life, #news). PEPMAS.EXE and
   // Welcome no longer jump up by themselves on the first visit: the panel says it shorter.
   // The news come from gry_pond_news (update_pond_news.sql). Without it: the Gazette and PEP-TV, from what the page already knows.
-  var NEWS_KIND = { gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Update'], announcement: ['📣', 'Announcement'], social: ['💬', 'Social'], other: ['🐸', 'Other'] };
+  // Official (owner, 30 Dec 2026) = only what the Pepecoin team itself says; Socials = posts on X or Reddit the owner picked. Both are
+  // written by hand from his screenshots (rows 'announcement' and 'social' in games.pond_news). PEP Spotted is the frens' own list.
+  // An official one stays on top for its first 48 hours, so an issue of the Gazette does not push it down.
+  var NEWS_KIND = { announcement: ['📣', 'Official'], social: ['💬', 'Socials'], gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Updates'], other: ['🐸', 'Other'] };
+  var NEWS_NONE = { announcement: 'Nothing official right now. When the Pepecoin team has news, you will find it here.', social: 'Nothing here yet. Good posts about PEP from X and Reddit land here.' };
+  function newsPin(x) { return x.kind === 'announcement' && Date.now() + newsNow - Date.parse(x.at) < 48 * 36e5; }
+  function newsTabs(f, l, paint) {   // the buttons over a list: Official and Socials are always there, the rest when there is something in it
+    var has = { announcement: 1, social: 1 }; l.forEach(function (x) { has[x.kind] = 1; });
+    f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+    f.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); paint(b.getAttribute('data-k')); };
+  }
+  function newsPaint(ul, l, kind, max, openId) {
+    var L = l.filter(function (x) { return !kind || x.kind === kind; }); newsRows(ul, max ? L.slice(0, max) : L, openId); ul.scrollTop = openId ? ul.scrollTop : 0;
+    if (!L.length) ul.innerHTML = '<li class="nws-w">' + (NEWS_NONE[kind] || 'Nothing here lately. Even frogs sleep sometimes.') + '</li>';
+  }
   var newsJob = null, newsNow = 0;   // newsNow: how far the server's clock is from this device's
   var PNOW = null, pnowSt = {}, newsSeen = '';
   try { pnowSt = JSON.parse(localStorage.getItem('pondos-now') || '{}') || {}; newsSeen = sessionStorage.getItem('pondos-news-seen') || localStorage.getItem('pondos-news-seen') || ''; } catch (e) {}
@@ -2233,7 +2262,7 @@
     }).then(function (l) {
       var seen = {};
       return l.concat(newsAds()).filter(function (x) { var ok = x && NEWS_KIND[x.kind] && x.title && !isNaN(Date.parse(x.at)) && !seen[x.id]; if (ok) seen[x.id] = 1; return ok; })
-        .sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
+        .sort(function (a, b) { return newsPin(b) - newsPin(a) || Date.parse(b.at) - Date.parse(a.at); });
     });
     setTimeout(function () { newsJob = null; }, 3e5);
     return newsJob;
@@ -2258,13 +2287,13 @@
   function newsRows(ul, items, openId) {
     ul.innerHTML = items.map(function (x) {
       var k = NEWS_KIND[x.kind];
-      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + newsAgo(x) + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
+      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + (newsPin(x) ? ' is-pin' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + (x.src ? esc(x.src) + ' · ' : '') + newsAgo(x) + (newsPin(x) ? ' · 📌' : '') + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
     }).join('');
     var by = {}; items.forEach(function (x) { by[x.id] = x; });
     var fold = function (li) { var b = li.querySelector('.nw-b'); if (b) b.remove(); li.classList.remove('is-open'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'false'); };
     var unfold = function (li) {
       ul.querySelectorAll('.is-open').forEach(fold);
-      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, (x.src ? '<p class="nw-src">' + esc(x.src) + '</p>' : '') + gzBody(x.body) +
+      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, gzBody(x.body) +
         '<div class="app-row">' + (x.go || x.url ? '<button type="button" class="app-btn go nw-go">' + esc(x.label || 'Open') + ' →</button>' : '') + '<button type="button" class="app-btn nw-sh">🔗 Share</button><button type="button" class="app-btn nw-x">▴ Fold</button></div>');
       li.appendChild(b); li.classList.add('is-open'); li.classList.remove('is-new'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'true');
       if (b.querySelector('.nw-go')) b.querySelector('.nw-go').addEventListener('click', function () { newsGo(x); });
@@ -2280,14 +2309,11 @@
     var A = openApp('news', 'What’s new in the pond', 'news', function (A) {
       A.body.innerHTML = '<div class="nws"><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul></div>';
       var f = A.body.querySelector('.nws-f'), ul = A.body.querySelector('.nws-l'), all = [], on = '';
-      A.paint = function (id) { var L = all.filter(function (x) { return !on || x.kind === on; }); newsRows(ul, L, id); if (!L.length) ul.innerHTML = '<li class="nws-w">Nothing here lately. Even frogs sleep sometimes.</li>'; };
+      A.paint = function (id) { newsPaint(ul, all, on, 0, id); };
       newsLoad().then(function (l) {
-        all = l;
-        var has = {}; l.forEach(function (x) { has[x.kind] = 1; });
-        f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+        all = l; newsTabs(f, l, function (k) { on = k; A.paint(); });
         A.paint(openId);
       }, function () { ul.innerHTML = '<li class="nws-w">The news did not load. Check your connection and open it again.</li>'; });
-      f.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; on = b.getAttribute('data-k'); f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); A.paint(); });
     }, 560);
     if (openId && A.paint) A.paint(openId);
     return A;
@@ -2302,7 +2328,7 @@
     var starter = pnowSt.fresh && pnowSt.n <= 3;   // the first three visits, or until "I know my way"
     var P = PNOW = el('section', { class: 'pnow win active', 'aria-label': 'What’s new in the pond' },
       '<div class="win-bar"><img src="' + ico('news') + '" alt="" width="16" height="16"><span class="win-t">Today in the pond</span><span class="pnow-n" hidden></span><span class="win-ctl"><button type="button" class="pnow-min" aria-label="Fold the panel" aria-expanded="true">' + ICO.min + '</button></span></div>' +
-      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news, with filters →</button></div></div>');
+      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news in a window →</button></div></div>');
     var L = P.querySelector('.pnow-l'), badge = P.querySelector('.pnow-n'), min = P.querySelector('.pnow-min');
     var act = function (h) { return function () { h(); }; };
     var row = function (n, icon, t, s, fn, cls) { var b = el('button', { type: 'button', class: 'pnow-b' + (cls ? ' ' + cls : '') }, (n ? '<i class="pnow-no">' + n + '</i>' : '') + '<img src="' + ico(icon) + '" alt="" width="36" height="36"><span><b>' + t + '</b><small>' + s + '</small></span>'); b.addEventListener('click', act(fn)); return b; };
@@ -2337,7 +2363,8 @@
     setTimeout(function () {
       newsLoad().then(function (l) {
         var n = l.filter(newsFresh).length;
-        newsRows(P.querySelector('.nws-l'), l.slice(0, 12));
+        var ul = P.querySelector('.nws-l'), paint = function (k) { newsPaint(ul, l, k, 12); };
+        newsTabs(P.querySelector('.nws-f'), l, paint); paint('');
         badge.hidden = !n; badge.textContent = n + ' new'; badge.title = 'Since your last visit';
         // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
         try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}
@@ -2802,6 +2829,15 @@
       A.stop = function () { window.removeEventListener('resize', turned); clearTimeout(late); };
       setTimeout(fit, 0);
     }, 520);
+  }
+  // PEP Boy, already switched to Pepe Bros (its own button of the console, so an old copy of the console just opens the menu)
+  function pepeBrosApp() {
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe'); if (!f) return A;
+    var tries = 0, go = function () {
+      var b = null; try { b = f.contentDocument.getElementById('brosPack'); } catch (e) {}
+      if (b && !b.disabled && b.onclick) { if (b.getAttribute('aria-pressed') !== 'true') b.click(); } else if (f.isConnected && tries++ < 60) setTimeout(go, 150);
+    };
+    go(); return A;
   }
   // PEP Boy challenges in LAN Party (owner, 2026-12-22): one short line in the chat with a button; the button opens the
   // same cartridge with the score to beat. The score comes from the player's own console, so it is for fun, never for PEP.
@@ -3283,7 +3319,7 @@
   }
   // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
-    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
+    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, bros: function () { pepeBrosApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
     passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, comfort: function () { wallsApp('comfort'); }, news: function () { pondNewsApp(); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
     hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); }, tour: function () { tourApp(); },

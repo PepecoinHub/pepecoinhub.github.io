@@ -108,6 +108,7 @@
     setTimeout(function () {
       rpc('gry_bulletin', { p_limit: 20 }).then(function (b) {
         var n = (b && b.open || []).length; pondOpenN = n; gadgetCount();
+        var hb = document.querySelector('.hq-duels b'); if (hb && n) hb.textContent = n + (n === 1 ? ' open duel' : ' open duels');
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
@@ -183,42 +184,56 @@
           '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' +
           '<section class="hq-box hq-chat"><h2 class="hq-h">💬 Live in the pond<span class="hq-on"></span></h2><ul class="hq-msgs"><li class="hq-wait">Listening to the pond…</li></ul>' +
             '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>' +
-        '<section class="hq-box"><h2 class="hq-h">🎮 Play in the pond</h2><div class="hq-games"></div></section>');
+        // two rows of doors (owner, 30 Dec 2026, after the Pond Vote: "I don't know where to start"): what a new fren needs, then the games
+        '<section class="hq-box"><h2 class="hq-h">👋 Start here</h2><div class="hq-games hq-start"></div></section>' +
+        '<section class="hq-box"><h2 class="hq-h">🎮 Games<button type="button" class="hq-duels" data-go="board"><b>Duels</b> on the Pond Bulletin →</button></h2><div class="hq-games hq-play"></div></section>');
       heroBody.insertBefore(desk, heroBody.firstChild);
       var left = desk.querySelector('.hq-about');
       ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
       left.appendChild(ctas);
+      // Discord, right at the top (owner, 30 Dec 2026): one click to log in; who is logged in gets the way to the passport
+      var login = el('a', { class: 'btn hq-login', href: signInHref() }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>Log in with Discord</span>');
+      ctas.insertBefore(login, ctas.firstChild);
+      setTimeout(function () {   // after the rest of this file: only then the page knows where the session is kept
+        var me = whoAmI(); if (!me || !me.discord) return;
+        var b = el('button', { type: 'button', class: 'btn hq-login is-in' }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>' + (me.name === 'guest' ? 'My passport' : esc(me.name) + ' ✓ · my passport') + '</span>');
+        b.addEventListener('click', function () { frenPassport(); }); login.replaceWith(b);
+      }, 0);
+      var exb = ctas.querySelector('.pm-explore'); if (exb) exb.remove();   // the tour is right below
       if (gmOn) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
       if (launch) desk.appendChild(launch);
       if (!gmOn) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
-      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); } };
+      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); }, board: function () { bulletinApp(); } };
       desk.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', GO[b.getAttribute('data-go')]); });
       // the games, with a live line each
-      var gb = desk.querySelector('.hq-games');
-      var game = function (icon, name, sub, go) {
-        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
+      var gb = desk.querySelector('.hq-start');
+      var game = function (icon, name, sub, go) {   // the live line, when there is one, stands in for the description
+        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + (icon.indexOf('/') < 0 ? ico(icon) : icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
         b.addEventListener('click', go); gb.appendChild(b);
         return b.querySelector('.hq-live');
       };
-      // order (owner, 17 Dec 2026): the Gazette first, LAN Party next to it, Pond King third, then the rest
-      // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
-      var lvGz = game('newspaper-still', 'The Pond Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
-      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      // Start here: the tour, the book, then what brings frens back (owner, 30 Dec 2026)
+      game('img/tour/face.webp', 'Pond Tour', 'A frog shows you around', function () { tourApp(); });
+      game('guide', 'Pond Guide', 'Everything, explained', function () { guideApp(); });
       var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
-      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
-      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
-      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
-      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
-      setTimeout(function () {
-        rpc('gry_golf_board', {}).then(function (b) {
-          if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ' leads with ' + b.top[0].strokes;
-          else if (b) lvGolf.textContent = '⛳ New course: nobody played yet';
-        }, function () {});
-      }, 0);
-      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
+      var lvGz = game('newspaper-still', 'Pond Gazette', 'The pond’s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
+      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      if (GOCHI) game(BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', 'PepeGochi', 'Raise your own frog', function () { pepegochiApp(); });
+      game('walls-folder', 'Personalize', 'Your desktop, your rules', function () { wallsApp(); });
+      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild', function () { pepSpotted(); });
+      // Games: Pepe Bros in front, it is the one we show around. Pond Bulletin is the link in the title of this box
+      gb = desk.querySelector('.hq-play');
+      var lvBros = game('pepstation', 'Pepe Bros', '15 stages on PEP Boy', function () { pepeBrosApp(); });
       if (CA_ON) game('pep-console', 'PEPSTATION', 'Games made by frens', function () { communityArcade(); });
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'Find Pepe on the map', function () { wheresPepe(); });
+      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors', function () { pondKingApp(); });
+      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds', function () { curlingApp(); });
+      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
-      game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
+      setTimeout(function () {
+        rpc('gry_golf_board', {}).then(function (b) { if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ': ' + b.top[0].strokes; }, function () {});
+        rpc('gry_pepbros_top', {}).then(function (b) { if (b && b.all && b.all[0]) lvBros.textContent = '🏆 ' + b.all[0].nick + ' leads'; }, function () {});
+      }, 0);
       var dropD = null, clockB = desk.querySelector('.hq-clock'), clockT = clockB && clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
       var tick = function () {
@@ -239,12 +254,12 @@
         if (PM_HOME) pepmasStats().then(function (d) {
           if (d && d.days) d.days.forEach(function (x, i) { if (String(x.day) === String(d.today)) desk.querySelector('.hq-day').textContent = ' · day ' + (i + 1) + ' of ' + d.days.length; });
         }, function () {});
-        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
+        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + ' today'; }, function () {});
         var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
-        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 You hold the throne' : '👑 ' + k.nick + ' holds the throne'; }, function () {});
+        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 It’s you!' : '👑 ' + k.nick; }, function () {});
         rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
           var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
-          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
+          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge' : ' challenges');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
         if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
