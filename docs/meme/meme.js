@@ -7239,7 +7239,7 @@
     }
     frame(start);
   }
-  // Midnight is over: to the new PondOS (docs/meme/2027/, owner, 28 Dec 2026), right after the rocket. Nobody loses a game or a
+  // The last Pepmas drop is closed (1 January, 11:00 UTC): to the new PondOS (docs/meme/2027/, owner, 30 Dec 2026). Nobody loses a game or a
   // half-written message: with something open there is a note instead, and the move comes when the windows are closed.
   var EASY27 = ['lan', 'welcome', 'guide', 'news', 'tips', 'ads', 'hs', 'bulletin', 'tv'];
   function go2027(hash) {
@@ -7260,6 +7260,14 @@
     b.addEventListener('click', function (e) { if (!e.target.closest('button')) go2027(); });
     var t = setInterval(function () { if (move2027()) clearInterval(t); }, 4000);
   }
+  // everybody at the same moment, whatever their clock says; a few seconds later, so that the drop is seen closing, and never
+  // during the midnight show (in Samoa midnight is that very moment)
+  if (!BOT && window.PondClock27 && document.body) (function () {
+    var t = setInterval(function () {
+      if (Date.now() < window.PondClock27 + 15000 || midnightPlaying) return;
+      clearInterval(t); wait2027();
+    }, 3000);
+  })();
   (function frogYearsEve() {
     if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -7283,8 +7291,8 @@
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
         if (left <= -60000) root.classList.add('nye-lit');
         var hi = function () { balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); };
-        if (left > -60000) rocketUp(function () { if (year === 2027 && move2027()) return; fireworks(120000); hi(); if (year === 2027) wait2027(); });
-        else { if (left > -1200000) { fireworks(45000); hi(); } if (year === 2027) wait2027(); }
+        if (left > -60000) rocketUp(function () { fireworks(120000); hi(); });
+        else if (left > -1200000) { fireworks(45000); hi(); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;
