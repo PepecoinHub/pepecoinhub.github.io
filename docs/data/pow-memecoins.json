@@ -1,0 +1,535 @@
+{
+ "schema": 1,
+ "checked": "2026-12-29",
+ "source": "BasinTwo (basintwo.com), own full nodes",
+ "license": "CC BY-NC 4.0",
+ "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 and 30 whole UTC days",
+ "coins": {
+  "ltc": {
+   "hashrate_ths": 2104,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 3976,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 39.9
+     },
+     {
+      "name": "AntPool",
+      "percent": 23.5
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 16.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.2
+     },
+     {
+      "name": "kupool",
+      "percent": 4.3
+     },
+     {
+      "name": "NiceHash",
+      "percent": 1.8
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.2
+     },
+     {
+      "name": "Hash700",
+      "percent": 0.8
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 16950,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 36.2
+     },
+     {
+      "name": "AntPool",
+      "percent": 21.5
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 18.2
+     },
+     {
+      "name": "kupool",
+      "percent": 6.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.8
+     },
+     {
+      "name": "Hash700",
+      "percent": 2.4
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.0
+     }
+    ]
+   }
+  },
+  "doge": {
+   "hashrate_ths": 2191,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9555,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 40.0
+     },
+     {
+      "name": "AntPool",
+      "percent": 21.7
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 17.0
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.7
+     },
+     {
+      "name": "kupool",
+      "percent": 4.5
+     },
+     {
+      "name": "NiceHash",
+      "percent": 1.7
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.2
+     },
+     {
+      "name": "Hash700",
+      "percent": 0.9
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 40924,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 35.6
+     },
+     {
+      "name": "AntPool",
+      "percent": 21.1
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 18.1
+     },
+     {
+      "name": "kupool",
+      "percent": 6.7
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.1
+     },
+     {
+      "name": "Hash700",
+      "percent": 2.4
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.6
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.1
+     }
+    ]
+   }
+  },
+  "pep": {
+   "hashrate_ths": 1847,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9669,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 39.0
+     },
+     {
+      "name": "AntPool",
+      "percent": 26.6
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 20.6
+     },
+     {
+      "name": "kupool",
+      "percent": 4.9
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.0
+     },
+     {
+      "name": "Hash700",
+      "percent": 0.8
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 0.6
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 41397,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 34.8
+     },
+     {
+      "name": "AntPool",
+      "percent": 25.2
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 21.8
+     },
+     {
+      "name": "kupool",
+      "percent": 6.7
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 3.8
+     },
+     {
+      "name": "Hash700",
+      "percent": 2.3
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.7
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.1
+     }
+    ]
+   }
+  },
+  "dingo": {
+   "hashrate_ths": 1801,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9580,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 44.1
+     },
+     {
+      "name": "AntPool",
+      "percent": 26.4
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 20.6
+     },
+     {
+      "name": "kupool",
+      "percent": 5.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.1
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 0.7
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 0.5
+     },
+     {
+      "name": "okminer",
+      "percent": 0.2
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 41154,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 39.4
+     },
+     {
+      "name": "AntPool",
+      "percent": 25.7
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 22.4
+     },
+     {
+      "name": "kupool",
+      "percent": 7.7
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.6
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.1
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 0.6
+     },
+     {
+      "name": "okminer",
+      "percent": 0.2
+     }
+    ]
+   }
+  },
+  "lky": {
+   "hashrate_ths": 1445,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9554,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 51.7
+     },
+     {
+      "name": "AntPool",
+      "percent": 33.9
+     },
+     {
+      "name": "kupool",
+      "percent": 6.0
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.7
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.2
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 0.8
+     },
+     {
+      "name": "okminer",
+      "percent": 0.3
+     },
+     {
+      "name": "MadeInUSA",
+      "percent": 0.2
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 41106,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 47.9
+     },
+     {
+      "name": "AntPool",
+      "percent": 33.2
+     },
+     {
+      "name": "kupool",
+      "percent": 8.7
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 4.4
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 2.1
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.3
+     },
+     {
+      "name": "MadeInUSA",
+      "percent": 0.9
+     },
+     {
+      "name": "okminer",
+      "percent": 0.2
+     }
+    ]
+   }
+  },
+  "shic": {
+   "hashrate_ths": 877,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 9771,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 84.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 10.5
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.2
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.8
+     },
+     {
+      "name": "okminer",
+      "percent": 0.5
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 41764,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 82.8
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 10.0
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 4.1
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.7
+     },
+     {
+      "name": "okminer",
+      "percent": 0.4
+     }
+    ]
+   }
+  },
+  "jkc": {
+   "hashrate_ths": 825,
+   "hashrate_date": "2026-12-29",
+   "pools_7d": {
+    "from": "2026-12-22",
+    "to": "2026-12-28",
+    "blocks": 10374,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 94.8
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.4
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 1.8
+     },
+     {
+      "name": "okminer",
+      "percent": 0.5
+     },
+     {
+      "name": "MadeInUSA",
+      "percent": 0.4
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-11-29",
+    "to": "2026-12-28",
+    "blocks": 43273,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 90.7
+     },
+     {
+      "name": "Mining-Dutch",
+      "percent": 4.2
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 2.8
+     },
+     {
+      "name": "MadeInUSA",
+      "percent": 1.9
+     },
+     {
+      "name": "okminer",
+      "percent": 0.4
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,26 @@
+# Pepecoin Hub
+
+> Facts, data and sources about Pepecoin (PEP), a proof-of-work coin on its own blockchain, merge-mined with Litecoin and Dogecoin. Community site, not an official Pepecoin publication; the author holds PEP. PEP is not PEPE (Ethereum token, 2023) and not PEPECOIN (2016 project, Ethereum token since 2023).
+
+## Facts
+- [Which Pepecoin is which: PEP, PEPE and PEPECOIN](https://pepecoinhub.com/which-pepecoin.html)
+- [How secure is Pepecoin: hashrate, pools, risks](https://pepecoinhub.com/security.html)
+- [Was Pepecoin fairly launched: the first blocks and what can't be known](https://pepecoinhub.com/fair-launch.html)
+- [Memecoins with their own blockchain, compared](https://pepecoinhub.com/pow-memecoins.html)
+- [Pepecoin and Dogecoin](https://pepecoinhub.com/compare.html)
+- [How merged mining with Litecoin works](https://pepecoinhub.com/scrypt-family.html)
+- [Supply and inflation](https://pepecoinhub.com/supply.html)
+- [Network, day by day](https://pepecoinhub.com/network.html)
+- [Rich list](https://pepecoinhub.com/rich-list.html)
+- [Facts for media](https://pepecoinhub.com/press.html)
+
+## Data
+- [pepecoin.json](https://pepecoinhub.com/data/pepecoin.json): Facts about Pepecoin, each with its source and the date it was checked
+- [hashrate.json](https://pepecoinhub.com/data/hashrate.json): PEP and DOGE hashrate over the same days, and each pool's share of PEP blocks
+- [network.json](https://pepecoinhub.com/data/network.json): Block height, supply and addresses with a balance, since January 30, 2024
+- [summary.json](https://pepecoinhub.com/data/summary.json): Share of the supply held by the top 10 to top 1,000 addresses, and its changes
+- [shares.csv](https://pepecoinhub.com/data/shares.csv): The same shares as a table for a spreadsheet, since January 30, 2024
+- [labels.json](https://pepecoinhub.com/data/labels.json): Addresses we could tag as exchanges and pools
+- [pep-market.json](https://pepecoinhub.com/data/pep-market.json): Price, volume and exchanges (CoinGecko)
+- [pow-memecoins.json](https://pepecoinhub.com/data/pow-memecoins.json): Hashrate and pools of proof-of-work memecoins (BasinTwo, CC BY-NC 4.0)
+- [first-blocks.json](https://pepecoinhub.com/data/first-blocks.json): Pepecoin's first 1,000 blocks: time and reward address
