@@ -295,7 +295,7 @@ def card(r, d):
     page_html = f"""<!DOCTYPE html><meta charset="utf-8"><style>{faces}
 *{{box-sizing:border-box;margin:0}} body{{width:1200px;height:630px;padding:46px 56px;background:#f6f1e7;color:#23261f;font-family:U,Ubuntu,sans-serif;display:grid;grid-template-columns:500px 1fr;column-gap:52px;grid-template-rows:auto 1fr auto}}
 .top{{grid-column:1/-1;display:flex;align-items:center;gap:14px;font-size:24px;font-weight:500}} .top img{{height:52px}} .top span{{background:#F6BB60;border-radius:10px;padding:5px 14px;font-weight:700}}
-h1{{font-size:50px;line-height:1.12;letter-spacing:-.02em;align-self:center}} .c{{align-self:center}} .c p{{font-size:21px;color:#5d6357;margin-bottom:18px}}
+h1{{font-size:50px;line-height:1.12;letter-spacing:-.02em;align-self:center}} .c{{align-self:center}} .c p{{font-size:20px;white-space:nowrap;color:#5d6357;margin-bottom:18px}}
 .r{{display:grid;grid-template-columns:132px 1fr 66px;align-items:center;gap:14px;font-size:25px;margin-bottom:13px}} .r div{{height:28px;background:#ebe5d8;border-radius:0 5px 5px 0}} .r i{{display:block;height:100%;background:#1b7f3b;border-radius:0 5px 5px 0}} .r b{{text-align:right}}
 .f{{grid-column:1/-1;font-size:21px;color:#5d6357;display:flex;justify-content:space-between}}</style>
 <div class="top"><img src="{logo}"><span>Hub Research</span></div><h1>{headline(d)}</h1>
