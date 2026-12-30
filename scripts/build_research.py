@@ -204,7 +204,8 @@ def pow_memecoins():
 <p class="src">Read from each project's code and documents, {CHECKED}. MonaCoin began with Scrypt and changed its algorithm later.</p></section>
 
 <section aria-labelledby="size"><h2 id="size">Size and hashrate</h2>{sizes}
-<p class="src">Hashrate and pools: Source: {link(BASIN, "BasinTwo (basintwo.com)")}, own full nodes, {date}, CC BY-NC 4.0. Market caps: CoinGecko, {day(markets['dogecoin']['last_updated'])}; for PEP, price × issued supply. CoinGecko counts MonaCoin's full 105 million cap as issued; CoinMarketCap counts about 66 million, which would make its market cap smaller. BasinTwo has not measured Bellscoin since October 9, 2026.</p></section>
+<p class="src">Hashrate and pools: Source: {link(BASIN, "BasinTwo (basintwo.com)")}, own full nodes, {date}, CC BY-NC 4.0. Market caps: CoinGecko, {day(markets['dogecoin']['last_updated'])}; for PEP, price × issued supply. CoinGecko counts MonaCoin's full 105 million cap as issued; CoinMarketCap counts about 66 million, which would make its market cap smaller. BasinTwo has not measured Bellscoin since October 9, 2026.</p>
+<div class="prose"><p>Why F2Pool is so dominant on the small coins: <a href="research/scrypt-mining-december-2026.html">Scrypt Mining Concentration Report, December 2026</a>.</p></div></section>
 
 <section aria-labelledby="code"><h2 id="code">Who still works on the code</h2>{code}
 <p class="src">Counted from each public repository, {CHECKED}. Commits say that someone is working, not how good the work is.</p></section>
@@ -421,6 +422,7 @@ def open_data():
 <a class="card" href="security.html"><h3>How secure is Pepecoin?</h3><p>Hashrate, pools and risks.</p></a>
 <a class="card" href="fair-launch.html"><h3>Was Pepecoin fairly launched?</h3><p>The first hour and the first six days.</p></a>
 <a class="card" href="pow-memecoins.html"><h3>Memecoins with their own blockchain</h3><p>Eight coins, the same questions.</p></a>
+<a class="card" href="research/"><h3>PepecoinHub Research</h3><p>Reports with frozen figures you can quote.</p></a>
 <a class="card" href="network.html"><h3>Network stats</h3><p>Blocks, supply and addresses, day by day.</p></a>
 </div></section>"""
     page("open-data.html", "Pepecoin open data: supply, holders, hashrate and pools (JSON, CSV)",
@@ -435,6 +437,7 @@ def llms_txt():
              "Community site, not an official Pepecoin publication; the author holds PEP. PEP is not PEPE (Ethereum token, 2023) and not PEPECOIN (2016 project, Ethereum token since 2023).", "", "## Facts"]
     for f, t in (("which-pepecoin.html", "Which Pepecoin is which: PEP, PEPE and PEPECOIN"), ("security.html", "How secure is Pepecoin: hashrate, pools, risks"),
                  ("fair-launch.html", "Was Pepecoin fairly launched: the first blocks and what can't be known"), ("pow-memecoins.html", "Memecoins with their own blockchain, compared"),
+                 ("research/scrypt-mining-december-2026.html", "Scrypt Mining Concentration Report, December 2026: pool shares on seven coins, frozen figures"),
                  ("compare.html", "Pepecoin and Dogecoin"), ("scrypt-family.html", "How merged mining with Litecoin works"), ("supply.html", "Supply and inflation"),
                  ("network.html", "Network, day by day"), ("rich-list.html", "Rich list"), ("press.html", "Facts for media")):
         lines.append(f"- [{t}]({SITE}{f})")

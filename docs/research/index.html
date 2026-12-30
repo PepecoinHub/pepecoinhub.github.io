@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- csp:begin (managed by scripts/add_csp.py) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at https://challenges.cloudflare.com 'sha256-zdsOIKUPj8m3bxH5mxAWGsuCm+eGQsprX9TsuSPYhlE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://gc.zgo.at https://pepecoinhub.goatcounter.com https://tile.openstreetmap.org https://server.arcgisonline.com https://azbwciqfbsdpwubznncg.supabase.co https://static.klipy.com; media-src 'self' blob:; connect-src 'self' https://azbwciqfbsdpwubznncg.supabase.co wss://azbwciqfbsdpwubznncg.supabase.co https://pepecoinhub.goatcounter.com https://api.coingecko.com https://www.deribit.com https://stablecoins.llama.fi https://coins.llama.fi https://api.alternative.me https://challenges.cloudflare.com; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- csp:end -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PepecoinHub Research: reports on Scrypt mining and Pepecoin</title>
+<meta name="description" content="Reports and live data on Scrypt mining, merged mining and Pepecoin, with sources, methods and frozen figures you can quote.">
+<link rel="canonical" href="https://pepecoinhub.com/research/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pepecoin Hub">
+<meta property="og:title" content="PepecoinHub Research: reports on Scrypt mining and Pepecoin">
+<meta property="og:description" content="Reports and live data on Scrypt mining, merged mining and Pepecoin, with sources, methods and frozen figures you can quote.">
+<meta property="og:url" content="https://pepecoinhub.com/research/">
+<meta property="og:image" content="https://pepecoinhub.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pepecoin logo: facts, numbers and sources about PEP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pepecoinhub.com/assets/og-image.png">
+<link rel="icon" href="../assets/brand/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&family=Ubuntu+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="../facts.css?v=20261229mexc">
+<script>try{var th=localStorage.getItem('phw-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
+<script data-goatcounter="https://pepecoinhub.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Pepecoin Hub", "item": "https://pepecoinhub.com/"}, {"@type": "ListItem", "position": 2, "name": "Research", "item": "https://pepecoinhub.com/research/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "PepecoinHub Research", "description": "Reports and live data on Scrypt mining, merged mining and Pepecoin, with sources, methods and frozen figures you can quote.", "url": "https://pepecoinhub.com/research/", "dateModified": "2026-12-30", "inLanguage": "en", "author": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}, "publisher": {"@type": "Organization", "name": "Pepecoin Hub", "url": "https://pepecoinhub.com/"}}</script>
+<style>
+.cards a.card { display: block; padding: 20px 22px; }
+.cards a.card::before, .cards a.card::after { display: none !important; }
+.cards a.card h3 { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <a class="brand brand-hub-link" href="../" aria-label="Pepecoin Hub"><img class="lockup on-light" src="../assets/brand/pepecoin-lockup-light.svg" alt="" width="168" height="40"><img class="lockup on-dark" src="../assets/brand/pepecoin-lockup-dark.svg" alt="" width="168" height="40"><span class="hub">Hub</span></a>
+  <nav class="site-nav" aria-label="Pages"><a href="../which-pepecoin.html">PEP vs PEPE</a><a href="../compare.html">PEP and DOGE</a><a href="../calculator.html">Calculator</a><a href="../price.html">Price</a><a href="../supply.html">Supply</a><a href="../scrypt-family.html">Scrypt family</a><a href="../network.html">Network</a><a href="../rich-list.html">Rich list</a><a href="../guides.html" aria-current="page">Guides</a></nav>
+</header>
+<main class="wrap" id="main">
+<header class="page-head">
+  <p class="eyebrow">Data, sources, methods</p>
+  <h1>PepecoinHub Research</h1>
+  <p class="lede">Reports and data on Scrypt mining and Pepecoin, for anyone who wants to check the numbers.</p>
+</header>
+
+
+<section aria-labelledby="reports"><h2 id="reports">Reports</h2>
+<p class="note">Their figures are frozen on the day, so a quote can still be checked months later.</p><div class="cards"><a class="card" href="../research/scrypt-mining-december-2026.html"><h3>Scrypt Mining Concentration Report, December 2026</h3><p>F2Pool's name was on 41% of Dogecoin's blocks and 95% of Junkcoin's in the same week. Dec 23 to Dec 29, 2026.</p></a></div></section>
+
+<section aria-labelledby="live"><h2 id="live">Updated every day</h2><div class="cards">
+<a class="card" href="../pow-memecoins.html"><h3>Memecoins with their own blockchain</h3><p>Eight mined memecoins, the same questions for each.</p></a>
+<a class="card" href="../security.html"><h3>How secure is Pepecoin?</h3><p>Hashrate, pools and risks.</p></a>
+<a class="card" href="../network.html"><h3>Network stats</h3><p>Blocks, supply and addresses, day by day.</p></a>
+<a class="card" href="../fair-launch.html"><h3>Was Pepecoin fairly launched?</h3><p>The first hour and the first six days, read from the blockchain.</p></a>
+</div></section>
+
+<section aria-labelledby="method"><h2 id="method">How we work</h2><div class="prose">
+<p><strong>Sources.</strong> Every number has a source and a date. Where we can, we check it a second way and write down how far apart the results are.</p>
+<p><strong>Observed or estimated.</strong> What was read from blocks and what we calculated are kept apart, and estimates are called estimates.</p>
+<p><strong>The same questions for every coin.</strong> Pepecoin included, also where it does badly.</p>
+<p><strong>What we can't measure, we say so.</strong></p></div></section>
+
+<section aria-labelledby="interest"><h2 id="interest">Conflict of interest</h2><div class="prose">
+<p>PepecoinHub is a community site about Pepecoin, and the person who runs it holds PEP. No pool, coin project or exchange paid for these reports. If we ask one of them for a comment before publication, the report says so. Some data comes from BasinTwo, which is credited on each page and doesn't decide what we write.</p></div></section>
+
+<section aria-labelledby="corrections"><h2 id="corrections">Corrections</h2><div class="prose">
+<p>The figures in a report are frozen, so a quote can be checked later. If one is wrong, we correct it and list it in the report with the date, the old figure and the new one. We don't change published numbers quietly.</p>
+<p>Found a mistake? <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/issues/new?template=correction.yml">Tell us</a>, with a source if you have one.</p></div></section>
+</main>
+<footer class="site-foot">
+  <p><strong>Community fact pages</strong>, made by a regular guy from r/pepecoin, just like you. Not an official Pepecoin publication.</p>
+  <p>Not investment advice. The compiler holds PEP. Prices and network figures change daily; each page gives its dates and sources.</p>
+  <p class="correction">Spotted a mistake? <a href="https://github.com/PepecoinHub/pepecoinhub.github.io/issues/new?template=correction.yml" data-correction>Report a correction</a> (with a source) on GitHub.</p>
+  <details class="support"><summary>Like this site? You can support its further development.</summary><p>Any amount, however small, helps. Thank you!</p><dl><div><dt>Pepecoin (PEP)</dt><dd><code>PiwzfZU1t37hCvKboCNN49YT8CPN2nXa3t</code></dd></div><div><dt>Litecoin (LTC)</dt><dd><code>ltc1qs05pfynke7ekd66cywkh235rvnykdqrnn4r58j</code></dd></div><div><dt>Dogecoin (DOGE)</dt><dd><code>DHLfH7Zk4nRLc41KpuDQNazY3qyNnjnT9v</code></dd></div><div><dt>Bitcoin (BTC)</dt><dd><code>bc1q4uxmuqrpg4znmmj3ccnt0ezf9mx6augrxuet5p</code></dd></div></dl></details>
+</footer>
+
+<script src="../prices.js?v=20261104lazy" defer></script>
+<script src="../chrome.js?v=20261229mexc" defer></script>
+</body>
+</html>

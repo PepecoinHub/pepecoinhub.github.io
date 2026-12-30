@@ -7,6 +7,7 @@
 - [How secure is Pepecoin: hashrate, pools, risks](https://pepecoinhub.com/security.html)
 - [Was Pepecoin fairly launched: the first blocks and what can't be known](https://pepecoinhub.com/fair-launch.html)
 - [Memecoins with their own blockchain, compared](https://pepecoinhub.com/pow-memecoins.html)
+- [Scrypt Mining Concentration Report, December 2026: pool shares on seven coins, frozen figures](https://pepecoinhub.com/research/scrypt-mining-december-2026.html)
 - [Pepecoin and Dogecoin](https://pepecoinhub.com/compare.html)
 - [How merged mining with Litecoin works](https://pepecoinhub.com/scrypt-family.html)
 - [Supply and inflation](https://pepecoinhub.com/supply.html)

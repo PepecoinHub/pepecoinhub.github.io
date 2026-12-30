@@ -100,7 +100,7 @@
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://pepecoinhub.com/zh/rich-list.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pepecoinhub.com/rich-list.html"/>
   </url>
-  <url><loc>https://pepecoinhub.com/guides.html</loc><lastmod>2026-12-29</lastmod>
+  <url><loc>https://pepecoinhub.com/guides.html</loc><lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://pepecoinhub.com/guides.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://pepecoinhub.com/pl/guides.html"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://pepecoinhub.com/es/guides.html"/>
@@ -1678,4 +1678,6 @@
   <url><loc>https://pepecoinhub.com/security.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://pepecoinhub.com/pow-memecoins.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://pepecoinhub.com/open-data.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://pepecoinhub.com/research/</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://pepecoinhub.com/research/scrypt-mining-december-2026.html</loc><lastmod>2026-12-30</lastmod></url>
 </urlset>
