@@ -5,7 +5,10 @@
 -- update_chat_moderators.sql, update_gazette_newsroom.sql and update_referendums.sql (who may vote, the letter in Frog Mail).
 -- Safe to run again, keeps all data.
 --
---  • SEND A GAME: logged on with Discord, one game per person, while submissions are open. It always waits for review.
+--  • SEND A GAME: up to two games per person, while submissions are open. They always wait for review. Guests may send too (owner,
+--    30 Dec 2026): they sign with a name and there are limits per network. A guest who connects Discord stays the same player, so the
+--    game is theirs already; one who already has a Discord player here takes it over with the code their browser kept (gry_ca_claim).
+--    No Discord by the end of the voting: no prize.
 --  • REVIEW: the owner approves, sends back with a note, or rejects. Chat moderators and jurors can play what waits,
 --    and moderators can switch a live game OFF at once (a broken or a bad game). Every switch goes to games.mod_log.
 --  • VOTE: one 👍 per game and Discord account, only in the three voting days, never for your own game, only after the
@@ -20,7 +23,7 @@ begin;
 
 create table if not exists games.ca_config (
   id int primary key default 1 check (id = 1),
-  submit_from timestamptz not null default '2027-01-01 00:00:00+00',
+  submit_from timestamptz not null default '2026-12-30 00:00:00+00',
   submit_to   timestamptz not null default '2027-01-27 00:00:00+00',   -- the whole of 26 January, UTC
   vote_from   timestamptz not null default '2027-01-27 00:00:00+00',
   vote_to     timestamptz not null default '2027-01-30 00:00:00+00',   -- 27, 28 and 29 January, UTC
@@ -54,6 +57,7 @@ create table if not exists games.ca_games (
 alter table games.ca_games add column if not exists shape text not null default 'case';
 alter table games.ca_games drop constraint if exists ca_games_look;
 alter table games.ca_games add constraint ca_games_look check (shape in ('case', 'disc', 'cart', 'tv', 'cab', 'block'));
+alter table games.ca_games add column if not exists ip_hash text, add column if not exists claim_hash text;   -- guests only: their network, and the code that proves the game is theirs
 alter table games.ca_games drop column if exists pic, drop column if exists pic_path, drop column if exists how_to, drop column if exists size;   -- from earlier drafts
 drop function if exists public.gry_ca_pic(bigint);
 -- tips for the creators through Haze (owner, 27 Dec 2026), next to the chat tips and the PEP Spotted ones: update_haze_tips.sql first
@@ -113,6 +117,10 @@ language sql stable security definer set search_path = '' as $$
     when now() < c.vote_from then 'check' when now() < c.vote_to then 'vote' else 'count' end from games.ca_config c where c.id = 1
 $$;
 
+-- until 1 January 2027 PEPSTATION is open only in the early version of PondOS: notes point there
+create or replace function games.ca_door() returns text
+language sql stable set search_path = '' as $$ select case when now() < '2027-01-01 12:00:00+00' then '/meme/2027/' else '/meme/' end $$;
+
 create or replace function games.ca_is_juror(u uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select u is not null and exists (select 1 from games.ca_jury j where j.user_id = u)
@@ -131,7 +139,7 @@ language sql stable security definer set search_path = '' as $$
     || jsonb_build_object('liked', me is not null and exists (select 1 from games.ca_likes l where l.game_id = g.id and l.user_id = me))
     -- while the contest is voted and counted nobody sees who is ahead, not even in likes
     || case when a.own or games.ca_phase() not in ('vote', 'count') then jsonb_build_object('likes', (select count(*) from games.ca_likes l where l.game_id = g.id)) else '{}'::jsonb end
-    || case when g.user_id = me or a.own then jsonb_build_object('note', g.note) else '{}'::jsonb end
+    || case when g.user_id = me or a.own then jsonb_build_object('note', g.note, 'guest', games.discord_identity(g.user_id) is null) else '{}'::jsonb end
     || case when a.pub or a.own then jsonb_build_object('award', g.award) else '{}'::jsonb end
     || case when a.pub or a.own then jsonb_build_object('votes', (select count(*) from games.ca_votes v where v.game_id = g.id and v.verified),
          'guest_votes', (select count(*) from games.ca_votes v where v.game_id = g.id and not v.verified)) else '{}'::jsonb end
@@ -151,7 +159,7 @@ declare me uuid := auth.uid(); own boolean := me is not null and games.is_owner(
 begin
   select * into c from games.ca_config where id = 1;
   return jsonb_build_object('now', now(), 'phase', games.ca_phase(), 'submit_from', c.submit_from, 'submit_to', c.submit_to,
-    'vote_from', c.vote_from, 'vote_to', c.vote_to, 'discord_before', c.discord_before,
+    'vote_from', c.vote_from, 'vote_to', c.vote_to, 'max', 2, 'guests', true, 'discord_before', c.discord_before,
     'discord', me is not null and games.discord_identity(me) is not null,
     'can', case when own or jur then 'host' else games.vote_right(me, c.discord_before, 5) end,
     'owner', own, 'mod', mod, 'juror', jur,
@@ -170,9 +178,9 @@ create or replace function public.gry_ca_submit(p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare u uuid := auth.uid(); own boolean; g games.ca_games; v_nick text; raw text := trim(coalesce(p->>'url', '')); h text; o uuid;
   tidy text[]; t text; s text; a text := nullif(trim(coalesce(p->>'address', '')), '');
-  f text := coalesce(p->>'shape', 'case');
+  f text := coalesce(p->>'shape', 'case'); disc boolean := games.discord_identity(auth.uid()) is not null; ip text; code text;
 begin
-  if u is null or games.discord_identity(u) is null then raise exception 'Log on with Discord to send a game.'; end if;
+  if u is null then raise exception 'Log on with Discord or send it as a guest.'; end if;
   own := games.is_owner(u);
   if exists (select 1 from games.lobby_mutes where user_id = u and until > now()) then raise exception 'You are muted in the pond for now.'; end if;
   if games.ca_is_juror(u) then raise exception 'You are in the jury, so you cannot enter a game.'; end if;
@@ -207,17 +215,32 @@ begin
   if (p->>'id') is not null then
     select * into g from games.ca_games x where x.id = (p->>'id')::bigint and x.user_id = u and x.status in ('pending', 'changes') for update;
     if not found then raise exception 'That game cannot be changed here any more. Write to the host.'; end if;
-  elsif not own and exists (select 1 from games.ca_games x where x.user_id = u and x.status in ('pending', 'changes', 'live', 'off')) then
-    raise exception 'One game per person: yours is already in.';
-  elsif not own and (select count(*) from games.ca_games x where x.user_id = u and x.created_at > now() - interval '24 hours') >= 3 then
-    raise exception 'That is 3 tries today. Come back tomorrow.';
+  elsif not own and (select count(*) from games.ca_games x where x.user_id = u and x.status in ('pending', 'changes', 'live', 'off')) >= 2 then
+    raise exception 'Two games per person: yours are already in.';
+  elsif not own and (select count(*) from games.ca_games x where x.user_id = u and x.created_at > now() - interval '24 hours') >= 5 then
+    raise exception 'That is 5 tries today. Come back tomorrow.';
   end if;
 
-  select nick into v_nick from games.profiles where user_id = u;
-  v_nick := coalesce(nullif(v_nick, ''), games.discord_identity(u)->>'name', 'Fren');
+  if disc then
+    select nick into v_nick from games.profiles where user_id = u;
+    v_nick := coalesce(nullif(v_nick, ''), games.discord_identity(u)->>'name', 'Fren');
+  else   -- a guest signs with a free name (the same rules as in the chat)
+    v_nick := games.valid_nick(u, coalesce(p->>'nick', g.nick))->>'nick';
+    if g.id is null then
+      ip := games.client_ip_hash(); if ip is null then raise exception 'Log on with Discord to send a game.'; end if;
+      perform pg_advisory_xact_lock(hashtext('ca-guest-games'));
+      if (select count(*) from games.ca_games x where x.ip_hash = ip and x.created_at > now() - interval '24 hours') >= 5
+         or (select count(*) from games.ca_games x where x.ip_hash = ip and x.status in ('pending', 'changes', 'live', 'off')) >= 2 then
+        raise exception 'Two guest games came from your network already. Log on with Discord to send yours.'; end if;
+      if (select count(*) from games.ca_games x where x.ip_hash is not null and x.status = 'pending') >= 40 then
+        raise exception 'Many guest games are waiting right now. Log on with Discord to send yours, or come back later.'; end if;
+      code := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+    end if;
+  end if;
   if g.id is null then
-    insert into games.ca_games (user_id, nick, title, url, pitch, shape, mobile, ai, address, contest)
-      values (u, v_nick, tidy[1], raw, tidy[2], f, coalesce((p->>'mobile')::boolean, false), coalesce((p->>'ai')::boolean, false), a, not own)
+    insert into games.ca_games (user_id, nick, title, url, pitch, shape, mobile, ai, address, contest, ip_hash, claim_hash)
+      values (u, v_nick, tidy[1], raw, tidy[2], f, coalesce((p->>'mobile')::boolean, false), coalesce((p->>'ai')::boolean, false), a, not own,
+        ip, encode(sha256(convert_to(code, 'UTF8')), 'hex'))
       returning * into g;
   else
     update games.ca_games set nick = v_nick, title = tidy[1], url = raw, pitch = tidy[2], shape = f, mobile = coalesce((p->>'mobile')::boolean, false),
@@ -225,10 +248,32 @@ begin
   end if;
   if not own then
     for o in select distinct i.user_id from auth.identities i join games.owners w on w.discord_id = i.provider_id where i.provider = 'discord' loop
-      perform games.push_enqueue('mention', o, u, 'PEPSTATION: a game to review', v_nick || ' · ' || g.title, '/meme/#pepstation', 'ca-review');
+      perform games.push_enqueue('mention', o, u, 'PEPSTATION: a game to review', v_nick || case when disc then '' else ' (guest)' end || ' · ' || g.title, games.ca_door() || '#pepstation=desk', 'ca-review');
     end loop;
   end if;
-  return games.ca_row(g, u);
+  -- the code goes out once, to the browser that sent the game
+  return games.ca_row(g, u) || case when code is null then '{}'::jsonb else jsonb_build_object('claim', code) end;
+end $$;
+
+-- A guest who already had a Discord player here comes back as that player: the browser shows the codes it kept, the games move over.
+create or replace function public.gry_ca_claim(p_codes text[]) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid(); g games.ca_games; v_nick text; done int := 0; full_ boolean := false;
+begin
+  if u is null or games.discord_identity(u) is null then raise exception 'Log on with Discord first.'; end if;
+  if games.ca_is_juror(u) then raise exception 'You are in the jury, so you cannot enter a game.'; end if;
+  if now() >= (select vote_to from games.ca_config where id = 1) then raise exception 'The contest is over.'; end if;
+  perform pg_advisory_xact_lock(hashtext('ca:' || u::text));
+  select nick into v_nick from games.profiles where user_id = u;
+  v_nick := coalesce(nullif(v_nick, ''), games.discord_identity(u)->>'name', 'Fren');
+  for g in select x.* from games.ca_games x where x.claim_hash = any (select encode(sha256(convert_to(c, 'UTF8')), 'hex') from unnest(p_codes[1:10]) c where char_length(c) = 64)
+      and x.status in ('pending', 'changes', 'live', 'off') and x.user_id <> u and games.discord_identity(x.user_id) is null order by x.id for update loop
+    if not games.is_owner(u) and (select count(*) from games.ca_games x where x.user_id = u and x.status in ('pending', 'changes', 'live', 'off')) >= 2 then full_ := true; exit; end if;
+    update games.ca_games set user_id = u, nick = v_nick, claim_hash = null, ip_hash = null, contest = contest and not games.is_owner(u) where id = g.id;
+    delete from games.ca_votes where game_id = g.id and user_id = u; delete from games.ca_likes where game_id = g.id and user_id = u;   -- nobody votes for their own
+    done := done + 1;
+  end loop;
+  return jsonb_build_object('moved', done, 'full', full_);
 end $$;
 
 create or replace function public.gry_ca_withdraw(p_id bigint) returns void
@@ -351,7 +396,7 @@ begin
       r := 'SWITCHED OFF after 5 reports. ' || r;
     end if;
     for o in select distinct i.user_id from auth.identities i join games.owners w on w.discord_id = i.provider_id where i.provider = 'discord' loop
-      perform games.push_enqueue('mention', o, u, 'PEPSTATION: a game was reported', g.title || ' · ' || left(r, 100), '/meme/#pepstation', 'ca-report');
+      perform games.push_enqueue('mention', o, u, 'PEPSTATION: a game was reported', g.title || ' · ' || left(r, 100), games.ca_door() || '#pepstation=desk', 'ca-report');
     end loop;
   end if;
 end $$;
@@ -381,16 +426,16 @@ begin
     when 'approve' then
       if g.status <> 'pending' then raise exception 'That game is not waiting any more.'; end if;
       update games.ca_games set status = 'live', note = '', reviewed_at = now() where id = p_id;
-      if g.contest and now() >= (select submit_from from games.ca_config where id = 1) then
+      if g.contest and now() >= '2027-01-01 00:00:00+00' then   -- the chat hears about it once everybody has the console
         insert into games.lobby_chat (user_id, nick, verified, body)
-          values (g.user_id, g.nick, true, '🕹️ has a new game on PEPSTATION: ' || g.title || '. Go play it, frens!');
+          values (g.user_id, g.nick, games.discord_identity(g.user_id) is not null, '🕹️ has a new game on PEPSTATION: ' || g.title || '. Go play it, frens!');
       end if;
-      perform games.push_enqueue('mention', g.user_id, me, 'Your game is live!', g.title || ' is on PEPSTATION.', '/meme/#pepstation=' || g.id, 'ca-mine');
+      perform games.push_enqueue('mention', g.user_id, me, 'Your game is live!', g.title || ' is on PEPSTATION.', games.ca_door() || '#pepstation=' || g.id, 'ca-mine');
     when 'changes', 'reject' then
       if g.status not in ('pending', 'changes') then raise exception 'That game is not waiting any more.'; end if;
       if char_length(t) not between 3 and 300 then raise exception 'Write the creator a short note (3 to 300 characters).'; end if;
       update games.ca_games set status = case p_action when 'reject' then 'rejected' else 'changes' end, note = t, reviewed_at = now() where id = p_id;
-      perform games.push_enqueue('mention', g.user_id, me, 'About your game ' || g.title, left(t, 120), '/meme/#pepstation', 'ca-mine');
+      perform games.push_enqueue('mention', g.user_id, me, 'About your game ' || g.title, left(t, 120), games.ca_door() || '#pepstation=send', 'ca-mine');
     when 'off' then
       if g.status <> 'live' then raise exception 'That game is not live.'; end if;
       update games.ca_games set status = 'off', note = left(t, 300) where id = p_id;
@@ -407,6 +452,8 @@ begin
       update games.ca_games set contest = not contest where id = p_id;
     when 'award' then
       if t not in ('', 'jury', 'community', 'both') then raise exception 'Unknown award.'; end if;
+      if t <> '' and not exists (select 1 from auth.identities i where i.user_id = g.user_id and i.provider = 'discord' and i.created_at < (select vote_to from games.ca_config where id = 1)) then
+        raise exception 'This creator did not log on with Discord in time, so no prize.'; end if;
       update games.ca_games set award = nullif(t, '') where id = p_id and contest;
     when 'juror_add', 'juror_del' then
       select count(*), min(p.user_id::text)::uuid into n, j from games.profiles p
@@ -424,6 +471,7 @@ begin
       if games.ca_phase() <> 'count' then raise exception 'Results can go out after the voting ends.'; end if;
       update games.ca_config set results_public = true where id = 1;
       update games.ca_votes set ip_hash = null where ip_hash is not null;
+      update games.ca_games set ip_hash = null where ip_hash is not null;
     else raise exception 'Unknown action.';
   end case;
 end $$;
@@ -437,11 +485,11 @@ language sql stable security definer set search_path = '' as $$
       else '[]'::jsonb end from games.ca_config c where c.id = 1
 $$;
 
-revoke all on function games.arcade_ballot(), games.ca_phase(), games.ca_is_juror(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
-revoke all on function public.gry_ca_list(), public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_open(bigint),
+revoke all on function games.arcade_ballot(), games.ca_door(), games.ca_phase(), games.ca_is_juror(uuid), games.ca_row(games.ca_games, uuid) from public, anon, authenticated;
+revoke all on function public.gry_ca_list(), public.gry_ca_claim(text[]), public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_open(bigint),
   public.gry_ca_like(bigint, boolean), public.gry_haze_tip_game(bigint, text, text, text), public.gry_ca_vote(bigint, boolean), public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) from public, anon, authenticated;
 grant execute on function public.gry_ca_list(), public.gry_ca_open(bigint) to anon, authenticated;
-grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_withdraw(bigint), public.gry_ca_like(bigint, boolean), public.gry_haze_tip_game(bigint, text, text, text), public.gry_ca_vote(bigint, boolean),
+grant execute on function public.gry_ca_submit(jsonb), public.gry_ca_claim(text[]), public.gry_ca_withdraw(bigint), public.gry_ca_like(bigint, boolean), public.gry_haze_tip_game(bigint, text, text, text), public.gry_ca_vote(bigint, boolean),
   public.gry_ca_report(bigint, text), public.gry_ca_score(bigint, int), public.gry_ca_host(text, bigint, text) to authenticated;
 
 commit;

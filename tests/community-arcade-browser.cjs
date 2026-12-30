@@ -36,6 +36,8 @@ const HOSTILE = `<body style="background:#123;color:#fff;font:20px sans-serif"><
       const u = r.request().url();
       if (u.includes('/rpc/gry_ca_')) { const n = /gry_ca_\w+/.exec(u)[0], a = JSON.parse(r.request().postData() || '{}'); calls.push([n, a]);
         if (n === 'gry_ca_list') return r.fulfill({ json: state });
+        if (n === 'gry_ca_claim') return r.fulfill({ json: { moved: 1, full: false } });
+        if (n === 'gry_ca_submit' && !state.discord) return r.fulfill({ json: { ...a.p, id: 50, claim: 'c'.repeat(64) } });
         if (n === 'gry_ca_like') { const g = state.items.find(x => x.id === a.p_id); return r.fulfill({ json: { liked: a.p_on, likes: (g.likes || 0) + (a.p_on ? 1 : 0) } }); }
         if (n === 'gry_ca_vote') return r.fulfill({ json: { voted: a.p_on } });
         return r.fulfill({ json: { id: 9 } }); }
@@ -120,8 +122,19 @@ const HOSTILE = `<body style="background:#123;color:#fff;font:20px sans-serif"><
     }
     { // a message is dark on light, whatever the page around it says
       const p = await on(base, { hash: '#pepstation=99' }); await p.getByText('not on the shelf any more').waitFor(); assert.deepEqual(await p.locator('.ps-say').evaluate(e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]), ['rgb(10, 14, 19)', 'rgb(223, 232, 239)']); await snap(p, 'message'); await p.context().close(); }
-    { // a log-on gate without Discord
-      const p = await on({ ...base, discord: false }, { signed: false, hash: '#pepstation=send' }); await p.getByText('Log on with Discord first').waitFor(); assert.equal(await p.locator('.ps-form').count(), 0); await p.context().close(); }
+    for (const width of [1200, 360]) { // a guest sends a game: a name, a bot check, a reminder about Discord, and the code stays in this browser
+      const p = await on({ ...base, discord: false, can: 'logon', max: 2 }, { signed: false, hash: '#pepstation=send', width }); await p.locator('.ps-form').waitFor(); await p.getByText('You send it as a guest').waitFor(); await snap(p, 'guest-' + width);
+      const over = await p.locator('.ps-send .ps-txt').evaluate(e => e.scrollWidth - e.clientWidth); assert.ok(over <= 1, 'nothing sticks out: ' + over);
+      await p.context().route('**/games/js/human.js*', r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'export const humanToken=async()=>"t"' }));
+      await p.context().route('**/auth/v1/signup', r => r.fulfill({ json: { access_token: 'g', refresh_token: 'h', expires_in: 3600, user: { id: '00000000-0000-4000-8000-000000000077', is_anonymous: true } } }));
+      await p.fill('[name=nick]', 'Visitor'); await p.fill('[name=title]', 'Pep Test'); await p.fill('[name=url]', 'https://fren4.github.io/game/'); await p.fill('[name=pitch]', 'A small test of the form.'); await p.check('[name=rules]'); await p.locator('.ps-form [type=submit]').click();
+      await p.getByText('Come back here to see the answer').waitFor(); assert.equal(p.calls.find(c => c[0] === 'gry_ca_submit')[1].p.nick, 'Visitor'); assert.equal(await p.evaluate(() => localStorage.getItem('pepstation-codes')), JSON.stringify(['c'.repeat(64)])); await p.context().close();
+    }
+    { // back with Discord: the code moves the game over, once
+      const p = await on({ ...base, max: 2 }, { hash: '#pepstation=send', init: () => { if (!sessionStorage.once) { sessionStorage.once = 1; localStorage.setItem('pepstation-codes', JSON.stringify(['c'.repeat(64)])); } } });
+      await p.locator('.ps-form').waitFor(); assert.equal(await p.locator('[name=nick]').count(), 0); assert.deepEqual(p.calls.filter(c => c[0] === 'gry_ca_claim').map(c => c[1]), [{ p_codes: ['c'.repeat(64)] }]); assert.equal(await p.evaluate(() => localStorage.getItem('pepstation-codes')), '[]'); await p.context().close(); }
+    { // the second game: a button, then an empty form. A guest's own card says what is missing
+      const p = await on({ ...base, max: 2, discord: false, mine: [game(7, { status: 'pending', mine: true, guest: true })] }, { hash: '#pepstation=send' }); await p.getByText('Sent as a guest. Log on with Discord by 29 January').waitFor(); await snap(p, 'guest-mine'); await p.getByText('Add another game').click(); await p.locator('.ps-form').waitFor(); assert.equal(await p.locator('.ps-mine').count(), 0); await p.context().close(); }
     { // the host desk: plays the waiting game and says yes, nothing else to do. Moderators and jurors get less.
       const own = { votes: 12, likes: 5, same_net: 3, opens: 240, reports: ['asks for a wallet'], jury_n: 2, jury_avg: 7.5, note: '' };
       const p = await shelf({ ...base, owner: true, mod: true, juror: false, jury: ['Lemon'], items: [game(1, own), game(2, { ...own, reports: [], same_net: 0 })], queue: [game(5, { status: 'pending', ...own, reports: [] })] });

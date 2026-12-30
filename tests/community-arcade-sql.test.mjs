@@ -23,7 +23,8 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
   try {
     sql(file('scripts/haze-preview/bootstrap.sql').replace(/create role (\w+) nologin;/g, (_, r) => `do $$begin create role ${r} nologin;exception when duplicate_object or unique_violation then null;end$$;`));
     // 1 owner, 2 moderator, 3-6 frens, 7 guest, 8 a brand new Discord account, 9 juror, 10-11 guests from the drops (one network)
-    sql(`alter table auth.identities add column provider_id text;
+    sql(`alter table auth.identities add column provider_id text, add column created_at timestamptz default '2026-12-01';
+      create function games.valid_nick(u uuid,t text) returns jsonb language plpgsql as $$begin if coalesce(trim(t),'')='' then raise exception 'Enter a nickname';end if;if exists(select 1 from games.profiles where lower(nick)=lower(t) and user_id<>u) then raise exception 'That nickname is reserved';end if;return jsonb_build_object('nick',trim(t));end$$;
       create table games.owners(discord_id text primary key);create table games.chat_mods(user_id uuid primary key);
       create table games.mod_log(id bigint generated always as identity,mod_id uuid,mod_nick text,action text,target_id uuid,target_nick text,body text);
       create or replace function games.discord_identity(u uuid) returns jsonb language sql stable as $$select jsonb_build_object('id',i.provider_id,'name','dc') from auth.identities i where i.user_id=u and i.provider='discord'$$;
@@ -43,14 +44,13 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     const refs = file('games/supabase/update_referendums.sql'), install = file('games/supabase/update_community_arcade.sql'); sql(refs); sql(install); sql(refs); sql(install);   // safe to run again, in either order after the first time
 
     // the dates: closed before the start, open after it
-    assert.equal(sql('select submit_from at time zone \'utc\' from games.ca_config'), '2027-01-01 00:00:00');
+    assert.equal(sql('select submit_from at time zone \'utc\' from games.ca_config'), '2026-12-30 00:00:00');
     assert.equal(sql("select (vote_to-vote_from)||' '||(vote_from at time zone 'utc')||' '||(submit_to=vote_from) from games.ca_config"), '3 days 2027-01-27 00:00:00 true', 'three voting days, right after the submissions');
     const ballots = () => JSON.parse(as(0, 'select public.gry_gazette_list()', 'anon')).ballots; assert.deepEqual(ballots(), []);
     phase('soon'); assert.equal(list(0).phase, 'soon'); assert.throws(() => send(3), /Submissions are closed/);
     phase('open'); assert.equal(list(3).phase, 'open');
 
     // who and what may come in
-    assert.throws(() => send(7), /Log on with Discord/);
     assert.throws(() => as(0, `select public.gry_ca_submit('{}'::jsonb)`, 'anon'), /permission denied/);
     assert.throws(() => send(3, { rules: false }), /accept the rules/);
     for (const url of ['http://a.github.io/', 'https://evil.com/game', 'https://github.io.evil.com/', 'https://user:pw@a.github.io/', 'https://a.github.io:8080/', 'javascript:alert(1)', 'https://pepecoinhub.github.io/x', 'https://a.github.io/"onload="x', 'https://a.b.pages.dev/'])
@@ -64,12 +64,13 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     const a = send(3, { url: 'https://itch.io/embed-upload/123456?color=333333', address: 'P' + 'a'.repeat(33), ai: true, shape: 'disc', pic: '/9j/AAAA', pic_path: 'evil.jpg', size: 'big' });
     assert.deepEqual([a.shape, a.pic, a.pic_path, a.size], ['disc', undefined, undefined, undefined], 'words and a link only, anything else is ignored');
     assert.equal(a.status, 'pending'); assert.equal(a.contest, true);
-    assert.throws(() => send(3, { url: 'https://other.github.io/' }), /One game per person/);
+    // two per person, the third one has to wait
+    const a2 = send(3, { url: 'https://other.github.io/' }); assert.throws(() => send(3, { url: 'https://third.github.io/' }), /Two games per person/); as(3, `select public.gry_ca_withdraw(${a2.id})`); sql("delete from games.push_test where ctid not in (select min(ctid) from games.push_test)");
     assert.throws(() => send(4, { url: 'https://itch.io/embed-upload/123456?color=333333' }), /already sent/);
     assert.equal(sql('select count(*) from games.push_test'), '1', 'the owner hears about it');
 
     // a waiting game is seen by its creator and the reviewers only
-    assert.equal(list(0).items.length, 0); assert.equal(list(4).queue.length, 0); assert.equal(list(3).mine.length, 1);
+    assert.equal(list(0).items.length, 0); assert.equal(list(4).queue.length, 0); assert.equal(list(3).mine.length, 1); assert.equal(list(3).mine[0].guest, false);
     assert.equal(list(1).queue.length, 1); assert.equal(list(2).queue.length, 1);
     // sent back with a note, fixed, approved. Moderators cannot approve.
     assert.throws(() => as(2, `select public.gry_ca_host('approve',${a.id},'arcade-12-abcd.jpg')`), /Only the host/);
@@ -78,7 +79,7 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     assert.equal(send(3, { id: a.id, url: 'https://itch.io/embed-upload/123456?color=333333', title: 'Lily Jump II' }).status, 'pending');
     as(1, `select public.gry_ca_host('approve',${a.id})`);
     assert.equal(list(3).mine[0].status, 'live'); assert.equal(list(0).items[0].title, 'Lily Jump II');
-    assert.match(sql('select body from games.lobby_chat'), /PEPSTATION: Lily Jump II/);
+    assert.equal(sql('select count(*) from games.lobby_chat'), sql("select case when now()>='2027-01-01' then 1 else 0 end"), 'the chat hears about games from 1 January on');
     assert.throws(() => send(3, { id: a.id }), /cannot be changed/, 'a live game cannot swap its link');
     const b = send(4); as(1, `select public.gry_ca_host('approve',${b.id})`);
     // the host may show a game outside the contest
@@ -98,6 +99,25 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     assert.throws(() => tip(5, b.id), /not left an address/); assert.throws(() => tip(5, 999), /gone already/); assert.throws(() => tip(5, a.id, '1')); assert.throws(() => tip(3, a.id), /your own game/);
     const paid = tip(5, a.id); assert.deepEqual([paid.address, paid.recipient, paid.sender, paid.amount_atomic], [addr('a'), 'Fren3', addr('5'), '500000000']); assert.equal(sql('select ca_game_id from games.haze_tips'), String(a.id)); assert.throws(() => tip(5, a.id), /Wait 10 seconds/);
     sql(`insert into games.haze_links values(${q(uid(4))},${q(addr('4'))});update games.haze_tips set created_at=now()-interval '1 minute'`); assert.equal(one(b.id).haze, true); assert.equal(JSON.stringify(list(5)).includes(addr('4')), false, 'a linked wallet stays private'); assert.equal(tip(5, b.id).address, addr('4'));
+
+    // guests: a free name, a check like everybody, two per network, and the game follows them to Discord
+    { const from = (n, net, more) => JSON.parse(as(n, `set local test.net='${net}';select public.gry_ca_submit(${q(JSON.stringify({ title: 'Guest game', url: `https://guest${n}.github.io/`, pitch: 'Made by a guest fren.', rules: true, nick: 'Visitor', ...more }))}::jsonb)`));
+      assert.throws(() => from(7, 'g1', { nick: '' }), /nickname/); assert.throws(() => from(7, 'g1', { nick: 'fren4' }), /reserved/);
+      const g1 = from(7, 'g1'); assert.deepEqual([g1.status, g1.nick, g1.contest, g1.guest, g1.claim.length], ['pending', 'Visitor', true, true, 64]);
+      assert.equal(list(0).items.some(x => x.id === g1.id), false, 'nobody sees it before the check'); assert.equal(list(1).queue.find(x => x.id === g1.id).guest, true); assert.equal(JSON.stringify([list(1), list(7)]).includes(g1.claim), false, 'the code goes out once');
+      assert.match(sql('select title from games.push_test order by ctid desc limit 1'), /./); from(7, 'g1', { url: 'https://guest7b.github.io/' }); assert.throws(() => from(7, 'g1', { url: 'https://guest7c.github.io/' }), /Two games per person/);
+      assert.throws(() => from(10, 'g1'), /from your network/); const g2 = from(10, 'g2'); assert.equal(from(10, 'g2', { id: g2.id, title: 'Guest game II', nick: undefined }).nick, 'Visitor');
+      as(1, `select public.gry_ca_host('approve',${g1.id})`); assert.equal(list(0).items.find(x => x.id === g1.id).guest, undefined, 'only the host and the creator see that');
+      assert.throws(() => as(1, `select public.gry_ca_host('award',${g1.id},'jury')`), /did not log on with Discord/);
+      // the guest connects Discord: the same player, nothing to move
+      sql(`begin;insert into auth.identities(user_id,provider,provider_id) values(${q(uid(7))},'discord','77')`.replace('begin;', '')); assert.equal(list(7).mine.find(x => x.id === g1.id).guest, false); as(1, `select public.gry_ca_host('award',${g1.id},'jury')`); as(1, `select public.gry_ca_host('award',${g1.id},'')`);
+      sql(`update auth.identities set created_at=now()+interval '99 days' where provider_id='77'`); assert.throws(() => as(1, `select public.gry_ca_host('award',${g1.id},'jury')`), /in time/); sql(`delete from auth.identities where provider_id='77'`);
+      // the guest had a Discord player already: the code moves the game, a wrong one does nothing, a second try finds nothing
+      const claim = (n, ...c) => JSON.parse(as(n, `select public.gry_ca_claim(array[${c.map(q)}]::text[])`));
+      assert.throws(() => claim(11, g2.claim), /Discord first/); assert.throws(() => as(0, `select public.gry_ca_claim(array['x'])`, 'anon'), /permission denied/); assert.equal(claim(5, 'x', '0'.repeat(64)).moved, 0);
+      assert.deepEqual(claim(5, g2.claim), { moved: 1, full: false }); assert.deepEqual([list(5).mine[0].id, list(5).mine[0].nick, list(5).mine[0].guest], [g2.id, 'Fren5', false]); assert.equal(list(10).mine.length, 0); assert.equal(claim(6, g2.claim).moved, 0);
+      const g3 = from(10, 'g3', { url: 'https://three.github.io/' }); from(11, 'g4'); send(5, { url: 'https://five.github.io/' }); assert.deepEqual(claim(5, g3.claim), { moved: 0, full: true });
+      for (const x of ['7', '10', '11', '5']) sql(`delete from games.ca_games where user_id=${q(uid(x))}`); }
 
     // the jury: owner adds by nick, no entrants, scores are secret
     assert.throws(() => as(1, `select public.gry_ca_host('juror_add',null,'nobody')`), /Found 0/); assert.throws(() => as(1, `select public.gry_ca_host('juror_add',null,'Fren3')`), /has a game/);
