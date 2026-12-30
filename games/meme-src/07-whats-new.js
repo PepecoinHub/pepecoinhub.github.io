@@ -4,7 +4,21 @@
   // unfolds a story, another folds it back. The same list with filters is a window (Start > Pond life, #news). PEPMAS.EXE and
   // Welcome no longer jump up by themselves on the first visit: the panel says it shorter.
   // The news come from gry_pond_news (update_pond_news.sql). Without it: the Gazette and PEP-TV, from what the page already knows.
-  var NEWS_KIND = { gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Update'], announcement: ['📣', 'Announcement'], social: ['💬', 'Social'], other: ['🐸', 'Other'] };
+  // Official (owner, 30 Dec 2026) = only what the Pepecoin team itself says; Socials = posts on X or Reddit the owner picked. Both are
+  // written by hand from his screenshots (rows 'announcement' and 'social' in games.pond_news). PEP Spotted is the frens' own list.
+  // An official one stays on top for its first 48 hours, so an issue of the Gazette does not push it down.
+  var NEWS_KIND = { announcement: ['📣', 'Official'], social: ['💬', 'Socials'], gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Updates'], other: ['🐸', 'Other'] };
+  var NEWS_NONE = { announcement: 'Nothing official right now. When the Pepecoin team has news, you will find it here.', social: 'Nothing here yet. Good posts about PEP from X and Reddit land here.' };
+  function newsPin(x) { return x.kind === 'announcement' && Date.now() + newsNow - Date.parse(x.at) < 48 * 36e5; }
+  function newsTabs(f, l, paint) {   // the buttons over a list: Official and Socials are always there, the rest when there is something in it
+    var has = { announcement: 1, social: 1 }; l.forEach(function (x) { has[x.kind] = 1; });
+    f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+    f.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); paint(b.getAttribute('data-k')); };
+  }
+  function newsPaint(ul, l, kind, max, openId) {
+    var L = l.filter(function (x) { return !kind || x.kind === kind; }); newsRows(ul, max ? L.slice(0, max) : L, openId); ul.scrollTop = openId ? ul.scrollTop : 0;
+    if (!L.length) ul.innerHTML = '<li class="nws-w">' + (NEWS_NONE[kind] || 'Nothing here lately. Even frogs sleep sometimes.') + '</li>';
+  }
   var newsJob = null, newsNow = 0;   // newsNow: how far the server's clock is from this device's
   var PNOW = null, pnowSt = {}, newsSeen = '';
   try { pnowSt = JSON.parse(localStorage.getItem('pondos-now') || '{}') || {}; newsSeen = sessionStorage.getItem('pondos-news-seen') || localStorage.getItem('pondos-news-seen') || ''; } catch (e) {}
@@ -24,7 +38,7 @@
     }).then(function (l) {
       var seen = {};
       return l.concat(newsAds()).filter(function (x) { var ok = x && NEWS_KIND[x.kind] && x.title && !isNaN(Date.parse(x.at)) && !seen[x.id]; if (ok) seen[x.id] = 1; return ok; })
-        .sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
+        .sort(function (a, b) { return newsPin(b) - newsPin(a) || Date.parse(b.at) - Date.parse(a.at); });
     });
     setTimeout(function () { newsJob = null; }, 3e5);
     return newsJob;
@@ -49,13 +63,13 @@
   function newsRows(ul, items, openId) {
     ul.innerHTML = items.map(function (x) {
       var k = NEWS_KIND[x.kind];
-      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + newsAgo(x) + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
+      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + (newsPin(x) ? ' is-pin' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + (x.src ? esc(x.src) + ' · ' : '') + newsAgo(x) + (newsPin(x) ? ' · 📌' : '') + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
     }).join('');
     var by = {}; items.forEach(function (x) { by[x.id] = x; });
     var fold = function (li) { var b = li.querySelector('.nw-b'); if (b) b.remove(); li.classList.remove('is-open'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'false'); };
     var unfold = function (li) {
       ul.querySelectorAll('.is-open').forEach(fold);
-      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, (x.src ? '<p class="nw-src">' + esc(x.src) + '</p>' : '') + gzBody(x.body) +
+      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, gzBody(x.body) +
         '<div class="app-row">' + (x.go || x.url ? '<button type="button" class="app-btn go nw-go">' + esc(x.label || 'Open') + ' →</button>' : '') + '<button type="button" class="app-btn nw-sh">🔗 Share</button><button type="button" class="app-btn nw-x">▴ Fold</button></div>');
       li.appendChild(b); li.classList.add('is-open'); li.classList.remove('is-new'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'true');
       if (b.querySelector('.nw-go')) b.querySelector('.nw-go').addEventListener('click', function () { newsGo(x); });
@@ -71,14 +85,11 @@
     var A = openApp('news', 'What’s new in the pond', 'news', function (A) {
       A.body.innerHTML = '<div class="nws"><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul></div>';
       var f = A.body.querySelector('.nws-f'), ul = A.body.querySelector('.nws-l'), all = [], on = '';
-      A.paint = function (id) { var L = all.filter(function (x) { return !on || x.kind === on; }); newsRows(ul, L, id); if (!L.length) ul.innerHTML = '<li class="nws-w">Nothing here lately. Even frogs sleep sometimes.</li>'; };
+      A.paint = function (id) { newsPaint(ul, all, on, 0, id); };
       newsLoad().then(function (l) {
-        all = l;
-        var has = {}; l.forEach(function (x) { has[x.kind] = 1; });
-        f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+        all = l; newsTabs(f, l, function (k) { on = k; A.paint(); });
         A.paint(openId);
       }, function () { ul.innerHTML = '<li class="nws-w">The news did not load. Check your connection and open it again.</li>'; });
-      f.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; on = b.getAttribute('data-k'); f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); A.paint(); });
     }, 560);
     if (openId && A.paint) A.paint(openId);
     return A;
@@ -93,7 +104,7 @@
     var starter = pnowSt.fresh && pnowSt.n <= 3;   // the first three visits, or until "I know my way"
     var P = PNOW = el('section', { class: 'pnow win active', 'aria-label': 'What’s new in the pond' },
       '<div class="win-bar"><img src="' + ico('news') + '" alt="" width="16" height="16"><span class="win-t">Today in the pond</span><span class="pnow-n" hidden></span><span class="win-ctl"><button type="button" class="pnow-min" aria-label="Fold the panel" aria-expanded="true">' + ICO.min + '</button></span></div>' +
-      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news, with filters →</button></div></div>');
+      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news in a window →</button></div></div>');
     var L = P.querySelector('.pnow-l'), badge = P.querySelector('.pnow-n'), min = P.querySelector('.pnow-min');
     var act = function (h) { return function () { h(); }; };
     var row = function (n, icon, t, s, fn, cls) { var b = el('button', { type: 'button', class: 'pnow-b' + (cls ? ' ' + cls : '') }, (n ? '<i class="pnow-no">' + n + '</i>' : '') + '<img src="' + ico(icon) + '" alt="" width="36" height="36"><span><b>' + t + '</b><small>' + s + '</small></span>'); b.addEventListener('click', act(fn)); return b; };
@@ -128,7 +139,8 @@
     setTimeout(function () {
       newsLoad().then(function (l) {
         var n = l.filter(newsFresh).length;
-        newsRows(P.querySelector('.nws-l'), l.slice(0, 12));
+        var ul = P.querySelector('.nws-l'), paint = function (k) { newsPaint(ul, l, k, 12); };
+        newsTabs(P.querySelector('.nws-f'), l, paint); paint('');
         badge.hidden = !n; badge.textContent = n + ' new'; badge.title = 'Since your last visit';
         // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
         try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}

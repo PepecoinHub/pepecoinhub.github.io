@@ -38,21 +38,29 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
       p = await open({ 'pondos-news-seen': at(20), 'pondos-welcome': 'seen', 'pondos-boot-x': '1' }); await clear(p); await p.locator('.pnow .nw').first().waitFor();
       assert.doesNotMatch(await p.locator('.pnow-l').innerText(), /New here/);
       if (sql) {
-        assert.equal(await p.locator('.pnow-n').innerText(), '2 new'); assert.equal(await p.locator('.hq-news .hq-h .pnow-n').count(), phone ? 0 : 1); const rows = p.locator('.pnow .nw'); assert.match(await rows.nth(0).innerText(), /A pen <b>is<\/b> all\s+Gazette · 1h ago/);
-        await rows.nth(0).locator('.nw-h').click(); assert.match(await rows.nth(0).locator('.nw-b').innerText(), /One[\s\S]*Read it[\s\S]*Share[\s\S]*Fold/);
-        await rows.nth(1).locator('.nw-h').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 1, 'one at a time'); await rows.nth(1).locator('.nw-x').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 0);
-        await rows.nth(1).locator('.nw-h').click(); await rows.nth(1).locator('.nw-go').click(); await p.locator('.app-win', { hasText: /curling/i }).first().waitFor(); await p.evaluate(() => document.querySelectorAll('.app-win .w-x').forEach(x => x.click()));
+        assert.equal(await p.locator('.pnow-n').innerText(), '2 new'); assert.equal(await p.locator('.hq-news .hq-h .pnow-n').count(), phone ? 0 : 1); const rows = p.locator('.pnow .nw'); assert.match(await rows.nth(1).innerText(), /A pen <b>is<\/b> all\s+Gazette · 1h ago/);
+        await rows.nth(1).locator('.nw-h').click(); assert.match(await rows.nth(1).locator('.nw-b').innerText(), /One[\s\S]*Read it[\s\S]*Share[\s\S]*Fold/);
+        await rows.nth(0).locator('.nw-h').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 1, 'one at a time'); await rows.nth(0).locator('.nw-x').click(); assert.equal(await p.locator('.pnow .nw-b').count(), 0);
+        await rows.nth(0).locator('.nw-h').click(); await rows.nth(0).locator('.nw-go').click(); await p.locator('.app-win', { hasText: /curling/i }).first().waitFor(); await p.evaluate(() => document.querySelectorAll('.app-win .w-x').forEach(x => x.click()));
       } else assert.match(await p.locator('.pnow .nw').first().innerText(), /From the list/, 'the Gazette and PEP-TV are there without the SQL');
+      if (sql) {   // the filters of the panel (owner, 30 Dec 2026): Official is pinned for two days, an empty tab says so
+        assert.match(await p.locator('.pnow .nw').first().innerText(), /first Pond Vote[\s\S]*Official[\s\S]*📌/);
+        const tab = k => p.locator('.pnow .nws-f [data-k="' + k + '"]').click(); await tab('announcement'); assert.equal(await p.locator('.pnow .nw').count(), 1);
+        await tab('social'); assert.match(await p.locator('.pnow .nws-l').innerText(), /Nothing here yet/); await tab(''); assert.ok(await p.locator('.pnow .nw').count() > 2);
+      }
       // Pond HQ: what is new, what is on and the chat are on the first screen of a computer, side by side, and nothing sticks out
       if (!phone) { assert.match(await p.locator('.win-host .win-t').first().innerText(), /^POND HQ/); const b = await p.evaluate(() => ['.hq-news', '.hq-now', '.hq-chat'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.top), r.bottom <= innerHeight - 40, r.right <= innerWidth]; })); assert.ok(b.every(x => x[0] === b[0][0] && x[1] && x[2]), JSON.stringify(b));
-        assert.ok(await p.evaluate(() => [...document.querySelectorAll('.hq-box, .hq-feat, .hq-game')].every(n => n.scrollHeight <= n.clientHeight + 2 && n.scrollWidth <= n.clientWidth + 2)), 'nothing is cut off'); }
+        assert.ok(await p.evaluate(() => [...document.querySelectorAll('.hq-box, .hq-feat, .hq-game')].every(n => n.scrollHeight <= n.clientHeight + 2 && n.scrollWidth <= n.clientWidth + 2)), 'nothing is cut off');
+        // two rows of seven doors, and Discord at the top
+        assert.deepEqual(await p.locator('.hq-start .hq-game b').allInnerTexts(), ['Pond Tour', 'Pond Guide', 'LAN Party', 'Pond Gazette', 'PepeGochi', 'Personalize', 'PEP Spotted']); assert.equal(await p.locator('.hq-play .hq-game b').first().innerText(), 'Pepe Bros');
+        assert.match(await p.locator('a.hq-login').getAttribute('href'), /games\/\?login=1/); }
       else {
       await p.locator('.pnow-min').click(); assert.equal(await p.locator('.pnow-body').isVisible(), false); await p.go(); await clear(p); assert.equal(await p.locator('.pnow-body').isVisible(), false, 'folded stays folded'); await p.locator('.pnow .win-bar').click({ position: { x: 60, y: 10 } }); assert.equal(await p.locator('.pnow-body').isVisible(), true); }
       await p.context().close();
 
       // the window: a shared link unfolds its story; filters
-      p = await open({ 'pondos-welcome': 'seen' }, sql ? '#news=pond-vote' : '#news'); await clear(p); await p.locator('.nws-f [data-k="gazette"]').waitFor();
-      if (sql) { assert.match(await p.locator('.app-win .is-open').innerText(), /The first Pond Vote is open[\s\S]*200 frens/); await p.locator('.nws-f [data-k="update"]').click(); assert.equal(await p.locator('.app-win .nw').count(), 1); }
+      p = await open({ 'pondos-welcome': 'seen' }, sql ? '#news=pond-vote' : '#news'); await clear(p); await p.locator('.app-win .nws-f [data-k="gazette"]').waitFor();
+      if (sql) { assert.match(await p.locator('.app-win .is-open').innerText(), /The first Pond Vote is open[\s\S]*200 frens/); await p.locator('.app-win .nws-f [data-k="update"]').click(); assert.equal(await p.locator('.app-win .nw').count(), 1); }
       assert.deepEqual(p.bad.filter(e => !/online|filter/.test(e)), []); await p.context().close();
     }
     // Comfort: each switch works at once and after a reload, and goes back
