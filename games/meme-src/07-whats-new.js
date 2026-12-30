@@ -101,7 +101,7 @@
       L.textContent = ''; P.classList.toggle('is-starter', !!starter);
       L.appendChild(el('p', { class: 'pnow-h' }, starter ? '👋 New here? Start with these three' : '🐸 Today'));
       var box = L.appendChild(el('div', { class: 'pnow-bs' }));
-      var drop = Date.now() < Date.UTC(2026, 11, 31, 23);
+      var drop = Date.now() < Date.UTC(2027, 0, 1, 11);
       var gm = row(starter ? 1 : 0, 'gif-085-still', starter ? 'Say gm in the chat' : 'LAN Party', starter ? 'No sign-up. Frens answer.' : 'The chat is open', lanParty);
       var gift = drop ? row(starter ? 2 : 0, 'pep-logo', starter ? 'Take today’s free PEP' : 'Today’s free PEP', 'Paste a PEP address, press Join', lanParty) : row(starter ? 2 : 0, 'pep-logo', 'What is PEP?', 'Its own blockchain, two minutes to read', function () { location.href = 'which-pepecoin.html'; });
       var photo = row(starter ? 3 : 0, 'wheres-pepe', starter ? 'Find Pepe on the map' : 'Photo of the day', 'One photo a day, two minutes', wheresPepe);

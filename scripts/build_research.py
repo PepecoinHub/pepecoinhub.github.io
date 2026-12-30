@@ -255,7 +255,7 @@ def security():
     risks = table(["Risk", "What the numbers say"], [
         ["Pools could stop mining PEP", "The hashrate comes from Litecoin pools that add PEP for extra income. If they dropped it, most of the hashrate would go with them. It can happen fast: KuPool found 9% of PEP's blocks on December 24, 2026 and almost none from December 26."],
         ["A few pools find most blocks", f'{first["name"]} found {pc(first["percent"])} and the three largest {pc(three)} of the blocks in the last seven days. A pool is many miners who can leave, but it decides which blocks they build.'],
-        ["Thin trading", f'About {usd(m["volume_24h"])} changed hands in 24 hours, {ex[0]["share"]:.0f}% of it on {ex[0]["name"]}. A large order moves the price. CoinEx ended PEP trading on September 29, 2026.'],
+        ["Thin trading", f'About {usd(m["volume_24h"])} changed hands in 24 hours, {ex[0]["share"]:.0f}% of it on {ex[0]["name"]}. A large order moves the price. CoinEx ended PEP trading on September 29, 2026, and MEXC on December 23, 2026.'],
         ["Large holders", f"The top 10 addresses hold {share(10):.1f}% of all PEP, and the top 100 hold {share(100):.1f}%. Some are exchanges and pools; without the ones we could tag it is {share(10, 'ex'):.1f}% and {share(100, 'ex'):.1f}%."],
         ["Supply keeps growing", f"10,000 PEP a block with no cap, about {5.256e9 / supply * 100:.1f}% more a year at most. The rate falls slowly as the supply grows."],
         ["Few people write the code", "The latest Pepecoin Core release is 1.1.0 from December 2024. Work continues on separate branches: 170 commits in the 12 months to December 29, 2026, 164 of them by one developer."],

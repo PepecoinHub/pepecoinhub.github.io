@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "about": "Facts about Pepecoin (PEP). Made by the community site pepecoinhub.com, not an official publication.",
+ "name": {
+  "value": "Pepecoin",
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "ticker": {
+  "value": "PEP",
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "not_to_be_confused_with": [
+  {
+   "name": "Pepe",
+   "ticker": "PEPE",
+   "what": "ERC-20 token on Ethereum, 2023"
+  },
+  {
+   "name": "PepeCoin",
+   "ticker": "PEPECOIN",
+   "what": "project from 2016, an Ethereum token since 2023"
+  }
+ ],
+ "type": {
+  "value": "coin on its own layer 1 blockchain",
+  "source": "https://assets-cms.kraken.com/files/51n36hrp/facade/30fb25799a3de169095a5cc7d8953596a5e67929.pdf",
+  "checked": "2026-12-29"
+ },
+ "consensus": {
+  "value": "proof of work",
+  "source": "https://assets-cms.kraken.com/files/51n36hrp/facade/30fb25799a3de169095a5cc7d8953596a5e67929.pdf",
+  "checked": "2026-12-29"
+ },
+ "algorithm": {
+  "value": "Scrypt",
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "code_base": {
+  "value": "fork of Dogecoin Core",
+  "source": "https://github.com/pepecoinppc/pepecoin",
+  "checked": "2026-12-29"
+ },
+ "first_block_mined": {
+  "value": "2024-01-30T11:09:43Z",
+  "source": "https://pepeblocks.com/",
+  "checked": "2026-12-29"
+ },
+ "merged_mining": {
+  "value": "with Litecoin and Dogecoin, required since block 42,000",
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "auxpow_start_block": {
+  "value": 42000,
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "block_time_target_seconds": {
+  "value": 60,
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "block_reward_pep": {
+  "value": 10000,
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "supply_cap": {
+  "value": null,
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "premine": {
+  "value": false,
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "ico": {
+  "value": false,
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "team_allocation": {
+  "value": false,
+  "source": "https://pepecoin.com/mica-whitepaper.xhtml",
+  "checked": "2026-12-29"
+ },
+ "address_prefix": {
+  "value": "P",
+  "source": "https://github.com/pepecoinppc/pepecoin/blob/master/src/chainparams.cpp",
+  "checked": "2026-12-29"
+ },
+ "official_website": "https://pepecoin.com",
+ "source_code": "https://github.com/pepecoinppc/pepecoin",
+ "coingecko_id": "pepecoin-network",
+ "coinmarketcap_slug": "pepecoin-org",
+ "live_figures": {
+  "network.json": "https://pepecoinhub.com/data/network.json",
+  "hashrate.json": "https://pepecoinhub.com/data/hashrate.json",
+  "summary.json": "https://pepecoinhub.com/data/summary.json",
+  "pep-market.json": "https://pepecoinhub.com/data/pep-market.json"
+ }
+}
