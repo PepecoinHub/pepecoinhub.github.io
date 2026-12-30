@@ -387,7 +387,7 @@
     passportItem.addEventListener('click', function () { setOpen(false); frenPassport(); });
     if (FREN) smMain.appendChild(passportItem);
     // December: the Welcome window is PEPMAS.EXE, so its Start entry is festive and sits near the top (owner, 2026-12-06)
-    var PEPMAS_MENU = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var PEPMAS_MENU = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
     var welItem = el('button', { type: 'button', class: 'sm-item' + (PEPMAS_MENU ? ' sm-pepmas' : '') },
       PEPMAS_MENU ? '<img src="' + PM_PIC + '" alt="" width="28" height="28" loading="lazy"><span><b>' + (NYE ? 'Happy New Year' : 'Happy Pepmas') + '</b> <small>free PEP every day</small></span>'
         : '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
@@ -1930,7 +1930,7 @@
     var ctas = document.querySelector('.ctas'); if (!ctas) return;
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
-    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
     // a computer: the window is POND HQ, one layout for the whole year (below). The Pepmas look of the window stays on phones
     var HQ = innerWidth >= 1100;
     var card;
@@ -1953,7 +1953,7 @@
         '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
-        '<span class="pm-card-line">1,250,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
+        '<span class="pm-card-line">1,350,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
         '<span class="pm-card-live" hidden></span></div>' +
         '<div class="pm-card-go"><button type="button" class="btn go pm-grab">\ud83e\ude82 Grab today\u2019s PEP \u2192</button>' +
         '<a class="pm-card-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout \u2197</a></div>' +
@@ -1971,7 +1971,7 @@
             bits.push('<b>' + drop.entries + '</b> ' + (drop.entries === 1 ? 'fren' : 'frens') + ' in');
             if (left > 0) bits.push('closes in <b>' + dropLeft(left) + '</b>');
           }
-          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,250,000 PEP sent');
+          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,350,000 PEP sent');
           live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
         };
         wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
@@ -2311,7 +2311,7 @@
       L.textContent = ''; P.classList.toggle('is-starter', !!starter);
       L.appendChild(el('p', { class: 'pnow-h' }, starter ? '👋 New here? Start with these three' : '🐸 Today'));
       var box = L.appendChild(el('div', { class: 'pnow-bs' }));
-      var drop = Date.now() < Date.UTC(2026, 11, 31, 23);
+      var drop = Date.now() < Date.UTC(2027, 0, 1, 11);
       var gm = row(starter ? 1 : 0, 'gif-085-still', starter ? 'Say gm in the chat' : 'LAN Party', starter ? 'No sign-up. Frens answer.' : 'The chat is open', lanParty);
       var gift = drop ? row(starter ? 2 : 0, 'pep-logo', starter ? 'Take today’s free PEP' : 'Today’s free PEP', 'Paste a PEP address, press Join', lanParty) : row(starter ? 2 : 0, 'pep-logo', 'What is PEP?', 'Its own blockchain, two minutes to read', function () { location.href = 'which-pepecoin.html'; });
       var photo = row(starter ? 3 : 0, 'wheres-pepe', starter ? 'Find Pepe on the map' : 'Photo of the day', 'One photo a day, two minutes', wheresPepe);
@@ -5913,7 +5913,7 @@
       var pmH = '';
       if (pm && Number(pm.total) > 0) {
         var pct = Math.min(100, Number(pm.sent) / Number(pm.total) * 100);
-        pmH = '<div class="drop-pm"><p class="drop-line">' + PM_ICON + ' <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,250,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
+        pmH = '<div class="drop-pm"><p class="drop-line">' + PM_ICON + ' <b>Pepmas:</b> ' + (Number(pm.sent) > 0 ? dropPep(pm.sent) + ' of 1,350,000 PEP sent' : '1,000,000 PEP to give away') + ' · ' + Number(pm.frens).toLocaleString('en-US') + (pm.frens === 1 ? ' fren' : ' frens') + ' so far · <a href="' + BASE + 'pepmas/" target="_blank" rel="noopener">every payout ↗</a></p>' +
           '<div class="drop-pm-bar" role="progressbar" aria-label="Pepmas PEP sent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '"><i style="width:' + Math.max(pct, Number(pm.sent) > 0 ? 1 : 0) + '%"></i></div>' +
           // wallet tip and "bring a fren" right by the totals and every payout (owner, 17 Dec 2026)
           '<div class="drop-pm-more"><p class="drop-line">👛 <b>No wallet yet?</b> <a href="https://hazewallet.com" target="_blank" rel="noopener">Haze Wallet ↗</a> is free and works with tips here. Or pick <a href="wallets.html#wl-h">another PEP wallet</a>.</p>' +
@@ -5921,11 +5921,14 @@
       }
       if (d) {
         var n = d.entries, each = Number(d.pool) / Math.max(1, n + (d.mine ? 0 : 1));
-        var utc = new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
+        // the New Year drop stays open for 36 hours (owner, 30 Dec 2026): then the day belongs to the hour
+        var long = Date.parse(d.closes_at) - Date.parse(d.opens_at) > 9e7;
+        var utc = (long ? new Date(d.closes_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' : '') + new Date(d.closes_at).toISOString().slice(11, 16) + ' UTC';
         var vl = d.mine ? voteLine() : '', guide = '<p class="drop-guide"><img src="' + ico('guide') + '" alt="" width="22" height="22"><span><b>New here?</b> It\u2019s all in the Pond Guide.</span><button type="button" class="app-btn drop-guide-b">Open</button></p>';
         h = (xmas ? '<p class="drop-kick">🪂 ' + esc(d.title) + ' is open</p>' : '<p class="drop-head"><b>🪂 ' + esc(d.title) + ' is open</b> · <b class="drop-clock"></b></p>') +
           '<div class="drop-stats"><p><b>' + dropPep(d.pool) + '</b><small>PEP shared equally</small></p><p><b>' + n.toLocaleString('en-US') + '</b><small>' + (n === 1 ? 'fren' : 'frens') + ' in</small></p>' +
           '<p><b>≈ ' + dropPep(each) + '</b><small>PEP each' + (d.mine ? '' : ' if you join') + '</small></p></div>' +
+          (long ? '<p class="drop-line drop-long">🌍 <b>Open until the last midnight on Earth:</b> ' + utc + '. One join per fren.</p>' : '') +
           // one thin line to the Pond Guide where the Santa line was (owner, 24 Dec 2026)
           (vl ? '' : guide);
         if (d.mine) {
@@ -7457,7 +7460,7 @@
     'Right-click the wallpaper. We will say no more.',
     'Icons open with a double-click, like it is 1998. On a phone, one tap is enough.'
   ];
-  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
   function welcomeApp(plain) {
     if (PEPMAS_ON && !plain) return pepmasApp();
     var pepmas = PEPMAS_ON;
@@ -7524,7 +7527,7 @@
     if (window.PepmasScene) return Promise.resolve(window.PepmasScene);
     if (!pmSceneP) pmSceneP = new Promise(function (res, rej) {
       var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = BASE + 'pepmas/scene.css?v=20261227fuse'; document.head.appendChild(css);
-      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261227bali'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = BASE + 'pepmas/scene.js?v=20261230nye'; sc.onload = function () { res(window.PepmasScene); }; sc.onerror = function () { pmSceneP = null; rej(new Error('scene')); }; document.head.appendChild(sc);
     });
     return pmSceneP;
   }

@@ -20,6 +20,7 @@ STEP = 2150
 POOLS = {k: k * STEP for k in range(1, 23)}
 POOLS[23] = 250000
 POOLS.update({k: k * STEP + 7100 for k in range(24, 31)})
+POOLS[30] = 171600  # 200 frens voted in the Pond Vote: +100,000 PEP (owner, 30 Dec 2026)
 TOTAL = sum(POOLS.values())
 
 
@@ -37,7 +38,7 @@ def build(day):
     random.seed(5)
     bars = ''
     for k in range(1, 31):
-        h = 248 if k == 23 else 18 + POOLS[k] / STEP * 6.1  # Eve not to scale: it would leave the window
+        h = 248 if k in (23, 30) else 18 + POOLS[k] / STEP * 6.1  # Eve not to scale: it would leave the window
         cls = ['b']
         if k in (9, 23, 30):
             cls.append('g')
