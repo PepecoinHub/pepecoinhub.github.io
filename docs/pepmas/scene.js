@@ -39,12 +39,14 @@
   function warsaw() { return new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Warsaw' })); }
   // ?pmday=24 shows how the page looks on 24 December (only the look: the drop itself always comes from the server)
   var TEST_DAY = (/[?&]pmday=(\d{1,2})\b/.exec(location.search) || [])[1];
-  function dayNow() { if (TEST_DAY) return +TEST_DAY - 1; var w = warsaw(); return w.getFullYear() === 2026 && w.getMonth() === 11 ? w.getDate() - 1 : w.getFullYear() > 2026 ? DAYS + 1 : 0; }
+  // the last drop stays open for 36 hours, until 11:00 UTC on 1 January (owner, 30 Dec 2026): so long it is still day 30
+  var END = Date.UTC(2027, 0, 1, 11);
+  function dayNow() { if (TEST_DAY) return +TEST_DAY - 1; if (Date.now() >= Date.UTC(2026, 11, 30, 23) && Date.now() < END) return DAYS; var w = warsaw(); return w.getFullYear() === 2026 && w.getMonth() === 11 ? w.getDate() - 1 : w.getFullYear() > 2026 ? DAYS + 1 : 0; }
   // The pools of games.gdrop_schedule (owner, 2026-12-21): 100 votes made Pepmas Eve 250,000 PEP and its old pool is spread
-  // over 25-31 December (+7,100 a day). 1,250,000 PEP in all. A day that has started uses the server's own number.
+  // over 25-31 December (+7,100 a day). 200 frens voted in the Pond Vote: 100,000 more on 31 December. 1,350,000 PEP in all. A day that has started uses the server's own number.
   function poolFor(k, stats) {
     var row = stats && stats.days ? stats.days[k - 1] : null;
-    return row && row.day <= stats.today && Number(row.pool) > 0 ? Number(row.pool) : k === 23 ? 250000 : k * STEP + (k > 23 ? 7100 : 0);
+    return row && row.day <= stats.today && Number(row.pool) > 0 ? Number(row.pool) : k === 23 ? 250000 : k === 30 ? 171600 : k * STEP + (k > 23 ? 7100 : 0);
   }
   function left(t) {
     var q = Math.max(0, Math.floor((Date.parse(t) - Date.now()) / 1000));
@@ -98,7 +100,7 @@
       '<div class="pms-scene' + (NYE ? ' is-party' : '') + '"><canvas class="pms-snow" aria-hidden="true"></canvas>' + (NYE ? FUSE : '<div class="pms-lights" aria-hidden="true">' + bulbs + '</div>') +
         (NYE ? '<figure class="pms-photo"><img src="' + ROOT + 'meme/img/nye/' + (still && pty[0] === 'clown' ? 'clown-still' : pty[0]) + '.webp" alt="' + pty[1] + '"><figcaption>' + pty[2] + '</figcaption></figure>' : '<img class="pms-santa" src="' + ROOT + 'meme/img/pepmas-santa.webp" alt="Pepe in a Santa hat and a Christmas sweater, holding a hot cocoa" width="360" height="351">') +
         '<div class="pms-main"><p class="pms-kick">✦ ' + (eve ? 'Today only. The big one.' : opt.kicker || 'Welcome to PondOS 98') + ' ✦</p><h2 class="pms-title"><em>' + (eve ? 'Pepmas Eve' : 'Happy') + '</em><span>' + (eve ? '250,000' : NYE ? '2027' : 'PEPMAS') + '</span></h2>' +
-          '<p class="pms-sub">' + (eve ? '<b>PEP for the whole pond.</b><br>Split equally between every fren who joins. Guests too.' : '<b>1,250,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.') + '</p>' +
+          '<p class="pms-sub">' + (eve ? '<b>PEP for the whole pond.</b><br>Split equally between every fren who joins. Guests too.' : '<b>1,350,000 PEP</b> for the whole pond.<br>Free, every day, 2 to 31 December.') + '</p>' +
           '<div class="pms-stage">' + (day >= 1 && day <= DAYS
             ? '<button type="button" class="pms-gift" aria-label="Open your Pepmas gift"><span class="pms-lid"></span><span class="pms-box"></span><span class="pms-bow"></span></button><p class="pms-hint">Psst, fren. This one has your name on it. <b>Click the gift.</b></p>'
             : '<p class="pms-hint">' + (day < 1 ? 'The first drop opens on 2 December.' : 'Pepmas is over. Thank you, frens! 💚') + '</p>') + '</div>' +
@@ -159,5 +161,5 @@
       stats: function (d) { stats = d; }
     };
   }
-  window.PepmasScene = { mount: mount, snow: snow, dayNow: dayNow, poolFor: poolFor, total: 1250000, rpc: rpc, fmt: fmt };
+  window.PepmasScene = { mount: mount, snow: snow, dayNow: dayNow, poolFor: poolFor, total: 1350000, end: END, rpc: rpc, fmt: fmt };
 })();

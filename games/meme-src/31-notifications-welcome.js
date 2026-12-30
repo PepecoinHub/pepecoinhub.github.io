@@ -42,7 +42,7 @@
     'Right-click the wallpaper. We will say no more.',
     'Icons open with a double-click, like it is 1998. On a phone, one tap is enough.'
   ];
-  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+  var PEPMAS_ON = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
   function welcomeApp(plain) {
     if (PEPMAS_ON && !plain) return pepmasApp();
     var pepmas = PEPMAS_ON;

@@ -31,6 +31,7 @@
     (function step(t) { var k = Math.max(0, Math.min(1, (t - t0) / 1400)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); })(t0);
   }
   function untilMidnight() {
+    if (P.dayNow() === 30) { var q = Math.max(0, Math.floor((P.end - Date.now()) / 1000)); return Math.floor(q / 3600) + 'h ' + String(Math.floor(q % 3600 / 60)).padStart(2, '0') + 'm ' + String(q % 60).padStart(2, '0') + 's'; }
     var w = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Warsaw' }));
     var s = Math.max(0, 86400 - (w.getHours() * 3600 + w.getMinutes() * 60 + w.getSeconds()));
     return Math.floor(s / 3600) + 'h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm ' + String(s % 60).padStart(2, '0') + 's';
@@ -58,7 +59,7 @@
   }
   function tick() {
     var c = $('pm-clock'), day = P.dayNow();
-    if (day >= 1 && day <= 30) c.textContent = '⏳ today\'s gift closes in ' + untilMidnight() + (EVE ? '. The biggest one of Pepmas!' : day < 23 ? ', then a bigger one opens' : day < 30 ? ', then the next one opens' : '. Last one, fren!');
+    if (day >= 1 && day <= 30) c.textContent = '⏳ today\'s gift closes in ' + untilMidnight() + (EVE ? '. The biggest one of Pepmas!' : day < 23 ? ', then a bigger one opens' : day < 30 ? ', then the next one opens' : ', at the last midnight on Earth. Last one, fren!');
     else c.textContent = day > 30 ? 'Pepmas is over. Thank you, frens! 💚' : 'The first gift opens on 2 December at midnight (Warsaw time).';
     var t = $('pd-time'); if (t) t.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
@@ -85,5 +86,6 @@
       else box.innerHTML = '';
     }, function () {}).then(function () { setTimeout(pe, document.hidden ? 300000 : 120000); });
   }
+  if (P.dayNow() === 30) { var wh = $('pm-when'); if (wh) wh.textContent = 'The last gift stays open for 36 hours. At 11:00 UTC on 1 January the pool is split equally and sent, usually soon after, sometimes a few hours later.'; }
   load(); tick(); setInterval(tick, 1000); pe();
 })();

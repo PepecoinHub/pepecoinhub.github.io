@@ -3,7 +3,7 @@
     var ctas = document.querySelector('.ctas'); if (!ctas) return;
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
-    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2026, 11, 31, 23);
+    var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
     var card;
     if (PM_HOME) {
       document.documentElement.classList.add('pm-home');
@@ -24,7 +24,7 @@
         '<img class="pm-card-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="104" height="101">' +
         '<div class="pm-card-txt"><p class="pm-card-k">\u2726 Pepmas Drop<span class="pm-day"></span> \u2726</p>' +
         '<b class="pm-card-t">Free PEP for the whole pond, every day</b>' +
-        '<span class="pm-card-line">1,250,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
+        '<span class="pm-card-line">1,350,000 PEP from 2 to 31 December. Paste a PEP address, press Join, done. No sign-up.</span>' +
         '<span class="pm-card-live" hidden></span></div>' +
         '<div class="pm-card-go"><button type="button" class="btn go pm-grab">\ud83e\ude82 Grab today\u2019s PEP \u2192</button>' +
         '<a class="pm-card-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout \u2197</a></div>' +
@@ -42,7 +42,7 @@
             bits.push('<b>' + drop.entries + '</b> ' + (drop.entries === 1 ? 'fren' : 'frens') + ' in');
             if (left > 0) bits.push('closes in <b>' + dropLeft(left) + '</b>');
           }
-          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,250,000 PEP sent');
+          if (pmS && Number(pmS.sent) > 0) bits.push('\ud83c\udf84 ' + dropPep(pmS.sent) + ' of 1,350,000 PEP sent');
           live.innerHTML = bits.join(' \u00b7 '); live.hidden = !bits.length;
         };
         wpRpc('gry_gdrop_state').then(function (st) { drop = st && st.drop || null; paintLive(); }, function () {});
@@ -179,7 +179,7 @@
           '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
             '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
             '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
-            '<li><b>Wait for the timer.</b> It ends at 23:00 UTC. Everyone who joined gets an equal share, usually soon after, sometimes a few hours later.</li></ol>' +
+            '<li><b>Wait for the timer.</b> It ends at ' + (Date.now() >= Date.UTC(2026, 11, 30, 23) ? '11:00 UTC on 1 January' : '23:00 UTC') + '. Everyone who joined gets an equal share, usually soon after, sometimes a few hours later.</li></ol>' +
             '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
       heroBody.insertBefore(desk, heroBody.firstChild);
       var left = desk.querySelector('.pmd-left');
