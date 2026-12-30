@@ -4,15 +4,15 @@
    It also picks the day or the night wallpaper from the visitor's clock (sky-day / sky-night), so the first
    picture already matches the living sky that meme.js lays over it, or puts up the wallpaper the fren picked. */
 (function () {
-  // PondOS 2027 (owner, 28 Dec 2026): from midnight of the visitor's own clock the new version opens, /meme/2027/. A page that is
-  // open at midnight shows the rocket first and moves there by itself (32-pepmas-season.js). On 1 January the new version becomes
-  // /meme/ itself; after 8 January this does nothing.
+  // PondOS 2027 (owner, 30 Dec 2026): when the last Pepmas drop closes, 1 January 11:00 UTC, the new version opens for everybody
+  // at the same moment, /meme/2027/ (it was midnight of the visitor's own clock before). A page that is open then moves there by
+  // itself (32-pepmas-season.js). Later that day the new version becomes /meme/ itself; after 8 January this does nothing.
   try {
     var at = /^(.*\/meme\/)([a-z-]+\.html)?(?:index\.html)?$/.exec(location.pathname), t = Date.now();
     // only on the real site: the tests that visit January on this version stay here (their own test asks for the clock)
     var on = /(^|\.)pepecoinhub\.com$/.test(location.hostname) || localStorage.getItem('pondos-clock-test') === '1';
-    window.PondClock27 = on;
-    if (on && at && t >= new Date(2027, 0, 1).getTime() && t < new Date(2027, 0, 9).getTime() && window.self === window.top && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
+    window.PondClock27 = on ? Date.UTC(2027, 0, 1, 11) : 0;
+    if (on && at && t >= window.PondClock27 && t < new Date(2027, 0, 9).getTime() && window.self === window.top && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
       location.replace(at[1] + '2027/' + (at[2] && at[2] !== 'index.html' ? at[2] : '') + location.search + location.hash); return;
     }
   } catch (e) {}
