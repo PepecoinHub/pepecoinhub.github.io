@@ -10,7 +10,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_report  # noqa: E402
 
-FIGURES = {"scrypt-mining-december-2026": "4be2c97e3941e83468e908f8dafda26418d3c81f95ddaa4b08a8fdfa95e51240"}
+FIGURES = {"scrypt-mining-december-2026": "1a67bd376c3c809860d9529cba45fc924878fc6914cf715b66c321afa068616b"}
 FOLDER = os.path.join(ROOT, "docs", "research")
 
 

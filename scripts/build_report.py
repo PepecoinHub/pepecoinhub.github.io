@@ -30,9 +30,15 @@ DEC_2026 = {
     "lky": [1440.76, 1465.10, 1432.90, 1396.87, 1546.78, 1382.77, 1459.07], "shic": [725.56, 704.94, 709.26, 890.81, 875.11, 861.10, 866.62],
     "jkc": [675.82, 658.62, 638.92, 739.22, 801.98, 819.46, 824.12],
 }
+# TrumPOW and CraftCoin, only for the check of F2Pool's notice: blocks with its name and all blocks per UTC day (basintwo.com/api/pools/<coin>)
+CLOSED_DEC_2026 = {
+    "TrumPOW (TRMP)": ([1331, 1321, 1338, 1324, 1341, 1328, 1300], [1411, 1407, 1409, 1398, 1412, 1409, 1392]),
+    "CraftCoin (CRC)": ([1211, 1155, 1194, 1366, 1291, 1256, 1230], [1445, 1391, 1425, 1622, 1513, 1473, 1442]),
+}
 REPORTS = [
     # files=True puts the CSV and JSON on the site; waiting for BasinTwo's answer about the licence
-    dict(slug="scrypt-mining-december-2026", month="December 2026", commit="23a632b9b", daily=DEC_2026, files=False, corrections=[]),
+    dict(slug="scrypt-mining-december-2026", month="December 2026", commit="23a632b9b", daily=DEC_2026, closed=CLOSED_DEC_2026, files=False, corrections=[],
+         comment="We asked F2Pool about this on December 30, 2026. It has not answered so far."),
 ]
 CC = "https://creativecommons.org/licenses/by-nc/4.0/"
 F2_NOTICE = "https://f2pool.zendesk.com/hc/en-us/articles/59486184161561-Closing-TRMP-SHIC-CRC-and-JKC-mining-pools"
@@ -181,6 +187,10 @@ def report(r):
     hashrate = br.table(["Coin", ">Average", ">Lowest day", ">Highest day", ">Of Litecoin's", ">F2Pool's part, our estimate"],
                         [[f"{n} ({t})", f'{c[k]["ths"]:,.0f} TH/s', f'{c[k]["ths_low"]:,.0f}', f'{c[k]["ths_high"]:,.0f}', f'{c[k]["ths"] / c["ltc"]["ths"] * 100:.0f}%', f"about {round(est[k], -1):,.0f} TH/s"]
                          for k, n, t in ORDER], label="Hashrate of each coin over the seven days", min_width=680)
+    closed = [(f"{n} ({t})", c[k]["pools_7d"]["blocks"], f"{f7[k]:.1f}%", f7[k]) for k, n, t in ORDER if k in ("jkc", "shic")]
+    closed += [(n, sum(b), f"{sum(a) / sum(b) * 100:.1f}%", sum(a) / sum(b) * 100) for n, (a, b) in r["closed"].items()]
+    closed.sort(key=lambda x: -x[3])
+    notice = br.table(["Coin", ">All blocks", ">With F2Pool's name"], [[n, f"{b:,}", p] for n, b, p, _ in closed], label="Coins in F2Pool's notice")
     fixes = "".join(f"<li>{x}</li>" for x in r["corrections"])
     downloads = f'<p>Files: <a href="data/research/{r["slug"]}.csv">CSV</a>, <a href="data/research/{r["slug"]}.json">JSON</a>.</p>' if r["files"] else ""
     body = br.stats([
@@ -192,7 +202,7 @@ def report(r):
 <section aria-labelledby="findings"><h2 id="findings">Key findings</h2><div class="prose">
 <p><strong>F2Pool was first on all seven coins.</strong> From {period}, its name was on {f7["ltc"]:.1f}% of Litecoin's blocks, {f7["doge"]:.1f}% of Dogecoin's, {f7["pep"]:.1f}% of Pepecoin's and {f7["jkc"]:.1f}% of Junkcoin's.</p>
 <p><strong>The other two big pools are missing on the smallest coins.</strong> AntPool and ViaBTC together found {two["doge"]:.1f}% of Dogecoin's blocks and {two["pep"]:.1f}% of Pepecoin's. On Junkcoin and Shibacoin, no blocks were attributed to either pool.</p>
-<p><strong>F2Pool said in June that it was closing its Junkcoin and Shibacoin pools.</strong> Its name was still on {f7["jkc"]:.0f}% of Junkcoin's and {f7["shic"]:.0f}% of Shibacoin's blocks in December. <a href="#question">What we know and don't know.</a></p></div></section>
+<p><strong>F2Pool said in June that it was closing its pools for four small coins.</strong> In December its name was still on {closed[-1][3]:.0f}% to {closed[0][3]:.0f}% of their blocks, Junkcoin and Shibacoin among them. <a href="#question">What we know and don't know.</a></p></div></section>
 
 <section aria-labelledby="chart"><h2 id="chart">Same pool, different company</h2>
 {chart(c)}</section>
@@ -205,11 +215,14 @@ def report(r):
 <p><strong>What the pools announced.</strong> In 2026 the big pools shortened their lists of extra coins:</p>
 <ul>
 <li>ViaBTC ended Luckycoin mining on {br.link(VIA_LKY, "June 8")}. It had stopped holding and paying out Shibacoin and Junkcoin on {br.link(VIA_JKC, "May 19")}.</li>
-<li>F2Pool wrote on June 29 that it planned to end its Shibacoin and Junkcoin pools on {br.link(F2_NOTICE, "July 3")}. Litecoin miners didn't have to change anything.</li>
-<li>AntPool said it would end Shibacoin and Junkcoin mining on {br.link(ANT_NOTICE, "July 10")}.</li>
+<li>F2Pool wrote on June 29 that it planned to end its TrumPOW, Shibacoin, CraftCoin and Junkcoin pools on {br.link(F2_NOTICE, "July 3")}. Litecoin miners didn't have to change anything.</li>
+<li>AntPool said it would end mining of the same four coins on {br.link(ANT_NOTICE, "July 10")}.</li>
 </ul>
-<p><strong>What the blocks show.</strong> For AntPool and ViaBTC, the blocks fit the notices. F2Pool's name was still on most Shibacoin and Junkcoin blocks almost six months after its date.</p>
-<p><strong>What we don't know.</strong> The name in a block tells which pool built the Litecoin work behind it. It doesn't tell who received the coins, or why the blocks continue. We draw no conclusion from it.</p></div></section>
+<p><strong>What the blocks show.</strong> For AntPool and ViaBTC, the blocks fit the notices. F2Pool's name was still on most blocks of all four coins almost six months after its date:</p></div>
+{notice}
+<p class="src">{period}, whole UTC days. Source: {br.link(br.BASIN, "BasinTwo (basintwo.com)")}, own full nodes, CC BY-NC 4.0.</p><div class="prose">
+<p><strong>What we don't know.</strong> The name in a block tells which pool built the Litecoin work behind it. It doesn't tell who received the coins, or why the blocks continue. A pool can close a service for its customers and still include a coin in its own work, so the notice and the blocks can both be right.</p>
+<p><strong>F2Pool's answer.</strong> {r["comment"]}</p></div></section>
 
 <section aria-labelledby="hash"><h2 id="hash">Hashrate in the same seven days</h2>{hashrate}
 <p class="src">Average of the daily figures from {period}. Source: {br.link(br.BASIN, "BasinTwo (basintwo.com)")}, CC BY-NC 4.0. The last column is our own calculation.</p>
@@ -230,7 +243,7 @@ def report(r):
 <p><strong>Our check.</strong> For Pepecoin we also looked at who was paid for every 30th block. That gave F2Pool {share(sample, "F2Pool"):.1f}% in {sample["blocks_read"]} blocks, against {f7["pep"]:.1f}% in all {c["pep"]["pools_7d"]["blocks"]:,}. A sample of that size can be off by about 5 points, so the two agree. We could name the pool behind {named} of the {sample["blocks_read"]}. The check is not fully independent: BasinTwo gave us seven of the pool addresses, and we compared each with the text in the blocks.</p>
 <p><strong>Whose numbers.</strong> Block counts, pool shares and daily hashrate are BasinTwo's. We rounded them, averaged the seven days, added up the three largest pools and AntPool with ViaBTC, and estimated F2Pool's hashrate. The Pepecoin sample is ours.</p>
 <p><strong>What a name can't show.</strong> A pool can mine without leaving its name, and a name doesn't say who was paid.</p>
-<p><strong>Seven coins, not all.</strong> Bellscoin is missing because BasinTwo has no current figures for it. Other small Scrypt coins are not covered.</p>
+<p><strong>Seven coins, not all.</strong> Bellscoin is missing because BasinTwo has no current figures for it. TrumPOW and CraftCoin appear only in the check of F2Pool's notice. Other small Scrypt coins are not covered.</p>
 <p><strong>Who made this.</strong> PepecoinHub is a community site, and the person who runs it holds PEP. Nobody paid for this report.</p></div></section>
 
 <section aria-labelledby="use"><h2 id="use">Quote this report</h2>
