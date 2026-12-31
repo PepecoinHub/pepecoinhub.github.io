@@ -1,12 +1,12 @@
 {
  "schema": 1,
- "checked": "2026-12-30",
+ "checked": "2026-12-31",
  "source": "BasinTwo (basintwo.com), own full nodes",
  "license": "CC BY-NC 4.0",
  "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 and 30 whole UTC days",
  "coins": {
   "ltc": {
-   "hashrate_ths": 2163,
+   "hashrate_ths": 2153,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
@@ -88,24 +88,24 @@
    }
   },
   "doge": {
-   "hashrate_ths": 2177,
-   "hashrate_date": "2026-12-30",
+   "hashrate_ths": 2179,
+   "hashrate_date": "2026-12-31",
    "pools_7d": {
-    "from": "2026-12-23",
-    "to": "2026-12-29",
-    "blocks": 9552,
+    "from": "2026-12-24",
+    "to": "2026-12-30",
+    "blocks": 9548,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 40.6
+      "percent": 41.9
      },
      {
       "name": "AntPool",
-      "percent": 21.7
+      "percent": 21.6
      },
      {
       "name": "ViaBTC",
-      "percent": 17.1
+      "percent": 17.2
      },
      {
       "name": "litecoinpool",
@@ -113,7 +113,7 @@
      },
      {
       "name": "kupool",
-      "percent": 3.5
+      "percent": 2.2
      },
      {
       "name": "NiceHash",
@@ -125,38 +125,38 @@
      },
      {
       "name": "Hash700",
-      "percent": 0.9
+      "percent": 1.0
      }
     ]
    },
    "pools_30d": {
-    "from": "2026-11-30",
-    "to": "2026-12-29",
-    "blocks": 40908,
+    "from": "2026-12-01",
+    "to": "2026-12-30",
+    "blocks": 40897,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 36.0
+      "percent": 36.6
      },
      {
       "name": "AntPool",
-      "percent": 21.1
+      "percent": 21.2
      },
      {
       "name": "ViaBTC",
-      "percent": 17.9
+      "percent": 17.7
      },
      {
       "name": "kupool",
-      "percent": 6.5
+      "percent": 6.3
      },
      {
       "name": "litecoinpool",
-      "percent": 5.0
+      "percent": 5.1
      },
      {
       "name": "Hash700",
-      "percent": 2.2
+      "percent": 2.1
      },
      {
       "name": "Mining-Dutch",
@@ -170,7 +170,7 @@
    }
   },
   "pep": {
-   "hashrate_ths": 1796,
+   "hashrate_ths": 1764,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
@@ -252,7 +252,7 @@
    }
   },
   "dingo": {
-   "hashrate_ths": 1826,
+   "hashrate_ths": 1795,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
@@ -334,7 +334,7 @@
    }
   },
   "lky": {
-   "hashrate_ths": 1437,
+   "hashrate_ths": 1396,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
@@ -416,7 +416,7 @@
    }
   },
   "shic": {
-   "hashrate_ths": 864,
+   "hashrate_ths": 877,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
@@ -474,7 +474,7 @@
    }
   },
   "jkc": {
-   "hashrate_ths": 826,
+   "hashrate_ths": 836,
    "hashrate_date": "2026-12-30",
    "pools_7d": {
     "from": "2026-12-23",
