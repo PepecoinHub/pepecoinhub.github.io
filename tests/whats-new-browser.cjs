@@ -66,7 +66,7 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
     // Comfort: each switch works at once and after a reload, and goes back
     for (const phone of [true, false]) {
       const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1366, height: 768 }, hasTouch: phone, isMobile: phone }), p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
-      await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort()); await ctx.addInitScript(() => localStorage.setItem('pondos-welcome', 'seen'));
+      await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort()); await require('./lib/day.cjs').inPepmas(ctx); await ctx.addInitScript(() => localStorage.setItem('pondos-welcome', 'seen'));
       const go = async () => { await p.evaluate(() => { try { sessionStorage.clear(); } catch (e) {} }).catch(() => {}); await p.goto(base + '/meme/?season=nye'); await p.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await p.waitForTimeout(700); };
       const tab = async () => { await p.evaluate(() => { document.querySelectorAll('.boot, .balloon').forEach(x => x.remove()); location.hash = ''; }); if (!phone) await p.locator('.show-desk').click(); const a = p.locator('.icons a[href="#walls"]'); if (phone) await a.tap(); else await a.dblclick(); await p.locator('[data-t="comfort"]').click(); };
       const sw = k => p.locator('.cf-row', { has: p.locator('[data-c="' + k + '"]') }).click(), moving = () => p.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).map(a => a.animationName));

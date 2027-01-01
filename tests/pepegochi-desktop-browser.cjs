@@ -24,6 +24,7 @@ let browser;
  const page=await browser.newPage({viewport:{width:900,height:600}}), errors=[];page.on('pageerror',e=>errors.push(e.message));
  const origin='http://127.0.0.1:'+server.address().port;
  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ await require('./lib/day.cjs').ordinaryDay(page);
  await page.goto(origin);await page.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const frog=page.locator('.pg-companion-button'), toy=page.locator('.pg-companion-toy:not([hidden])');
  for(const name of ['Roll the ball','Squeak the duck','Toss the bottle cap']) {

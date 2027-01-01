@@ -11,6 +11,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
     for (const phone of [false, true]) {
       const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1440, height: 860 }, hasTouch: phone, isMobile: phone }), errors = [];
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
+      await require('./lib/day.cjs').inPepmas(ctx);   // the Pepmas entries of the guide
       await ctx.addInitScript(() => { localStorage.setItem('pondos-pepmas26', '1'); if (!localStorage.getItem('pondos-welcome')) localStorage.setItem('pondos-welcome', 'seen'); });
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
       const load = async p => { await page.goto(base + '/meme/' + p, { waitUntil: 'load' }); await page.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); };

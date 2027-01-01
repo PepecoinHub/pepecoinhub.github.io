@@ -40,6 +40,7 @@ const server = http.createServer((req, res) => {
  const page=await browser.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
  const base='http://127.0.0.1:'+server.address().port;
  await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+ const {ordinaryDay}=require('./lib/day.cjs');await ordinaryDay(page);
  await page.goto(base);await page.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const frog=page.locator('.pg-companion-button');
  await frog.focus();await page.keyboard.press('Enter');
@@ -164,7 +165,7 @@ const server = http.createServer((req, res) => {
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>t.dispose());assert.equal(await page.locator('.pg-companion').count(),0);
  const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:720}});
- await touch.goto(base);await touch.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(touch);await touch.goto(base);await touch.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  await touch.locator('.pg-companion-button').tap();await touch.waitForSelector('.pg-conversation');
  assert.equal(await touch.evaluate(()=>document.documentElement.clientWidth),390);
  assert.ok((await touch.locator('.pg-menu-room').boundingBox()).width>88);
@@ -174,7 +175,7 @@ const server = http.createServer((req, res) => {
  // Toy interaction and actual Sweeper loss feed the real parent controller.
  const personality=await browser.newPage();personality.on('pageerror',e=>errors.push(e.message));
  await personality.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- await personality.goto(base);await personality.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(personality);await personality.goto(base);await personality.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const buddy=personality.locator('.pg-companion-button');await buddy.focus();await personality.keyboard.press('Enter');
  for(const label of ['Roll the ball','Squeak the duck','Toss the bottle cap']) {
   await menuAction(personality,label);
@@ -209,7 +210,7 @@ const server = http.createServer((req, res) => {
  // Pond Rumors uses only the signed-in Passport state, even in quiet mode and on a narrow touch viewport.
  const rumors=await browser.newPage({viewport:{width:320,height:640},hasTouch:true});rumors.on('pageerror',e=>errors.push(e.message));
  await rumors.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- await rumors.goto(base);await rumors.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(rumors);await rumors.goto(base);await rumors.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  assert.equal(await rumors.evaluate(()=>t.calls.filter(x=>x==='gry_passport_state').length),0);
  await rumors.locator('.pg-companion-button').tap();await menuAction(rumors,'Reactions: on','tap');
  assert.equal(await rumors.getByRole('button',{name:'Pond Rumors',exact:true}).count(),0);

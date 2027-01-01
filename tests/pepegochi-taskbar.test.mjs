@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describeTaskbarFrog } from '../docs/meme/pepegochi-taskbar.mjs';
+// an ordinary day, also on 1 January, when the frog is tired after the party (tests/lib/day.cjs)
+globalThis.sessionStorage = { getItem: k => k === 'pondos-party' ? 'none' : null, setItem() {} };
 
 const needs = { hunger: 100, hygiene: 100, mood: 100, energy: 100 };
 const pet = (changes = {}) => ({ pet: { name: 'Fren', stage: 'adult', status: 'healthy', needs, ...changes } });

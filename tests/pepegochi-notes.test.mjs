@@ -5,6 +5,8 @@ import { TRAILS } from '../docs/meme/pepegochi-rumors.mjs';
 import { EXPLORE, cluesUnlocked, nextClueDay, wellKept, createNotebook, clueOrder, readNotes, notesKey, TRUST_NOTE, NEW_PUZZLES, NEW_CLUES, IDLE_HUNT_DAYS } from '../docs/meme/pepegochi-notes.mjs';
 import { describeTaskbarFrog } from '../docs/meme/pepegochi-taskbar.mjs';
 import { roomScene, renderRoom } from '../docs/games/js/pepegochi-room.mjs';
+// an ordinary day, also on 1 January, when the frog is tired after the party (tests/lib/day.cjs)
+globalThis.sessionStorage = { getItem: k => k === 'pondos-party' ? 'none' : null, setItem() {} };
 
 const DAY = 86400000;
 const storage = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m }; };

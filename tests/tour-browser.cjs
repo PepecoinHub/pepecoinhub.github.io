@@ -4,6 +4,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const docs = path.resolve(__dirname, '../docs'), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.gif': 'image/gif', '.woff2': 'font/woff2' };
 const server = http.createServer((q, s) => { let f = path.join(docs, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); s.end(e ? '' : d); }); });
+// the third stop is the game contest while it runs, by itself (part-tour.js)
+const THIRD = Date.now() >= Date.UTC(2027, 0, 1) && Date.now() < Date.UTC(2027, 0, 31) ? 'PEPSTATION' : 'Pepe Guesser';
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = 'http://127.0.0.1:' + server.address().port, browser = await chromium.launch(process.env.HAZE_CHROMIUM ? { executablePath: process.env.HAZE_CHROMIUM } : {});
@@ -22,7 +24,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       for (const last of ['egg', 'later']) {
         if (last === 'later') await page.goto(base + '/meme/?tour=1&n=2', { waitUntil: 'load' });
         await page.locator('.tour-start').click();
-        for (const [i, label] of ['LAN Party', 'The Pond Gazette', 'Pepe Guesser', 'Personalize', 'Pond Guide'].entries()) {
+        for (const [i, label] of ['LAN Party', 'The Pond Gazette', THIRD, 'Personalize', 'Pond Guide'].entries()) {
           await page.locator('.tour-no', { hasText: i + 1 + ' of 5' }).waitFor(); await page.waitForTimeout(520); assert.equal(await page.locator('.tour-name b').innerText(), label);
           const spot = await seen('.tour-spot', label + ' icon'), card = await seen('.tour-card', label + ' card'), frog = await seen('.tour-point', label + ' frog');
           assert.ok(apart(spot, card), name + ' ' + label + ': the card does not cover the icon'); assert.ok(apart(spot, frog), 'nor does the frog'); assert.ok(apart(card, frog), name + ' ' + label + ': the card does not cover the frog');

@@ -50,6 +50,7 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:{width:900,height:900},reducedMotion:'reduce'});
   const errors=[],external=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{if(r.request().url().startsWith(base+'/'))return r.continue();external.push(r.request().url());return r.abort();});
+  await require('./lib/day.cjs').ordinaryDay(page);
   await page.goto(base+'/');
   const frame=page.frameLocator('iframe');const button=id=>frame.locator(`[data-room-action="${id}"]`);
   await button('lava_lamp').waitFor();assert.equal(await frame.locator('.pgr-hotspot').count(),12);

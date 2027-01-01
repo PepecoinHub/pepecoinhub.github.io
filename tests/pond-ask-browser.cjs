@@ -17,6 +17,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
         const body = { gry_pepegochi_state: { pet }, gry_quiz_today: { day, question: null }, gry_pepegochi_post: { day, unopened: 0, parcels: [], recent: [], brief: null } }[m[1]];
         return body ? r.fulfill({ status: 200, headers: H, json: body }) : r.fulfill({ status: 404, headers: H, json: { message: 'not here' } });
       });
+      await require('./lib/day.cjs').ordinaryDay(ctx);
       await ctx.addInitScript(() => {
         localStorage.setItem('pondos-pepmas26', '1'); localStorage.setItem('pondos-welcome', 'seen');
         if (!location.search.includes('guest')) localStorage.setItem('sb-azbwciqfbsdpwubznncg-auth-token', JSON.stringify({ access_token: 'x.y.z', expires_at: Math.floor(Date.now() / 1000) + 36000, user: { id: '00000000-0000-4000-8000-000000000001', is_anonymous: false, identities: [{ provider: 'discord', identity_data: { full_name: 'Tester' } }], app_metadata: { providers: ['discord'] } } }));
