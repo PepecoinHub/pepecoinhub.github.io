@@ -88,6 +88,32 @@ const items = [
       assert.equal(await win.evaluate(w => { const r = w.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && w.querySelector('.app-body').scrollWidth <= w.querySelector('.app-body').clientWidth + 1; }), true, 'PEP Spotted fits at ' + width + 'px');
       await page.close();
     }
+    // 2b. the owner puts a raid into What's new (1 Jan 2027); a moderator has no such button
+    for (const owner of [true, false]) {
+      const page = await browser.newPage({ viewport: { width: owner ? 390 : 1100, height: 900 } }), calls = [], errors = []; let news = [1], asked = 0;
+      page.on('pageerror', e => errors.push(e.message));
+      await page.route('**/*', r => {
+        const u = r.request().url();
+        if (u.includes('/rpc/gry_spotted_list')) return r.fulfill({ json: { can_pin: true, mod: true, total: 3, week: 1, items, queue: [] } });
+        if (u.includes('/rpc/gry_spotted_in_news')) return r.fulfill({ json: owner ? news : null });
+        if (u.includes('/rpc/gry_pond_news')) { asked++; return r.fulfill({ json: { now: new Date().toISOString(), items: [] } }); }
+        if (u.includes('/rpc/gry_spotted_news')) { const c = JSON.parse(r.request().postData()); calls.push(c); news = c.p_on ? news.concat(c.p_id) : news.filter(x => x !== c.p_id); return r.fulfill({ json: c.p_on }); }
+        if (u.startsWith(origin)) return r.continue();
+        return u.includes('/rpc/') ? r.fulfill({ json: null }) : r.abort();
+      });
+      await page.goto(origin + '/meme/#spotted');
+      const win = page.locator('.app-win[aria-label="PEP SPOTTED.EXE"]'); await win.locator('.sp-item').first().waitFor({ timeout: 20000 });
+      if (!owner) { assert.equal(await win.locator('.sp-news').count(), 0); await page.close(); continue; }
+      const one = win.locator('.sp-item', { hasText: 'dissectionx' }), two = win.locator('.sp-item', { hasText: 'Byl' });
+      assert.match(await two.locator('.sp-news').textContent(), /In the news/);
+      await one.locator('.sp-news').click(); const t = one.locator('.sp-newsbox input'); assert.equal(await t.inputValue(), 'PEP vs PEPE <b>explained</b>');
+      await t.fill('PEP is not PEPE'); await page.screenshot({ path: '/tmp/spotted-news.png' }); const before = asked; await one.locator('.sp-newsbox button').click();
+      await page.waitForFunction(() => /in What’s new now/.test(document.querySelector('.sp-msg').textContent)); await one.locator('.sp-news', { hasText: 'In the news' }).waitFor();
+      assert.ok(asked > before, 'the board on the desktop asks for the news again');
+      await two.locator('.sp-news').click(); await two.locator('.sp-news', { hasText: 'Add to news' }).waitFor();
+      assert.deepEqual(calls, [{ p_id: 2, p_title: 'PEP is not PEPE', p_on: true }, { p_id: 1, p_title: '', p_on: false }]);
+      assert.equal(await win.evaluate(w => w.querySelector('.app-body').scrollWidth <= w.querySelector('.app-body').clientWidth + 1), true); assert.deepEqual(errors, []); await page.close();
+    }
     // 3. a guest pins with a PEP address (checked before it leaves the page); the Editor sees the queue
     {
       const guestFind = { id: 9, user_id: '00000000-0000-4000-8000-000000000009', nick: 'Guest-9', url: 'https://x.com/g/status/9', host: 'x.com', kind: 'x',

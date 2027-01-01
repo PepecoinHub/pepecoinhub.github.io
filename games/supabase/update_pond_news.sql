@@ -12,7 +12,7 @@ create table if not exists games.pond_news (
   body   text not null default '' check (char_length(body) <= 900),          -- same small text format as the Gazette
   src    text not null default '' check (char_length(src) <= 60),            -- who said it: 'lewisbong on Discord'
   go     text not null default '' check (go = '' or go ~ '^[#a-z0-9:._=/-]{1,80}$'),   -- what the button opens in PondOS
-  url    text not null default '' check (url = '' or url ~ '^https://[^\s"<>]{4,300}$'),
+  url    text not null default '' check (url = '' or (url ~ '^https://[^\s"<>]{4,}$' and char_length(url) <= 420)),
   label  text not null default '' check (char_length(label) <= 40),
   at     timestamptz not null default now(),
   hidden boolean not null default false

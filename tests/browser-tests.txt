@@ -38,6 +38,7 @@
 11 tests/pepboy-exit-browser.cjs full
 11 tests/pepboy-buttons-browser.cjs full
 10 tests/chat-links-browser.cjs full
+10 tests/chat-notices-browser.cjs full
 8 tests/pepebros-4/pondos.cjs full
 6 tests/pepebros-4/browser.cjs full
 4 tests/bulletin-duels-browser.cjs full

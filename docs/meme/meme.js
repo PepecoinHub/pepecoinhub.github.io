@@ -305,7 +305,7 @@
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
     get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get setPaint() { return setPaint; },
-    get DESK() { return DESK; }, get openAny() { return openAny; }, get partUrl() { return partUrl; },
+    get DESK() { return DESK; }, get openAny() { return openAny; }, get newsAgain() { return newsAgain; }, get partUrl() { return partUrl; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
   // PondOS: the header is a taskbar at the bottom of the screen. Start opens every page,
@@ -2192,7 +2192,7 @@
         var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
-          var cb = e.target.closest('.lan-curl'); if (!cb) return;
+          var cb = e.target.closest('.lan-curl'); if (!cb) return; if (cb.getAttribute('data-go')) return chatGo(cb);
           if (cb.getAttribute('data-pep')) { var pl = cb.closest('li'), pb = pl && pl.querySelector('b'); pepDuelOpen(+cb.getAttribute('data-pep').split(':')[0], +cb.getAttribute('data-pep').split(':')[1], pb ? pb.textContent.replace(' ✓', '') : ''); }
           else if (cb.getAttribute('data-bros')) brosOpen(cb.getAttribute('data-bros'));
           else if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));
@@ -2360,7 +2360,7 @@
       if (hq) { hq.appendChild(P); hq.querySelector('.hq-h').appendChild(badge); return; } P.querySelector('.win-bar').insertBefore(badge, P.querySelector('.win-ctl'));
       if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
     put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl || P.classList.contains('in-hq'))) put(); }, 200); });
-    setTimeout(function () {
+    var loadNews = P.again = function () {
       newsLoad().then(function (l) {
         var n = l.filter(newsFresh).length;
         var ul = P.querySelector('.nws-l'), paint = function (k) { newsPaint(ul, l, k, 12); };
@@ -2369,8 +2369,10 @@
         // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
         try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}
       }, function () { P.querySelector('.nws-l').innerHTML = '<li class="nws-w">The news did not load. Try again in a minute.</li>'; });
-    }, 0);
+    };
+    setTimeout(loadNews, 0);
   })();
+  function newsAgain() { newsJob = null; if (PNOW && PNOW.again) PNOW.again(); }   // the owner changed the news (PEP Spotted): ask the server again
   function localStorageKnown() {   // was this browser here before? Any setting of PondOS counts
     try { for (var i = 0; i < localStorage.length; i++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(i) || '') && localStorage.key(i) !== 'pondos-now') return true; } catch (e) {}
     return false;
@@ -5734,7 +5736,21 @@
     }
     return chatBody0(t);
   }
+  // the two notices the server writes get a button (owner, 1 Jan 2027): a new raid opens PEP Spotted, a new game opens it on PEPSTATION
+  function chatNotice(t) {
+    if (/^📰 spotted PEP (?:on|in) [\s\S]{1,24}! Read it in PEP Spotted/.test(t)) return ' <button type="button" class="lan-curl lan-go" data-go="spotted">⚔️ Open the raid</button>';
+    var g = /^🕹️ has a new game on PEPSTATION: ([\s\S]{1,60}?)\. Go play it, frens!$/.exec(t);
+    return g && CA_ON ? ' <button type="button" class="lan-curl lan-go" data-go="' + esc(g[1]) + '">🎮 Play it</button>' : '';
+  }
+  function chatGo(b) {
+    var w = b.getAttribute('data-go'), open = function (id) { if (id) communityArcade(String(id)); else communityArcade(); };
+    if (w === 'spotted') return pepSpotted();
+    chatRpc('gry_ca_list', {}).then(function (d) { var g = ((d && d.items) || []).filter(function (x) { return x.title === w; })[0]; open(g && g.id); }, function () { open(); });
+  }
   function chatBody0(t) {
+    t = String(t == null ? '' : t); return chatText(t) + chatNotice(t);
+  }
+  function chatText(t) {
     var g = GIF_RE.exec(String(t == null ? '' : t).trim());
     if (g) return '<img class="lan-gif" src="' + GIF_CDN + g[1] + '" alt="GIF" title="GIF via KLIPY" loading="lazy" decoding="async">';
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
@@ -6513,7 +6529,7 @@
       var closeMod = function () { log.querySelectorAll('.lan-modbox').forEach(function (x) { x.remove(); }); };
       log.addEventListener('click', function (e) {
         var stb = e.target.closest('.lan-st'); if (stb) { e.preventDefault(); e.stopPropagation(); note.textContent = stb.getAttribute('title'); return; }
-        var cu = e.target.closest('.lan-curl'); if (cu && cu.getAttribute('data-golf')) { golfApp(cu.getAttribute('data-golf')); return; }
+        var cu = e.target.closest('.lan-curl'); if (cu && cu.getAttribute('data-go')) { chatGo(cu); return; } if (cu && cu.getAttribute('data-golf')) { golfApp(cu.getAttribute('data-golf')); return; }
         if (cu && cu.getAttribute('data-bros')) { brosOpen(cu.getAttribute('data-bros')); return; }
         if (cu && cu.getAttribute('data-pep')) { var pr = cu.closest('.lan-msg'), pd = cu.getAttribute('data-pep').split(':'); pepDuelOpen(+pd[0], +pd[1], pr && pr._m ? pr._m.nick : ''); return; }
         if (cu) { if (cu.getAttribute('data-table')) gameTable('table', cu.getAttribute('data-table')); else curlingApp(cu.getAttribute('data-curl')); return; }
@@ -6958,7 +6974,7 @@
             var row = el('div', { class: 'lan-msg' + (emoOnly(m.body) ? ' lan-big' : '') }, '<span class="lan-t">' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span> ' + lanWho(m) + (m.verified ? ' <span class="hs-ok" title="Verified with Discord">✓</span>' + stSlot(m.user_id) : '') + ': ' + chatBody(m.body));
             var golfB = row.querySelector('.lan-golf'), gses = golfB && anySession();
             if (golfB && gses && gses.user && gses.user.id === m.user_id) golfB.textContent = '⛳ My round';
-            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf):not(.lan-pep):not(.lan-bros)');
+            var tgtC = row.querySelector('.lan-curl:not(.lan-duel):not(.lan-golf):not(.lan-pep):not(.lan-bros):not(.lan-go)');
             if (tgtC && /^@/.test(String(m.body))) { var cme = whoAmI(), cses = anySession();
               var cMine = !!(cses && cses.user && cses.user.id === m.user_id), cFor = !!(cme && cme.name && String(m.body).toLowerCase().indexOf('@' + String(cme.name).toLowerCase()) >= 0);
               if (cMine) tgtC.textContent = '🥌 My challenge'; else if (!cFor) tgtC.remove(); }

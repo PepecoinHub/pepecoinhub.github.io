@@ -136,7 +136,7 @@
       if (hq) { hq.appendChild(P); hq.querySelector('.hq-h').appendChild(badge); return; } P.querySelector('.win-bar').insertBefore(badge, P.querySelector('.win-ctl'));
       if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
     put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl || P.classList.contains('in-hq'))) put(); }, 200); });
-    setTimeout(function () {
+    var loadNews = P.again = function () {
       newsLoad().then(function (l) {
         var n = l.filter(newsFresh).length;
         var ul = P.querySelector('.nws-l'), paint = function (k) { newsPaint(ul, l, k, 12); };
@@ -145,8 +145,10 @@
         // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
         try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}
       }, function () { P.querySelector('.nws-l').innerHTML = '<li class="nws-w">The news did not load. Try again in a minute.</li>'; });
-    }, 0);
+    };
+    setTimeout(loadNews, 0);
   })();
+  function newsAgain() { newsJob = null; if (PNOW && PNOW.again) PNOW.again(); }   // the owner changed the news (PEP Spotted): ask the server again
   function localStorageKnown() {   // was this browser here before? Any setting of PondOS counts
     try { for (var i = 0; i < localStorage.length; i++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(i) || '') && localStorage.key(i) !== 'pondos-now') return true; } catch (e) {}
     return false;

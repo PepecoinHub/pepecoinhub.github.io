@@ -87,7 +87,7 @@
         '<p class="sp-fine">Links come from frens, not from the editor. Never connect your wallet or type a seed phrase because a link asks you to.</p>';
       var $ = function (q) { return A.body.querySelector(q); };
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
-      var tips = null, alive = true, last = null, busy = false;
+      var tips = null, alive = true, last = null, busy = false, inNews = null;   // inNews: the finds in What's new, only the owner gets an answer
       var discord = function () { var s = OS.anySession(); return !!(s && s.user && !s.user.is_anonymous); };
       import(OS.BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
         if (!alive) return;
@@ -162,6 +162,7 @@
           li.appendChild(side); return li;
         }
         if (mod) side.appendChild(act(x.featured ? '★ Unmark' : '☆ Gazette', 'sp-mini', function () { feature(x); }, 'Mark this find as picked for the Gazette'));
+        if (inNews) { var isN = inNews.indexOf(+x.id) >= 0, nb = act(isN ? '📣 In the news ✓' : '📣 Add to news', 'sp-mini sp-news', function () { if (isN) putNews(x, '', false); else newsBox(x, li, nb); }, isN ? 'Take it out of What’s new' : 'Put this post into What’s new in Pond HQ'); side.appendChild(nb); }
         if (x.mine || mod) side.appendChild(act('Take down', 'sp-mini', function () { hide(x); }));
         li.appendChild(side); li.appendChild(slot);
         // the 💚 Tip: the Haze tip on this find's LAN Party line, for 24 hours (not on your own find)
@@ -261,7 +262,7 @@
       }
       function load() {
         helpLoad(helpPaint);
-        return OS.chatRpc('gry_spotted_list', { p_limit: 30 }).then(function (d) { if (alive && d) paint(d); }, function (e) {
+        return OS.chatRpc('gry_spotted_list', { p_limit: 30 }).then(function (d) { return (d && d.mod ? OS.chatRpc('gry_spotted_in_news', {}).then(function (n) { return Array.isArray(n) ? n.map(Number) : null; }, function () { return null; }) : Promise.resolve(null)).then(function (n) { inNews = n; if (alive && d && !A.body.querySelector('.sp-newsbox input:focus')) paint(d); }); }, function (e) {
           if (!alive) return;
           list.innerHTML = '<li class="sp-empty">' + OS.esc(/function|not find|404/i.test(e.message || '') ? 'PEP Spotted opens soon. Check back in a bit.' : 'The pond did not answer. Try again in a minute.') + '</li>';
           gate.hidden = discord(); form.hidden = true;
@@ -279,6 +280,20 @@
         if (busy) return; busy = true;
         OS.chatRpc('gry_spotted_hide', { p_id: x.id }).then(function () { msg.textContent = 'Taken down.'; return load(); }, function (e) { msg.textContent = e.message; })
           .then(function () { busy = false; });
+      }
+      // owner, 1 Jan 2027: a raid goes into What's new (Pond HQ, tab Socials) with a title he can change first
+      function newsBox(x, li, b) {
+        var old = li.querySelector('.sp-newsbox'); if (old) { old.remove(); return; }
+        var f = OS.el('form', { class: 'sp-newsbox' }), i = OS.el('input', { class: 'ac-in', type: 'text', maxlength: '90', minlength: '3', required: '', 'aria-label': 'Title in What’s new', placeholder: 'Title in What’s new' });
+        i.value = (x.note || '').slice(0, 90); f.appendChild(i);
+        var go = OS.el('button', { type: 'submit', class: 'app-btn go' }); go.textContent = 'Put it in the news'; f.appendChild(go);
+        f.addEventListener('submit', function (e) { e.preventDefault(); putNews(x, i.value.trim(), true); });
+        li.appendChild(f); i.focus();
+      }
+      function putNews(x, title, on) {
+        if (busy) return; busy = true;
+        OS.chatRpc('gry_spotted_news', { p_id: x.id, p_title: title, p_on: on }).then(function () { msg.textContent = on ? 'It is in What’s new now. 📣' : 'Taken out of the news.'; OS.newsAgain(); return load(); },
+          function (e) { msg.textContent = e.message || 'That did not work.'; }).then(function () { busy = false; });
       }
       function feature(x) {
         if (busy) return; busy = true;

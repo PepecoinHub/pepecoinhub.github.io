@@ -55,6 +55,6 @@
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
     get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get setPaint() { return setPaint; },
-    get DESK() { return DESK; }, get openAny() { return openAny; }, get partUrl() { return partUrl; },
+    get DESK() { return DESK; }, get openAny() { return openAny; }, get newsAgain() { return newsAgain; }, get partUrl() { return partUrl; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
