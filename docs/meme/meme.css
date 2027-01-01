@@ -4313,6 +4313,7 @@ html:root .app-win .app-body .ps-con select.ps-sort { width: auto; padding: 4px 
 .lan-msg.lan-me .lan-t { color: #6a5200; }
 .lan-help[hidden] { display: none; }
 @container (max-width: 430px) { .lan-top .lan-room { display: none; } .lan-top { gap: 4px; } }
+@container (max-width: 430px) { .lan-drop.lan-ad { gap: 6px; } .lan-ad b { font-size: 13px; } .lan-ad > img { width: 30px; height: 30px; } .lan-ad .app-btn { min-width: 50px; padding: 4px 9px; } .lan-ad .app-btn.lan-ad-x { min-width: 28px; padding: 4px 0; } }
 .lan-top .haze-wallet-link { min-height: 28px; padding: 4px 9px; border: 0; border-radius: 0; background: var(--chrome); color: var(--ink); font: 700 12px/1.2 var(--f-chrome); box-shadow: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-face), inset -2px -2px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-hi); }
 /* a phone with a live drop: everything stays in one row, and the open list takes its room from the log */
 @container (max-width: 430px) {

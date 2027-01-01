@@ -49,7 +49,7 @@ const drop = (n, o) => ({ id: '00000000-0000-4000-8000-00000000010' + n, owner: 
     // the line: thin, right words for each part of the contest, can be put away, gone after 30 January
     for (const [now, text] of [['2027-01-02T12:00:00Z', 'Make a game, win PEP'], ['2027-01-26T23:59:00Z', 'Make a game, win PEP'], ['2027-01-27T00:01:00Z', 'Pick the best frog game'], ['2027-01-30T10:00:00Z', 'The winners are in!']]) {
       const t = await open('nobody', { now }), line = t.page.locator('.lan-ad'); await line.waitFor(); assert.match(await line.innerText(), new RegExp(text.replace(/[?!]/g, '\\$&')));
-      const b = await line.boundingBox(); assert.ok(b.height <= 54, 'thin: ' + b.height); await t.done();
+      const b = await line.boundingBox(); assert.ok(b.height <= 64, 'thin: ' + b.height);   // one line of text with the fonts of a phone, at most two with the wide fonts on GitHub await t.done();
     }
     { const t = await open('nobody', { now: '2027-01-31T00:10:00Z' }); assert.equal(await t.page.locator('.lan-ad').count(), 0); await t.done(); }
     for (const width of [360, 1366]) { const t = await open('nobody', { width, height: 760 }); await t.page.locator('.lan-ad').waitFor(); await t.shot('line-' + width);
