@@ -1930,7 +1930,7 @@
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
     var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
-    // a computer: the window is POND HQ, one layout for the whole year (below). The Pepmas look of the window stays on phones
+    // a computer: the window is POND HQ, one layout for the whole year (below). On a phone the same in one column; in Pepmas the phone had a look of its own
     var HQ = innerWidth >= 1100;
     var card;
     if (PM_HOME) {
@@ -2084,7 +2084,7 @@
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
       rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
-    // ---------- POND HQ, computer screens (owner, 28 Dec 2026) ----------
+    // ---------- POND HQ (owner, 28 Dec 2026; on phones since 2 Jan 2027) ----------
     // The first window is the control room of the pond: what Pepecoin is, what is new, what is on right now and the chat, all
     // without scrolling; under them every game with a live line. The news panel (07-whats-new.js) moves into .hq-news.
     // "On now" changes by itself: the Pepmas drop, the January game contest, else the photo of the day.
@@ -2102,7 +2102,7 @@
           '<button type="button" class="hq-go" data-go="lan">🪂 Grab today’s PEP →</button><a class="hq-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a>'
         : CONTEST
         ? '<img src="' + ico('pep-console') + '" alt="" width="96" height="96"><p class="hq-k">PEPSTATION · January contest</p>' + (T < D(27)
-          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>300,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
+          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>400,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
           : T < D(30) ? '<p class="hq-t">Vote for the best game</p><p class="hq-line">Play them, then pick the ones you like. The vote ends on <b>29 January</b>, winners on the 30th.</p><button type="button" class="hq-go" data-go="station">👍 Play and vote →</button>'
           : '<p class="hq-t">The winners are out today</p><p class="hq-line">Come and see who made the best games of the pond.</p><button type="button" class="hq-go" data-go="station">🏆 Open PEPSTATION →</button>')
         : '<img src="img/wp-pepe.webp" alt="" width="100" height="94"><p class="hq-k">Pepe Guesser</p><p class="hq-t">Find Pepe on the map</p><p class="hq-line">One photo a day, two minutes. A good guess gets some free PEP.</p><button type="button" class="hq-go" data-go="photo">🔎 Play today’s photo →</button>';
