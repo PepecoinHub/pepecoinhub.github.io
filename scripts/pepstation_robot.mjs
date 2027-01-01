@@ -30,6 +30,17 @@ export async function gameBox(page) {
   const x = Math.max(0, box.x), y = Math.max(0, box.y);
   return { r: r && r > .4 && r < 3 ? Math.round(r * 1000) / 1000 : null, clip: { x, y, width: Math.min(VIEW.width, box.x + box.w) - x, height: Math.min(VIEW.height, box.y + box.h) - y } };
 }
+// "Close", "Skip"... but never "Accept" or "OK": the robot agrees to nothing
+export const SHUT = /^\s*(?:close|skip|skip (?:intro|tutorial)|no thanks|not now|later|maybe later|turn off tutorial|[x×✕✖])\s*$/i;
+export async function tidy(page) {
+  let n = 0;
+  for (let i = 0; i < 3; i++) {
+    let hit = false;
+    for (const f of page.frames()) for (const b of await f.getByRole('button', { name: SHUT }).all().catch(() => [])) if (!hit && await b.isVisible().catch(() => false)) hit = await b.click({ timeout: 2000 }).then(() => true, () => false);
+    if (!hit) break; n++; await wait(500);
+  }
+  return n;
+}
 // Like a curious player: look, click, press a few keys, look again. The picture with the most going on is the biggest file.
 export async function shoot(browser, url, pace = 1) {
   const ctx = await browser.newContext({ viewport: VIEW, acceptDownloads: false, serviceWorkers: 'block' });
@@ -39,6 +50,8 @@ export async function shoot(browser, url, pace = 1) {
     const shots = [], take = async () => { const g = await gameBox(page); if (g.clip.width < 80 || g.clip.height < 80) return; shots.push({ r: g.r, buf: await page.screenshot({ type: 'jpeg', quality: 80, clip: g.clip, timeout: 20000 }) }); };
     await take();
     for (const act of [() => page.mouse.click(VIEW.width / 2, VIEW.height / 2), () => page.keyboard.press('Enter'), () => page.keyboard.press('Space'), async () => { await page.keyboard.down('ArrowRight'); await wait(600 * pace); await page.keyboard.up('ArrowRight'); }]) { await act().catch(() => {}); await wait(3000 * pace); await take().catch(() => {}); }
+    // a welcome window over the game (Frogsmith, 1 Jan 2027): close it like a player would, and take the picture from after that
+    if (await tidy(page)) { const old = shots.splice(0); await wait(2500 * pace); await take().catch(() => {}); if (!shots.length) shots.push(...old); }
     const best = shots.sort((a, b) => b.buf.length - a.buf.length)[0]; return best && best.buf.length > 8000 ? best : null;   // smaller is an empty page
   } finally { await ctx.close().catch(() => {}); }
 }

@@ -266,7 +266,7 @@
         var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
-          var cb = e.target.closest('.lan-curl'); if (!cb) return;
+          var cb = e.target.closest('.lan-curl'); if (!cb) return; if (cb.getAttribute('data-go')) return chatGo(cb);
           if (cb.getAttribute('data-pep')) { var pl = cb.closest('li'), pb = pl && pl.querySelector('b'); pepDuelOpen(+cb.getAttribute('data-pep').split(':')[0], +cb.getAttribute('data-pep').split(':')[1], pb ? pb.textContent.replace(' ✓', '') : ''); }
           else if (cb.getAttribute('data-bros')) brosOpen(cb.getAttribute('data-bros'));
           else if (cb.getAttribute('data-golf')) golfApp(cb.getAttribute('data-golf'));

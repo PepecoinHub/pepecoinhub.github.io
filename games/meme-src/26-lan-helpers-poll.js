@@ -121,7 +121,21 @@
     }
     return chatBody0(t);
   }
+  // the two notices the server writes get a button (owner, 1 Jan 2027): a new raid opens PEP Spotted, a new game opens it on PEPSTATION
+  function chatNotice(t) {
+    if (/^📰 spotted PEP (?:on|in) [\s\S]{1,24}! Read it in PEP Spotted/.test(t)) return ' <button type="button" class="lan-curl lan-go" data-go="spotted">⚔️ Open the raid</button>';
+    var g = /^🕹️ has a new game on PEPSTATION: ([\s\S]{1,60}?)\. Go play it, frens!$/.exec(t);
+    return g && CA_ON ? ' <button type="button" class="lan-curl lan-go" data-go="' + esc(g[1]) + '">🎮 Play it</button>' : '';
+  }
+  function chatGo(b) {
+    var w = b.getAttribute('data-go'), open = function (id) { if (id) communityArcade(String(id)); else communityArcade(); };
+    if (w === 'spotted') return pepSpotted();
+    chatRpc('gry_ca_list', {}).then(function (d) { var g = ((d && d.items) || []).filter(function (x) { return x.title === w; })[0]; open(g && g.id); }, function () { open(); });
+  }
   function chatBody0(t) {
+    t = String(t == null ? '' : t); return chatText(t) + chatNotice(t);
+  }
+  function chatText(t) {
     var g = GIF_RE.exec(String(t == null ? '' : t).trim());
     if (g) return '<img class="lan-gif" src="' + GIF_CDN + g[1] + '" alt="GIF" title="GIF via KLIPY" loading="lazy" decoding="async">';
     return esc(squash(t)).replace(/:([a-z0-9_]{2,32}):/g, function (m, c) {
