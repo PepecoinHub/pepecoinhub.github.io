@@ -17,6 +17,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
         const body = { gry_pepegochi_state: { pet }, gry_quiz_today: { day, question: null }, gry_pepegochi_post: { day, unopened: 0, parcels: [], recent: [], brief: null } }[m[1]];
         return body ? r.fulfill({ status: 200, headers: H, json: body }) : r.fulfill({ status: 404, headers: H, json: { message: 'not here' } });
       });
+      await ctx.route(/part-gazette-archive\.js/, async r => { await new Promise(f => setTimeout(f, 900)); await r.continue().catch(() => {}); });   // a slow printing press
       await require('./lib/day.cjs').ordinaryDay(ctx);
       await ctx.addInitScript(() => {
         localStorage.setItem('pondos-pepmas26', '1'); localStorage.setItem('pondos-welcome', 'seen');
@@ -49,7 +50,12 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await panel.locator('.pg-ask-in').fill('how do I play golf'); await panel.locator('.pg-ask-in').press('Enter'); await panel.getByRole('button', { name: 'Read more' }).click();
       await page.locator('.pgd-h h3', { hasText: 'POND GOLF' }).waitFor(); assert.equal(await panel.count(), 0, 'the frog steps aside'); await shut();
       await talk(); await panel.getByRole('button', { name: 'Ask me…' }).click(); await panel.getByRole('button', { name: 'Where do I start?' }).click(); await panel.getByRole('button', { name: 'Show me around' }).waitFor();
-      await panel.locator('.pg-ask-in').fill('asdfgh'); await panel.locator('.pg-ask-in').press('Enter'); await panel.getByRole('button', { name: 'Ask Byl' }).click(); await page.locator('.app-win', { hasText: /Frog Mail/i }).first().waitFor(); await shut();
+      await panel.locator('.pg-ask-in').fill('asdfgh'); await panel.locator('.pg-ask-in').press('Enter'); await panel.getByRole('button', { name: 'Ask Byl' }).click(); const letter = page.locator('.app-win .letter .lt-body'); await letter.waitFor(); await letter.fill('Dear Byl, wen bali?');
+      await page.waitForTimeout(1500); assert.equal(await letter.inputValue(), 'Dear Byl, wen bali?', name + ': the letter stays'); assert.match(await page.locator('.app-win .gz-odo-sr').textContent(), /^Issue \d+/, 'the issue counter is not blank'); await shot('10-letter'); await shut();
+      // a slow Gazette must not paint over a letter that was opened meanwhile
+      await page.evaluate(() => { location.hash = ''; }); await page.locator('a[href="#gazette"]').first().evaluate(a => a.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })));
+      const mail = page.locator('.app-win .mail'); if (!await mail.count()) await page.locator('a[href="#gazette"]').first().evaluate(a => a.click()); await mail.waitFor();
+      await page.locator('.mail-list [data-v="write"]').click(); await letter.fill('still here'); await page.waitForTimeout(1500); assert.equal(await letter.inputValue(), 'still here', name + ': a late issue leaves the letter alone'); await shut();
 
       // a guest has no frog: Find takes the same questions
       await page.goto(base + '/meme/?season=nye&guest=1#find', { waitUntil: 'load' }); await page.waitForTimeout(800); await shut();

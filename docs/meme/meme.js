@@ -4726,7 +4726,7 @@
   function frogMail(view) {
     if (typeof view !== 'string') view = '';   // the tray icon hands over its click
     if (!view && ballotsNew()) view = 'votes';   // a waiting ballot comes first; the Gazette stays unread until somebody opens it
-    var first = /^votes/.test(view || '') ? view : 'gz', built = false;
+    var first = view || 'gz', built = false;   // straight to the page that was asked for, a letter included
     var A = openApp('mail', 'Frog Mail - Inbox', 'frog-mail', function (A) {
       // Letter to the Editor, the owner's desk, then the issue counter: ◀ / ▶ step through the issues,
       // a tap on the number opens the whole archive (a scrolling list, newest first)
@@ -4739,12 +4739,12 @@
         '<button type="button" class="gz-odo" aria-expanded="false" aria-controls="gz-arch" title="All issues"><span class="gz-odo-l">No.</span><span class="gz-odo-n" aria-hidden="true"></span><span class="sr gz-odo-sr"></span><span class="gz-odo-t"></span><span class="gz-odo-v" aria-hidden="true">▾</span></button>' +
         '<button type="button" class="gz-step gz-newer" aria-label="Newer issue" title="Newer issue">▶</button></div></div>' +
         '<ol class="gz-arch" id="gz-arch" hidden></ol><div class="mail-pane"></div></div>';
-      var pane = A.body.querySelector('.mail-pane'), ct = 0, cur = 0, odoBuilt = 0;
+      var pane = A.body.querySelector('.mail-pane'), ct = 0, cur = 0, odoBuilt = 0, turn = 0;
       var arch = A.body.querySelector('.gz-arch'), odo = A.body.querySelector('.gz-odo');
       var paintDial = function () {
-        var all = gzAll(), i = -1, k;
-        for (k = 0; k < all.length; k++) if (all[k].num === cur) i = k;
-        var it0 = gzInfo(cur || gzLatest()), n = A.body.querySelector('.gz-odo-n'), digits = String(it0.leaf ? 0 : it0.disp), w = Math.max(3, digits.length);
+        var all = gzAll(), i = -1, k, at = cur || gzLatest();   // no issue opened yet (a letter, a ballot): the counter waits on the newest one
+        for (k = 0; k < all.length; k++) if (all[k].num === at) i = k;
+        var it0 = gzInfo(at), n = A.body.querySelector('.gz-odo-n'), digits = String(it0.leaf ? 0 : it0.disp), w = Math.max(3, digits.length);
         digits = ('000' + digits).slice(-w);
         A.body.querySelector('.gz-dial').classList.toggle('leaf', !!it0.leaf);
         A.body.querySelector('.gz-odo-l').textContent = it0.leaf ? '🎄' : 'No.';
@@ -4753,9 +4753,9 @@
         n.querySelectorAll('.odo-roll').forEach(function (r, j) { r.style.setProperty('--d', digits.charAt(j)); });
         var it = i >= 0 ? all[i] : null;
         A.body.querySelector('.gz-odo-sr').textContent = (it0.leaf ? 'Pepmas leaflet ' + it0.label.replace('🎄 ', '') : 'Issue ' + it0.disp) + (it && it.title ? ': ' + it.title : '') + '. Show all issues';
-        A.body.querySelector('.gz-odo-t').textContent = it ? it.title + (cur === gzLatest() ? ' · latest' : '') : '';
-        A.body.querySelector('.gz-older').disabled = !cur || i < 0 || i >= all.length - 1;
-        A.body.querySelector('.gz-newer').disabled = !cur || i <= 0;
+        A.body.querySelector('.gz-odo-t').textContent = it ? it.title + (at === gzLatest() ? ' · latest' : '') : '';
+        A.body.querySelector('.gz-older').disabled = i < 0 || i >= all.length - 1;
+        A.body.querySelector('.gz-newer').disabled = i <= 0;
         if (!arch.hidden) paintArch();
       };
       var paintArch = function () {
@@ -4769,7 +4769,7 @@
       var toggleArch = function (open) { arch.hidden = !open; odo.setAttribute('aria-expanded', String(open)); if (open) paintArch(); };
       odo.addEventListener('click', function () { toggleArch(arch.hidden); });
       var step = function (d) {
-        var all = gzAll(), i = 0, k; for (k = 0; k < all.length; k++) if (all[k].num === cur) i = k;
+        var all = gzAll(), i = 0, k; for (k = 0; k < all.length; k++) if (all[k].num === (cur || gzLatest())) i = k;
         var to = all[i + d]; if (to) show('gz' + to.num);
       };
       A.body.querySelector('.gz-older').addEventListener('click', function () { step(1); });
@@ -4789,6 +4789,8 @@
         if (letterBox) A.body.querySelector('.ml-owner .ml-n').textContent = letterBox.unread ? letterBox.unread + ' new' : '';
       };
       var show = function (v) {
+        // an issue that arrives late must not paint over what the fren opened since (owner, 2 Jan 2027: a letter turned into the Gazette)
+        var mine = ++turn;
         stopClock();
         var vote = /^votes(?:=(.+))?$/.exec(v); pane.dataset.v = vote ? 'votes' : v;
         A.body.querySelectorAll('.mail-list button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === pane.dataset.v); });
@@ -4800,30 +4802,30 @@
             function () { if (pane.dataset.v === 'votes') pane.innerHTML = '<article class="gazette"><p class="gz-foot">The ballot box did not open. Check your connection and try again.</p></article>'; });
           return;
         }
+        if (v === 'write' || v === 'box') { toggleArch(false); paintDial(); return v === 'write' ? writeLetter(pane) : letterInbox(pane, paintOwner); }
         try { localStorage.setItem(MAIL_KEY, String(gzLatest())); } catch (e) {} paintMail();
-        if (v === 'write' || v === 'box') { toggleArch(false); return v === 'write' ? writeLetter(pane) : letterInbox(pane, paintOwner); }
         var issue = +String(v).replace(/^gz/, '') || gzLatest();
         if (issue < 2) issue = gzLatest();
         cur = issue; paintDial();
         if (issue > MAIL_ISSUE || issue === 12) {   // from the Newsroom (#12 is a Newsroom special between built-in #11 and #13)
           pane.innerHTML = '<article class="gazette"><p class="gz-foot">Fetching issue #' + issue + ' from the printing press…</p></article>';
           rpc('gry_gazette_issue', { p_num: issue }).then(function (is) {
-            if (cur !== issue) return;
+            if (turn !== mine) return;
             // the issue number readers see needs the index (leaflets are not counted); a deep link can beat the index here
             var paint = function () {
-              if (cur !== issue) return;
+              if (turn !== mine) return;
               if (is && is.num) is.disp = gzInfo(issue).disp;
               pane.innerHTML = is && is.num ? gzIssueHtml(is) : '<article class="gazette"><p class="gz-foot">Issue #' + issue + ' is not on the stands (yet).</p></article>';
               wire();
             };
             if (is && is.num && !gzAll().some(function (x) { return x.num === issue; })) gzLoadIndex(true).then(paint, paint); else paint();
-          }, function () { if (cur === issue) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The printing press is not answering. Try again in a minute.</p></article>'; });
+          }, function () { if (turn === mine) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The printing press is not answering. Try again in a minute.</p></article>'; });
           return;
         }
         // issues #2 to #13 are written in part-gazette-archive.js, fetched when somebody reads one
         pane.innerHTML = '<article class="gazette"><p class="gz-foot">Fetching issue #' + issue + ' from the archive…</p></article>';
-        loadPart('gazette-archive').then(function (g) { if (cur === issue) { pane.innerHTML = g.builtIn(issue); wire(); } },
-          function () { if (cur === issue) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The archive did not open. Check your connection and try again in a minute.</p></article>'; });
+        loadPart('gazette-archive').then(function (g) { if (turn === mine) { pane.innerHTML = g.builtIn(issue); wire(); } },
+          function () { if (turn === mine) pane.innerHTML = '<article class="gazette"><p class="gz-foot">The archive did not open. Check your connection and try again in a minute.</p></article>'; });
       };
       var wire = function () {
         var on = function (sel, fn) { var x = pane.querySelector(sel); if (x) x.addEventListener('click', function (e) { e.preventDefault(); fn(); }); };
@@ -4919,6 +4921,7 @@
     pane.innerHTML = '<p class="hs-note">Opening the mailbox…</p>';
     checkLetters().then(function (box) {
       if (after) after();
+      if (pane.dataset.v !== 'box') return;   // another page was opened meanwhile
       if (!box) { pane.innerHTML = '<p class="hs-note">Only the site owner can open this mailbox.</p>'; return; }
       if (!box.letters.length) { pane.innerHTML = '<div class="letters"><p class="hs-note">No letters yet. When someone writes, the flag on the mailbox goes up.</p></div>'; return; }
       // Passport owner tools (only with the Passport beta on, until its migrations run on launch day):
