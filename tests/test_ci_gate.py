@@ -1,4 +1,4 @@
-import importlib.util, os, unittest
+import datetime, importlib.util, json, os, tempfile, unittest
 from pathlib import Path
 os.environ['GITHUB_REPOSITORY'] = 'o/r'
 spec = importlib.util.spec_from_file_location('ci_gate', Path(__file__).parents[1] / 'scripts/ci_gate.py'); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.REPO = 'o/r'
@@ -26,8 +26,20 @@ class Gate(unittest.TestCase):
         self.assertFalse(t(artifact='tested-H-P', head_repo='stranger/r')); self.assertFalse(t(artifact='tested-H-P', merged='other')); self.assertFalse(t(artifact='tested-H-P', parents=2))
 
     def test_hours_and_the_rest(self):
-        self.assertTrue(g.tested('schedule', 'S', '41 * * * *', world(between=[DATA]))); self.assertTrue(g.tested('schedule', 'L', '41 * * * *', world()))
-        self.assertFalse(g.tested('schedule', 'S', '41 * * * *', world(between=[MAN]))); self.assertFalse(g.tested('schedule', 'L', '17 3 * * *', world())); self.assertFalse(g.tested('workflow_dispatch', 'L', '', world()))
+        self.assertTrue(g.tested('schedule', 'S', g.HOURLY, world(between=[DATA]))); self.assertTrue(g.tested('schedule', 'L', g.HOURLY, world()))
+        self.assertFalse(g.tested('schedule', 'S', g.HOURLY, world(between=[MAN]))); self.assertFalse(g.tested('schedule', 'L', '17 3 * * *', world())); self.assertFalse(g.tested('workflow_dispatch', 'L', '', world()))
+
+    def test_fresh_prices(self):
+        with tempfile.NamedTemporaryFile('w', suffix='.json') as f:
+            json.dump({'price': {'time': '2026-12-29T14:28Z'}}, f); f.flush()
+            at = lambda h, m: datetime.datetime(2026, 12, 29, h, m, tzinfo=datetime.timezone.utc)
+            self.assertTrue(g.fresh(g.HOURLY, at(14, 41), f.name)); self.assertFalse(g.fresh(g.HOURLY, at(15, 14), f.name)); self.assertFalse(g.fresh(g.HOURLY, at(14, 0), f.name))
+            self.assertFalse(g.fresh('17 3 * * *', at(14, 41), f.name))
+        g.fresh(g.HOURLY)   # the real file has the time where the gate looks for it
+
+    def test_the_same_hours_everywhere(self):
+        y = (Path(__file__).parents[1] / '.github/workflows/snapshot.yml').read_text()
+        self.assertIn(f'- cron: "{g.HOURLY}"', y); self.assertEqual(y.count(g.HOURLY), 4); self.assertNotIn('41 * * * *\'', y.replace(g.HOURLY, ''))
 
 
 if __name__ == '__main__': unittest.main()

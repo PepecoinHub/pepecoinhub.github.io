@@ -77,7 +77,7 @@ jobs:
           PLAYWRIGHT_MODULE: /tmp/haze-layout/node_modules/playwright
           PEPEGOCHI_QA_SCREENSHOTS: /tmp/pepegochi-qa
           HAZE_PH_QA_OUTPUT: ${{ runner.temp }}/haze-link
-          ONLY: ${{ needs.scope.outputs.copies == 'true' && 'new-year-clock' || '' }}
+          ONLY: ${{ needs.scope.outputs.copies == 'true' && 'tour-browser' || '' }}
         run: |
           mkdir -p "$PEPEGOCHI_QA_SCREENSHOTS"
           export HAZE_CHROMIUM="$(node -p 'require(process.env.PLAYWRIGHT_MODULE).chromium.executablePath()')"

@@ -67,10 +67,11 @@
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
     ['wallpaper', 'It is your desktop, so <b>pick your wallpaper</b>. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
+    ['mydesk', 'An icon you never use? Drag it to the <b>Recycle Bin</b>. Something you always look for? Right-click it in the Start menu (hold it on a phone) and <b>send it to your desktop</b>.', 'My icons', function () { wallsApp('icons'); }],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],
-    ['facts', 'Behind the fun there are the facts: <b>Internet</b> on the desktop has the rich list, supply, mining and how to buy PEP, with receipts.', '', null],
+    ['facts', 'Behind the fun there are the facts: <b>Pond HQ</b> on the desktop has the rich list, supply, mining and how to buy PEP, with receipts.', '', null],
     ['cheat', 'Old-school cheat codes? Try one on the desktop. No promises.', '', null],
     ['seed', 'The golden rule: PondOS only ever asks for a <b>PEP address</b> (it starts with P). Never type your seed phrase anywhere. Not here, not anywhere.', '', null]
   ];

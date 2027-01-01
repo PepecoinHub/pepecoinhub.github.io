@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  var CAME = [location.search, location.hash];   // the address somebody came with; some links tidy it up a moment later
   var BASE = root.getAttribute('data-base') || '../';          // the serious site
   var SCRYPT_URL = BASE + 'scrypt/';                               // Scrypt Family Giveaway page
   var DATA = root.getAttribute('data-data') || BASE + 'data/'; // its data files
@@ -47,11 +48,11 @@
   // the PEP-TV ad waits and the game hides ONLINE. A browser that opened /meme/?beta=pondwars sees it early (for testing).
   var FG_ONLINE_AT = '2026-12-13T19:00:00+01:00';
   var FG_ONLINE = BETA || Date.now() >= Date.parse(FG_ONLINE_AT);
-  // The official @PepecoinNetwork account on X is suspended (owner, 27 Dec 2026): no Twitter icon on the desktop and no X button
-  // in the Pond Guide. When the account works again, set this to true and both come back.
-  var X_ON = false;
-  // COMMUNITY ARCADE (owner, 22 Dec 2026): frens' own games and the January contest. Never opens by itself (owner,
-  // 27 Dec 2026: PEPSTATION takes its place); a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
+  // The official @PepecoinNetwork account on X gets suspended now and then (last: 27 to 28 Dec 2026). While it is: false, and the
+  // Twitter icon on the desktop and the X button in the Pond Guide are gone. It is back since 28 Dec (owner: show it from New Year).
+  var X_ON = true;
+  // COMMUNITY ARCADE (owner, 22 Dec 2026), on screen it is PEPSTATION since 26 Dec: frens' own games and the January contest. Opens by itself on 1 January 2027,
+  // 00:00 UTC; a browser that opened /meme/?beta=arcade sees it early (?beta=off hides it again).
   var CA_ON = (function () {
     var early = false;
     try {
@@ -60,7 +61,7 @@
       if (q === 'off') localStorage.removeItem('pondos-ca-beta');
       early = localStorage.getItem('pondos-ca-beta') === '1';
     } catch (e) {}
-    return early;
+    return early || Date.now() >= Date.UTC(2027, 0, 1);
   })();
   // Pepe Gold Hook is open for everyone since 25 November 2026 (it was a ?beta=goldhook field test before).
   var GOLDHOOK = true;
@@ -143,7 +144,7 @@
   ];
   // PondOS "app" name and icon for each meme page
   var APP = {
-    index: ['Internet', 'internet'], 'which-pepecoin': ['WhichFrog.exe', 'glasses'], compare: ['PepVsDoge.exe', 'pepe-doge'],
+    index: ['Pond HQ', 'internet'], 'which-pepecoin': ['WhichFrog.exe', 'glasses'], compare: ['PepVsDoge.exe', 'pepe-doge'],
     'scrypt-family': ['ScryptFamily.exe', 'peaky'], mica: ['MiCA.pdf', 'serious'], glossary: ['Glossary.hlp', 'brain'],
     buy: ['BuyPEP.exe', 'wrongpep'], wallets: ['Wallets.exe', 'zipper'], mining: ['Miner.exe', 'pickaxe'],
     price: ['Price.exe', 'charts'], calculator: ['WhatIf.exe', 'p-eyes-still'], 'rich-list': ['WhaleWatch.exe', 'detective'],
@@ -166,7 +167,7 @@
   var cache = {};
   // icons (desktop, Start menu, title bars, taskbar, folders, balloons) use small still copies in img/ico/,
   // made by scripts/make_meme_icons.py, instead of the full animated pictures
-  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'fren-arcade') return 'img/ico/fren-arcade.svg'; if (n === 'kraken-pond') return 'img/ico/kraken-pond.svg'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
+  function ico(n) { if (n === 'reddit' || n === 'twitter-bird' || n === 'discord') return 'img/ico/' + n + '.svg'; if (n === 'haze' || n === 'haze-folder') return 'img/ico/' + n + '.png'; if (n === 'pondwars') return '../games/img/pondwars/frogageddon-icon-64.png'; if (n === 'pepesweeper') return '../games/img/sweeper-flag.svg'; if (n === 'pond-king') return '../games/img/pond/king-stamp.png'; if (n === 'lilies') return '../games/img/pond/lilies.png'; if (n === 'pep-console') return 'img/ico/pep-console.png'; if (n === 'fren-arcade') return 'img/ico/fren-arcade.svg'; if (n === 'kraken-pond') return 'img/ico/kraken-pond.svg'; if (n === 'curling') return '../games/img/curling.svg'; if (n === 'golf') return '../games/img/golf/icon.webp'; if (n === 'pepstation') return '/pepboy/present/station.svg'; if (n === 'bulletin') return '../games/img/pond/bulletin.png'; if (n === 'goldhook') return '../games/img/gold-hook/ui/pm-icon-goldhook.png'; if (n === 'goldhook16') return '../games/img/gold-hook/ui/pm-icon-goldhook-16.png'; if (n === 'fresh-fren') return 'avatar-assets/first-avatar-badge.svg'; if (n === 'stamp-new') return 'passport-assets/stamp-new.webp'; if (n === 'hall-of-fame') return HOF_ICON; return 'img/ico/' + n + '.webp'; }
   // Hall of Fame icon: the owner's art (gold cup + open Pepe passport) goes to img/ico/hall-of-fame.webp, then this
   // line becomes 'img/ico/hall-of-fame.webp'. Until then the LEADERS trophy stands in (no new art is made here).
   var HOF_ICON = 'img/ico/leaders.webp';
@@ -265,6 +266,7 @@
     });
     return partJobs[name];
   }
+  function partUrl(file) { return PART_SRC.replace(/meme\.js/, file); }   // a file next to meme.js, same version
   function openPart(name, fn, args) {
     var slowNet = setTimeout(function () { root.style.cursor = 'progress'; }, 250);
     var done = function () { clearTimeout(slowNet); root.style.cursor = ''; };
@@ -302,7 +304,8 @@
     get postTips() { return postTips; }, set postTips(v) { postTips = v; }, get ppSprite() { return ppSprite; }, get ppStamp() { return ppStamp; },
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
-    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get openAny() { return openAny; },
+    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get setPaint() { return setPaint; },
+    get DESK() { return DESK; }, get openAny() { return openAny; }, get partUrl() { return partUrl; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
   // PondOS: the header is a taskbar at the bottom of the screen. Start opens every page,
@@ -339,6 +342,15 @@
     markWall();
     return kept;
   }
+  // the colours of the windows (boot.js POND_PAINTS, paint.css). A paint made for the dark switches dark windows on once; the 🌙 button still works
+  function setPaint(id) {
+    var p = window.POND_PAINTS.filter(function (x) { return x[0] === id; })[0], kept = true; if (!p) return false;
+    if (id) root.setAttribute('data-paint', id); else root.removeAttribute('data-paint');
+    try { if (id) localStorage.setItem('pondos-paint', id); else localStorage.removeItem('pondos-paint'); } catch (e) { kept = false; }
+    var t = root.getAttribute('data-theme'), dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (p[3] === 'dark' && !dark && themeBtn) themeBtn.click();
+    return kept;
+  }
   if (top) {
     var bar = el('div', { class: 'bar' });
     bar.innerHTML = '<button type="button" class="start" aria-expanded="false" aria-controls="nav"><img src="img/pep-logo.webp" alt="" width="22" height="22"><span>Start</span></button><div class="tasks" role="group" aria-label="Windows on this page"></div>';
@@ -367,10 +379,10 @@
       g.appendChild(b); g.appendChild(sub);
       return g;
     };
-    var meItem = el('button', { type: 'button', class: 'sm-item sm-me' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b class="logon-name">Log on…</b> <span class="hs-ok logon-ok" hidden title="Verified with Discord">✓</span></span>');
+    var meItem = el('button', { type: 'button', class: 'sm-item sm-me', 'data-sc': '#logon' }, '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b class="logon-name">Log on…</b> <span class="hs-ok logon-ok" hidden title="Verified with Discord">✓</span></span>');
     meItem.addEventListener('click', function () { setOpen(false); logOn(); });
     smMain.appendChild(meItem);
-    var passportItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('passport') + '" alt="" width="28" height="28"><span><b>Fren Passport</b> <small>My Fren, achievements and secrets</small></span>');
+    var passportItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'passport' }, '<img src="' + ico('passport') + '" alt="" width="28" height="28"><span><b>Fren Passport</b> <small>My Fren, achievements and secrets</small></span>');
     passportItem.addEventListener('click', function () { setOpen(false); frenPassport(); });
     if (FREN) smMain.appendChild(passportItem);
     // December: the Welcome window is PEPMAS.EXE, so its Start entry is festive and sits near the top (owner, 2026-12-06)
@@ -380,7 +392,7 @@
         : '<img src="' + ico('pep-logo') + '" alt="" width="28" height="28" loading="lazy"><span><b>Welcome</b> <small>new here? start here</small></span>');
     welItem.addEventListener('click', function () { setOpen(false); welcomeApp(); });
     if (PEPMAS_MENU) smMain.appendChild(welItem);
-    var findItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
+    var findItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#find' }, '<img src="' + ico('search') + '" alt="" width="28" height="28"><span><b>Find…</b> <small>games, pages, tools</small></span>');
     findItem.addEventListener('click', function () { setOpen(false); finder(); });
     smMain.appendChild(el('hr'));
     // the games, sorted the way people look for them: with frens (async duels, live rooms, board games),
@@ -390,34 +402,36 @@
       items.forEach(function (g) {
         var b = el('a', { href: '#', role: 'button' }, '<img src="' + ico(g[2]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + g[0] + '</b><small>' + g[1] + '</small></span>');
         b.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); g[3](); });
+        if (g[4]) b.setAttribute('data-sc', g[4]);   // right-click or long press: send it to the desktop (04-my-desktop.js)
         list.appendChild(b);
       });
       return list;
     };
     smMain.appendChild(subGroup('Play with frens', 'curling', gameList([
-      ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }],
-      ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }],
-      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }],
-      ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }],
-    ].concat(FG_ONLINE ? [['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }]] : []).concat([
-      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }],
-      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }]]))));
-    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList((FG_ONLINE ? [] : [['FROGAGEDDON', 'Frog artillery vs the CPU or a fren on one device', 'pondwars', function () { pondWarsApp(); }]]).concat([
-      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }],
-      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }],
-      ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }],
-      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }],
-      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }]])
-      .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }]] : [])
-      .concat(CA_ON ? [['COMMUNITY ARCADE', 'Games made by frens', 'fren-arcade', function () { communityArcade(); }]] : [])
-      .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }]] : []))));
+      ['POND CURLING', 'Slide a frog, 3 rounds, play anytime', 'curling', function () { curlingApp(); }, '#curling'],
+      ['POND GOLF', '3 new holes every day, challenge the chat', 'golf', function () { golfApp(); }, '#golf'],
+      ['POND KING', 'Rock, paper, scissors for the throne', 'pond-king', function () { pondKingApp(); }, '#king'],
+      ['Pepe Guesser', 'A new photo every day: find Pepe on the map', 'wheres-pepe', function () { wheresPepe(); }, '#wp'],
+    ].concat(FG_ONLINE ? [['FROGAGEDDON', 'Frog artillery: online with a fren or vs the CPU', 'pondwars', function () { pondWarsApp(); }, '#frog']] : []).concat([
+      ['PEPaint', 'The party room: draw and guess with frens', 'pepaint', function () { drawGuess(); }, '#paint'],
+      ['Board games…', 'Chess, Checkers, Connect Four, Sea Battle', 'pond-playground', function () { boardsFolder(); }, '#boards']]))));
+    smMain.appendChild(subGroup('Arcade (solo)', 'games-folder', gameList((FG_ONLINE ? [] : [['FROGAGEDDON', 'Frog artillery vs the CPU or a fren on one device', 'pondwars', function () { pondWarsApp(); }, '#frog']]).concat([
+      ['YEET THE PEP', 'A frog, a catapult, no flight plan', 'yeet', function () { yeetApp(); }, 'yeet'],
+      ['PEPE SWEEPER', 'Flag the wrong Pepe', 'pepesweeper', function () { pepeSweeperApp(); }, 'sweeper'],
+      ['FUD Invaders', 'Shoot receipts at the FUD', 'gif-008-still', function () { invaders(); }, '#fud'],
+      ['PEP Snake', 'Eat blocks, not your tail', 'gif-027-still', function () { snake(); }, '#snake'],
+      ['Pepe Miner', 'Click, mine, upgrade', 'pickaxe', function () { minerApp(); }, 'miner']])
+      .concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', function () { goldHookApp(); }, 'goldhook']] : [])
+      .concat(CA_ON ? [['PEPSTATION', 'Games made by frens', 'pep-console', function () { communityArcade(); }, '#frenarcade']] : [])
+      .concat(GOCHI ? [['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', function () { pepegochiApp(); }, 'gochi']] : []))));
     smMain.appendChild(subGroup('Pond life', 'gif-085-still', gameList([
-      ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }],
-      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }],
-      ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }],
-      ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }],
-      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }]])));
-    var mailItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('frog-mail') + '" alt="" width="28" height="28"><span>Frog Mail <b class="mail-new sm-new" hidden>1 new</b></span>');
+      ['What’s new', 'Everything that happened lately', 'news', function () { pondNewsApp(); }, 'news'],
+      ['LAN Party', 'The chat: say gm', 'gif-085-still', function () { lanParty(); }, '#lan'],
+      ['The Pond Gazette', 'The pond’s own newspaper', 'newspaper-still', function () { frogMail('gz'); }, '#gazette'],
+      ['POND BULLETIN', 'Duels, results and pond news', 'bulletin', function () { bulletinApp(); }, '#bulletin'],
+      ['PEP Spotted', 'Pepecoin in the wild, tips for finders', 'mentioned', function () { pepSpotted(); }, '#spotted'],
+      ['LEADERS', 'Every top 10 in one place', 'leaders', function () { highScores(); }, 'leaders']])));
+    var mailItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'mail' }, '<img src="' + ico('frog-mail') + '" alt="" width="28" height="28"><span>Frog Mail <b class="mail-new sm-new" hidden>1 new</b></span>');
     mailItem.addEventListener('click', function () { setOpen(false); frogMail(); });
     smMain.appendChild(mailItem);
     smMain.appendChild(el('hr'));
@@ -425,13 +439,14 @@
       var list = el('div', { class: 'sm-list' });
       g[1].forEach(function (p) {
         var a = el('a', { href: href(p[0]) }, '<img src="' + ico(p[3]) + '" alt="" width="24" height="24" loading="lazy"><span><b>' + p[1] + '</b><small>' + p[2] + '</small></span>');
+        a.setAttribute('data-sc', 'page:' + p[0]);
         if (p[0] === PAGE) a.setAttribute('aria-current', 'page');
         if (p[0].indexOf('#') > 0) a.addEventListener('click', function () { setOpen(false); });
         list.appendChild(a);
       });
       // AddressCheck.exe sits with the wallets: check a PEP address before you send to it
       if (g[0] === 'Buy, store, mine') {
-        var ac = el('a', { href: '#', role: 'button' }, '<img src="' + ico('pepe-search') + '" alt="" width="24" height="24" loading="lazy"><span><b>AddressCheck.exe</b><small>Is this a real PEP address?</small></span>');
+        var ac = el('a', { href: '#', role: 'button', 'data-sc': '#addr' }, '<img src="' + ico('pepe-search') + '" alt="" width="24" height="24" loading="lazy"><span><b>AddressCheck.exe</b><small>Is this a real PEP address?</small></span>');
         ac.addEventListener('click', function (e) { e.preventDefault(); setOpen(false); addressCheck(); });
         list.appendChild(ac);
       }
@@ -440,13 +455,13 @@
     // Settings (owner, 2026-12-06): notifications, light or dark windows and the wallpaper in one place.
     // "Windows on this page" and "Arrange windows" left the Start menu (the taskbar and right-click still have them).
     var setList = el('div', { class: 'sm-setlist' });
-    var notifItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
+    var notifItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'notify' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
     notifItem.addEventListener('click', function () { setOpen(false); notifyApp(); });
     setList.appendChild(notifItem);
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);
-    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">⏻</span><span>Shut down…</span>');
+    var sd = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M6.6 6.6a8 8 0 1 0 10.8 0"/></svg></span><span>Shut down…</span>');
     sd.addEventListener('click', function () { setOpen(false); shutDown(); });
     // Wallpaper: opens the Wallpapers folder (also on the desktop, and a right click on the wallpaper)
     var wpItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('walls-folder') + '" alt="" width="24" height="24"><span><b>Wallpaper…</b> <small class="sm-wall"></small></span>');
@@ -457,17 +472,23 @@
     };
     setTimeout(markWall, 0);
     setList.insertBefore(wpItem, setList.firstChild);
+    // the other tabs of the same window: colours, icons and comfort (calm mode, bigger icons)
+    [['walls-folder', 'Colours…', 'colours'], ['pep-logo', 'Desktop icons…', 'icons'], ['sleep', 'Comfort…', 'comfort']].forEach(function (x) {
+      var b = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico(x[0]) + '" alt="" width="24" height="24"><span>' + x[1] + '</span>');
+      b.addEventListener('click', function () { setOpen(false); wallsApp(x[2]); });
+      setList.insertBefore(b, notifItem);
+    });
     smMain.appendChild(el('hr'));
     // help and the rest: find anything, tips, who made this, settings, shut down
-    var guideItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
+    var guideItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#guide' }, '<img src="' + ico('guide') + '" alt="" width="28" height="28"><span><b>Pond Guide</b> <small>(almost) everything, explained</small></span>');
     guideItem.addEventListener('click', function () { setOpen(false); guideApp(); });
     smMain.appendChild(guideItem);
     smMain.appendChild(findItem);
     if (!PEPMAS_MENU) smMain.appendChild(welItem);
-    var tipItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
+    var tipItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'tipsapp' }, '<span class="sm-ico" aria-hidden="true">💡</span><span><b>Did you know?</b> <small>tips about the pond</small></span>');
     tipItem.addEventListener('click', function () { setOpen(false); tipsApp(); });
     smMain.appendChild(tipItem);
-    var aboutItem = el('button', { type: 'button', class: 'sm-item' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
+    var aboutItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': '#tip' }, '<img src="' + ico('night-shift') + '" alt="" width="28" height="28"><span>About me</span>');
     aboutItem.addEventListener('click', function () { setOpen(false); aboutMe(); });
     smMain.appendChild(aboutItem);
     smMain.appendChild(subGroup('Settings', 'laptop', setList, 'sm-settings'));
@@ -649,7 +670,7 @@
   };
   function winTitle(host, body) {
     var app = (APP[PAGE] || ['PEP.exe'])[0], lab = host.getAttribute('aria-labelledby') || '';
-    if (body.classList.contains('hero')) return 'Internet - Pepecoin Hub, meme edition';
+    if (body.classList.contains('hero')) return 'POND HQ - Pepecoin Hub, meme edition';
     if (body.classList.contains('pagehead')) { var h1 = body.querySelector('h1'); return app + ' - ' + (h1 ? h1.textContent.replace(/\s+/g, ' ').trim().split(/[.?:!]/)[0] : 'Pepecoin'); }
     if (body.classList.contains('chooser')) return 'Choose your frog';
     if (body.classList.contains('loading')) return 'Loading…';
@@ -1013,6 +1034,306 @@
     });
   })();
   var DESK_ACT = {};   // the desktop icon actions, also used by Find
+  // ---------- my desktop (owner, 27 Dec 2026): every fren picks what stands on it, Discord or guest ----------
+  // Throw an icon away (drag it to the Recycle Bin, or right-click / long press), bring it back, pin favourites on top, or send
+  // anything from the Start menu to the desktop. Ready-made sets and the full list of icons: part-walls.js, tab Icons.
+  // Kept in this browser ('pondos-mydesk'). Only the changes are saved, so an icon that joins PondOS later shows up for everybody.
+  // off = taken off, bin = the ones thrown away by hand (they lie in the Recycle Bin), add = extra shortcuts, fav = favourites,
+  // ord = the order a fren made, 'row>key' (a fren asked for it, 29 Dec 2026).
+  var MD_STORE = 'pondos-mydesk', MD_STAY = ['#lan', '#guide', '#walls', '#bin'], MD_FAVS = 8;
+  var md = { off: [], add: [], fav: [], bin: [], ord: [] }, mdBase = [], mdReady = false, mdMove = function (fn) { fn(); }, mdBind = function () {}, mdLineUp = function () {}, mdPlaces = function () { return '{}'; }, mdTrial = null;
+  try {
+    var mdSaved = JSON.parse(localStorage.getItem(MD_STORE) || '{}');
+    ['off', 'add', 'fav', 'bin', 'ord'].forEach(function (k) { if (Array.isArray(mdSaved[k])) md[k] = mdSaved[k].filter(function (x, i, l) { return typeof x === 'string' && x.length < 60 && l.indexOf(x) === i; }).slice(0, 120); });
+  } catch (e) {}
+  // everything that can stand on the desktop: [key for openAny(), name, icon, group]. The desktop's own icons are added to it below.
+  var MD_ALL = [];
+  function mdCatalog() {
+    if (MD_ALL.length) return MD_ALL;
+    var seen = {}, put = function (k, n, i, g) { if (!seen[k]) { seen[k] = 1; MD_ALL.push([k, n, i, g]); } };
+    var home = function (k) { for (var i = 0; i < mdBase.length; i++) if (mdBase[i].key === k) put(k, mdBase[i].name, mdBase[i].icon, 'x'); };
+    var G = 'Games', L = 'Pond life', C = 'Community', P = 'PEP: facts and numbers', S = 'PondOS';
+    var own = function (k, g) { mdBase.forEach(function (b) { if (b.key === k) put(k, b.name, b.icon, g); }); };
+    ['#wp', '#curling', '#golf', '#king', '/pepboy/', '#games', '#frenarcade'].forEach(function (k) { own(k, G); });
+    put('#frog', 'Frogageddon', 'pondwars', G); put('#paint', 'PEPaint', 'pepaint', G); put('#boards', 'Board games', 'pond-playground', G);
+    put('yeet', 'Yeet the PEP', 'yeet', G); put('sweeper', 'Pepe Sweeper', 'pepesweeper', G); put('#fud', 'FUD Invaders', 'gif-008-still', G);
+    put('#snake', 'PEP Snake', 'gif-027-still', G); put('miner', 'Pepe Miner', 'pickaxe', G);
+    if (GOLDHOOK) put('goldhook', 'Pepe Gold Hook', 'goldhook', G);
+    if (GOCHI) put('gochi', 'PepeGochi', 'pep-logo', G);
+    ['#lan', '#bulletin', '#gazette', '#tv', '#ads'].forEach(function (k) { own(k, L); });
+    put('news', 'What’s new', 'news', L); put('mail', 'Frog Mail', 'frog-mail', L); put('leaders', 'Leaders', 'leaders', L);
+    if (FREN) put('passport', 'Fren Passport', 'passport', L);
+    ['#spotted', '#shop', '#haze', '#kraken', '#twitter', '#reddit', '#discord'].forEach(function (k) { own(k, C); });
+    own('#nerds', P); put('#addr', 'AddressCheck.exe', 'pepe-search', P);
+    NAV.forEach(function (g) { g[1].forEach(function (p) { put('page:' + p[0], p[1], p[3], P); }); });
+    ['#guide', '#logon', './', '#find', '#walls', '#mail', '#bin'].forEach(function (k) { own(k, S); });
+    put('notify', 'Notifications', 'alarm-still', S); put('tipsapp', 'Did you know?', 'gif-071-still', S); put('#tip', 'About me', 'night-shift', S);
+    mdBase.forEach(function (b) { home(b.key); });   // an icon nobody sorted yet still gets a place in the list
+    MD_ALL.forEach(function (x) { if (x[3] === 'x') x[3] = S; });
+    return MD_ALL;
+  }
+  function mdIco(i) { return /[\/.]/.test(i) ? i : ico(i); }   // a name from ico(), or the picture itself
+  function mdNote(title, text, it) { var t = balloon(title, text, 'pep-logo'); t.querySelector('img').src = mdIco(it[2]); return t; }
+  function mdItem(k) { return mdCatalog().filter(function (x) { return x[0] === k; })[0] || null; }
+  function mdIsBase(k) { return mdBase.some(function (b) { return b.key === k; }); }
+  function mdOn(k) { return MD_STAY.indexOf(k) >= 0 ? true : mdIsBase(k) ? md.off.indexOf(k) < 0 : md.add.indexOf(k) >= 0; }
+  function mdFav(k) { return md.fav.indexOf(k) >= 0 && mdOn(k); }
+  function mdDrop(list, k) { var i = md[list].indexOf(k); if (i >= 0) md[list].splice(i, 1); }
+  function mdCopy() { return JSON.parse(JSON.stringify(md)); }
+  // save, put the icons where they belong, tell the open windows. false = this browser would not keep it (a private window)
+  function mdSave(fresh) {
+    var kept = true;
+    if (mdTrial) mdTrialOff();   // a change of one's own while looking at a preview: that desktop is the fren's now
+    try { if (md.off.length + md.add.length + md.fav.length + md.bin.length + md.ord.length) localStorage.setItem(MD_STORE, JSON.stringify(md)); else localStorage.removeItem(MD_STORE); } catch (e) { kept = false; }
+    if (fresh) { mdLineUp(); mdLay(); } else mdMove(mdLay);
+    ['walls', 'bin'].forEach(function (a) { if (apps[a] && apps[a].desk) apps[a].desk(); });
+    return kept;
+  }
+  function mdShow(k, on, thrown) {
+    if (!mdItem(k) || (!on && MD_STAY.indexOf(k) >= 0)) return false;
+    mdDrop('off', k); mdDrop('add', k); mdDrop('bin', k);
+    if (on) { if (!mdIsBase(k)) md.add.push(k); } else { mdDrop('fav', k); if (mdIsBase(k)) md.off.push(k); if (thrown) md.bin.push(k); }
+    return mdSave();
+  }
+  function mdStar(k, on) {
+    mdDrop('fav', k);
+    if (on) { if (md.fav.length >= MD_FAVS) { balloon('Favourites are full', MD_FAVS + ' fit in the top row. Take one out first.', 'walls-folder'); mdSave(); return false; } if (!mdOn(k)) { mdDrop('off', k); mdDrop('bin', k); if (!mdIsBase(k)) md.add.push(k); } md.fav.push(k); }
+    return mdSave();
+  }
+  function mdThrow(k) {
+    var it = mdItem(k); if (!it || mdShow(k, false, true) === false && mdOn(k)) return;
+    var t = balloon(esc(it[1]) + ' is in the Recycle Bin', 'Changed your mind? Open the bin and press Restore.', 'recycle-bin');
+    t.classList.add('is-link');
+    t.addEventListener('click', function (e) { if (e.target.closest('button')) return; t.remove(); paperHands(); });
+  }
+  function mdSend(k) {
+    var it = mdItem(k); if (!it) return;
+    mdShow(k, true); mdNote(esc(it[1]) + ' is on your desktop', 'It stays there every time you come back.', it);
+  }
+  // ready-made desktops: the keys that stand on it (the four that always stay come along by themselves)
+  var MD_SETS = [
+    ['classic', 'Classic', 'everything, the way the pond made it', 'pep-logo', null],
+    ['gamer', 'Gamer', 'all the games in reach, the rest is one Start away', 'games-folder', ['#logon', '#wp', '#curling', '#golf', '#king', '#bulletin', '/pepboy/', '#games', '#frenarcade', '#frog', '#paint', '#boards', 'yeet', 'sweeper', 'miner', 'goldhook', 'gochi', 'leaders']],
+    ['nerd', 'Nerd', 'price, charts, whales and mining', 'nerds-folder', ['./', '#nerds', '#find', '#kraken', '#haze', 'page:price', 'page:calculator', 'page:rich-list', 'page:network', 'page:supply', 'page:mining', 'page:wallets', '#addr']],
+    ['socials', 'Socials', 'chat, news and the places where frens meet', 'discord', ['#logon', '#bulletin', '#spotted', '#twitter', '#reddit', '#discord', '#haze', '#mail', 'mail', '#gazette', 'passport', 'leaders', '#shop']],
+    ['clean', 'Clean desk', 'just the wallpaper and what you add yourself', 'walls-folder', []]
+  ];
+  function mdUse(id) {
+    var s = MD_SETS.filter(function (x) { return x[0] === id; })[0]; if (!s) return;
+    var all = s[4], fav = md.fav;
+    md = { off: [], add: [], fav: [], bin: [], ord: [] };
+    if (all) {
+      mdBase.forEach(function (b) { if (all.indexOf(b.key) < 0 && MD_STAY.indexOf(b.key) < 0) md.off.push(b.key); });
+      md.add = all.filter(function (k) { return !mdIsBase(k) && mdItem(k); });
+    }
+    md.fav = fav.filter(mdOn);
+  }
+  // A ready-made desktop is only shown first (owner, 27 Dec 2026): the windows step aside, the icons stand the new way and a bar asks
+  // "Keep it" or "Go back". Nothing is written before Keep it, so a reload in the middle brings the old desktop back too.
+  function mdTry(id) {
+    var s = MD_SETS.filter(function (x) { return x[0] === id; })[0], now = mdNow();
+    if (!s || mdTrial || now === id) return false;
+    var bar = el('div', { class: 'desk-ask', role: 'dialog', 'aria-label': 'Preview: ' + s[1] }, '<img src="' + ico(s[3]) + '" alt="" width="32" height="32"><p><b>' + s[1] + '</b> <span>Just a preview, nothing is saved yet.' + (now ? '' : ' Keep it replaces the icons you picked yourself.') + '</span></p>' +
+      '<div class="app-row"><button type="button" class="app-btn desk-no">↩ Go back</button><button type="button" class="app-btn go desk-yes">✓ Keep it</button></div>');
+    mdTrial = { md: mdCopy(), places: mdPlaces(), bar: bar, y: window.scrollY, name: s[1] };
+    mdUse(id); mdLineUp(true); root.classList.add('desk-try'); mdLay();
+    document.body.appendChild(bar); window.scrollTo(0, 0);
+    bar.querySelector('.desk-yes').addEventListener('click', function () { mdTryEnd(true); });
+    bar.querySelector('.desk-no').addEventListener('click', function () { mdTryEnd(false); });
+    bar.querySelector('.desk-yes').focus({ preventScroll: true });
+    return true;
+  }
+  function mdTrialOff() { mdTrial.bar.remove(); if (mdTrial.pane) mdTrial.pane.remove(); mdTrial = null; root.classList.remove('desk-try', 'desk-arr'); }
+  function mdTryEnd(keep) {
+    var t = mdTrial; if (!t) return;
+    if (keep && t.arr) mdOrder();
+    mdTrialOff();
+    if (!keep) { md = t.md; mdLay(); mdPlaces(t.places); window.scrollTo(0, t.y); return; }
+    var kept = mdSave(true);
+    if (apps.walls) apps.walls.close();
+    if (t.arr) window.scrollTo(0, 0);
+    balloon(t.arr ? 'Your icons, your order' : t.name + ' is your desktop now', kept ? t.arr ? 'They stand like this every time you come back.' : 'Everything else is still in the Start menu. Another one: Personalize, Icons.' : 'This browser would not save it (a private window?). It goes back when you leave.', 'walls-folder');
+  }
+  document.addEventListener('keydown', function (e) { if (mdTrial && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); mdTryEnd(false); } }, true);
+  function mdNow() {   // which ready-made set is this? '' = the fren's own
+    for (var i = 0; i < MD_SETS.length; i++) {
+      var all = MD_SETS[i][4], same = mdCatalog().every(function (x) { return mdOn(x[0]) === (MD_STAY.indexOf(x[0]) >= 0 || (all ? all.indexOf(x[0]) >= 0 : mdIsBase(x[0]))); });
+      if (same) return MD_SETS[i][0];
+    }
+    return '';
+  }
+  // what the Personalize window (part-walls.js) needs from here
+  var DESK = { ico: mdIco, sets: MD_SETS, stay: MD_STAY, all: mdCatalog, on: mdOn, fav: mdFav, show: mdShow, star: mdStar, look: mdTry, now: mdNow, arrange: mdArrange, lay: function () { mdMove(mdLay); } };
+  // ---- putting the icons in their places ----
+  function mdAddBase(li, group) {   // called for every icon PondOS puts on the desktop, in order
+    var a = li.querySelector('a'), im = a.querySelector('img');
+    mdBase.push({ key: a.getAttribute('href'), name: a.getAttribute('data-id'), icon: im.getAttribute('src'), li: li, home: group });
+    MD_ALL = [];
+  }
+  var mdMine = {};   // the shortcuts a fren added: key -> li
+  function mdMake(k) {
+    var it = mdItem(k); if (!it) return null;
+    if (mdMine[k]) return mdMine[k];
+    var li = el('li', { class: 'desk-mine' });
+    var a = el('a', { href: k.indexOf('page:') === 0 ? href(k.slice(5)) : '#', 'data-id': 'my ' + k, 'data-key': k }, '<img src="' + mdIco(it[2]) + '" alt="" width="40" height="40"><span>' + esc(it[1]) + '</span>');
+    li.appendChild(a); mdBind(a);
+    return (mdMine[k] = li);
+  }
+  function mdKey(a) { return a.getAttribute('data-key') || a.getAttribute('href'); }
+  // ---- the order of the icons ----
+  var MD_ROWS = ['top', 'low', 'mid', 'corner'], MD_LI = '.desk .icons > li, .desk-corner > li';
+  function mdRowOf(ul) { if (ul.classList.contains('desk-mid')) return 'mid'; if (ul.classList.contains('desk-corner')) return 'corner'; var g = ul.closest('.icon-group'), m = g && /\bg-(\w+)/.exec(g.className); return m ? m[1] : 'top'; }
+  // which icon stands in which row. One that nobody moved (or that joined PondOS later) comes after the icon it always followed
+  function mdRows(ord) {
+    var rows = { top: [], low: [], mid: [], corner: [] }, at = {}, prev = {};
+    ord.forEach(function (x) { var i = x.indexOf('>'), g = x.slice(0, i), k = x.slice(i + 1); if (MD_ROWS.indexOf(g) >= 0 && !at[k] && (mdIsBase(k) || md.add.indexOf(k) >= 0)) { rows[g].push(k); at[k] = g; } });
+    mdBase.forEach(function (b) {
+      var g = mdRowOf(b.home), p = prev[g]; prev[g] = b.key; if (at[b.key]) return;
+      var to = p ? at[p] : g; rows[to].splice(p ? rows[to].indexOf(p) + 1 : 0, 0, b.key); at[b.key] = to;
+    });
+    md.add.forEach(function (k) { if (!at[k]) { rows.top.push(k); at[k] = 'top'; } });
+    return rows;
+  }
+  function mdOrder() {   // the desktop as it stands now is the order; back to the pond's own order = nothing to remember
+    var ord = [], fav = [], was = [], rows = mdRows([]);
+    document.querySelectorAll(MD_LI).forEach(function (li) { var a = li.querySelector('a'); if (!a) return; if (li.closest('.g-fav')) fav.push(mdKey(a)); else ord.push(mdRowOf(li.parentNode) + '>' + mdKey(a)); });
+    MD_ROWS.forEach(function (g) { rows[g].forEach(function (k) { if (fav.indexOf(k) < 0) was.push(g + '>' + k); }); });
+    md.fav = fav; md.ord = ord.slice().sort().join() === was.slice().sort().join() && MD_ROWS.every(function (g) { var f = function (x) { return x.indexOf(g + '>') === 0; }; return ord.filter(f).join() === was.filter(f).join(); }) ? [] : ord;
+  }
+  function mdCanGo(li, t) { return !t.closest('.g-fav') || !!li.closest('.g-fav') || t.parentNode.children.length < MD_FAVS; }   // the favourites row takes 8
+  function mdFixed(li) { return li.classList.contains('bin-li') && window.innerWidth > 1100; }   // on a computer the bin keeps its corner
+  function mdUnder(x, y, not) {   // the icon under the mouse or the finger
+    var hit = null;
+    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var r = li.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
+    return hit;
+  }
+  // a mouse let go of an icon on top of another one: it takes that place and the rest move up
+  function mdPlaceAt(li, t, after) {
+    if (!mdCanGo(li, t)) { balloon('Favourites are full', MD_FAVS + ' fit in the top row. Take one out first.', 'walls-folder'); return; }
+    mdMove(function () { t.parentNode.insertBefore(li, after ? t.nextSibling : t); });
+    mdOrder(); mdSave();
+  }
+  // Change the order: the windows step aside like in a preview, every icon can be dragged (a finger too) and the others make room.
+  // A sheet of glass lies over the desktop and does the feeling, so the icon under the finger may change its place in the page meanwhile.
+  function mdArrange() {
+    if (mdTrial) return;
+    var bar = el('div', { class: 'desk-ask desk-order', role: 'dialog', 'aria-label': 'Change the order of the icons' }, '<img src="' + ico('walls-folder') + '" alt="" width="32" height="32"><p><b>Change the order</b> <span>Drag an icon where you want it. The others make room.</span></p>' +
+      '<div class="app-row"><button type="button" class="app-btn desk-no">↩ Go back</button><button type="button" class="app-btn desk-old">Original</button><button type="button" class="app-btn go desk-yes">✓ Done</button></div>');
+    var pane = el('div', { class: 'desk-pane' });
+    mdTrial = { md: mdCopy(), places: mdPlaces(), bar: bar, pane: pane, y: window.scrollY, arr: true };
+    mdLineUp(true); root.classList.add('desk-try', 'desk-arr'); mdLay();
+    document.body.appendChild(pane); document.body.appendChild(bar); window.scrollTo(0, 0);
+    bar.querySelector('.desk-yes').addEventListener('click', function () { mdTryEnd(true); });
+    bar.querySelector('.desk-no').addEventListener('click', function () { mdTryEnd(false); });
+    bar.querySelector('.desk-old').addEventListener('click', function () { md.ord = []; mdLay(); });
+    var li = null, ghost = null, gx = 0, gy = 0, px = 0, py = 0, pan = 0, run = 0, id = null;
+    var room = function () {
+      var t = mdUnder(px, py, null);
+      if (!t) {   // the empty end of a row
+        document.querySelectorAll('.desk .icons, .desk-corner').forEach(function (ul) { var r = ul.getBoundingClientRect(), last = ul.lastElementChild; if (!t && last && last !== li && !mdFixed(last) && r.width && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom && py >= last.getBoundingClientRect().top) t = last; });
+        if (!t || !mdCanGo(li, t)) return;
+        t.parentNode.appendChild(li); return;
+      }
+      if (t === li || !mdCanGo(li, t)) return;
+      var r = t.getBoundingClientRect(), after = t.parentNode === li.parentNode ? !!(li.compareDocumentPosition(t) & 4) : px > r.left + r.width / 2;
+      t.parentNode.insertBefore(li, after ? t.nextSibling : t);
+    };
+    var follow = function () { ghost.style.transform = 'translate(' + Math.round(px - gx) + 'px,' + Math.round(py - gy) + 'px)'; };
+    var edge = function () {   // near the top or the bottom the page rolls along
+      run = 0; if (!li) return;
+      var low = bar.getBoundingClientRect().top, v = py < 60 ? -7 : py > low - 40 ? 7 : 0;
+      if (v) { var y = window.scrollY; window.scrollBy(0, v); if (window.scrollY !== y) room(); }
+      run = requestAnimationFrame(edge);
+    };
+    var drop = function () { cancelAnimationFrame(run); if (ghost) ghost.remove(); if (li) li.classList.remove('is-gap'); li = ghost = id = null; };
+    pane.addEventListener('pointerdown', function (e) {
+      if (id !== null || e.button) return;
+      e.preventDefault(); id = e.pointerId; px = e.clientX; py = pan = e.clientY; try { pane.setPointerCapture(id); } catch (err) {}
+      li = mdUnder(px, py, null); if (!li) return;
+      var a = li.querySelector('a'), r = a.getBoundingClientRect(), c = a.cloneNode(true); gx = px - r.left; gy = py - r.top;
+      c.removeAttribute('href'); c.removeAttribute('data-id');
+      ghost = el('div', { class: 'icons desk-ghost' }); ghost.style.width = r.width + 'px'; ghost.appendChild(c); pane.appendChild(ghost); li.classList.add('is-gap');
+      follow(); run = requestAnimationFrame(edge);
+    });
+    pane.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return;
+      px = e.clientX; py = e.clientY;
+      if (li) { follow(); room(); } else { window.scrollBy(0, pan - py); pan = py; }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { pane.addEventListener(n, function (e) { if (e.pointerId === id) drop(); }); });
+    bar.querySelector('.desk-yes').focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (e) {   // without a mouse: Tab to an icon, the arrows move it
+    if (!mdTrial || !mdTrial.arr) return;
+    var a = document.activeElement, li = a && a.closest && a.closest(MD_LI); if (!li || !/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(e.key)) return;
+    e.preventDefault(); e.stopPropagation(); if (e.key === 'Enter' || mdFixed(li)) return;
+    var back = /Left|Up/.test(e.key), t = li; do { t = back ? t.previousElementSibling : t.nextElementSibling; } while (t && t.hidden);
+    if (t && !mdFixed(t)) { t.parentNode.insertBefore(li, back ? t : t.nextSibling); a.focus(); }
+  }, true);
+  function mdLay() {
+    if (!mdReady) return;
+    var desk = document.querySelector('.desk'), groups = desk.querySelector('.icon-groups'), topUl = desk.querySelector('.g-top .icons'), wide = window.innerWidth > 1100;
+    var favs = md.fav.filter(mdOn), box = desk.querySelector('.g-fav');
+    if (favs.length && !box) { box = el('div', { class: 'icon-group g-fav' }, '<p class="icon-group-name">⭐ My favourites</p><ul class="icons"></ul>'); groups.insertBefore(box, groups.firstChild); }
+    var li = {};
+    mdBase.forEach(function (b) { li[b.key] = b.li; b.li.hidden = !mdOn(b.key); });
+    Object.keys(mdMine).forEach(function (k) { if (md.add.indexOf(k) < 0) mdMine[k].remove(); });
+    md.add.forEach(function (k) { var x = mdMake(k); if (x) li[k] = x; });
+    var rows = mdRows(md.ord), rowUl = { top: topUl }, home = {};
+    mdBase.forEach(function (b) { home[b.key] = mdRowOf(b.home); rowUl[home[b.key]] = b.home; });
+    MD_ROWS.forEach(function (g) { rows[g].forEach(function (k) { if (li[k] && favs.indexOf(k) < 0) (rowUl[g] || topUl).appendChild(li[k]); }); });
+    if (box) { var ul = box.querySelector('.icons'); favs.forEach(function (k) { if (li[k]) ul.appendChild(li[k]); }); if (!favs.length) box.remove(); }
+    // a row without icons leaves no gap
+    document.querySelectorAll('.desk .icon-group').forEach(function (g) { g.classList.toggle('is-none', !g.querySelector('li:not([hidden])')); });
+    // a computer: what does not fit in the strip on the left goes to the row at the bottom of the screen
+    var dock = document.querySelector('.desk-mid');
+    if (wide && dock) {
+      var spare = rows.top.concat(rows.low).filter(function (k) { return li[k] && favs.indexOf(k) < 0 && mdOn(k) && !/^(top|low)$/.test(home[k] || ''); }), room = groups.clientHeight;
+      var need = function () { var h = 0; groups.querySelectorAll('.icon-group').forEach(function (g) { h += g.offsetHeight; }); return h; };
+      while (spare.length && need() > room) dock.appendChild(li[spare.pop()]);
+    }
+  }
+  // ---- the menu of an icon: right-click with a mouse, long press on a phone ----
+  function mdMenu(a, x, y) {
+    var k = mdKey(a), it = mdItem(k); if (!it) return false;
+    var stay = MD_STAY.indexOf(k) >= 0, fav = mdFav(k);
+    showCtx([['Open', function () { openAny(k); }], null,
+      [fav ? '☆ Take out of favourites' : '⭐ Add to favourites', function () { mdStar(k, !fav); }],
+      stay ? ['This one always stays', null] : ['🗑️ Move to Recycle Bin', function () { mdThrow(k); }], null,
+      ['↕ Change the order…', mdArrange], ['Add or remove icons…', function () { wallsApp('icons'); }]], x, y);
+    return true;
+  }
+  function mdStartMenu(b, x, y) {   // the same in the Start menu: send it to the desktop
+    var k = b.getAttribute('data-sc'), it = mdItem(k); if (!it) return false;
+    var on = mdOn(k), stay = MD_STAY.indexOf(k) >= 0;
+    showCtx([['Open', function () { b.click(); }], null,
+      !on ? ['🖥️ Send to desktop', function () { mdSend(k); }] : stay ? ['Always on your desktop', null] : ['🗑️ Remove from desktop', function () { mdThrow(k); }],
+      [mdFav(k) ? '☆ Take out of favourites' : '⭐ Favourite on my desktop', function () { var f = mdFav(k); if (mdStar(k, !f) !== false && !f) mdNote(esc(it[1]) + ' is a favourite', 'It stands in the top row of your desktop.', it); }]], x, y, true);
+    return true;
+  }
+  // A long press opens the menu on a touch screen. The browser's own menu stays away, and the finger coming up does not open the icon.
+  function mdHold(sel, menu) {
+    var t = 0, sx = 0, sy = 0, held = null, up = 0;
+    var stop = function () { clearTimeout(t); t = 0; };
+    document.addEventListener('pointerdown', function (e) {
+      stop(); held = null;
+      var a = e.pointerType !== 'mouse' && e.target.closest && e.target.closest(sel); if (!a) return;
+      sx = e.clientX; sy = e.clientY;
+      t = setTimeout(function () { t = 0; if (menu(a, sx, sy)) { held = a; if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {} } }, 480);
+    }, true);
+    document.addEventListener('pointermove', function (e) { if (t && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 12) stop(); }, true);
+    document.addEventListener('pointerup', function () { up = Date.now(); }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, stop, true); });
+    document.addEventListener('click', function (e) { if (held && Date.now() - up < 400) { e.preventDefault(); e.stopPropagation(); } held = null; }, true);   // that click can land on the menu itself
+    document.addEventListener('contextmenu', function (e) {
+      // Android sends its own long press a moment after ours, and by then the finger is on the menu that just opened (owner's phone, 28 Dec 2026)
+      if (held) { e.preventDefault(); e.stopPropagation(); return; }
+      var a = e.target.closest && e.target.closest(sel); if (!a) return;
+      if (e.pointerType === 'touch' || t) { e.preventDefault(); return; }
+      var r = a.getBoundingClientRect(), key = !e.clientX && !e.clientY;   // the menu key of a keyboard has no place
+      if (menu(a, key ? r.left + 20 : e.clientX, key ? r.bottom : e.clientY)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
   // ---------- desktop icons ----------
   // with a mouse: click selects, double-click opens, drag moves (remembered); on touch a tap opens
   if (mainEl) {
@@ -1029,14 +1350,14 @@
       // the board games folder is only in Start ▸ Play with frens (owner, 23 Dec 2026)
       ['top', [['#guide', 'Pond Guide', 'guide'], ['#logon', 'Log On', 'pep-logo'], ['#lan', 'LAN Party', 'gif-085-still'], ['#wp', "Pepe Guesser", 'wp-folder'], ['#curling', 'Pond Curling', 'curling'], ['#golf', 'Pond Golf', 'golf'],
         ['#king', 'Pond King', 'pond-king'],
-        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'Community Arcade', 'fren-arcade']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
-      ['low', [['./', 'Internet', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
+        ['#bulletin', 'Pond Bulletin', 'bulletin'], ['#gazette', 'Pond Gazette', 'newspaper-still'], ['#games', 'Arcade', 'games-folder']].concat(CA_ON ? [['#frenarcade', 'PEPSTATION', 'pep-console']] : [], [['#ads', 'PEP-TV Ads', 'pep-tv-ads']])],
+      ['low', [['./', 'Pond HQ', 'internet'], ['#tv', 'Pond TV', 'pond-tv'], ['#nerds', 'NERDS ONLY', 'nerds-folder'], ['#find', 'Find', 'search']]],
       // the community: the official store, PEP on Kraken (a plain link, no referral code: the page says so), the official Pepecoin account (the classic bird), our subreddit and the Discord
       ['mid', [['#spotted', 'PEP Spotted', 'mentioned'], ['#shop', 'Official Store', 'shop-bag'], ['#haze', 'HazeWallet', 'haze-folder'], ['#kraken', 'Kraken', 'kraken-pond']]
         .concat(X_ON ? [['#twitter', 'Twitter', 'twitter-bird']] : [], [['#reddit', 'r/pepecoin', 'reddit'], ['#discord', 'Discord', 'discord']])],
       // the wallpapers (owner, 22 Dec 2026). The guide is the first icon of all (owner, 23 Dec 2026); on a computer PEP-TV Ads
       // leaves the top rows for it: next to the wallpapers, over Internet, or to the corner when the screen is low
-      ['corner', [['#walls', 'Wallpapers', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
+      ['corner', [['#walls', 'Personalize', 'walls-folder'], ['#mail', 'Write a letter', 'frog-mail'], ['#bin', 'Recycle Bin', 'recycle-bin']]]
     ];
     var ACT = { '#frenarcade': function () { communityArcade(); }, '#wp': wpFolder, '#frog': function () { pondWarsApp(); }, '#king': function () { pondKingApp(); }, '#lilies': function () { liliesApp(); }, '#curling': function () { curlingApp(); }, '#golf': function () { golfApp(); }, '#bulletin': function () { bulletinApp(); }, '#spotted': function () { pepSpotted(); }, '#addr': addressCheck, '#ads': adsFolder, '#shop': function () { window.open(SHOP, '_blank', 'noopener'); }, '#reddit': function () { window.open('https://www.reddit.com/r/pepecoin/', '_blank', 'noopener'); }, '#kraken': function () { window.open('https://www.kraken.com/prices/pepecoin-network', '_blank', 'noopener'); }, '#twitter': function () { window.open('https://x.com/PepecoinNetwork', '_blank', 'noopener'); }, '#discord': function () { window.open('https://discord.gg/pepecoin', '_blank', 'noopener'); }, '#logon': logOn, '#tv': pondTV, '#lan': lanParty, '#paint': function () { drawGuess(); }, '#games': gamesFolder, '#boards': function () { boardsFolder(); }, '#tip': aboutMe, '#mail': function () { frogMail('write'); }, '#fud': invaders, '#snake': snake, '#bin': paperHands, '#notpep': function () {
       osDialog('Not PEP (0x) - Properties', '<div class="dlg-row"><img src="img/gif-029.webp" alt="" width="96" height="96"><div><h3>Same name, different frogs.</h3><p>These assets share the name. None of them is PEP:</p><ul class="dlg-list"><li><b>PEPE</b>: an ERC-20 token on Ethereum since April 2023. Address starts with 0x.</li><li><b>PEPECOIN</b> (PepeCoin / Memetic): from March 2016, a token on Ethereum since 2023. Address starts with 0x.</li></ul><p><b>PEP</b> has its own blockchain, and its addresses start with P.</p></div></div>',
@@ -1125,14 +1446,15 @@
       grp.querySelectorAll('.icons > li').forEach(function (li) { dock.appendChild(li); });
       grp.remove(); document.body.appendChild(dock);
     });
+    // every icon and the row it belongs to (04-my-desktop.js moves them from here on)
+    document.querySelectorAll('.desk .icons > li, .desk-corner > li').forEach(function (li) { mdAddBase(li, li.parentNode); });
     var lanIcon = desk.querySelector('a[href="#lan"]');
     if (lanIcon) lanIcon.insertAdjacentHTML('beforeend', '<span class="lan-badge icon-badge" hidden><span class="lan-dot" aria-hidden="true"></span><span class="lan-n"></span></span>');
     var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     var iconPos = {}; try { iconPos = JSON.parse(localStorage.getItem('pondos-icons5') || '{}'); } catch (e) {}
-    var openIcon = function (a) { var h = a.getAttribute('href'); if (ACT[h]) ACT[h](); else location.href = a.href; };
+    var openIcon = function (a) { var h = a.getAttribute('href'), k = a.getAttribute('data-key'); if (k) openAny(k); else if (ACT[h]) ACT[h](); else location.href = a.href; };
     var bindDeskIcon = function (a) {
       var id = a.getAttribute('data-id'), p = iconPos[id];
-      if (p && (Math.abs(p[0]) > 300 || Math.abs(p[1]) > 1200)) { delete iconPos[id]; p = null; }
       if (p && FINE && window.innerWidth > 1100) a.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
       var moved = false;
       a.addEventListener('click', function (e) {
@@ -1158,23 +1480,65 @@
         var left = dr.left, right = Math.max(dr.left, dr.right - r0.width), top = Math.max(0, dr.top);
         var bottom = Math.min(window.innerHeight - 44, dr.bottom) - r0.height;   // and above the taskbar
         try { a.setPointerCapture(e.pointerId); } catch (err) {}
+        var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false, at = null, after = false;
+        var mark = function (t) { document.querySelectorAll('.ins-l, .ins-r').forEach(function (x) { x.classList.remove('ins-l', 'ins-r'); }); if (t) t.querySelector('a').classList.add(after ? 'ins-r' : 'ins-l'); };
         var mv = function (ev) {
           var dx = ev.clientX - sx, dy = ev.clientY - sy;
           if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
-          moved = true; a.classList.add('dragging');
+          moved = true; a.classList.add('dragging'); root.classList.add('icon-drag');
+          var br = canBin && bin.getBoundingClientRect(); overBin = !!br && ev.clientX > br.left - 6 && ev.clientX < br.right + 6 && ev.clientY > br.top - 6 && ev.clientY < br.bottom + 6;
+          if (canBin) bin.classList.toggle('bin-over', overBin);
+          // on top of another icon: a yellow line shows where it goes
+          at = overBin ? null : mdUnder(ev.clientX, ev.clientY, a.parentNode); if (at) { var tr = at.getBoundingClientRect(); after = ev.clientX > tr.left + tr.width / 2; } mark(at);
+          // the icon follows the mouse all the way (to the Recycle Bin, for one); let go anywhere else and it lands inside its own area
+          a.style.transform = 'translate(' + (base[0] + dx) + 'px,' + (base[1] + dy) + 'px)';
           cur = [Math.round(Math.max(left - x0, Math.min(base[0] + dx, right - x0))),
             Math.round(Math.max(top - y0, Math.min(base[1] + dy, bottom - y0)))];
-          a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)';
         };
         var up = function () {
           a.removeEventListener('pointermove', mv); a.removeEventListener('pointerup', up); a.removeEventListener('pointercancel', up);
-          a.classList.remove('dragging');
-          if (moved) { iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
+          a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over'); mark(null);
+          if (moved && overBin) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdThrow(key); return; }
+          if (moved && at) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdPlaceAt(a.parentNode, at, after); a.focus({ preventScroll: true }); return; }
+          if (moved) { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
       });
     };
     document.querySelectorAll('.desk .icons a, .desk-corner a').forEach(bindDeskIcon);
+    // the fren's own choice of icons goes on now; an icon that was dragged somewhere keeps its place when others come and go
+    mdBind = bindDeskIcon;
+    mdLineUp = function (dry) { iconPos = {}; if (!dry) try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); };
+    mdPlaces = function (v) {   // where the dragged icons stand: read it, or put it back
+      if (v === undefined) return JSON.stringify(iconPos);
+      iconPos = JSON.parse(v);
+      try { if (v === '{}') localStorage.removeItem('pondos-icons5'); else localStorage.setItem('pondos-icons5', v); } catch (e) {}
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) { var p = FINE && window.innerWidth > 1100 && iconPos[a.getAttribute('data-id')]; a.style.transform = p ? 'translate(' + p[0] + 'px,' + p[1] + 'px)' : ''; });
+    };
+    mdMove = function (fn) {
+      var was = [];
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) { if (a.style.transform && a.offsetParent) { var r = a.getBoundingClientRect(); was.push([a, r.left, r.top]); } });
+      fn();
+      was.forEach(function (w) {
+        var id = w[0].getAttribute('data-id'), p = iconPos[id]; if (!p || !w[0].isConnected || !w[0].getClientRects().length) return;
+        var r = w[0].getBoundingClientRect(); p = iconPos[id] = [Math.round(p[0] + w[1] - r.left), Math.round(p[1] + w[2] - r.top)];
+        w[0].style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
+      });
+      if (was.length) try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (e) {}
+    };
+    mdReady = true; mdLay();
+    // a place saved on a bigger screen can lie outside this one: that icon goes back to its row
+    var iconsInside = function () {
+      document.querySelectorAll('.icons a[data-id]').forEach(function (a) {
+        if (!a.style.transform || !a.getClientRects().length) return;
+        var r = a.getBoundingClientRect();
+        if (r.left < -8 || r.top < -8 || r.right > window.innerWidth + 8 || r.bottom > window.innerHeight - 30) a.style.transform = '';
+      });
+    };
+    iconsInside(); addEventListener('load', iconsInside);
+    var mdSize = 0; addEventListener('resize', function () { clearTimeout(mdSize); mdSize = setTimeout(mdLay, 200); });
+    mdHold('.desk .icons a, .desk-corner a', mdMenu);
+    mdHold('.startmenu [data-sc]', mdStartMenu);
     // PEP Boy 98 (owner, 2026-12-20): the icon comes after the present under the PepeGochi tree is opened by the Discord
     // account signed in here (on any device), and for everyone, guests too, from ICON_ALL_AT. Both switches live in
     // docs/pepboy/present/release.mjs. Adding the icon never refreshes the page or interrupts a game in a window.
@@ -1202,7 +1566,7 @@
       a.appendChild(el('span', {}, 'PEP Boy'));
       li.appendChild(a); list.appendChild(li);
       ACT['/pepboy/'] = pepstationApp;
-      bindDeskIcon(a);
+      bindDeskIcon(a); mdAddBase(li, list); mdLay();
       window.removeEventListener('pageshow', showStation);
       document.removeEventListener('visibilitychange', showStation);
     };
@@ -1236,11 +1600,28 @@
   // only on the wallpaper itself; inside windows the browser's own menu stays
   var ctx = null;
   function closeCtx() { if (ctx) { ctx.remove(); ctx = null; } }
+  // items: [label, what it does], null = a line, false = skip it; nothing to do = a grey line of text. over: above the open Start menu
+  function showCtx(items, x, y, over) {
+    closeCtx();
+    ctx = el('div', { class: 'ctx' + (over ? ' over' : ''), role: 'menu' });
+    items.forEach(function (it) {
+      if (it === false) return;
+      if (!it) { ctx.appendChild(el('hr')); return; }
+      var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
+      if (it[1]) b.addEventListener('click', function () { closeCtx(); it[1](); }); else b.disabled = true;
+      ctx.appendChild(b);
+    });
+    document.body.appendChild(ctx);
+    ctx.style.left = Math.max(4, Math.min(x, window.innerWidth - ctx.offsetWidth - 4)) + 'px';
+    ctx.style.top = Math.max(4, Math.min(y, window.innerHeight - ctx.offsetHeight - 50)) + 'px';
+    ctx.querySelector('button').focus({ preventScroll: true });
+  }
   // a click on the empty wallpaper minimizes the open windows (with a mouse; on a touch screen a tap
   // next to a window while scrolling would hide it by accident). The taskbar brings them back.
   var wallTipShown = false;
   document.addEventListener('click', function (e) {
     if (!mainEl || e.button || !matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth < 761) return;
+    if (!e.target.isConnected) return;   // a button that took itself off the page is not the wallpaper
     if (e.target.closest('.win, .desk, header.top, dialog, a, button, input, select, textarea, label, .ctx, .balloon, .boot, .os-dlg, .saver, .safe-off, [role=menu]')) return;
     var sel = window.getSelection && String(window.getSelection()); if (sel) return;
     var open = wins.filter(function (w) { return w.state === 'open' && !w.host.closest('[hidden]'); });
@@ -1249,25 +1630,14 @@
     if (!wallTipShown) { wallTipShown = true; balloon('Windows minimized', 'You clicked the wallpaper. Your windows wait on the taskbar: click one to bring it back.', 'pep-logo'); }
   });
   document.addEventListener('contextmenu', function (e) {
+    if (e.target.closest('.ctx')) { e.preventDefault(); return; }   // a menu has no menu of its own
     if (!mainEl || e.target.closest('.win, .desk a, .desk button, header.top, dialog, a, button, input')) return;
-    e.preventDefault(); closeCtx(); closeMenus();
-    ctx = el('div', { class: 'ctx', role: 'menu' });
-    [['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
+    e.preventDefault(); closeMenus();
+    showCtx([['Arrange windows', arrangeAll], ['Refresh', function () { location.reload(); }], null,
       ['Wallpaper… (' + wallName(WALLS.mode()).toLowerCase() + ')', function () { wallsApp(); }],
       sky && ['Watch the sun set', function () { sky.demo(); }],
-      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { try { localStorage.removeItem('pondos-icons5'); } catch (e) {} document.querySelectorAll('.icons a').forEach(function (a) { a.style.transform = ''; }); }],
-      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]].forEach(function (it) {
-      if (it === false) return;
-      if (!it) { ctx.appendChild(el('hr')); return; }
-      var b = el('button', { type: 'button', role: 'menuitem' }, it[0]);
-      b.addEventListener('click', function () { closeCtx(); it[1](); });
-      ctx.appendChild(b);
-    });
-    document.body.appendChild(ctx);
-    var w = ctx.offsetWidth, h = ctx.offsetHeight;
-    ctx.style.left = Math.min(e.clientX, window.innerWidth - w - 4) + 'px';
-    ctx.style.top = Math.min(e.clientY, window.innerHeight - h - 50) + 'px';
-    ctx.querySelector('button').focus();
+      ['Screensaver preview', function () { saver(true); }], ['Line up icons', function () { mdLineUp(); }], ['Change the order of icons…', mdArrange], ['Colours…', function () { wallsApp('colours'); }], ['Add or remove icons…', function () { wallsApp('icons'); }],
+      null, ["Pepe Guesser (today's photo)", function () { wheresPepe(); }], ['FROGAGEDDON', function () { pondWarsApp(); }], ['POND BULLETIN', function () { bulletinApp(); }], ['POND KING', function () { pondKingApp(); }], ['YEET THE PEP', function () { yeetApp(); }], ['Pepe Miner', function () { minerApp(); }], null, ['LEADERS', function () { highScores(); }], ['Pond Guide', function () { guideApp(); }], ['Properties…', aboutOS]], e.clientX, e.clientY);
   });
   document.addEventListener('click', closeCtx);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCtx(); });
@@ -1370,7 +1740,7 @@
     if (width) host.style.width = 'min(' + width + 'px, calc(100vw - 16px))';
     host.innerHTML = '<div class="win active"><div class="win-bar"><img src="' + ico(icon) + '" alt="" width="16" height="16"><span class="win-t">' + esc(title) + '</span><span class="win-ctl"><button type="button" class="w-min" title="Minimize">' + ICO.min + '<span class="sr">Minimize ' + esc(title) + '</span></button><button type="button" class="w-full" title="Full screen">' + ICO.max + '<span class="sr">Full screen ' + esc(title) + '</span></button><button type="button" class="w-x" title="Close">' + ICO.x + '<span class="sr">Close ' + esc(title) + '</span></button></span></div><div class="app-body"></div></div>';
     document.body.appendChild(host);
-    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null };
+    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null, w0: host.style.width };
     var n = Object.keys(apps).length;
     host.style.top = (50 + n * 28) + 'px'; host.style.setProperty('--app-top', (50 + n * 28) + 'px');
     if (window.innerWidth > 760) { host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2 + n * 28) + 'px'; host.style.transform = 'none'; }
@@ -1388,7 +1758,7 @@
       if (go) { try { var pr = go.call(host); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
     };
     host.querySelector('.w-full').addEventListener('click', A.full);
-    // dragging the corner (CSS resize) gives the window a fixed height: then its content fills it
+    // a window pulled by an edge (szDown below) has a fixed height: then its content fills it
     if (window.ResizeObserver) new ResizeObserver(function () { host.classList.toggle('is-sized', !!host.style.height && !host.classList.contains('is-max')); }).observe(host);
     // minimize: the window hides and waits as a button on the taskbar (also on a phone); the game keeps its state
     // games: a minimized window (however it got minimized) pauses; it goes on when it comes back.
@@ -1436,6 +1806,7 @@
     });
     apps[id] = A;
     build(A);
+    szPut(A, n);
     focusApp(A);
     fitApp(A); setTimeout(function () { fitApp(A); }, 600);   // again once the content (chat log, pictures) has loaded
     if (GOCHI) window.dispatchEvent(new CustomEvent('pondos:app-opened', { detail: { id: id, host: host } }));
@@ -1460,8 +1831,83 @@
   // a phone opened a window on its side (placed in pixels) and was turned back: a phone window is centred by the CSS
   addEventListener('resize', function () {
     if (window.innerWidth > 760) return;
-    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; });
+    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; if (A.host.classList.contains('is-sized') || sz[k]) { A.host.style.width = A.w0; A.host.style.height = ''; } });
   });
+
+  // ---------- resize a window by any edge or corner, with a mouse (a fren asked, 29 Dec 2026) ----------
+  // Every window remembers its size in this browser; a double-click on an edge brings the normal size back. Pond HQ too
+  // (it stands in the page and not above it, so it gets its size through --hq-w and --hq-h, only on a computer).
+  var SZ_STORE = 'pondos-winsize', sz = {}, szFine = matchMedia('(hover: hover) and (pointer: fine)').matches, szBusy = false, szCur = '';
+  try { var szWas = JSON.parse(localStorage.getItem(SZ_STORE) || '{}'); Object.keys(szWas).slice(-60).forEach(function (k) { var v = szWas[k]; if (Array.isArray(v) && v[0] >= 200 && v[0] < 9000 && v[1] >= 0 && v[1] < 9000) sz[k] = [+v[0], +v[1]]; }); } catch (e) {}
+  function szKeep(id, w, h) { delete sz[id]; if (w) sz[id] = [Math.round(w), Math.round(h || 0)]; try { if (Object.keys(sz).length) localStorage.setItem(SZ_STORE, JSON.stringify(sz)); else localStorage.removeItem(SZ_STORE); } catch (e) {} }
+  function szCan(host) { return !!host && host.isConnected && !host.matches('.is-max, .app-full, .app-gadget, .pst-win, .is-min, .is-closed, :fullscreen'); }
+  function szPut(A, n) {   // a window opens the size it was left
+    var s = sz[A.id], h = A.host; if (!s || !szFine || window.innerWidth <= 760 || !szCan(h)) return;
+    h.style.width = Math.min(s[0], window.innerWidth - 16) + 'px'; if (s[1]) { h.style.height = Math.min(s[1], window.innerHeight - 60) + 'px'; h.classList.add('is-sized'); }
+    h.style.left = Math.max(8, Math.min((window.innerWidth - h.offsetWidth) / 2 + n * 28, window.innerWidth - h.offsetWidth - 8)) + 'px';
+  }
+  function szHq() { return window.innerWidth > 1100 && root.classList.contains('hq-on') ? wins.filter(function (w) { return w.state === 'open' && w.body.classList.contains('hero'); })[0] || null : null; }
+  function szHqPut() {
+    var W = wins.filter(function (w) { return w.body.classList.contains('hero'); })[0], s = sz.hq; if (!W) return;
+    W.host.classList.toggle('hq-sized', !!s); W.host.classList.toggle('hq-tall', !!(s && s[1]));
+    if (s) { W.host.style.setProperty('--hq-w', s[0] + 'px'); W.host.style.setProperty('--hq-h', s[1] + 'px'); }
+  }
+  function szHit(e) {   // which window and which edge is under the mouse
+    if (!szFine || e.pointerType === 'touch' || window.innerWidth <= 760 || !e.target.closest || root.classList.contains('desk-try') || e.target.closest('header.top, .startmenu, .ctx, dialog, .os-dlg, .saver, .tour, .desk-ask')) return null;
+    var on = e.target.closest('.app-win'), W = on ? null : szHq(), list = on ? [on] : [activeApp && activeApp.host, W && W.host];
+    for (var i = 0; i < list.length; i++) {
+      if (!szCan(list[i])) continue;
+      var r = list[i].getBoundingClientRect(), x = e.clientX, y = e.clientY; if (x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4) continue;
+      var w = x < r.left + 4, ea = x > r.right - 4, no = y < r.top + 3, s = y > r.bottom - 4; if (!W && x > r.right - 15 && y > r.bottom - 15) ea = s = true;   // the whole little grip, as before
+      if (!(w || ea || no || s)) continue;
+      if (no || s) { w = w || x < r.left + 14; ea = ea || x > r.right - 14; } else { no = y < r.top + 14; s = y > r.bottom - 14; }   // a corner is easier to catch
+      return { host: list[i], W: W && W.host === list[i] ? W : null, r: r, d: (no ? 'n' : s ? 's' : '') + (w ? 'w' : ea ? 'e' : '') };
+    }
+    return null;
+  }
+  function szLook(d) { if (d === szCur) return; if (szCur) root.classList.remove('rz', 'rz-' + szCur); szCur = d; if (d) root.classList.add('rz', 'rz-' + d); }
+  function szAppOf(host) { return Object.keys(apps).map(function (k) { return apps[k]; }).filter(function (A) { return A && A.host === host; })[0] || null; }
+  if (szFine) {
+    document.addEventListener('pointermove', function (e) { if (!szBusy && !e.buttons) { var h = szHit(e); szLook(h ? h.d : ''); } }, { passive: true });
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button || szBusy) return;
+      var h = szHit(e); if (!h) return;
+      var host = h.host, W = h.W, A = W ? null : szAppOf(host), r = h.r, d = h.d, st = host.style, has = function (c) { return d.indexOf(c) >= 0; }; if (!W && !A) return;
+      e.preventDefault(); e.stopPropagation(); szBusy = true; szLook(d); root.classList.add('rz-on');
+      if (A) focusApp(A); else focusW(W);
+      try { host.setPointerCapture(e.pointerId); } catch (err) {}
+      var x0 = e.clientX, y0 = e.clientY, done = false, minW = W ? 640 : 300, minH = W ? 300 : 160, ox = W ? W.x : 0, oy = W ? W.y : 0;
+      var mv = function (ev) {
+        var dx = ev.clientX - x0, dy = ev.clientY - y0, w = r.width, t = r.height; if (!done && Math.abs(dx) + Math.abs(dy) < 3) return; done = true;
+        if (has('e')) w = Math.min(Math.max(minW, w + dx), window.innerWidth - 4 - r.left); if (has('w')) w = Math.min(Math.max(minW, w - dx), r.right - 4);
+        if (has('s')) t = Math.max(minH, Math.min(t + dy, W ? 1e4 : window.innerHeight - 44 - r.top)); if (has('n')) t = Math.max(minH, Math.min(t - dy, r.bottom - 4));
+        if (W) {
+          sz.hq = [Math.round(w), has('n') || has('s') ? Math.round(t) : (sz.hq || [0, 0])[1]]; szHqPut();
+          W.x = ox + (has('w') ? r.width - w : 0); W.y = oy + (has('n') ? r.height - t : 0); st.transform = 'translate(' + Math.round(W.x) + 'px,' + Math.round(W.y) + 'px)'; return;
+        }
+        A.moved = true; st.transform = 'none'; st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = Math.round(w) + 'px';
+        if (has('n') || has('s')) { st.height = Math.round(t) + 'px'; host.classList.add('is-sized'); }
+        if (has('w')) st.left = Math.round(r.right - host.offsetWidth) + 'px';
+        if (has('n')) st.top = Math.round(r.bottom - host.offsetHeight) + 'px';   // a window with little in it does not grow taller than that
+        st.setProperty('--app-top', st.top);
+      };
+      var up = function () {
+        ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, n === 'pointermove' ? mv : up, true); });
+        szBusy = false; root.classList.remove('rz-on'); szLook('');
+        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);   // letting go next to the window is not a click on the wallpaper
+        if (!done) return;
+        if (W) { szKeep('hq', sz.hq[0], sz.hq[1]); try { var all = JSON.parse(sessionStorage.getItem('pondos-pos-' + PAGE) || '{}'); all[W.idx] = [Math.round(W.x), Math.round(W.y)]; sessionStorage.setItem('pondos-pos-' + PAGE, JSON.stringify(all)); } catch (err) {} }
+        else szKeep(A.id, host.offsetWidth, st.height ? host.offsetHeight : 0);
+        window.dispatchEvent(new Event('resize'));
+      };
+      document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+    }, true);
+    document.addEventListener('dblclick', function (e) {
+      var h = szHit(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+      if (h.W) { szKeep('hq'); szHqPut(); return; }
+      var A = szAppOf(h.host); if (!A) return; szKeep(A.id); A.host.style.width = A.w0; A.host.style.height = ''; A.host.classList.remove('is-sized'); window.dispatchEvent(new Event('resize'));
+    }, true);
+  }
 
   // ---------- FUD Invaders: receipts versus FUD ----------
   // an embedded game (Miner, YEET, Sweeper, POND WARS…) is told to pause; each one already listens for its own message
@@ -1484,12 +1930,14 @@
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
     var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
+    // a computer: the window is POND HQ, one layout for the whole year (below). The Pepmas look of the window stays on phones
+    var HQ = innerWidth >= 1100;
     var card;
     if (PM_HOME) {
-      document.documentElement.classList.add('pm-home');
-      var heroHost = ctas.closest('.win-host'); if (heroHost) heroHost.classList.add('pm-hero-win');
+      if (!HQ) document.documentElement.classList.add('pm-home');
+      var heroHost = ctas.closest('.win-host'); if (heroHost && !HQ) heroHost.classList.add('pm-hero-win');
       // the falling dots: a layer of their own that slides as a whole, instead of repainting the window on every frame (27 Dec 2026)
-      var fallIn = ctas.closest('.win-body.hero'); if (fallIn) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
+      var fallIn = ctas.closest('.win-body.hero'); if (fallIn && !HQ) fallIn.appendChild(el('i', { class: 'pm-fall', 'aria-hidden': 'true' }));
       ctas.innerHTML = '<button type="button" class="btn go pm-cta">\ud83c\udf81 Open PEPMAS \u2192</button>' +
         '<a class="btn" href="which-pepecoin.html#compare">What\u2019s this Pepe? \u2192</a>' +
         '<button type="button" class="btn pm-explore">\ud83e\udded Exploring</button>';
@@ -1586,6 +2034,7 @@
     setTimeout(function () {
       rpc('gry_bulletin', { p_limit: 20 }).then(function (b) {
         var n = (b && b.open || []).length; pondOpenN = n; gadgetCount();
+        var hb = document.querySelector('.hq-duels b'); if (hb && n) hb.textContent = n + (n === 1 ? ' open duel' : ' open duels');
       }, function () { boardDoor.hidden = true; });
     }, 0);
     if (location.hash === '#king') setTimeout(function () { pondKingApp(); }, 0);
@@ -1605,9 +2054,9 @@
     if (gdh) setTimeout(function () { guideApp(gdh[1]); }, 0);
     if (location.hash === '#wallpapers') setTimeout(function () { wallsApp(); }, 0);
     if (location.hash === '#bulletin') setTimeout(function () { bulletinApp(); }, 0);
-    if (location.hash === '#pepstation') setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut
+    if (location.hash === '#pepstation' && !CA_ON) setTimeout(function () { pepstationApp(); }, 0);   // legacy shortcut of the PEP Boy test
     if (location.hash === '#spotted') setTimeout(function () { pepSpotted(); }, 0);
-    var cah = /^#frenarcade(?:=([0-9]{1,6}|send))?$/.exec(location.hash);   // the Community Arcade, a game in it, or the form: #frenarcade=12
+    var cah = /^#(?:pepstation|frenarcade)(?:=([0-9]{1,6}|send|desk))?$/.exec(location.hash);   // PEPSTATION, a game on it, or the form: #pepstation=12
     if (cah && CA_ON) setTimeout(function () { communityArcade(cah[1]); }, 0);
     if (location.hash === '#pepegochi') setTimeout(function () { pepegochiApp(); }, 0);   // back from a Discord sign-in started in PEPEGOCHI.EXE
     var adh = /^#ad=([a-z0-9_]{2,40}\.mpg)$/.exec(location.hash);   // a shared PEP-TV ad: #ad=pepmas_eve_premium.mpg
@@ -1635,69 +2084,83 @@
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
       rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
-    // ---------- December, computer screens (owner, 2026-12-07): "layout B" ----------
-    // The whole top is the Pepmas scene (title on the left, Pepe and today's gift on the right), then three columns:
-    // the games with live lines, the chat and the Pepmas lights, Lily's event and how to join. No GIF memes until
-    // Pepmas ends. Phones and small windows keep the layout above (the card and the doors).
-    if (PM_HOME && innerWidth >= 1100) (function () {
+    // ---------- POND HQ, computer screens (owner, 28 Dec 2026) ----------
+    // The first window is the control room of the pond: what Pepecoin is, what is new, what is on right now and the chat, all
+    // without scrolling; under them every game with a live line. The news panel (07-whats-new.js) moves into .hq-news.
+    // "On now" changes by itself: the Pepmas drop, the January game contest, else the photo of the day.
+    // It wears the colours of the fren's windows. Phones and small windows keep the layout above (the card and the doors).
+    if (HQ) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
-      var copy = ctas.closest('.hero-copy'), lily = heroBody.querySelector('#pepmas'), launch = heroBody.querySelector('.win-launch');
-      document.documentElement.classList.add('pm-desk');
-      var bulbs = ''; for (var bi = 0; bi < 18; bi++) bulbs += '<i></i>';
-      var desk = el('div', { class: 'pmd' },
-        '<div class="pmd-top' + (gmOn ? ' has-gm' : '') + '"><div class="pmd-scene">' + (NYE ? nyeFuse() : '<div class="pm-card-lights" aria-hidden="true">' + bulbs + '</div>') + '<div class="pmd-left"></div>' +
-          '<div class="pmd-right"><img class="pmd-santa" src="' + PM_PIC + '" alt="' + PM_ALT + '" width="200" height="195">' +
-          '<div class="pmd-gift"><p class="pmd-k">✦ Pepmas Drop<span class="pmd-day"></span> ✦</p><p class="pmd-t">HAPPY<br>' + (NYE ? '2027' : 'PEPMAS') + '</p>' +
-          '<p class="pmd-line"><b class="pmd-pool">Free PEP</b> today<span class="pmd-n"></span></p>' +
-          '<div class="pmd-clock" hidden><small>TODAY’S DROP CLOSES IN</small><b>--:--:--</b></div>' +
-          '<button type="button" class="pmd-grab">🪂 Grab today’s PEP →</button><a class="pmd-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a></div></div></div></div>' +
-        (gmOn ? '' : '<button type="button" class="pmd-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span><em>Open the book →</em></button>') +
-        '<div class="pmd-cols"><section class="pmd-box"><h2 class="pmd-h">🎮 Play in the pond</h2><div class="pmd-games"></div></section>' +
-          '<div class="pmd-side"><section class="pmd-box pmd-chat"><h2 class="pmd-h">💬 Live in the pond<span class="pmd-on"></span></h2><ul class="pmd-msgs"><li class="pmd-wait">Listening to the pond…</li></ul>' +
-            '<p class="pmd-chat-f"><span>Say gm, no sign-up</span><button type="button" class="pmd-lan">Open LAN Party →</button></p></section>' +
-            '<section class="pmd-box pmd-cal"><h2 class="pmd-h">' + PM_ICON + ' Pepmas lights<span class="pmd-sent"></span></h2><div class="pmd-bulbs"></div></section></div>' +
-          '<div class="pmd-side pmd-lily"><section class="pmd-box pmd-how"><h2 class="pmd-h">🎁 How to join</h2><ol>' +
-            '<li><b>Get a PEP address.</b> It starts with P. <a href="wallets.html#wl-h">No wallet? Get one</a></li>' +
-            '<li><b>Open today’s drop</b> in LAN Party, paste the address, press Join.</li>' +
-            '<li><b>Wait for the timer.</b> It ends at ' + (Date.now() >= Date.UTC(2026, 11, 30, 23) ? '11:00 UTC on 1 January' : '23:00 UTC') + '. Everyone who joined gets an equal share, usually soon after, sometimes a few hours later.</li></ol>' +
-            '<p>Free. No sign-up. Never a seed phrase.</p></section></div></div>');
+      var copy = ctas.closest('.hero-copy'), launch = heroBody.querySelector('.win-launch');
+      document.documentElement.classList.add('hq-on'); setTimeout(szHqPut, 0);
+      var D = function (d) { return Date.UTC(2027, 0, d); }, T = Date.now(), CONTEST = !PM_HOME && CA_ON && T < D(31);
+      var feat = PM_HOME
+        ? '<img src="' + PM_PIC + '" alt="" width="92" height="90"><p class="hq-k">Pepmas Drop<span class="hq-day"></span></p><p class="hq-t">Free PEP for the whole pond</p>' +
+          '<p class="hq-line"><b class="hq-pool">Free PEP</b> today<span class="hq-n"></span></p><div class="hq-clock" hidden><small>CLOSES IN</small><b>--:--:--</b></div>' +
+          '<button type="button" class="hq-go" data-go="lan">🪂 Grab today’s PEP →</button><a class="hq-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a>'
+        : CONTEST
+        ? '<img src="' + ico('pep-console') + '" alt="" width="96" height="96"><p class="hq-k">PEPSTATION · January contest</p>' + (T < D(27)
+          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>300,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
+          : T < D(30) ? '<p class="hq-t">Vote for the best game</p><p class="hq-line">Play them, then pick the ones you like. The vote ends on <b>29 January</b>, winners on the 30th.</p><button type="button" class="hq-go" data-go="station">👍 Play and vote →</button>'
+          : '<p class="hq-t">The winners are out today</p><p class="hq-line">Come and see who made the best games of the pond.</p><button type="button" class="hq-go" data-go="station">🏆 Open PEPSTATION →</button>')
+        : '<img src="img/wp-pepe.webp" alt="" width="100" height="94"><p class="hq-k">Pepe Guesser</p><p class="hq-t">Find Pepe on the map</p><p class="hq-line">One photo a day, two minutes. A good guess gets some free PEP.</p><button type="button" class="hq-go" data-go="photo">🔎 Play today’s photo →</button>';
+      var desk = el('div', { class: 'hq' + (PM_HOME ? ' is-pepmas' : '') },
+        '<div class="hq-top"><div class="hq-about"></div>' + (gmOn ? '' : '<button type="button" class="hq-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span></button>') + '</div>' +
+        '<div class="hq-cols"><section class="hq-box hq-news"><h2 class="hq-h">📣 What’s new</h2></section>' +
+          '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' +
+          '<section class="hq-box hq-chat"><h2 class="hq-h">💬 Live in the pond<span class="hq-on"></span></h2><ul class="hq-msgs"><li class="hq-wait">Listening to the pond…</li></ul>' +
+            '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>' +
+        // two rows of doors (owner, 30 Dec 2026, after the Pond Vote: "I don't know where to start"): what a new fren needs, then the games
+        '<section class="hq-box"><h2 class="hq-h">👋 Start here</h2><div class="hq-games hq-start"></div></section>' +
+        '<section class="hq-box"><h2 class="hq-h">🎮 Games<button type="button" class="hq-duels" data-go="board"><b>Duels</b> on the Pond Bulletin →</button></h2><div class="hq-games hq-play"></div></section>');
       heroBody.insertBefore(desk, heroBody.firstChild);
-      var left = desk.querySelector('.pmd-left');
+      var left = desk.querySelector('.hq-about');
       ['.badges', 'h1', '.lede'].forEach(function (q) { var n = copy.querySelector(q); if (n) left.appendChild(n); });
       left.appendChild(ctas);
-      if (lily) desk.querySelector('.pmd-lily').insertBefore(lily, desk.querySelector('.pmd-how'));
-      if (gmOn) desk.querySelector('.pmd-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
-      if (launch) desk.appendChild(launch);
-      if (!gmOn) desk.querySelector('.pmd-book').addEventListener('click', function () { guideApp(); });
-      desk.querySelector('.pmd-grab').addEventListener('click', function () { lanParty(); });
-      desk.querySelector('.pmd-lan').addEventListener('click', function () { lanParty(); });
-      // the games, with a live line each
-      var gb = desk.querySelector('.pmd-games');
-      var game = function (icon, name, sub, go) {
-        var b = el('button', { type: 'button', class: 'pmd-game' }, '<img src="' + ico(icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="pmd-live"></span>');
-        b.addEventListener('click', go); gb.appendChild(b);
-        return b.querySelector('.pmd-live');
-      };
-      // order (owner, 17 Dec 2026): the Gazette first, LAN Party next to it, Pond King third, then the rest
-      // the Gazette belongs here too (owner, 7 Dec 2026); the live line says when there is something new to read
-      var lvGz = game('newspaper-still', 'The Pond Gazette', 'The pond\u2019s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
-      if (!mailRead()) lvGz.textContent = '📰 New to read';
-      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
-      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors for the throne', function () { pondKingApp(); });
-      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'A new photo every day: find Pepe on the map', function () { wheresPepe(); });
-      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds, play anytime', function () { curlingApp(); });
-      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
-      setTimeout(function () {
-        rpc('gry_golf_board', {}).then(function (b) {
-          if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ' leads with ' + b.top[0].strokes;
-          else if (b) lvGolf.textContent = '⛳ New course: nobody played yet';
-        }, function () {});
+      // Discord, right at the top (owner, 30 Dec 2026): one click to log in; who is logged in gets the way to the passport
+      var login = el('a', { class: 'btn hq-login', href: signInHref() }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>Log in with Discord</span>');
+      ctas.insertBefore(login, ctas.firstChild);
+      setTimeout(function () {   // after the rest of this file: only then the page knows where the session is kept
+        var me = whoAmI(); if (!me || !me.discord) return;
+        var b = el('button', { type: 'button', class: 'btn hq-login is-in' }, '<img src="' + ico('discord') + '" alt="" width="18" height="18"><span>' + (me.name === 'guest' ? 'My passport' : esc(me.name) + ' ✓ · my passport') + '</span>');
+        b.addEventListener('click', function () { frenPassport(); }); login.replaceWith(b);
       }, 0);
-      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild, tips for finders', function () { pepSpotted(); });
-      if (CA_ON) game('fren-arcade', 'Community Arcade', 'Games made by frens', function () { communityArcade(); });
+      var exb = ctas.querySelector('.pm-explore'); if (exb) exb.remove();   // the tour is right below
+      if (gmOn) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
+      if (launch) desk.appendChild(launch);
+      if (!gmOn) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
+      var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); }, board: function () { bulletinApp(); } };
+      desk.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', GO[b.getAttribute('data-go')]); });
+      // the games, with a live line each
+      var gb = desk.querySelector('.hq-start');
+      var game = function (icon, name, sub, go) {   // the live line, when there is one, stands in for the description
+        var b = el('button', { type: 'button', class: 'hq-game' }, '<img src="' + (icon.indexOf('/') < 0 ? ico(icon) : icon) + '" alt="" width="44" height="44" loading="lazy"><b>' + name + '</b><small>' + sub + '</small><span class="hq-live"></span>');
+        b.addEventListener('click', go); gb.appendChild(b);
+        return b.querySelector('.hq-live');
+      };
+      // Start here: the tour, the book, then what brings frens back (owner, 30 Dec 2026)
+      game('img/tour/face.webp', 'Pond Tour', 'A frog shows you around', function () { tourApp(); });
+      game('guide', 'Pond Guide', 'Everything, explained', function () { guideApp(); });
+      var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
+      var lvGz = game('newspaper-still', 'Pond Gazette', 'The pond’s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
+      if (!mailRead()) lvGz.textContent = '📰 New to read';
+      if (GOCHI) game(BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', 'PepeGochi', 'Raise your own frog', function () { pepegochiApp(); });
+      game('walls-folder', 'Personalize', 'Your desktop, your rules', function () { wallsApp(); });
+      game('mentioned', 'PEP Spotted', 'Pepecoin in the wild', function () { pepSpotted(); });
+      // Games: Pepe Bros in front, it is the one we show around. Pond Bulletin is the link in the title of this box
+      gb = desk.querySelector('.hq-play');
+      var lvBros = game('pepstation', 'Pepe Bros', '15 stages on PEP Boy', function () { pepeBrosApp(); });
+      if (CA_ON) game('pep-console', 'PEPSTATION', 'Games made by frens', function () { communityArcade(); });
+      var lvWp = game('wheres-pepe', 'Pepe Guesser', 'Find Pepe on the map', function () { wheresPepe(); });
+      var lvKing = game('pond-king', 'Pond King', 'Rock, paper, scissors', function () { pondKingApp(); });
+      var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds', function () { curlingApp(); });
+      var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
-      game('bulletin', 'Pond Bulletin', 'Duels, results and pond news', function () { bulletinApp(); });
-      var dropD = null, clockB = desk.querySelector('.pmd-clock'), clockT = clockB.querySelector('b');
+      setTimeout(function () {
+        rpc('gry_golf_board', {}).then(function (b) { if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ': ' + b.top[0].strokes; }, function () {});
+        rpc('gry_pepbros_top', {}).then(function (b) { if (b && b.all && b.all[0]) lvBros.textContent = '🏆 ' + b.all[0].nick + ' leads'; }, function () {});
+      }, 0);
+      var dropD = null, clockB = desk.querySelector('.hq-clock'), clockT = clockB && clockB.querySelector('b');
       var two = function (n) { return String(n).padStart(2, '0'); };
       var tick = function () {
         if (!dropD) return;
@@ -1706,34 +2169,27 @@
         var sec = Math.floor(ms / 1000); clockB.hidden = false;
         clockT.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
       };
-      setInterval(function () { if (!document.hidden) tick(); }, 1000);
+      if (PM_HOME) setInterval(function () { if (!document.hidden) tick(); }, 1000);
       setTimeout(function () {
-        wpRpc('gry_gdrop_state').then(function (st) {
+        if (PM_HOME) wpRpc('gry_gdrop_state').then(function (st) {
           dropD = st && st.drop || null; if (!dropD) return;
-          desk.querySelector('.pmd-pool').textContent = dropPep(dropD.pool) + ' PEP';
-          desk.querySelector('.pmd-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
+          desk.querySelector('.hq-pool').textContent = dropPep(dropD.pool) + ' PEP';
+          desk.querySelector('.hq-n').textContent = ' · ' + dropD.entries + (dropD.entries === 1 ? ' fren' : ' frens') + ' in';
           tick();
         }, function () {});
-        pepmasStats().then(function (d) {
-          if (!d || !d.days) return;
-          var di = 0, cal = d.days.map(function (x, i) {
-            var now = String(x.day) === String(d.today), past = !now && String(x.day) < String(d.today);
-            if (now) di = i + 1;
-            return '<span class="' + (now ? 'now' : past ? 'past' : '') + '" title="' + Number(String(x.day).slice(8, 10)) + ' Dec' + (Number(x.frens) ? ': ' + x.frens + ' frens' : '') + '"><i></i>' + Number(String(x.day).slice(8, 10)) + '</span>';
-          }).join('');
-          desk.querySelector('.pmd-bulbs').innerHTML = cal;
-          if (di) desk.querySelector('.pmd-day').textContent = ' · day ' + di + ' of ' + d.days.length;
-          if (Number(d.sent) > 0) desk.querySelector('.pmd-sent').textContent = ' · ' + dropPep(d.sent) + ' PEP sent';
+        if (PM_HOME) pepmasStats().then(function (d) {
+          if (d && d.days) d.days.forEach(function (x, i) { if (String(x.day) === String(d.today)) desk.querySelector('.hq-day').textContent = ' · day ' + (i + 1) + ' of ' + d.days.length; });
         }, function () {});
-        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; }, function () {});
+        rpc('gry_wp_count').then(function (c) { if (c && c.players) lvWp.textContent = '🐸 ' + c.players + ' today'; }, function () {});
         var tk = null; try { tk = localStorage.getItem('pk-token'); } catch (e) {}
-        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 You hold the throne' : '👑 ' + k.nick + ' holds the throne'; }, function () {});
+        rpc('gry_pk_state', { p_token: tk }).then(function (st) { var k = st && st.king; if (k) lvKing.textContent = k.you ? '👑 It’s you!' : '👑 ' + k.nick; }, function () {});
         rpc('gry_curl_open', { p_limit: 30 }).then(function (list) {
           var n = (list || []).filter(function (c) { return !c.mine && (!c.invitee || c.for_me); }).length;
-          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge waiting' : ' challenges waiting');
+          if (n) lvCurl.textContent = '🥌 ' + n + (n === 1 ? ' challenge' : ' challenges');
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
-        var msgs = desk.querySelector('.pmd-msgs'), onEl = desk.querySelector('.pmd-on');
+        if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
+        var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
           var cb = e.target.closest('.lan-curl'); if (!cb) return;
@@ -1757,7 +2213,7 @@
             var last = chatKept.filter(function (m) { return m && m.body && !/^\[(?:poll|curl|table|duel)/.test(m.body); }).slice(-6);
             msgs.innerHTML = last.length ? last.map(function (m) {
               return '<li><time>' + new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</time> <b>' + esc(m.nick) + (m.verified ? ' ✓' : '') + '</b> ' + chatBody(m.body) + '</li>';
-            }).join('') : '<li class="pmd-wait">Quiet right now. Be the first to say gm!</li>';
+            }).join('') : '<li class="hq-wait">Quiet right now. Be the first to say gm!</li>';
           }, function () {});
         };
         loadChat(); every(60000, function () { if (!document.hidden) loadChat(); });
@@ -1766,6 +2222,161 @@
   })();
   function invaders() { openPart('arcade', 'invaders', arguments); }
 
+  // ---------- What's new in the pond + where to start (owner, 28 Dec 2026) ----------
+  // The first Pond Vote: "I don't know where to start or what's new" was the top complaint. So one panel is now the first thing on
+  // the home screen: three steps for somebody new, today's things for everybody else, and under them the news: titles only, one tap
+  // unfolds a story, another folds it back. The same list with filters is a window (Start > Pond life, #news). PEPMAS.EXE and
+  // Welcome no longer jump up by themselves on the first visit: the panel says it shorter.
+  // The news come from gry_pond_news (update_pond_news.sql). Without it: the Gazette and PEP-TV, from what the page already knows.
+  // Official (owner, 30 Dec 2026) = only what the Pepecoin team itself says; Socials = posts on X or Reddit the owner picked. Both are
+  // written by hand from his screenshots (rows 'announcement' and 'social' in games.pond_news). PEP Spotted is the frens' own list.
+  // An official one stays on top for its first 48 hours, so an issue of the Gazette does not push it down.
+  var NEWS_KIND = { announcement: ['📣', 'Official'], social: ['💬', 'Socials'], gazette: ['📰', 'Gazette'], tv: ['📺', 'PEP-TV'], update: ['🔧', 'Updates'], other: ['🐸', 'Other'] };
+  var NEWS_NONE = { announcement: 'Nothing official right now. When the Pepecoin team has news, you will find it here.', social: 'Nothing here yet. Good posts about PEP from X and Reddit land here.' };
+  function newsPin(x) { return x.kind === 'announcement' && Date.now() + newsNow - Date.parse(x.at) < 48 * 36e5; }
+  function newsTabs(f, l, paint) {   // the buttons over a list: Official and Socials are always there, the rest when there is something in it
+    var has = { announcement: 1, social: 1 }; l.forEach(function (x) { has[x.kind] = 1; });
+    f.innerHTML = '<button type="button" class="app-btn" data-k="" aria-pressed="true">All</button>' + Object.keys(NEWS_KIND).filter(function (k) { return has[k]; }).map(function (k) { return '<button type="button" class="app-btn" data-k="' + k + '" aria-pressed="false">' + NEWS_KIND[k][0] + ' ' + NEWS_KIND[k][1] + '</button>'; }).join('');
+    f.onclick = function (e) { var b = e.target.closest('[data-k]'); if (!b) return; f.querySelectorAll('[data-k]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); paint(b.getAttribute('data-k')); };
+  }
+  function newsPaint(ul, l, kind, max, openId) {
+    var L = l.filter(function (x) { return !kind || x.kind === kind; }); newsRows(ul, max ? L.slice(0, max) : L, openId); ul.scrollTop = openId ? ul.scrollTop : 0;
+    if (!L.length) ul.innerHTML = '<li class="nws-w">' + (NEWS_NONE[kind] || 'Nothing here lately. Even frogs sleep sometimes.') + '</li>';
+  }
+  var newsJob = null, newsNow = 0;   // newsNow: how far the server's clock is from this device's
+  var PNOW = null, pnowSt = {}, newsSeen = '';
+  try { pnowSt = JSON.parse(localStorage.getItem('pondos-now') || '{}') || {}; newsSeen = sessionStorage.getItem('pondos-news-seen') || localStorage.getItem('pondos-news-seen') || ''; } catch (e) {}
+  function pnowSave() { try { localStorage.setItem('pondos-now', JSON.stringify(pnowSt)); } catch (e) {} }
+  function newsAds() {   // the ads that are part of the site have a day, not an hour
+    return ADS.filter(function (a) { return a.added && !a.remote && (!a.until || Date.parse(a.until) > Date.now()) && (!a.from || a.from <= Date.now()); })
+      .map(function (a) { return { id: 'tv-' + a.file.replace(/\.mpg$/, '').replace(/_/g, '-'), kind: 'tv', title: a.title, body: 'A new one on PEP-TV.', go: 'ad:' + a.file, label: 'Watch it', at: a.added + 'T00:00:00Z', day: true }; });
+  }
+  function newsLoad() {
+    if (newsJob) return newsJob;
+    newsJob = rpc('gry_pond_news', { p_limit: 60 }).then(function (r) {
+      if (!r || !Array.isArray(r.items)) throw new Error('no list');
+      if (r.now) newsNow = Date.parse(r.now) - Date.now();
+      return r.items;
+    }).catch(function () {
+      return gzLoadIndex().then(function (g) { return g.issues.map(function (x) { return { id: 'gazette-' + x.num, kind: 'gazette', title: x.title, body: '', go: 'gz' + x.num, label: 'Read it', at: x.at }; }); });
+    }).then(function (l) {
+      var seen = {};
+      return l.concat(newsAds()).filter(function (x) { var ok = x && NEWS_KIND[x.kind] && x.title && !isNaN(Date.parse(x.at)) && !seen[x.id]; if (ok) seen[x.id] = 1; return ok; })
+        .sort(function (a, b) { return newsPin(b) - newsPin(a) || Date.parse(b.at) - Date.parse(a.at); });
+    });
+    setTimeout(function () { newsJob = null; }, 3e5);
+    return newsJob;
+  }
+  function newsAgo(x) {
+    var m = Math.max(0, Math.round((Date.now() + newsNow - Date.parse(x.at)) / 6e4)), h = Math.floor(m / 60), d = Math.floor(h / 24);
+    if (x.day) return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + 'd ago' : fmt.date(Date.parse(x.at));
+    return m < 2 ? 'just now' : m < 60 ? m + ' min ago' : h < 24 ? h + 'h ago' : d < 14 ? d + 'd ago' : fmt.date(Date.parse(x.at));
+  }
+  function newsFresh(x) { return !!newsSeen && Date.parse(x.at) > Date.parse(newsSeen); }
+  function newsGo(x) {
+    if (x.url && !x.go) return window.open(x.url, '_blank', 'noopener');
+    if (/^gz\d+$/.test(x.go)) frogMail(x.go); else if (x.go.indexOf('ad:') === 0) gzRun(x.go); else openAny(x.go);
+  }
+  function newsShare(x, say) {
+    var url = 'https://pepecoinhub.com/meme/#news=' + x.id, text = x.title + ' 🐸';
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ title: x.title, text: text, url: url }).catch(function () {}); return; }
+    var all = text + ' ' + url, done = function () { say('Link copied ✓'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, function () { say(all); }); else say(all);
+  }
+  // rows of news in a list: only one story is unfolded at a time
+  function newsRows(ul, items, openId) {
+    ul.innerHTML = items.map(function (x) {
+      var k = NEWS_KIND[x.kind];
+      return '<li class="nw nw-' + x.kind + (newsFresh(x) ? ' is-new' : '') + (newsPin(x) ? ' is-pin' : '') + '" data-id="' + esc(x.id) + '"><button type="button" class="nw-h" aria-expanded="false"><span class="nw-i" aria-hidden="true">' + k[0] + '</span><span class="nw-t"><b>' + esc(x.title) + '</b><small><i class="nw-k">' + k[1] + '</i> · ' + (x.src ? esc(x.src) + ' · ' : '') + newsAgo(x) + (newsPin(x) ? ' · 📌' : '') + '</small></span><i class="nw-a" aria-hidden="true">▾</i></button></li>';
+    }).join('');
+    var by = {}; items.forEach(function (x) { by[x.id] = x; });
+    var fold = function (li) { var b = li.querySelector('.nw-b'); if (b) b.remove(); li.classList.remove('is-open'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'false'); };
+    var unfold = function (li) {
+      ul.querySelectorAll('.is-open').forEach(fold);
+      var x = by[li.getAttribute('data-id')], b = el('div', { class: 'nw-b' }, gzBody(x.body) +
+        '<div class="app-row">' + (x.go || x.url ? '<button type="button" class="app-btn go nw-go">' + esc(x.label || 'Open') + ' →</button>' : '') + '<button type="button" class="app-btn nw-sh">🔗 Share</button><button type="button" class="app-btn nw-x">▴ Fold</button></div>');
+      li.appendChild(b); li.classList.add('is-open'); li.classList.remove('is-new'); li.querySelector('.nw-h').setAttribute('aria-expanded', 'true');
+      if (b.querySelector('.nw-go')) b.querySelector('.nw-go').addEventListener('click', function () { newsGo(x); });
+      b.querySelector('.nw-sh').addEventListener('click', function (e) { var t = e.currentTarget; newsShare(x, function (s) { t.textContent = s; }); });
+      b.querySelector('.nw-x').addEventListener('click', function () { fold(li); li.querySelector('.nw-h').focus(); });
+      if (ul.scrollHeight > ul.clientHeight + 2) ul.scrollTop = li.offsetTop - ul.offsetTop - 2;
+    };
+    ul.onclick = function (e) { var h = e.target.closest('.nw-h'); if (!h) return; var li = h.parentNode; if (li.classList.contains('is-open')) fold(li); else unfold(li); };
+    if (openId) ul.querySelectorAll('.nw').forEach(function (li) { if (li.getAttribute('data-id') === openId) unfold(li); });
+  }
+  function pondNewsApp(openId) {
+    if (typeof openId !== 'string') openId = '';
+    var A = openApp('news', 'What’s new in the pond', 'news', function (A) {
+      A.body.innerHTML = '<div class="nws"><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul></div>';
+      var f = A.body.querySelector('.nws-f'), ul = A.body.querySelector('.nws-l'), all = [], on = '';
+      A.paint = function (id) { newsPaint(ul, all, on, 0, id); };
+      newsLoad().then(function (l) {
+        all = l; newsTabs(f, l, function (k) { on = k; A.paint(); });
+        A.paint(openId);
+      }, function () { ul.innerHTML = '<li class="nws-w">The news did not load. Check your connection and open it again.</li>'; });
+    }, 560);
+    if (openId && A.paint) A.paint(openId);
+    return A;
+  }
+  // ---- the panel on the home screen ----
+  if (mainEl && PAGE === 'index') (function () {
+    var fresh = !localStorageKnown(), session = false;
+    try { session = !sessionStorage.getItem('pondos-now'); sessionStorage.setItem('pondos-now', '1'); } catch (e) {}
+    if (!('n' in pnowSt)) { pnowSt.n = 0; if (fresh) pnowSt.fresh = 1; }
+    if (session) pnowSt.n++;
+    pnowSave();
+    var starter = pnowSt.fresh && pnowSt.n <= 3;   // the first three visits, or until "I know my way"
+    var P = PNOW = el('section', { class: 'pnow win active', 'aria-label': 'What’s new in the pond' },
+      '<div class="win-bar"><img src="' + ico('news') + '" alt="" width="16" height="16"><span class="win-t">Today in the pond</span><span class="pnow-n" hidden></span><span class="win-ctl"><button type="button" class="pnow-min" aria-label="Fold the panel" aria-expanded="true">' + ICO.min + '</button></span></div>' +
+      '<div class="pnow-body"><div class="pnow-l"></div><div class="pnow-r"><p class="pnow-h">📣 What’s new</p><div class="nws-f" role="group" aria-label="Show only"></div><ul class="nws-l"><li class="nws-w">Asking around the pond…</li></ul><button type="button" class="app-btn pnow-all">All news in a window →</button></div></div>');
+    var L = P.querySelector('.pnow-l'), badge = P.querySelector('.pnow-n'), min = P.querySelector('.pnow-min');
+    var act = function (h) { return function () { h(); }; };
+    var row = function (n, icon, t, s, fn, cls) { var b = el('button', { type: 'button', class: 'pnow-b' + (cls ? ' ' + cls : '') }, (n ? '<i class="pnow-no">' + n + '</i>' : '') + '<img src="' + ico(icon) + '" alt="" width="36" height="36"><span><b>' + t + '</b><small>' + s + '</small></span>'); b.addEventListener('click', act(fn)); return b; };
+    var paintLeft = function () {
+      L.textContent = ''; P.classList.toggle('is-starter', !!starter);
+      L.appendChild(el('p', { class: 'pnow-h' }, starter ? '👋 New here? Start with these three' : '🐸 Today'));
+      var box = L.appendChild(el('div', { class: 'pnow-bs' }));
+      var drop = Date.now() < Date.UTC(2027, 0, 1, 11);
+      var gm = row(starter ? 1 : 0, 'gif-085-still', starter ? 'Say gm in the chat' : 'LAN Party', starter ? 'No sign-up. Frens answer.' : 'The chat is open', lanParty);
+      var gift = drop ? row(starter ? 2 : 0, 'pep-logo', starter ? 'Take today’s free PEP' : 'Today’s free PEP', 'Paste a PEP address, press Join', lanParty) : row(starter ? 2 : 0, 'pep-logo', 'What is PEP?', 'Its own blockchain, two minutes to read', function () { location.href = 'which-pepecoin.html'; });
+      var photo = row(starter ? 3 : 0, 'wheres-pepe', starter ? 'Find Pepe on the map' : 'Photo of the day', 'One photo a day, two minutes', wheresPepe);
+      [gm, gift, photo].forEach(function (b) { box.appendChild(b); });
+      if (starter) {
+        var f = el('p', { class: 'pnow-f' }, '<button type="button" class="pnow-g">📖 Explain everything</button><button type="button" class="pnow-k">I know my way ✕</button>');
+        f.querySelector('.pnow-g').addEventListener('click', function () { guideApp(); });
+        f.querySelector('.pnow-k').addEventListener('click', function () { pnowSt.fresh = 0; starter = false; pnowSave(); paintLeft(); });
+        L.appendChild(f);
+      } else box.appendChild(row(0, 'golf', 'Pond Golf', '3 new holes today', golfApp));
+      if (drop) setTimeout(function () { wpRpc('gry_gdrop_state').then(function (st) { var d = st && st.drop, left = d && Date.parse(d.closes_at) - Date.now(); if (d && left > 0) gift.querySelector('small').textContent = dropPep(d.pool) + ' PEP · ' + d.entries + ' in · ' + dropLeft(left) + ' left'; }, function () {}); }, 0);
+      setTimeout(function () { rpc('gry_wp_count').then(function (c) { if (c && c.players) photo.querySelector('small').textContent = c.players + (c.players === 1 ? ' fren' : ' frens') + ' played today'; }, function () {}); }, 0);
+    };
+    paintLeft();
+    var fold = function (on) { P.classList.toggle('is-min', on); min.setAttribute('aria-expanded', String(!on)); min.setAttribute('aria-label', on ? 'Unfold the panel' : 'Fold the panel'); min.innerHTML = on ? ICO.max : ICO.min; };
+    fold(!!pnowSt.min);
+    P.querySelector('.win-bar').addEventListener('click', function (e) { if (!e.target.closest('.pnow-min') && !P.classList.contains('is-min')) return; pnowSt.min = P.classList.contains('is-min') ? 0 : 1; pnowSave(); fold(!!pnowSt.min); });
+    P.querySelector('.pnow-all').addEventListener('click', function () { pondNewsApp(); });
+    // on a computer the news live in Pond HQ (07-today-home.js), without a window of their own
+    var put = function () { var hq = window.innerWidth > 1100 && document.querySelector('.hq-news'); P.classList.toggle('in-hq', !!hq);
+      if (hq) { hq.appendChild(P); hq.querySelector('.hq-h').appendChild(badge); return; } P.querySelector('.win-bar').insertBefore(badge, P.querySelector('.win-ctl'));
+      if (window.innerWidth > 1100) mainEl.insertBefore(P, mainEl.firstChild); else { var d = document.querySelector('nav.desk'); d.parentNode.insertBefore(P, d); } };
+    put(); var tm = 0; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if ((window.innerWidth > 1100) !== (P.parentNode === mainEl || P.classList.contains('in-hq'))) put(); }, 200); });
+    setTimeout(function () {
+      newsLoad().then(function (l) {
+        var n = l.filter(newsFresh).length;
+        var ul = P.querySelector('.nws-l'), paint = function (k) { newsPaint(ul, l, k, 12); };
+        newsTabs(P.querySelector('.nws-f'), l, paint); paint('');
+        badge.hidden = !n; badge.textContent = n + ' new'; badge.title = 'Since your last visit';
+        // from now on "new" means newer than this; this visit keeps its marks until the tab is closed
+        try { if (!sessionStorage.getItem('pondos-news-seen')) sessionStorage.setItem('pondos-news-seen', newsSeen || new Date().toISOString()); localStorage.setItem('pondos-news-seen', new Date(Date.now() + newsNow).toISOString()); } catch (e) {}
+      }, function () { P.querySelector('.nws-l').innerHTML = '<li class="nws-w">The news did not load. Try again in a minute.</li>'; });
+    }, 0);
+  })();
+  function localStorageKnown() {   // was this browser here before? Any setting of PondOS counts
+    try { for (var i = 0; i < localStorage.length; i++) if (/^(pondos-|pepgry|phw-|pk-|wp-|sp-)/.test(localStorage.key(i) || '') && localStorage.key(i) !== 'pondos-now') return true; } catch (e) {}
+    return false;
+  }
+  var nwh = mainEl && /^#news(?:=([a-z0-9-]{2,60}))?$/.exec(location.hash);   // a shared story: #news=<id>
+  if (nwh) setTimeout(function () { pondNewsApp(nwh[1] || ''); }, 0);
   // ---------- PEP Snake: eat blocks, grow, don't fork yourself ----------
   function snake() { openPart('arcade', 'snake', arguments); }
 
@@ -2219,6 +2830,15 @@
       setTimeout(fit, 0);
     }, 520);
   }
+  // PEP Boy, already switched to Pepe Bros (its own button of the console, so an old copy of the console just opens the menu)
+  function pepeBrosApp() {
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe'); if (!f) return A;
+    var tries = 0, go = function () {
+      var b = null; try { b = f.contentDocument.getElementById('brosPack'); } catch (e) {}
+      if (b && !b.disabled && b.onclick) { if (b.getAttribute('aria-pressed') !== 'true') b.click(); } else if (f.isConnected && tries++ < 60) setTimeout(go, 150);
+    };
+    go(); return A;
+  }
   // PEP Boy challenges in LAN Party (owner, 2026-12-22): one short line in the chat with a button; the button opens the
   // same cartridge with the score to beat. The score comes from the player's own console, so it is for fun, never for PEP.
   var pepDuel = null;   // { cart, target, nick, at }: the challenge you took last, to answer it by name
@@ -2604,12 +3224,14 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228face1').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261229y').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
           // Frog Post and the morning note (pepegochi-post.mjs): where each line of the note takes the fren
-          lan: lanParty, table: gameTable, lilies: liliesApp, guesser: wheresPepe, gazette: function () { frogMail('gz'); }, spotted: pepSpotted },
+          lan: lanParty, table: gameTable, lilies: liliesApp, guesser: wheresPepe, gazette: function () { frogMail('gz'); }, spotted: pepSpotted,
+          // Ask me…: a question in, the Pond Guide's answer out; openAny takes the fren there
+          ask: askPond, goTo: openAny, guidePage: function (id) { guideApp(id); }, letter: function () { frogMail('write'); } },
         subscribeSiteEvents: function (receive) {
           gochiReceive = receive;
           return function () { if (gochiReceive === receive) gochiReceive = null; };
@@ -2697,15 +3319,17 @@
   }
   // opens anything by a short name: a desktop icon ('#golf'), a word from this list, 'page:price' or 'url:...'. The guide's buttons use it.
   var OPENERS = { guesser: function () { wheresPepe(); }, hof: function () { wpHallOfFame(); }, leaders: function () { highScores(); }, yeet: function () { yeetApp(); },
-    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, pictures: function () { pepePictures(); },
+    sweeper: function () { pepeSweeperApp(); }, miner: function () { minerApp(); }, goldhook: function () { goldHookApp(); }, pepboy: function () { pepstationApp(); }, bros: function () { pepeBrosApp(); }, pictures: function () { pepePictures(); },
     chess: function () { boardGame('chess', 'Chess'); }, checkers: function () { boardGame('checkers', 'Checkers'); }, connect4: function () { boardGame('connect4', 'Connect Four'); }, battleship: function () { boardGame('battleship', 'Sea Battle'); },
-    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
-    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); },
+    passport: function () { frenPassport(); }, avatar: function () { avatarMaker(); }, gochi: function () { pepegochiApp(); }, gazette: function () { frogMail('gz'); }, mail: function () { frogMail(); }, colours: function () { wallsApp('colours'); }, icons: function () { wallsApp('icons'); }, comfort: function () { wallsApp('comfort'); }, news: function () { pondNewsApp(); }, pondvote: function () { frogMail('votes'); }, laptop: function () { laptop(); },
+    hazehowto: function () { hazeHowto(); }, notify: function () { notifyApp(); }, tipsapp: function () { tipsApp(); }, security: function () { MAGIC.seed(); }, theme: function () { if (themeBtn) themeBtn.click(); }, tour: function () { tourApp(); },
     '#home': function () { location.href = './'; } };
   function openAny(k) {
     if (DESK_ACT[k]) DESK_ACT[k](); else if (OPENERS[k]) OPENERS[k]();
     else if (k.indexOf('page:') === 0) location.href = href(k.slice(5)); else if (k.indexOf('url:') === 0) window.open(k.slice(4), '_blank', 'noopener');
   }
+  // a question for the frog on the taskbar (Ask me…): the answer comes from the Pond Guide (guideAnswer in part-guide.js), null = no idea
+  function askPond(q) { return loadPart('guide').then(function (part) { return part.guideAnswer(q); }); }
   // ---------- Find: type a word, get the games, pages and tools that match ----------
   function findIndex() {
     var act = function (k) { return function () { if (DESK_ACT[k]) DESK_ACT[k](); }; };
@@ -2750,13 +3374,17 @@
       ['LaptopIndex.exe', 'The Legendary Laptop', 'gif-012-still', 'laptop legend 40 million ath', laptop],
       ['Pond Guide', '(Almost) everything in the pond, explained', 'guide', 'help guide manual book how what explain everything contents index all instrukcja pomoc ksiega przewodnik', function () { guideApp(); }],
       ['Wallpapers', 'Pick your desktop picture', 'walls-folder', 'wallpaper wallpapers background theme desktop picture tapeta tapety tlo', function () { wallsApp(); }],
+      ['Colours of the windows', 'Paint the windows: purple, night terminal and more', 'walls-folder', 'colour color colours theme scheme paint skin purple terminal kolor kolory motyw', function () { wallsApp('colours'); }],
+      ['My desktop icons', 'Pick your own icons, or a ready-made desktop', 'walls-folder', 'desktop icons shortcut favourites personalize customize preset gamer nerd socials pulpit ikony skrot ulubione', function () { wallsApp('icons'); }],
+      ['Comfort', 'Calm mode, bigger icons', 'sleep', 'comfort calm slow lag animation motion snow off bigger icons text size accessibility spokojny animacje wieksze muli', function () { wallsApp('comfort'); }],
+      ['What’s new', 'Everything that happened in the pond lately', 'news', 'news new whats new updates changelog announcements gazette pep-tv nowosci co nowego aktualnosci ogloszenia', function () { pondNewsApp(); }],
       ['Recycle Bin', 'Paper hands and a strange note', 'recycle-bin', 'bin trash recycle paper hands', paperHands]
     ].concat(FREN ? [
       ['Fren Passport', 'Your Fren, achievements and secrets', 'pep-logo', 'passport profile achievements badges secrets items account', function () { frenPassport(); }],
       ['Create Your Fren', 'Avatar Maker for your Fren Passport', 'fresh-fren', 'avatar maker profile picture face hat outfit glasses look character fresh fren', function () { avatarMaker(); }]
     ] : []).concat(GOCHI ? [
       ['PEPEGOCHI.EXE', 'Your frog: feed it, clean it, keep it happy', 'pep-logo', 'pepegochi tamagotchi pet frog care feed egg hatch', function () { pepegochiApp(); }]
-    ] : []).concat(CA_ON ? [['Community Arcade', 'Games made by frens, and the game contest', 'fren-arcade', 'game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
+    ] : []).concat(CA_ON ? [['PEPSTATION', 'A console with games made by frens, and the game contest', 'pep-console', 'pepstation console playstation arcade game games community contest frens creators indie submit send vote itch', function () { communityArcade(); }]] : []).concat(GOLDHOOK ? [['Pepe Gold Hook', '20 levels, a shop, one hook', 'goldhook', 'game gold hook claw miner mine nugget crate arcade levels shop upgrades dynamite', function () { goldHookApp(); }]] : []).map(function (x) { return { name: x[0], desc: x[1], icon: x[2], kw: x[3], go: x[4] }; });
     NAV.forEach(function (g) { g[1].forEach(function (p) { L.push({ name: p[1], desc: p[2], icon: p[3], kw: 'page ' + g[0] + ' ' + p[0].replace(/[@#\/-]/g, ' ') + ' ' + (p[4] || ''), go: page(p[0]) }); }); });
     ADS.forEach(function (ad, i) { L.push({ name: ad.file, desc: 'PEP-TV ad: ' + ad.title, icon: ad.icon, kw: 'ad ads tv video ' + ad.title, go: function () { adPlayer(i); } }); });
     return L;
@@ -2765,10 +3393,10 @@
   // Until that file is there, or without it, Find works as a plain list.
   function finder(q0) {
     var A = openApp('find', 'Find: games, pages and tools', 'search', function (A) {
-      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word: golf, chess, wallet, secrets…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
+      A.body.innerHTML = '<form class="app-row find-form" role="search"><img src="' + ico('search') + '" alt="" width="28" height="28"><input class="ac-in find-in" type="search" placeholder="Type a word or ask a question…" aria-label="Find" autocomplete="off" spellcheck="false"><button type="submit" class="app-btn">Find</button></form>' +
         '<div class="find-card" hidden></div><ul class="find-list" role="listbox" aria-label="Results"></ul><p class="bin-tip find-tip"></p>' +
         '<div class="app-row"><span class="grow">Rather look through everything?</span><button type="button" class="app-btn find-guide">📖 Open the Pond Guide</button></div>';
-      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), card = A.body.querySelector('.find-card'), tip = A.body.querySelector('.find-tip'), hits = [];
+      var IDX = findIndex(), inp = A.body.querySelector('.find-in'), ul = A.body.querySelector('.find-list'), card = A.body.querySelector('.find-card'), tip = A.body.querySelector('.find-tip'), asks = [], hits = [], answer = null;
       var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0142/g, 'l'); };
       // how well a line fits: the whole name, the start of the name, words in the name, then everything else
       var rank = function (x, q, words) { var n = norm(x.name); return n === q ? 4 : n.indexOf(q) === 0 ? 3 : words.every(function (w) { return n.indexOf(w) >= 0; }) ? 2 : x.g && words.every(function (w) { return (' ' + norm(x.g.kw)).indexOf(' ' + w) >= 0; }) ? 1 : 0; };
@@ -2777,20 +3405,29 @@
         hits = words.length ? IDX.filter(function (x) { var hay = norm(x.name + ' ' + x.desc + ' ' + x.kw); return words.every(function (w) { return hay.indexOf(w) >= 0; }); })
           .map(function (x, i) { return [x, rank(x, q, words), i]; }).sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; }).map(function (r) { return r[0]; }).slice(0, 14)
           : IDX.slice(0, 8);
+        // a whole question ("how do I get free pep"), or a word with a typo: the Guide picks one answer. A name typed as it is stays a name.
+        var ans = words.length && answer && !(hits[0] && rank(hits[0], q, words) >= 2) ? answer(inp.value) : null;
+        if (ans && (ans.asked || !hits.length)) {
+          var byId = function (id) { return IDX.filter(function (x) { return x.g && x.g.id === id; })[0]; }, first = byId(ans.id);
+          if (first) hits = [Object.assign({}, first, { ans: ans })].concat(ans.also.map(function (a) { return byId(a.id); }).filter(Boolean));
+        }
         var top1 = words.length && hits[0] && hits[0].g ? hits[0] : null;
         card.hidden = !top1;
-        if (top1) card.innerHTML = '<img src="' + esc(top1.g.pic) + '" alt=""><div><b>' + esc(top1.name) + '</b><p>' + esc(top1.g.desc) + '</p></div><div class="app-row">' +
-          (top1.guide ? '<button type="button" class="app-btn go" data-more="1">Read about it</button>' + (top1.g.go ? '<button type="button" class="app-btn" data-go="1">' + esc(top1.g.go[0]) + '</button>' : '')
+        if (top1) card.innerHTML = '<img src="' + esc(top1.g.pic) + '" alt=""><div><b>' + esc(top1.ans ? top1.ans.name : top1.name) + '</b><p>' + esc(top1.ans ? top1.ans.text : top1.g.desc) + '</p></div><div class="app-row">' +
+          (top1.ans && top1.ans.go.length ? top1.ans.go.map(function (g, i) { return '<button type="button" class="app-btn' + (i ? '' : ' go') + '" data-ans="' + i + '">' + esc(g[0]) + '</button>'; }).join('') + '<button type="button" class="app-btn" data-more="1">Read more</button>'
+            : top1.guide ? '<button type="button" class="app-btn go" data-more="1">Read about it</button>' + (top1.g.go ? '<button type="button" class="app-btn" data-go="1">' + esc(top1.g.go[0]) + '</button>' : '')
             : '<button type="button" class="app-btn go" data-open="1">▶ Open</button><button type="button" class="app-btn" data-more="1">Read more</button>') + '</div>';
-        ul.innerHTML = hits.map(function (x, i) { return top1 && !i ? '' : '<li><button type="button" data-i="' + i + '"><img src="' + (x.guide ? x.g.pic : ico(x.icon)) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.g ? x.g.desc : x.desc) + '</small></span></button></li>'; }).join('');
+        // the first questions scroll with the list, so a small window still shows everything
+        ul.innerHTML = (words.length || !asks.length ? '' : '<li class="find-ask">' + asks.map(function (t) { return '<button type="button" class="app-btn" data-ask="1">' + esc(t) + '</button>'; }).join('') + '</li>') + hits.map(function (x, i) { return top1 && !i ? '' : '<li><button type="button" data-i="' + i + '"><img src="' + (x.guide ? x.g.pic : ico(x.icon)) + '" alt="" width="28" height="28"><span><b>' + esc(x.name) + '</b><small>' + esc(x.g ? x.g.desc : x.desc) + '</small></span></button></li>'; }).join('');
         ul.hidden = !ul.firstChild;
-        tip.textContent = words.length ? (hits.length ? hits.length + (hits.length === 1 ? ' match' : ' matches') + '. Enter opens the first one.' : 'Nothing found. Try another word: game, chat, price, mining, wallet…') : 'Popular right now. Type to find anything in the pond.';
+        tip.textContent = words.length ? (hits.length ? (hits[0].ans && hits[0].ans.asked ? 'Not what you meant? Try one word: drop, wallet, golf…' : hits.length + (hits.length === 1 ? ' match' : ' matches') + '. Enter opens the first one.') : 'Nothing found. Try another word: game, chat, price, mining, wallet…') : 'Popular right now. Type to find anything in the pond.';
       };
       var open = function (x) { if (x) { discoverSecret('find_fren'); x.go(); } };
-      ul.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) open(hits[+b.getAttribute('data-i')]); });
+      ul.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-ask')) { inp.value = b.textContent; run(); } else open(hits[+b.getAttribute('data-i')]); });
       card.addEventListener('click', function (e) {
         var b = e.target.closest('button'), x = hits[0]; if (!b || !x || !x.g) return;
-        if (b.hasAttribute('data-more')) { discoverSecret('find_fren'); guideApp(x.g.to); } else if (b.hasAttribute('data-go')) { discoverSecret('find_fren'); openAny(x.g.go[1]); } else open(x);
+        if (b.hasAttribute('data-ans')) { discoverSecret('find_fren'); openAny(x.ans.go[+b.getAttribute('data-ans')][1]); }
+        else if (b.hasAttribute('data-more')) { discoverSecret('find_fren'); guideApp(x.g.to); } else if (b.hasAttribute('data-go')) { discoverSecret('find_fren'); openAny(x.g.go[1]); } else open(x);
       });
       A.body.querySelector('.find-guide').addEventListener('click', function () { guideApp(); });
       A.body.querySelector('.find-form').addEventListener('submit', function (e) {
@@ -2800,6 +3437,8 @@
         if (magicWord(q)) return;
         if (mapOn() && /secrets?$/.test(q)) { tip.textContent = 'Try the map. It hangs behind the Golden Foot.'; return; }
         if (mapOn() && /\d{4}|\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2}/.test(q)) { mapFind(q, function () { open(hits[0]); }); return; }
+        // a question gets its answer first; the button under it goes there
+        if (hits[0] && hits[0].ans && hits[0].ans.asked) { var go1 = card.querySelector('.go'); if (go1) go1.focus(); return; }
         open(hits[0]);
       });
       inp.addEventListener('input', run);
@@ -2809,6 +3448,8 @@
           var x = IDX.filter(function (y) { return norm(y.name) === norm(g.find); })[0];
           if (x) { x.g = g; x.kw += ' ' + g.kw; } else IDX.push({ name: g.name, desc: g.desc, icon: g.icon, kw: g.kw, g: g, guide: true, go: function () { guideApp(g.to); } });
         });
+        answer = part.guideAnswer;
+        asks = part.guideAsk;
         if (A.host.isConnected) run();
       }, function () {});
     }, 480);
@@ -2923,7 +3564,7 @@
   var PP_CATALOG = 'passport-catalog.json?v=20261227bali';
   function passportCss() {
     if (!document.getElementById('fren-passport-css')) {
-      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261228bali'}));
+      document.head.appendChild(el('link', {id:'fren-passport-css',rel:'stylesheet',href:'passport.css?v=20261229y'}));
     }
   }
   // ?beta=fren test preview: while the passport functions are not on the server yet (or the tester is not
@@ -3907,7 +4548,8 @@
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
     pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
     guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }],
-    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }]
+    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }],
+    pepstation: ['PEPSTATION', function () { if (CA_ON) communityArcade(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label
@@ -4358,12 +5000,25 @@
         ['🧻', 'paper_hands.exe', '∞ KB', 'Runs automatically during every dip.'],
         ['📝', 'notes.txt', '1 KB', 'A crumpled note. Somebody wrote down secrets. Double-click (or tap) to read it.', notes]
       ].concat(mapOn() ? [['🗜️', 'map_piece.zip', '1 KB', 'An old archive. It is locked. Double-click (or tap) to try a password.', mapZip]] : []);
-      A.body.innerHTML = '<ul class="bin-list">' + FILES.map(function (f, i) { return '<li data-i="' + i + '"><span aria-hidden="true">' + f[0] + '</span><span>' + f[1] + '</span><small>' + f[2] + '</small></li>'; }).join('') + '</ul>' +
-        '<p class="bin-tip">Click a file to see what is inside.</p><div class="app-row"><span class="grow">' + FILES.length + ' object(s)</span><button type="button" class="app-btn bin-empty">Empty Recycle Bin</button></div>';
+      A.body.innerHTML = '<ul class="bin-list bin-files">' + FILES.map(function (f, i) { return '<li data-i="' + i + '"><span aria-hidden="true">' + f[0] + '</span><span>' + f[1] + '</span><small>' + f[2] + '</small></li>'; }).join('') + '</ul>' +
+        '<p class="bin-tip">Click a file to see what is inside.</p><div class="app-row"><span class="grow bin-n"></span><button type="button" class="app-btn bin-empty">Empty Recycle Bin</button></div>';
       var tip = A.body.querySelector('.bin-tip');
-      A.body.querySelectorAll('.bin-list li').forEach(function (li) {
+      // the desktop icons this fren threw away (04-my-desktop.js) lie on top of the frog's own rubbish
+      var ul = el('ul', { class: 'bin-list bin-thrown', 'aria-label': 'Icons you threw away' });
+      A.desk = function () {
+        var L = md.bin.map(mdItem).filter(Boolean);
+        if (L.length) A.body.insertBefore(ul, A.body.firstChild); else ul.remove();
+        ul.innerHTML = L.map(function (x) { return '<li><img src="' + mdIco(x[2]) + '" alt="" width="24" height="24"><span>' + esc(x[1]) + '.lnk</span><button type="button" class="app-btn" data-k="' + esc(x[0]) + '" aria-label="Restore ' + esc(x[1]) + '">Restore</button></li>'; }).join('');
+        A.body.querySelector('.bin-n').textContent = (FILES.length + L.length) + ' object(s)';
+      };
+      A.desk();
+      ul.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-k]'); if (!b) return;
+        var x = mdItem(b.getAttribute('data-k')); mdShow(x[0], true); tip.textContent = x[1] + ' is back on the desktop.';
+      });
+      A.body.querySelectorAll('.bin-files li').forEach(function (li) {
         var f = FILES[+li.getAttribute('data-i')];
-        li.addEventListener('click', function () { var was = li.classList.contains('sel'); A.body.querySelectorAll('.bin-list li').forEach(function (x) { x.classList.toggle('sel', x === li); }); tip.textContent = f[3]; if (f[4] && (was || !matchMedia('(hover: hover) and (pointer: fine)').matches)) f[4](); });
+        li.addEventListener('click', function () { var was = li.classList.contains('sel'); A.body.querySelectorAll('.bin-files li').forEach(function (x) { x.classList.toggle('sel', x === li); }); tip.textContent = f[3]; if (f[4] && (was || !matchMedia('(hover: hover) and (pointer: fine)').matches)) f[4](); });
         li.addEventListener('dblclick', function () { if (f[4]) f[4](); });
       });
       A.body.querySelector('.bin-empty').addEventListener('click', function () { tip.textContent = 'Cannot empty the Recycle Bin: the paper hands already sold themselves. Diamond hands are in another folder.'; });
@@ -4493,6 +5148,15 @@
       adTesti(adFren('clothing_shirt_tie', 'mouth_laugh', 'eyes_hearts', 'hat_beanie', 'accessory_none'), 'I closed PondOS. I came back. My wallpaper was STILL THERE. I had to sit down.', 'Gary, 41, no Discord, no regrets') + '<p class="ad-fine">*A drawing. It really does stay, guests too, in the same browser.</p>',
       adBurst('PLUS!', 'b-br') + '<div class="ad-row"><img class="ad-px" src="img/ico/guide.webp" alt=""><div><p class="ad-kick">But wait, there is a book!</p><h3 class="ad-big ad-3d">The Pond <em>Guide</em></h3><p class="ad-sub">Also known as the Great Book of Pond Awareness. (Almost) everything, explained. Type \u201cgolf\u201d and it tells you about golf. Type \u201csecrets\u201d and it gets shy.</p></div></div>',
       adGlitter() + '<div class="ad-price"><s>9999 PEP</s><b>0 PEP!</b></div>' + adPhone('\u260e NO PHONE \u00b7 TWO NEW ICONS ON THE DESKTOP') + '<p class="ad-fine">Not a real show. No walls were harmed. Nothing to buy.</p><div class="ad-ctas"><button type="button" class="ad-cta" data-any="#walls">Open Wallpapers \u2192</button><button type="button" class="ad-cta" data-any="#guide">Open the Guide \u2192</button></div>'
+    ] },
+    // PEPSTATION and its contest (owner, January 2027): on the air from 1 to 26 January by itself, dressed like the console
+    // (look "pepst", owner, 28 Dec 2026). Real facts only, the rules are on /pepstation/.
+    { file: 'press_start_fren.mpg', added: '2027-01-01', from: '2027-01-01T00:00:00Z', until: '2027-01-27T00:00:00Z', look: 'pepst', ms: 5400, title: 'The console that waits for YOUR game', nfa: 'A real contest. The attic is drawn.', ch: 'CH 32 · SIGNAL FOUND', icon: 'pep-console', scenes: [
+      '<div class="ps-ad ps-ad-boot"><img src="img/ico/pep-console.png" alt="" width="132" height="132"><h3 class="ad-big">PEPSTATION</h3><p class="ad-kick">It was in the attic. It was still on.</p></div>',
+      '<div class="ps-ad"><p class="ad-kick">Reading shelf</p><h3 class="ad-big">0 games found</h3><img class="ps-ad-shelf" src="img/pepst-shelf.webp" alt="An empty shelf"><p class="ad-sub">No discs. One very confused moth.</p></div>',
+      '<div class="ps-ad ps-ad-two"><img class="ps-ad-case" src="img/pepst-case.webp" alt="A game case that says YOUR GAME"><div><p class="ad-kick">Slot 1</p><h3 class="ad-big">Made a browser game?</h3><p class="ad-sub">Put it on the shelf. It stays on your server, frens play it in PondOS, your name is on it. Old, new or made with AI, it only needs some Pepe in it.</p></div></div>',
+      '<div class="ps-ad"><p class="ad-kick">January contest</p><h3 class="ad-big ps-ad-num">400,000 <small>PEP</small></h3><ul class="ps-ad-menu"><li><b>Jury Pick</b><span>up to 300,000</span></li><li><b>Community Choice</b><span>up to 100,000</span></li></ul><p class="ad-sub">The better the winner, the bigger the prize.</p></div>',
+      '<div class="ps-ad"><ul class="ps-ad-menu"><li><b>Send your game</b><span>by 26 January</span></li><li><b>Frens vote</b><span>27 to 29 January</span></li><li><b>Winners</b><span>30 January</span></li></ul><p class="ad-sub">Free to enter. Moth not included.</p><div class="ps-ad-keys"><button type="button" class="ad-cta" data-any="#frenarcade"><i>A</i>Turn it on</button><a class="ad-cta" href="../pepstation/" target="_blank" rel="noopener"><i>B</i>The rules</a></div></div>'
     ] },
     // Scrypt Family Giveaway (owner + chromatic, December 2026): 16 free ebooks of "Dogecoin Tricks", 2 for every Scrypt
     // community, entries until 25 Dec 8 PM PT on pepecoinhub.com/scrypt. Real facts only; the draw comes from a PEP block hash.
@@ -5618,7 +6282,7 @@
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261220link').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
@@ -6462,10 +7126,11 @@
     ['saver', 'Leave PondOS alone for two minutes and the <b>screensaver</b> starts: a frog bouncing around the screen, like the old DVD logo. Will it ever hit the corner?', '', null],
     ['cookies', 'PondOS sets <b>no cookies</b>. No third-party trackers, no ad networks. It only keeps a few things in your own browser, like your wallpaper and which tips you have read.', '', null],
     ['wallpaper', 'It is your desktop, so <b>pick your wallpaper</b>. PondOS remembers it here, guests too, every time you come back.', 'Wallpapers', function () { wallsApp(); }],
+    ['mydesk', 'An icon you never use? Drag it to the <b>Recycle Bin</b>. Something you always look for? Right-click it in the Start menu (hold it on a phone) and <b>send it to your desktop</b>.', 'My icons', function () { wallsApp('icons'); }],
     ['dark', 'Windows too bright at night? <b>Start → Light / dark windows</b>.', '', null],
     ['tv', '<b>Pond TV</b> plays the ads of the pond. Yes, a TV with ads. Yes, on purpose.', 'Pond TV', function () { pondTV(); }],
     ['passports', 'You can open <b>any fren’s Passport</b>: tap their name in LAN Party or on a board and see their stamps and avatars.', '', null],
-    ['facts', 'Behind the fun there are the facts: <b>Internet</b> on the desktop has the rich list, supply, mining and how to buy PEP, with receipts.', '', null],
+    ['facts', 'Behind the fun there are the facts: <b>Pond HQ</b> on the desktop has the rich list, supply, mining and how to buy PEP, with receipts.', '', null],
     ['cheat', 'Old-school cheat codes? Try one on the desktop. No promises.', '', null],
     ['seed', 'The golden rule: PondOS only ever asks for a <b>PEP address</b> (it starts with P). Never type your seed phrase anywhere. Not here, not anywhere.', '', null]
   ];
@@ -6866,6 +7531,31 @@
       });
     }, 560);
   }
+  // ---------- Welcome to the Pond: the PepeGochi shows a new fren around (owner, 28 Dec 2026): part-tour.js ----------
+  // It comes by itself once, on the first visit that starts at the plain desktop (within the first ten): the frog is the first thing a new fren sees. Anybody can ask for it again: the Pond
+  // Guide, Find, "Ask me… > Where do I start?" or ?tour=1. A shared link (#golf, #news=…) goes straight where it points.
+  function tourApp() {
+    pnowSt.tour = 1; pnowSave();
+    loadPart('tour').then(function (part) {
+      part.tourApp(function (how) {   // seen to the end: the panel need not say "New here?" any more
+        if (how !== 'end' || !pnowSt.fresh) return;
+        pnowSt.fresh = 0; pnowSave(); var k = PNOW && PNOW.querySelector('.pnow-k'); if (k) k.click();
+      });
+    }, function () { balloon('The frog overslept', 'Check your connection and try again. The desktop works without it.', 'pep-logo'); });
+  }
+  if (mainEl && PAGE === 'index') (function () {
+    var asked = /[?&]tour=1\b/.test(location.search), first = pnowSt.fresh && pnowSt.n <= 10 && !pnowSt.tour && !CAME[1] && !BOT &&
+      !CAME[0].slice(1).split('&').some(function (q) { return q && !/^(utm_\w+|ref|fbclid|gclid|source)=/.test(q); });
+    if (asked || first) (function wait() {
+      if (document.querySelector('.boot')) { setTimeout(wait, 150); return; }
+      if (!asked && document.querySelector('.app-win:not([hidden])')) return;   // a window is open already: the frog waits for the next visit
+      tourApp();
+    })();
+    // took the egg, logged on, came back: the egg is here
+    var egg = false; try { egg = localStorage.getItem('pondos-egg') === '1'; } catch (e) {}
+    var s = egg && sbSession();
+    if (s && s.discord) { try { localStorage.removeItem('pondos-egg'); } catch (e) {} setTimeout(function () { pepegochiApp(); }, 600); }
+  })();
   // ---------- PEPMAS.EXE: the welcome window during Pepmas (the scene itself: /pepmas/scene.js, shared with /pepmas) ----------
   var pmSceneP = null;
   function loadPepmasScene() {
@@ -6933,7 +7623,7 @@
   // first visit to the desktop: a short pause after the boot so the desktop is there first
   if (PAGE === 'index' && mainEl && !location.hash && PEPMAS_ON) {
     var pmNow = false;
-    try { pmNow = !localStorage.getItem('pondos-pepmas26') || localStorage.getItem(WEL_KEY) === 'always'; if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
+    try { pmNow = localStorage.getItem(WEL_KEY) === 'always' || (!PNOW && !localStorage.getItem('pondos-pepmas26')); if (!localStorage.getItem(WEL_KEY)) localStorage.setItem(WEL_KEY, 'seen'); } catch (e) {}
     if (pmNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) pepmasApp(); }, 1200); }
   } else if (PAGE === 'index' && mainEl && !location.hash) {
     var welNow = false;
@@ -6946,6 +7636,7 @@
         if (known) localStorage.setItem(WEL_KEY, 'seen'); else welNow = true;
       }
     } catch (e) {}
+    if (PNOW && welNow) try { welNow = localStorage.getItem(WEL_KEY) === 'always'; localStorage.setItem(WEL_KEY, welNow ? 'always' : 'seen'); } catch (e) {}   // the panel on the home screen greets newcomers now
     if (welNow) { bootWin = true; setTimeout(function () { if (!apps.welcome) welcomeApp(); }, 1200); }
   }
   // "Show tips when PondOS starts" (off unless the fren ticks it): instead of any start-up balloon
@@ -7239,35 +7930,6 @@
     }
     frame(start);
   }
-  // The last Pepmas drop is closed (1 January, 11:00 UTC): to the new PondOS (docs/meme/2027/, owner, 30 Dec 2026). Nobody loses a game or a
-  // half-written message: with something open there is a note instead, and the move comes when the windows are closed.
-  var EASY27 = ['lan', 'welcome', 'guide', 'news', 'tips', 'ads', 'hs', 'bulletin', 'tv'];
-  function go2027(hash) {
-    try { sessionStorage.setItem('pondos-2027', '1'); } catch (e) {}
-    var veil = el('div', { 'aria-hidden': 'true' }); veil.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#0b1a33;opacity:0;transition:opacity .45s'; document.body.appendChild(veil);
-    setTimeout(function () { veil.style.opacity = '1'; }, 20);
-    setTimeout(function () { location.replace(location.pathname.replace(/\/meme\/(?:index\.html)?/, '/meme/2027/') + (hash || '')); }, 500);
-  }
-  function move2027() {   // true = on the way
-    if (!window.PondClock27) return false;
-    var ids = Object.keys(apps), chat = apps.lan && apps.lan.body && apps.lan.body.querySelector('.lan-form input, .lan-form textarea');
-    if (ids.some(function (k) { return EASY27.indexOf(k) < 0 && !apps[k].host.classList.contains('app-gadget'); }) || (chat && chat.value.trim())) return false;
-    go2027(apps.lan ? '#lan' : ''); return true;
-  }
-  function wait2027() {
-    if (BOT || !window.PondClock27 || move2027()) return;
-    var b = balloon('PondOS 2027 is here! 🎆', 'New desktop, new frens. Finish what you are doing, or click here to go now.', 'pep-logo'); b.classList.add('is-link');
-    b.addEventListener('click', function (e) { if (!e.target.closest('button')) go2027(); });
-    var t = setInterval(function () { if (move2027()) clearInterval(t); }, 4000);
-  }
-  // everybody at the same moment, whatever their clock says; a few seconds later, so that the drop is seen closing, and never
-  // during the midnight show (in Samoa midnight is that very moment)
-  if (!BOT && window.PondClock27 && document.body) (function () {
-    var t = setInterval(function () {
-      if (Date.now() < window.PondClock27 + 15000 || midnightPlaying) return;
-      clearInterval(t); wait2027();
-    }, 3000);
-  })();
   (function frogYearsEve() {
     if (SEASON !== 'nye' || !document.body) return;
     var now = new Date(), year = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -7291,8 +7953,9 @@
         chip.innerHTML = '🎆 <span class="lbl">Happy</span> <b>' + year + '</b>';
         if (left <= -60000) root.classList.add('nye-lit');
         var hi = function () { balloon('Happy ' + year + '!', 'The pond says hi to ' + year + '. Happy new year, frens! 🐸🎆', 'pep-logo'); };
-        if (left > -60000) rocketUp(function () { fireworks(120000); hi(); });
-        else if (left > -1200000) { fireworks(45000); hi(); }
+        // straight from the rocket of the old PondOS (it moves everybody to this version at midnight): no second one
+        var seen = false; try { seen = sessionStorage.getItem('pondos-2027') === '1'; } catch (e) {}
+        if (left > -60000 && !seen) rocketUp(function () { fireworks(120000); hi(); }); else if (left > -1200000) { fireworks(45000); hi(); }
         return;
       }
       var d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, m = Math.floor(left / 60000) % 60, sec = Math.floor(left / 1000) % 60;

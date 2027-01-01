@@ -26,7 +26,8 @@
     gochi: ['PepeGochi', function () { pepegochiApp(); }],
     pepboy: ['PEP Boy 98', function () { pepstationApp(); }],
     guide: ['Pond Guide', function () { guideApp(); }], walls: ['Wallpapers', function () { wallsApp(); }],
-    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }]
+    pondvote: ['Pond Vote (the ballot)', function () { frogMail('votes'); }],
+    pepstation: ['PEPSTATION', function () { if (CA_ON) communityArcade(); }]
   };
   function gzLatest() { return Math.max(MAIL_ISSUE, gzRemote.issues.length ? +gzRemote.issues[0].num || 0 : 0); }
   // Pepmas leaflets (owner, 2026-12-04): daily December flyers next to the Gazette. A leaflet is an issue whose label

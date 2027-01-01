@@ -82,7 +82,7 @@
     if (width) host.style.width = 'min(' + width + 'px, calc(100vw - 16px))';
     host.innerHTML = '<div class="win active"><div class="win-bar"><img src="' + ico(icon) + '" alt="" width="16" height="16"><span class="win-t">' + esc(title) + '</span><span class="win-ctl"><button type="button" class="w-min" title="Minimize">' + ICO.min + '<span class="sr">Minimize ' + esc(title) + '</span></button><button type="button" class="w-full" title="Full screen">' + ICO.max + '<span class="sr">Full screen ' + esc(title) + '</span></button><button type="button" class="w-x" title="Close">' + ICO.x + '<span class="sr">Close ' + esc(title) + '</span></button></span></div><div class="app-body"></div></div>';
     document.body.appendChild(host);
-    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null };
+    var A = { id: id, host: host, body: host.querySelector('.app-body'), stop: null, w0: host.style.width };
     var n = Object.keys(apps).length;
     host.style.top = (50 + n * 28) + 'px'; host.style.setProperty('--app-top', (50 + n * 28) + 'px');
     if (window.innerWidth > 760) { host.style.left = Math.max(8, (window.innerWidth - host.offsetWidth) / 2 + n * 28) + 'px'; host.style.transform = 'none'; }
@@ -100,7 +100,7 @@
       if (go) { try { var pr = go.call(host); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
     };
     host.querySelector('.w-full').addEventListener('click', A.full);
-    // dragging the corner (CSS resize) gives the window a fixed height: then its content fills it
+    // a window pulled by an edge (szDown below) has a fixed height: then its content fills it
     if (window.ResizeObserver) new ResizeObserver(function () { host.classList.toggle('is-sized', !!host.style.height && !host.classList.contains('is-max')); }).observe(host);
     // minimize: the window hides and waits as a button on the taskbar (also on a phone); the game keeps its state
     // games: a minimized window (however it got minimized) pauses; it goes on when it comes back.
@@ -148,6 +148,7 @@
     });
     apps[id] = A;
     build(A);
+    szPut(A, n);
     focusApp(A);
     fitApp(A); setTimeout(function () { fitApp(A); }, 600);   // again once the content (chat log, pictures) has loaded
     if (GOCHI) window.dispatchEvent(new CustomEvent('pondos:app-opened', { detail: { id: id, host: host } }));
@@ -172,8 +173,83 @@
   // a phone opened a window on its side (placed in pixels) and was turned back: a phone window is centred by the CSS
   addEventListener('resize', function () {
     if (window.innerWidth > 760) return;
-    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; });
+    Object.keys(apps).forEach(function (k) { var A = apps[k]; if (!A || A.host.classList.contains('app-gadget')) return; A.host.style.left = A.host.style.transform = ''; A.moved = false; if (A.host.classList.contains('is-sized') || sz[k]) { A.host.style.width = A.w0; A.host.style.height = ''; } });
   });
+
+  // ---------- resize a window by any edge or corner, with a mouse (a fren asked, 29 Dec 2026) ----------
+  // Every window remembers its size in this browser; a double-click on an edge brings the normal size back. Pond HQ too
+  // (it stands in the page and not above it, so it gets its size through --hq-w and --hq-h, only on a computer).
+  var SZ_STORE = 'pondos-winsize', sz = {}, szFine = matchMedia('(hover: hover) and (pointer: fine)').matches, szBusy = false, szCur = '';
+  try { var szWas = JSON.parse(localStorage.getItem(SZ_STORE) || '{}'); Object.keys(szWas).slice(-60).forEach(function (k) { var v = szWas[k]; if (Array.isArray(v) && v[0] >= 200 && v[0] < 9000 && v[1] >= 0 && v[1] < 9000) sz[k] = [+v[0], +v[1]]; }); } catch (e) {}
+  function szKeep(id, w, h) { delete sz[id]; if (w) sz[id] = [Math.round(w), Math.round(h || 0)]; try { if (Object.keys(sz).length) localStorage.setItem(SZ_STORE, JSON.stringify(sz)); else localStorage.removeItem(SZ_STORE); } catch (e) {} }
+  function szCan(host) { return !!host && host.isConnected && !host.matches('.is-max, .app-full, .app-gadget, .pst-win, .is-min, .is-closed, :fullscreen'); }
+  function szPut(A, n) {   // a window opens the size it was left
+    var s = sz[A.id], h = A.host; if (!s || !szFine || window.innerWidth <= 760 || !szCan(h)) return;
+    h.style.width = Math.min(s[0], window.innerWidth - 16) + 'px'; if (s[1]) { h.style.height = Math.min(s[1], window.innerHeight - 60) + 'px'; h.classList.add('is-sized'); }
+    h.style.left = Math.max(8, Math.min((window.innerWidth - h.offsetWidth) / 2 + n * 28, window.innerWidth - h.offsetWidth - 8)) + 'px';
+  }
+  function szHq() { return window.innerWidth > 1100 && root.classList.contains('hq-on') ? wins.filter(function (w) { return w.state === 'open' && w.body.classList.contains('hero'); })[0] || null : null; }
+  function szHqPut() {
+    var W = wins.filter(function (w) { return w.body.classList.contains('hero'); })[0], s = sz.hq; if (!W) return;
+    W.host.classList.toggle('hq-sized', !!s); W.host.classList.toggle('hq-tall', !!(s && s[1]));
+    if (s) { W.host.style.setProperty('--hq-w', s[0] + 'px'); W.host.style.setProperty('--hq-h', s[1] + 'px'); }
+  }
+  function szHit(e) {   // which window and which edge is under the mouse
+    if (!szFine || e.pointerType === 'touch' || window.innerWidth <= 760 || !e.target.closest || root.classList.contains('desk-try') || e.target.closest('header.top, .startmenu, .ctx, dialog, .os-dlg, .saver, .tour, .desk-ask')) return null;
+    var on = e.target.closest('.app-win'), W = on ? null : szHq(), list = on ? [on] : [activeApp && activeApp.host, W && W.host];
+    for (var i = 0; i < list.length; i++) {
+      if (!szCan(list[i])) continue;
+      var r = list[i].getBoundingClientRect(), x = e.clientX, y = e.clientY; if (x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4) continue;
+      var w = x < r.left + 4, ea = x > r.right - 4, no = y < r.top + 3, s = y > r.bottom - 4; if (!W && x > r.right - 15 && y > r.bottom - 15) ea = s = true;   // the whole little grip, as before
+      if (!(w || ea || no || s)) continue;
+      if (no || s) { w = w || x < r.left + 14; ea = ea || x > r.right - 14; } else { no = y < r.top + 14; s = y > r.bottom - 14; }   // a corner is easier to catch
+      return { host: list[i], W: W && W.host === list[i] ? W : null, r: r, d: (no ? 'n' : s ? 's' : '') + (w ? 'w' : ea ? 'e' : '') };
+    }
+    return null;
+  }
+  function szLook(d) { if (d === szCur) return; if (szCur) root.classList.remove('rz', 'rz-' + szCur); szCur = d; if (d) root.classList.add('rz', 'rz-' + d); }
+  function szAppOf(host) { return Object.keys(apps).map(function (k) { return apps[k]; }).filter(function (A) { return A && A.host === host; })[0] || null; }
+  if (szFine) {
+    document.addEventListener('pointermove', function (e) { if (!szBusy && !e.buttons) { var h = szHit(e); szLook(h ? h.d : ''); } }, { passive: true });
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button || szBusy) return;
+      var h = szHit(e); if (!h) return;
+      var host = h.host, W = h.W, A = W ? null : szAppOf(host), r = h.r, d = h.d, st = host.style, has = function (c) { return d.indexOf(c) >= 0; }; if (!W && !A) return;
+      e.preventDefault(); e.stopPropagation(); szBusy = true; szLook(d); root.classList.add('rz-on');
+      if (A) focusApp(A); else focusW(W);
+      try { host.setPointerCapture(e.pointerId); } catch (err) {}
+      var x0 = e.clientX, y0 = e.clientY, done = false, minW = W ? 640 : 300, minH = W ? 300 : 160, ox = W ? W.x : 0, oy = W ? W.y : 0;
+      var mv = function (ev) {
+        var dx = ev.clientX - x0, dy = ev.clientY - y0, w = r.width, t = r.height; if (!done && Math.abs(dx) + Math.abs(dy) < 3) return; done = true;
+        if (has('e')) w = Math.min(Math.max(minW, w + dx), window.innerWidth - 4 - r.left); if (has('w')) w = Math.min(Math.max(minW, w - dx), r.right - 4);
+        if (has('s')) t = Math.max(minH, Math.min(t + dy, W ? 1e4 : window.innerHeight - 44 - r.top)); if (has('n')) t = Math.max(minH, Math.min(t - dy, r.bottom - 4));
+        if (W) {
+          sz.hq = [Math.round(w), has('n') || has('s') ? Math.round(t) : (sz.hq || [0, 0])[1]]; szHqPut();
+          W.x = ox + (has('w') ? r.width - w : 0); W.y = oy + (has('n') ? r.height - t : 0); st.transform = 'translate(' + Math.round(W.x) + 'px,' + Math.round(W.y) + 'px)'; return;
+        }
+        A.moved = true; st.transform = 'none'; st.left = r.left + 'px'; st.top = r.top + 'px'; st.width = Math.round(w) + 'px';
+        if (has('n') || has('s')) { st.height = Math.round(t) + 'px'; host.classList.add('is-sized'); }
+        if (has('w')) st.left = Math.round(r.right - host.offsetWidth) + 'px';
+        if (has('n')) st.top = Math.round(r.bottom - host.offsetHeight) + 'px';   // a window with little in it does not grow taller than that
+        st.setProperty('--app-top', st.top);
+      };
+      var up = function () {
+        ['pointermove', 'pointerup', 'pointercancel'].forEach(function (n) { document.removeEventListener(n, n === 'pointermove' ? mv : up, true); });
+        szBusy = false; root.classList.remove('rz-on'); szLook('');
+        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', eat, true); setTimeout(function () { document.removeEventListener('click', eat, true); }, 0);   // letting go next to the window is not a click on the wallpaper
+        if (!done) return;
+        if (W) { szKeep('hq', sz.hq[0], sz.hq[1]); try { var all = JSON.parse(sessionStorage.getItem('pondos-pos-' + PAGE) || '{}'); all[W.idx] = [Math.round(W.x), Math.round(W.y)]; sessionStorage.setItem('pondos-pos-' + PAGE, JSON.stringify(all)); } catch (err) {} }
+        else szKeep(A.id, host.offsetWidth, st.height ? host.offsetHeight : 0);
+        window.dispatchEvent(new Event('resize'));
+      };
+      document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+    }, true);
+    document.addEventListener('dblclick', function (e) {
+      var h = szHit(e); if (!h) return; e.preventDefault(); e.stopPropagation();
+      if (h.W) { szKeep('hq'); szHqPut(); return; }
+      var A = szAppOf(h.host); if (!A) return; szKeep(A.id); A.host.style.width = A.w0; A.host.style.height = ''; A.host.classList.remove('is-sized'); window.dispatchEvent(new Event('resize'));
+    }, true);
+  }
 
   // ---------- FUD Invaders: receipts versus FUD ----------
   // an embedded game (Miner, YEET, Sweeper, POND WARS…) is told to pause; each one already listens for its own message

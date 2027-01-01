@@ -13,11 +13,14 @@ t.refresh = () => window.dispatchEvent(new Event('pondos:auth-changed'));
 for (const o of ['owner-a','owner-b','owner-c']) { const k='pepegochi:notes:v1:'+o+':frog-a'; if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ teaseDay: Math.floor(t.time/86400000) })); }
 t.dispose = mountTaskbarFrog({bar:document.querySelector('.bar'),base:'/',open:()=>t.opened++,openPassport:()=>t.passportOpened++,commands:Object.fromEntries(['games','news','passport','tv'].map(name=>[name,()=>t.apps.push(name)])),session:()=>({discord:true,userId:t.owner}),now:()=>t.time,random:()=>0,getQuote:()=>({time:new Date(t.time).toISOString(),change_24h:6}),rpc:async (name,args)=>{t.calls.push(name);if(name==='gry_passport_state'){if(t.deferPassport)return new Promise(r=>t.passportResolve=r);return structuredClone(t.passport)}if(name==='gry_quiz_answer')return new Promise(r=>t.answer=r);if(name==='gry_pepegochi_action'){const need={feed:'hunger',clean:'hygiene',play:'mood',rest:'energy'}[args.p_action];t.pet.needs[need]=Math.min(100,t.pet.needs[need]+35);return {pet:structuredClone(t.pet),action_result:'accepted'};}return name==='gry_pepegochi_state'?{pet:structuredClone(t.pet)}:{day:new Date().toISOString().slice(0,10),question:'Pond question?',answers:['Yes','No'],answered:false};}});
 </script>`;
-const categories={Feed:'care',Clean:'care',Play:'care',Rest:'care','Our memories':'talk','How is PEP?':'talk','Tell me a joke':'talk',"Let's play!":'play','Pet me':'play','Watch Pond TV':'play','Pond Quiz':'play','Roll the ball':'play','Squeak the duck':'play','Toss the bottle cap':'play','Your favourite toy?':'play',"What's new?":'more','Open Fren Passport':'more','Secret Journal':'more','Reactions: on':'more','Reactions: quiet':'more'};
+const categories={Feed:'care',Clean:'care',Play:'care',Rest:'care','Our memories':'talk','How is PEP?':'talk','Tell me a joke':'talk',"Let's play!":'play','Pet me':'play','Watch Pond TV':'play','Pond Quiz':'play','Roll the ball':'toys','Squeak the duck':'toys','Toss the bottle cap':'toys','Your favourite toy?':'toys','Secret Journal':'ask','Reactions: on':'talk','Reactions: quiet':'talk'};
 async function selectMenu(page,id,method='click') {
  const panel=page.locator('.pg-conversation');await panel.waitFor();
  if(await panel.locator('.pg-menu-'+id+'-group').isVisible())return;
- const back=panel.locator('.pg-menu-back');if(await back.isVisible())await back[method]();
+ const back=panel.locator('.pg-menu-back');while(await back.isVisible())await back[method]();
+ // chatting is behind Ask me…, toys and tricks behind Play
+ if(id==='talk'){await panel.locator('.pg-menu-ask')[method]();await panel.getByRole('button',{name:'Just chatting…'})[method]();return;}
+ if(['toys','tricks'].includes(id))await panel.locator('.pg-menu-play')[method]();
  await panel.locator('.pg-menu-'+id)[method]();
 }
 async function menuAction(page,label,method='click') {
@@ -37,6 +40,7 @@ const server = http.createServer((req, res) => {
  const page=await browser.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
  const base='http://127.0.0.1:'+server.address().port;
  await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+ const {ordinaryDay}=require('./lib/day.cjs');await ordinaryDay(page);
  await page.goto(base);await page.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const frog=page.locator('.pg-companion-button');
  await frog.focus();await page.keyboard.press('Enter');
@@ -44,10 +48,8 @@ const server = http.createServer((req, res) => {
  assert.match(await page.locator('.pg-conversation').textContent(),/12 care days/);
  await menuAction(page,"Let's play!");
  assert.deepEqual(await page.evaluate(()=>t.apps),['games']);assert.equal(await page.locator('.pg-conversation').count(),0);
- await frog.focus();await page.keyboard.press('Enter');await menuAction(page,"What's new?");
- await frog.focus();await page.keyboard.press('Enter');await menuAction(page,'Open Fren Passport');
  await frog.focus();await page.keyboard.press('Enter');await menuAction(page,'Watch Pond TV');
- assert.deepEqual(await page.evaluate(()=>t.apps),['games','news','passport','tv']);
+ assert.deepEqual(await page.evaluate(()=>t.apps),['games','tv']);
  await frog.focus();await page.keyboard.press('Enter');
  await page.keyboard.press('Escape');assert.equal(await page.locator('.pg-conversation').count(),0);
  await page.evaluate(()=>{t.pet.needs.hunger=60;t.refresh();});
@@ -101,11 +103,10 @@ const server = http.createServer((req, res) => {
  await page.reload();await page.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  await page.evaluate(()=>{t.time+=31*60000;t.refresh();});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('pepegochi:bond:v1:owner-a:frog-a')).seen===t.time);
- await frog.focus();await page.keyboard.press('Enter');await selectMenu(page,'more');assert.equal(await page.getByRole('button',{name:'Reactions: quiet',exact:true}).count(),1);
- assert.match(await page.locator('.pg-conversation .pg-fact-q').textContent(),/back|There you are|Psst, fren/);
+ await frog.focus();await page.keyboard.press('Enter');assert.match(await page.locator('.pg-conversation .pg-fact-q').textContent(),/back|There you are|Psst, fren/);await selectMenu(page,'talk');assert.equal(await page.getByRole('button',{name:'Reactions: quiet',exact:true}).count(),1);
  // Switching owners closes dialogue and does not inherit local familiarity/mute.
  await page.evaluate(()=>{t.owner='owner-b';t.refresh();});await page.waitForFunction(()=>!document.querySelector('.pg-conversation'));
- await frog.focus();await page.keyboard.press('Enter');await selectMenu(page,'more');assert.equal(await page.getByRole('button',{name:'Reactions: on',exact:true}).count(),1);
+ await frog.focus();await page.keyboard.press('Enter');await selectMenu(page,'talk');assert.equal(await page.getByRole('button',{name:'Reactions: on',exact:true}).count(),1);
  await page.keyboard.press('Escape');await frog.dblclick();assert.equal(await page.evaluate(()=>t.opened),1);
  for(const width of [320,390,1440]) {
   await page.setViewportSize({width,height:720});await frog.focus();await page.keyboard.press('Enter');
@@ -118,12 +119,12 @@ const server = http.createServer((req, res) => {
     await frame(pose);
   }
   assert.equal(await page.evaluate(()=>t.calls.length),before);
-  await page.getByRole('button',{name:'Back to interactions',exact:true}).click();
+  for(let i=0;i<2;i++)await page.getByRole('button',{name:'Back to interactions',exact:true}).click();
   const bubbles=await page.locator('.pg-menu-root button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
-  assert.equal(bubbles.length,6);assert.ok(bubbles.every(b=>b.x>=0&&b.x+b.w<=width&&b.h>=44));
+  assert.equal(bubbles.length,4);assert.ok(bubbles.every(b=>b.x>=0&&b.x+b.w<=width&&b.h>=44));
   for(let i=0;i<bubbles.length;i++)for(let j=i+1;j<bubbles.length;j++){const a=bubbles[i],b=bubbles[j];assert.ok(a.x+a.w<=b.x+.1||b.x+b.w<=a.x+.1||a.y+a.h<=b.y+.1||b.y+b.h<=a.y+.1,'no overlapping touch targets');}
-  if(width<=390){assert.ok(bubbles.every(b=>b.h>=48));assert.ok(room.width>110);}
-  else{assert.ok(bubbles[0].y>bubbles[1].y,'desktop care bubble sits on the lower arc');}
+  if(width<=390){assert.ok(bubbles.every(b=>b.h>=48));assert.ok(room.width>88);}
+  assert.ok(bubbles[0].y<bubbles[1].y&&bubbles[1].y===bubbles[3].y,'Ask me… on top, the other three in one row');
   if(width===320){const panel=page.locator('.pg-conversation');await panel.evaluate(e=>e.scrollTop=e.scrollHeight);const bar=await panel.locator('.pg-fact-bar').boundingBox();assert.ok(bar.y>=box.y && bar.y+bar.height<=box.y+box.height,'close button stays visible');await panel.evaluate(e=>e.scrollTop=0);}
   await capture(page,`dialog-${width}`);
   await selectMenu(page,'care');assert.equal(await page.getByRole('button',{name:'Feed',exact:true}).isVisible(),true);assert.equal(await page.locator('.pg-menu-root').isVisible(),false);
@@ -164,17 +165,17 @@ const server = http.createServer((req, res) => {
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>t.dispose());assert.equal(await page.locator('.pg-companion').count(),0);
  const touch=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:720}});
- await touch.goto(base);await touch.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(touch);await touch.goto(base);await touch.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  await touch.locator('.pg-companion-button').tap();await touch.waitForSelector('.pg-conversation');
  assert.equal(await touch.evaluate(()=>document.documentElement.clientWidth),390);
- assert.ok((await touch.locator('.pg-menu-room').boundingBox()).width>110);
+ assert.ok((await touch.locator('.pg-menu-room').boundingBox()).width>88);
  await menuAction(touch,'Pet me','tap');
  assert.match(await touch.locator('.pg-conversation .pg-fact-q').textContent(),/Hehe|acceptable|useful mouse/);
  await touch.close();
  // Toy interaction and actual Sweeper loss feed the real parent controller.
  const personality=await browser.newPage();personality.on('pageerror',e=>errors.push(e.message));
  await personality.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- await personality.goto(base);await personality.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(personality);await personality.goto(base);await personality.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const buddy=personality.locator('.pg-companion-button');await buddy.focus();await personality.keyboard.press('Enter');
  for(const label of ['Roll the ball','Squeak the duck','Toss the bottle cap']) {
   await menuAction(personality,label);
@@ -209,7 +210,7 @@ const server = http.createServer((req, res) => {
  // Pond Rumors uses only the signed-in Passport state, even in quiet mode and on a narrow touch viewport.
  const rumors=await browser.newPage({viewport:{width:320,height:640},hasTouch:true});rumors.on('pageerror',e=>errors.push(e.message));
  await rumors.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
- await rumors.goto(base);await rumors.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
+ await ordinaryDay(rumors);await rumors.goto(base);await rumors.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  assert.equal(await rumors.evaluate(()=>t.calls.filter(x=>x==='gry_passport_state').length),0);
  await rumors.locator('.pg-companion-button').tap();await menuAction(rumors,'Reactions: on','tap');
  assert.equal(await rumors.getByRole('button',{name:'Pond Rumors',exact:true}).count(),0);

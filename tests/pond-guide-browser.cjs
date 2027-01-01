@@ -11,6 +11,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
     for (const phone of [false, true]) {
       const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 780 } : { width: 1440, height: 860 }, hasTouch: phone, isMobile: phone }), errors = [];
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
+      await require('./lib/day.cjs').inPepmas(ctx);   // the Pepmas entries of the guide
       await ctx.addInitScript(() => { localStorage.setItem('pondos-pepmas26', '1'); if (!localStorage.getItem('pondos-welcome')) localStorage.setItem('pondos-welcome', 'seen'); });
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
       const load = async p => { await page.goto(base + '/meme/' + p, { waitUntil: 'load' }); await page.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); };
@@ -28,11 +29,11 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
 
       await icon('#walls'); await page.locator('[data-w="day"]').click(); assert.match(await wall(), /wall-day\.webp/, 'Summer Pepe has no Santa hat in Pepmas'); assert.equal(await page.locator('.sky').isHidden(), true); await shut();
 
-      await load('?season=none'); await icon('#walls'); assert.equal(await page.locator('.walls input').count(), 0, 'nothing to upload');
+      await load('?season=none'); await icon('#walls'); await page.locator('.walls').waitFor(); assert.equal(await page.locator('.walls input:not([type="checkbox"])').count(), 0, 'nothing to upload');
       await page.locator('[data-w="day"]').click(); assert.equal(await page.locator('.sky').isVisible(), true); await page.locator('[data-w=""]').click(); await shut();
 
       // a right click on the wallpaper opens the folder as well
-      if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('.walls-list').waitFor(); await shut(); }
+      if (!phone) { await page.evaluate(() => document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 }))); await page.locator('.ctx button', { hasText: 'Wallpaper…' }).click(); await page.locator('[data-p="wall"] .walls-list').waitFor(); await shut(); }
 
       // the first page: the cover, the welcome (it opens things straight from the text), what is on, six doors. Phones start on it too
       const toc = async () => { if (phone && await page.locator('.pgd-back').isVisible()) await page.locator('.pgd-back').click(); };
@@ -44,7 +45,7 @@ const server = http.createServer((q, s) => { let f = path.join(docs, decodeURICo
       await icon('#guide'); await page.locator('.pgd-art .pgd-link[data-go="#curling"]').click(); await page.locator('.app-win', { hasText: 'Curling' }).first().waitFor(); await shut();
 
       // the book has a place on the home screen, a link of its own (#guide=drop, used on /pepmas) and an ad with a button to it
-      await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book, #gm-fig:not([hidden])' : '.pmd-book, .pd-door.pd-book, #gm-fig:not([hidden])').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
+      await load('?season=pepmas'); const spot = page.locator(phone ? '.pd-door.pd-book, #gm-fig:not([hidden])' : '.hq-book, .pd-door.pd-book, #gm-fig:not([hidden])').first(); if (phone || await spot.isVisible()) { await spot.evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); }
       await load('?season=none&t=1#guide=drop'); await page.locator('.pgd-h h3', { hasText: 'Pepmas Drops' }).waitFor();
       await load('?season=none&t=2#ad=the_great_book.mpg'); await page.locator('.look-book [data-any="#guide"]').evaluate(b => b.click()); await page.locator('.pgd-cover').waitFor(); await shut();
       // the waving Pepe on the first page, "NEW?" on the icon until the guide was opened, and the bars in PEPMAS.EXE

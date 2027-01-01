@@ -140,6 +140,20 @@ export function companionReply(view, action = 'hello', n = 0, context = {}) {
   return { text: pick(group, n), pose: ['pet', 'familiar', 'joke', 'quizWin', 'grown', 'stamp', 'stampBatch'].includes(action) ? 'tb_adult_laugh' : action === 'secret' ? 'tb_adult_think' : action === 'annoyed' ? 'tb_adult_moody' : 'tb_adult_talk', openRoom: false };
 }
 
+// Ask me… (owner, 28 Dec 2026): small talk stays with the frog, everything else is looked up in the Pond Guide (commands.ask).
+export const ASK_FIRST = ['Where do I start?', 'How do I get free PEP?', 'What’s new today?'];
+const ASK_HELLO = 'Ask me anything about the pond. I read the whole guide. Twice. It has pictures.';
+const ASK_LOST = ['I asked the duck. The duck does not know either.', 'Hmm. That page of my book is wet.', 'I nodded, but I have no idea.', 'Good question. Too good. I am a frog.'];
+// a joke or "how are you" typed in: the frog's own lines (Just chatting…)
+export const chatAction = q => { const t = String(q).toLowerCase(); return /\bjokes?\b|\bżart|\bzart/.test(t) ? 'joke' : /^\s*(how are you|how r u|how do you feel|jak sie masz|jak się masz|co tam)\b/.test(t) ? 'how' : null; };
+export function smallTalk(q) {
+  const t = String(q).toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(gm|gn|hi|hey|hello|yo|siema|hej|cześć|czesc)( .{0,12})?$/.test(t)) return t.startsWith('gn') ? 'gn, fren. I will watch the pond.' : 'gm, fren. Now ask me something.';
+  if (/^(thanks|thank you|thx|ty|dzięki|dzieki)( .{0,12})?$/.test(t)) return 'Any time. I accept flies.';
+  if (/^(who are you|what are you|are you (an? )?(ai|bot|robot|real))$/.test(t)) return 'A frog with a book. No AI, just a good memory and a lot of free time.';
+  return null;
+}
+
 // Only one user-initiated balloon at a time. Touch and keyboard users get the same menu.
 // No polling. Optional care delegates to the host's existing validated server action; bond memories stay cosmetic.
 export function mountFrogInteractions({ button, img, slot, getView, setPose, animate = () => {}, showToy = () => {}, openRoom, closeQuiz, quizAvailable, openQuiz, commands = {}, care, bond, getQuote = () => null, canReact = () => true, fireflyAvailable = () => false, catchFirefly = () => {}, readRumors, notebook = null, lifeId = () => null, openPassport, now = () => Date.now() }) {
@@ -308,7 +322,7 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       reply.setAttribute('aria-live', 'polite');
       const root = el('div', 'pg-menu-root');
       root.setAttribute('role','group'); root.setAttribute('aria-label','PepeGochi interactions');
-      const groups = Object.fromEntries(['care','talk','play','tricks','more'].map(id=>{
+      const groups = Object.fromEntries(['ask','care','talk','play','toys','tricks'].map(id=>{
         const group=el('div','pg-fact-answers pg-menu-group pg-menu-'+id+'-group');
         group.hidden=true; group.setAttribute('role','group'); group.setAttribute('aria-label',id+' interactions');
         return [id,group];
@@ -318,18 +332,69 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       back.setAttribute('aria-label','Back to interactions');
       const category = el('b','pg-menu-heading'); category.hidden=true;
       const nav=el('div','pg-menu-nav');nav.hidden=true;nav.append(back,category);
-      let lastCategory=null;
+      // Four bubbles (owner, 28 Dec 2026): chatting lives behind Ask me…, toys and tricks behind Play. Back goes one step up.
+      const PARENT={talk:'ask',toys:'play',tricks:'play'};
+      let lastCategory=null, current=null, answered=false, askHome=()=>{};
+      // Ask me…: one line to type in, three questions to press; the answer is the frog's own bubble, with buttons that go there
+      function buildAsk(box) {
+        box.className+=' pg-ask';
+        const form=el('form','pg-ask-form'), input=el('input','pg-ask-in'), send=el('button','pg-fact-a pg-ask-go','Ask'), out=el('div','pg-ask-actions');
+        input.type='text'; input.maxLength=120; input.autocomplete='off'; input.placeholder='Type a question…'; input.enterKeyHint='send';
+        input.setAttribute('aria-label','Your question'); send.type='submit';
+        form.append(input,send); box.append(form,out);
+        const chip=(label,fn,main)=>{const b=el('button','pg-fact-a'+(main?' pg-ask-main':''),label);b.type='button';b.addEventListener('click',fn);out.append(b);return b;};
+        const leave=(name,arg)=>{const run=commands[name];close({reset:true});if(typeof run==='function')run(arg);};
+        const clear=()=>{for(const c of [...out.children])c.remove();};
+        askHome=()=>{
+          careTicket++; clearRumors(); clear(); answered=false; input.value=''; reply.textContent=ASK_HELLO;
+          for(const q of ASK_FIRST) chip(q,()=>ask(q));
+          if(readRumors) chip('Secret Journal',()=>{careTicket++;showRumors(true);});
+          categoryButtons.talk=chip('Just chatting…',()=>navigate('talk'));
+        };
+        let lost=0;
+        async function ask(q) {
+          q=String(q).trim(); if(!q) return;
+          const ticket=++careTicket, target=panel;
+          clearRumors(); answered=true; input.value=q; input.blur?.();
+          const act=chatAction(q);
+          if(act){clear();for(const x of ASK_FIRST)chip(x,()=>ask(x));say(act);return;}
+          const chat=smallTalk(q); let a=null, broken=false;
+          if(!chat) {
+            reply.textContent='Let me look it up…'; setPose(getView()?.adult?'tb_adult_think':null);
+            try{a=await commands.ask(q);}catch(_){broken=true;}
+            if(!panel||panel!==target||ticket!==careTicket) return;
+          }
+          clear();
+          if(chat){reply.textContent=chat;for(const x of ASK_FIRST)chip(x,()=>ask(x));}
+          else if(a){
+            reply.textContent=a.text;
+            for(const [label,where] of a.go) chip(label,()=>leave('goTo',where),true);
+            chip('Read more',()=>leave('guidePage',a.id));
+            if(a.also.length) chip('Or: '+a.also[0].name,()=>leave('guidePage',a.also[0].id));
+          } else {
+            reply.textContent=broken?'My book is stuck. Try again in a moment.':ASK_LOST[lost++%ASK_LOST.length];
+            if(!broken) chip('Ask Byl',()=>leave('letter'),true);
+            chip('Open the Pond Guide',()=>leave('guidePage'));
+          }
+          setPose(getView()?.adult?(a||chat?'tb_adult_talk':'tb_adult_think'):null);
+          panel.scrollTop=0; reposition();
+        }
+        form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
+      }
       function navigate(id,focus=true) {
-        careTicket++; clearRumors();
+        careTicket++; clearRumors(); const from=current; current=id;
         root.hidden=!!id; nav.hidden=!id; back.hidden=!id; category.hidden=!id;
-        category.textContent=id ? ({care:'Care',talk:'Talk',play:'Play',tricks:'Tricks',more:'More'}[id]) : '';
+        category.textContent=id ? ({ask:'Ask me…',care:'Care',talk:'Just chatting',play:'Play',toys:'Toys',tricks:'Tricks'}[id]) : '';
         for(const [name,group] of Object.entries(groups)) group.hidden=name!==id;
         for(const [name,b] of Object.entries(categoryButtons)) if(name!=='room') b.setAttribute('aria-expanded',String(name===id));
         if(panel) { panel.scrollTop=0; reposition(); }
+        if(id==='ask') askHome();
+        else if(id==='talk') reply.textContent='No questions? Good. I was running out of answers.';
+        else if(from==='ask') reply.textContent='Anything else, fren?';
         if(id) lastCategory=id;
         if(focus) (id ? back : categoryButtons[lastCategory] || categoryButtons.talk)?.focus();
       }
-      back.addEventListener('click',()=>navigate(null));
+      back.addEventListener('click',()=>{ if(current==='ask'&&answered){askHome();reposition();} else navigate(PARENT[current]||null); });
       let lastHover=-Infinity;
       function menu(id,label,fn) {
         const b=el('button','pg-fact-a pg-menu-bubble pg-menu-'+id,label); b.type='button';
@@ -338,14 +403,13 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
         b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse' && healthyCompanion(getView()) && now()-lastHover>1200){lastHover=now();animate('hover');}});
         root.append(b); categoryButtons[id]=b; return b;
       }
+      menu('ask','Ask me…'); buildAsk(groups.ask);
       if(typeof care==='function') {
         const careMenu=menu('care','Care…');
         if(getView()?.needAttention || getView()?.warning){careMenu.className+=' pg-menu-needs-care';careMenu.setAttribute('aria-label','Care… Needs attention');}
       }
-      menu('talk','Talk…'); menu('play','Play…');
+      menu('play','Play…');
       const roomMenu=menu('room','My room',visit); roomMenu.setAttribute('aria-label','Go to your room');
-      if (tricksReady(getView())) menu('tricks','Tricks…');
-      menu('more','More…');
       const buttons = [];
       function add(label, fn, parent = groups.talk) { const b = el('button', 'pg-fact-a', label); b.type = 'button'; b.addEventListener('click', () => {
         careTicket++;
@@ -378,9 +442,6 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
           careButtons.push(add(label, () => requestCare(kind, label), careBox));
         groups.care.append(careBox);
       }
-      if (readRumors) {
-        add('Secret Journal', () => showRumors(true),groups.more);
-      }
       for (const [id, trick] of Object.entries(TRICKS)) {
         add(trick.label, () => {
           if (tricksReady(getView())) say(id);
@@ -389,30 +450,31 @@ export function mountFrogInteractions({ button, img, slot, getView, setPose, ani
       }
       add('Our memories', () => say('memories'));
       if (bond && (getView()?.adult || getView()?.motion === 'froglet' || String(getView()?.sprite||'').includes('froglet'))) {
-        add('Your favourite toy?', () => say('favourite'),groups.play);
+        add('Your favourite toy?', () => say('favourite'),groups.toys);
         for (const [id, toy] of Object.entries(TOYS)) add(toy.label, () => {
           if (!playableCompanion(getView())) { reply.textContent = youngNeeds[getView()?.needAttention] ? youngNeeds[getView().needAttention] + ' Visit my room first.' : 'Desk toys unlock when I am a healthy froglet or adult.'; return; }
           const reaction = bond.play(id);
           if (!reaction) { reply.textContent = 'My toy box is not ready yet. Try again in a moment.'; return; }
           say(reaction, id === 'ball' ? 'toyBall' : id === 'duck' ? 'toyDuck' : 'toyCap');
           if (reaction !== 'toyAgain') showToy(id);
-        },groups.play);
-      }
-      if (bond) {
-        const mute = el('button', 'pg-fact-a'); mute.type = 'button';
-        const label = () => { mute.textContent = bond.muted ? 'Reactions: quiet' : 'Reactions: on'; mute.setAttribute('aria-pressed', String(bond.muted)); };
-        label(); mute.addEventListener('click', () => { careTicket++; clearRumors(); bond.toggleMute(); clearNotice(); label(); reply.textContent = bond.muted ? 'Automatic reactions are off. You can still talk and play with me.' : 'Automatic reactions are on. Watch for little surprises!'; panel.scrollTop = 0; }); groups.more.append(mute);
+        },groups.toys);
       }
       add('How are you?', () => say('how'));
       if (getView()?.adult) add('How is PEP?', () => say('market'));
       add('Tell me a joke', () => say('joke'));
-      add("Let's play!", () => { if (!runCommand('games')) say('play'); },groups.play);
+      if (bond) {
+        const mute = el('button', 'pg-fact-a'); mute.type = 'button';
+        const label = () => { mute.textContent = bond.muted ? 'Reactions: quiet' : 'Reactions: on'; mute.setAttribute('aria-pressed', String(bond.muted)); };
+        label(); mute.addEventListener('click', () => { careTicket++; clearRumors(); bond.toggleMute(); clearNotice(); label(); reply.textContent = bond.muted ? 'Automatic reactions are off. You can still talk and play with me.' : 'Automatic reactions are on. Watch for little surprises!'; panel.scrollTop = 0; }); groups.talk.append(mute);
+      }
       add('Pet me', () => say('pet'),groups.play);
-      add("What's new?", () => { if (!runCommand('news')) say('news'); },groups.more);
-      if (typeof commands?.passport === 'function') add('Open Fren Passport', () => runCommand('passport'),groups.more);
+      add("Let's play!", () => { if (!runCommand('games')) say('play'); },groups.play);
       if (typeof commands?.tv === 'function') add('Watch Pond TV', () => runCommand('tv'),groups.play);
       if (fireflyAvailable()) add('Catch a firefly', () => { close({ focus: true }); if (!catchFirefly()) say('fireflyUnavailable'); },groups.play);
       if (quizAvailable()) add('Pond Quiz', () => { close(); openQuiz(); },groups.play);
+      const door=(id,label)=>{const b=el('button','pg-fact-a pg-menu-door pg-menu-'+id,label);b.type='button';b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>navigate(id));groups.play.append(b);categoryButtons[id]=b;};
+      if (groups.toys.children.length) door('toys','Toys…');
+      if (tricksReady(getView())) door('tricks','Tricks…');
       panel.append(head,nav,root,...Object.values(groups),reply);
       doc.body.append(panel);
       button.setAttribute('aria-expanded', 'true');

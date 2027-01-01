@@ -4,18 +4,6 @@
    It also picks the day or the night wallpaper from the visitor's clock (sky-day / sky-night), so the first
    picture already matches the living sky that meme.js lays over it, or puts up the wallpaper the fren picked. */
 (function () {
-  // PondOS 2027 (owner, 30 Dec 2026): when the last Pepmas drop closes, 1 January 11:00 UTC, the new version opens for everybody
-  // at the same moment, /meme/2027/ (it was midnight of the visitor's own clock before). A page that is open then moves there by
-  // itself (32-pepmas-season.js). Later that day the new version becomes /meme/ itself; after 8 January this does nothing.
-  try {
-    var at = /^(.*\/meme\/)([a-z-]+\.html)?(?:index\.html)?$/.exec(location.pathname), t = Date.now();
-    // only on the real site: the tests that visit January on this version stay here (their own test asks for the clock)
-    var on = /(^|\.)pepecoinhub\.com$/.test(location.hostname) || localStorage.getItem('pondos-clock-test') === '1';
-    window.PondClock27 = on ? Date.UTC(2027, 0, 1, 11) : 0;
-    if (on && at && t >= window.PondClock27 && t < new Date(2027, 0, 9).getTime() && window.self === window.top && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
-      location.replace(at[1] + '2027/' + (at[2] && at[2] !== 'index.html' ? at[2] : '') + location.search + location.hash); return;
-    }
-  } catch (e) {}
   var r = document.documentElement;
   r.classList.add('pondos', 'pond-boot');
   // Season (owner 2026-12-12): Pepmas 1-26 Dec, Frog Year's Eve 27 Dec - 1 Jan, by the visitor's own calendar.
@@ -74,6 +62,50 @@
     r.classList.toggle('sky-night', w[7] === 'night'); r.classList.toggle('sky-day', w[7] !== 'night');
     return w[6];
   }
+  // ---------- comfort (owner, 28 Dec 2026): Personalize > Comfort. Two switches, kept in this browser ----------
+  // calm: PondOS behaves as if the phone or computer itself asked for less motion. Every animation here already has a rule for
+  // that ("prefers-reduced-motion"), so calm only switches those rules on: in the scripts (matchMedia) and in the style sheets.
+  // big: larger icons and labels.
+  var CALM = /\(\s*prefers-reduced-motion\s*:\s*(reduce|no-preference)\s*\)/g, calmed = [];
+  function calmRules(list) {
+    for (var i = 0; list && i < list.length; i++) {
+      var x = list[i]; if (!x.media || !x.cssRules) continue;
+      var t = x.media.mediaText, n = t.replace(CALM, function (m, v) { return v === 'reduce' ? '(min-width: 0px)' : '(max-width: 0px)'; });
+      if (n !== t) { x.media.mediaText = n; calmed.push([x, t]); }
+      calmRules(x.cssRules);
+    }
+  }
+  function calmSheet(sh) { try { calmRules(sh.cssRules); } catch (e) {} }   // a sheet from another address cannot be read: leave it
+  var mm = window.matchMedia;
+  window.POND_CALM = function (on) {
+    r.classList.toggle('calm', on);
+    if (on) for (var i = 0; i < document.styleSheets.length; i++) calmSheet(document.styleSheets[i]);
+    else { calmed.forEach(function (c) { try { c[0].media.mediaText = c[1]; } catch (e) {} }); calmed = []; }
+  };
+  if (mm) window.matchMedia = function (q) {
+    var m = mm.call(window, q);
+    if (!r.classList.contains('calm') || !/prefers-reduced-motion/.test(q)) return m;
+    return mm.call(window, String(q).replace(CALM, function (x, v) { return v === 'reduce' ? '(min-width: 0px)' : '(max-width: 0px)'; }));
+  };
+  if (document.addEventListener) document.addEventListener('load', function (e) { if (r.classList.contains('calm') && e.target && e.target.tagName === 'LINK' && e.target.sheet) calmSheet(e.target.sheet); }, true);
+  if (store('pondos-calm') === '1') { window.POND_CALM(true); document.addEventListener('DOMContentLoaded', function () { window.POND_CALM(true); }); }
+  if (store('pondos-big') === '1') r.classList.add('big-icons');
+
+  // ---------- colours of the windows (owner, 27 Dec 2026): Personalize > Colours. The colours themselves are in paint.css.
+  // [id, name, note, 'dark' = looks its best with dark windows and switches them on]. '' = Pond Green, the one PondOS always had.
+  var PAINTS = [
+    ['', 'Pond Green', 'the classic of the pond'],
+    ['purple', 'Frog Year Purple', 'the party goes on'],
+    ['terminal', 'Night Terminal', 'green letters, dark room', 'dark'],
+    ['moon', 'Midnight Moon', 'navy and silver'],
+    ['ember', 'Campfire', 'charcoal and glowing orange', 'dark'],
+    ['cola', 'Cherry Cola', 'dark cherry and cream'],
+    ['dragonfly', 'Dragonfly', 'turquoise that turns violet'],
+    ['mud', 'Swamp Mud', 'olive and brown, very frog']
+  ];
+  var paint = store('pondos-paint');
+  if (paint && PAINTS.some(function (p) { return p[0] === paint; })) r.setAttribute('data-paint', paint);
+  window.POND_PAINTS = PAINTS;
   window.POND_WALLS = { list: WALLS, skies: SKIES, def: DEF, of: wallOf, saved: saved, mode: function () { return saved() || DEF; }, show: show };
   var mode = saved() || DEF, bar = show(mode);
   if (!bar) {

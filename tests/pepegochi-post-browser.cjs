@@ -34,6 +34,8 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
   res.setHeader('Content-Type', /\.m?js$/.test(file) ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'image/png'); res.end(fs.readFileSync(file));
 });
+// always midday for the browser: in the evening the frog sleeps and the morning note waits, so the test failed at night (30 Dec 2026)
+const off = 12 - new Date().getUTCHours(); process.env.TZ = 'Etc/GMT' + (off > 0 ? '-' + off : '+' + -off);
 let browser;
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));

@@ -134,12 +134,14 @@
     try { gochiReceive({ kind: kind, owner: owner, ids: ids }); } catch (e) { /* cosmetic only */ }
   }
   if (GOCHI && top && top.querySelector('.bar')) {
-    import('./pepegochi-taskbar.mjs?v=20261228face1').then(function (m) {
+    import('./pepegochi-taskbar.mjs?v=20261229y').then(function (m) {
       m.mountTaskbarFrog({ bar: top.querySelector('.bar'), open: pepegochiApp,
         session: sbSession, rpc: rpc, base: BASE, rumorsEnabled: !FREN_TEST, openPassport: frenPassport, getQuote: function () { return gochiQuote; },
         commands: { games: gamesFolder, passport: frenPassport, news: bulletinApp, tv: pondTV,
           // Frog Post and the morning note (pepegochi-post.mjs): where each line of the note takes the fren
-          lan: lanParty, table: gameTable, lilies: liliesApp, guesser: wheresPepe, gazette: function () { frogMail('gz'); }, spotted: pepSpotted },
+          lan: lanParty, table: gameTable, lilies: liliesApp, guesser: wheresPepe, gazette: function () { frogMail('gz'); }, spotted: pepSpotted,
+          // Ask me…: a question in, the Pond Guide's answer out; openAny takes the fren there
+          ask: askPond, goTo: openAny, guidePage: function (id) { guideApp(id); }, letter: function () { frogMail('write'); } },
         subscribeSiteEvents: function (receive) {
           gochiReceive = receive;
           return function () { if (gochiReceive === receive) gochiReceive = null; };

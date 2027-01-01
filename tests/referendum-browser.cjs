@@ -41,7 +41,8 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
         if (n === 'gry_ca_list') return r.fulfill({ json: state.arcade || null });
         if (n === 'gry_ca_vote') return r.fulfill({ json: { voted: a.p_on } });
         return r.fulfill({ json: n === 'gry_lobby_chat' ? { online: 3, messages: [] } : null }); }
-      if (u.includes('/storage/v1/object/public/gazette/')) return r.fulfill({ body: PICS[+/arcade-(\d+)/.exec(u)[1] % PICS.length], contentType: 'image/webp' });
+      if (u.endsWith('/data/pepstation.json')) return r.fulfill({ json: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, i === 4 ? { pic: null, r: null } : { pic: (i + 1) + '-abcd1234.jpg', r: 1.5 }])) });
+      if (u.includes('/data/pepstation/')) return r.fulfill({ body: PICS[+/(\d+)-abcd/.exec(u)[1] % PICS.length], contentType: 'image/webp' });
       return u.startsWith(origin) ? r.continue() : r.fulfill({ json: null });
     });
     if (clock) await page.clock.install();
@@ -113,9 +114,9 @@ const game = (id, more = {}) => ({ id, title: 'Lily Jump ' + id, nick: 'Fren' + 
       const order = () => p.locator('.rf-games b').allTextContents(), first = await order();
       if (n === 60) { await p.getByText('Show 24 more of 36').click(); assert.equal(await p.locator('.rf-games li').count(), 48); await p.getByText('Show 12 more of 12').click(); assert.equal(await p.locator('.rf-games li').count(), 60); assert.deepEqual((await order()).slice(0, 24), first, 'the order stays'); }
       if (n < 25) assert.equal(await p.locator('.rf-games .app-btn').count(), n - 1, 'no like for your own game');
-      await p.locator('.rf-games .app-btn', { hasText: '👍 Like' }).first().click(); await p.locator('.rf-games').getByText('✓ You like it').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); assert.equal(p.calls.filter(c => c[0] === 'gry_ca_vote').length, 1);
-      if (n === 14) { await p.locator('[data-f=liked]').click(); assert.equal(await p.locator('.rf-games li').count(), 1); await p.locator('[data-f=new]').click(); assert.equal(await p.locator('.rf-games li').count(), 8); assert.match(await p.locator('.rf-count').textContent(), /You played 5 of 13 and like 1/); }
-      await p.locator('.rf-pic').first().click(); await p.locator('.app-win:has(.ca-pane)').waitFor(); assert.deepEqual(p.errors, []); await p.context().close(); }
+      await p.locator('.rf-games .app-btn', { hasText: '👍 Vote' }).first().click(); await p.locator('.rf-games').getByText('✓ Voted').waitFor(); assert.equal(await p.locator('.tray-mail[data-votes]').count(), 0); assert.equal(p.calls.filter(c => c[0] === 'gry_ca_vote').length, 1);
+      if (n === 14) { await p.locator('[data-f=liked]').click(); assert.equal(await p.locator('.rf-games li').count(), 1); await p.locator('[data-f=new]').click(); assert.equal(await p.locator('.rf-games li').count(), 8); assert.match(await p.locator('.rf-count').textContent(), /You played 5 of 13 and voted for 1/); }
+      await p.locator('.rf-pic').first().click(); await p.locator('.app-win:has(.ps-con)').waitFor(); assert.deepEqual(p.errors, []); await p.context().close(); }
     { const A = contest(9, { phase: 'done', vote_from: iso(-4), vote_to: iso(-1), can: 'logon' }); A.items.forEach((g, i) => { g.votes = 30 - i * 3; g.guest_votes = 9 + i; }); A.items[2].award = 'jury'; A.items[0].award = 'community';
       const p = await open({ items: [], arcade: A }, { dark: true, signed: false, hash: '#pondvote=arcade' }); await p.locator('.rf-games').waitFor(); assert.match(await p.locator('.rf-games li').first().textContent(), /Community Choice.*👍 30 · guests 9/); assert.match(await p.locator('.rf-games li').nth(1).textContent(), /Jury Pick/); await snap(p, 'games-done'); await p.context().close(); }
     console.log('referendum: ok');

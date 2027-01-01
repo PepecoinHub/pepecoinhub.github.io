@@ -6,7 +6,6 @@
 # Not run: tests/haze-groups-browser.cjs (did not pass on its own on 28 December 2026, was not on the list before either)
 120 tests/community-arcade-browser.cjs
 97 tests/pepboy-gift-browser.cjs full
-90 tests/new-year-clock-browser.cjs
 62 tests/pepboy-rotate-browser.cjs full
 60 tests/pond-guide-browser.cjs
 45 tests/pepebros-4/shadow.cjs full
@@ -50,3 +49,8 @@
 20 tests/haze-tip-command-browser.cjs
 20 tests/pepaint-word-choice-browser.cjs
 20 tests/pepegochi-post-browser.cjs
+60 tests/arrange-resize-browser.cjs
+45 tests/my-desktop-browser.cjs
+30 tests/whats-new-browser.cjs
+20 tests/pond-ask-browser.cjs
+30 tests/tour-browser.cjs

@@ -11,12 +11,25 @@
         ['🧻', 'paper_hands.exe', '∞ KB', 'Runs automatically during every dip.'],
         ['📝', 'notes.txt', '1 KB', 'A crumpled note. Somebody wrote down secrets. Double-click (or tap) to read it.', notes]
       ].concat(mapOn() ? [['🗜️', 'map_piece.zip', '1 KB', 'An old archive. It is locked. Double-click (or tap) to try a password.', mapZip]] : []);
-      A.body.innerHTML = '<ul class="bin-list">' + FILES.map(function (f, i) { return '<li data-i="' + i + '"><span aria-hidden="true">' + f[0] + '</span><span>' + f[1] + '</span><small>' + f[2] + '</small></li>'; }).join('') + '</ul>' +
-        '<p class="bin-tip">Click a file to see what is inside.</p><div class="app-row"><span class="grow">' + FILES.length + ' object(s)</span><button type="button" class="app-btn bin-empty">Empty Recycle Bin</button></div>';
+      A.body.innerHTML = '<ul class="bin-list bin-files">' + FILES.map(function (f, i) { return '<li data-i="' + i + '"><span aria-hidden="true">' + f[0] + '</span><span>' + f[1] + '</span><small>' + f[2] + '</small></li>'; }).join('') + '</ul>' +
+        '<p class="bin-tip">Click a file to see what is inside.</p><div class="app-row"><span class="grow bin-n"></span><button type="button" class="app-btn bin-empty">Empty Recycle Bin</button></div>';
       var tip = A.body.querySelector('.bin-tip');
-      A.body.querySelectorAll('.bin-list li').forEach(function (li) {
+      // the desktop icons this fren threw away (04-my-desktop.js) lie on top of the frog's own rubbish
+      var ul = el('ul', { class: 'bin-list bin-thrown', 'aria-label': 'Icons you threw away' });
+      A.desk = function () {
+        var L = md.bin.map(mdItem).filter(Boolean);
+        if (L.length) A.body.insertBefore(ul, A.body.firstChild); else ul.remove();
+        ul.innerHTML = L.map(function (x) { return '<li><img src="' + mdIco(x[2]) + '" alt="" width="24" height="24"><span>' + esc(x[1]) + '.lnk</span><button type="button" class="app-btn" data-k="' + esc(x[0]) + '" aria-label="Restore ' + esc(x[1]) + '">Restore</button></li>'; }).join('');
+        A.body.querySelector('.bin-n').textContent = (FILES.length + L.length) + ' object(s)';
+      };
+      A.desk();
+      ul.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-k]'); if (!b) return;
+        var x = mdItem(b.getAttribute('data-k')); mdShow(x[0], true); tip.textContent = x[1] + ' is back on the desktop.';
+      });
+      A.body.querySelectorAll('.bin-files li').forEach(function (li) {
         var f = FILES[+li.getAttribute('data-i')];
-        li.addEventListener('click', function () { var was = li.classList.contains('sel'); A.body.querySelectorAll('.bin-list li').forEach(function (x) { x.classList.toggle('sel', x === li); }); tip.textContent = f[3]; if (f[4] && (was || !matchMedia('(hover: hover) and (pointer: fine)').matches)) f[4](); });
+        li.addEventListener('click', function () { var was = li.classList.contains('sel'); A.body.querySelectorAll('.bin-files li').forEach(function (x) { x.classList.toggle('sel', x === li); }); tip.textContent = f[3]; if (f[4] && (was || !matchMedia('(hover: hover) and (pointer: fine)').matches)) f[4](); });
         li.addEventListener('dblclick', function () { if (f[4]) f[4](); });
       });
       A.body.querySelector('.bin-empty').addEventListener('click', function () { tip.textContent = 'Cannot empty the Recycle Bin: the paper hands already sold themselves. Diamond hands are in another folder.'; });

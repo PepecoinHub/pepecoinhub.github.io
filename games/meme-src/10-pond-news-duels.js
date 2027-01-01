@@ -137,6 +137,15 @@
       setTimeout(fit, 0);
     }, 520);
   }
+  // PEP Boy, already switched to Pepe Bros (its own button of the console, so an old copy of the console just opens the menu)
+  function pepeBrosApp() {
+    var A = pepstationApp(), f = A && A.body.querySelector('iframe'); if (!f) return A;
+    var tries = 0, go = function () {
+      var b = null; try { b = f.contentDocument.getElementById('brosPack'); } catch (e) {}
+      if (b && !b.disabled && b.onclick) { if (b.getAttribute('aria-pressed') !== 'true') b.click(); } else if (f.isConnected && tries++ < 60) setTimeout(go, 150);
+    };
+    go(); return A;
+  }
   // PEP Boy challenges in LAN Party (owner, 2026-12-22): one short line in the chat with a button; the button opens the
   // same cartridge with the score to beat. The score comes from the player's own console, so it is for fun, never for PEP.
   var pepDuel = null;   // { cart, target, nick, at }: the challenge you took last, to answer it by name

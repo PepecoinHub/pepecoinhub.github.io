@@ -24,13 +24,14 @@ let browser;
  const page=await browser.newPage({viewport:{width:900,height:600}}), errors=[];page.on('pageerror',e=>errors.push(e.message));
  const origin='http://127.0.0.1:'+server.address().port;
  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+ await require('./lib/day.cjs').ordinaryDay(page);
  await page.goto(origin);await page.waitForFunction(()=>document.querySelector('.pg-companion-button')?.title.startsWith('Pickle'));
  const frog=page.locator('.pg-companion-button'), toy=page.locator('.pg-companion-toy:not([hidden])');
  for(const name of ['Roll the ball','Squeak the duck','Toss the bottle cap']) {
    const action=page.getByRole('button',{name,exact:true});
    if(!await action.isVisible()) {
      if(!await page.locator('.pg-menu-play').isVisible()) { await frog.focus();await page.keyboard.press('Enter'); }
-     await page.locator('.pg-menu-play').click();
+     await page.locator('.pg-menu-play').click();await page.getByRole('button',{name:'Toys…'}).click();
    }
    await action.click();
    await toy.waitFor();
@@ -80,7 +81,7 @@ let browser;
  await page.evaluate(()=>{t.time+=46000;t.app('games')});
  assert.equal(await page.locator('.pg-desktop-away,.pg-desktop-frog-frame').count(),0);
  await page.setViewportSize({width:390,height:600});if(!await page.locator('.pg-menu-play').isVisible()) { await frog.focus();await page.keyboard.press('Enter'); }
- await page.locator('.pg-menu-play').click();await page.getByRole('button',{name:'Squeak the duck'}).click();await toy.waitFor();
+ await page.locator('.pg-menu-play').click();await page.getByRole('button',{name:'Toys…'}).click();await page.getByRole('button',{name:'Squeak the duck'}).click();await toy.waitFor();
  const f=await frog.boundingBox(), t=await toy.boundingBox();assert.ok(Math.abs(t.x-f.x)<90 && Math.abs(t.y-f.y)<90);
  if(process.env.PEPEGOCHI_QA_SCREENSHOTS)
    await page.screenshot({path:path.join(process.env.PEPEGOCHI_QA_SCREENSHOTS,'taskbar-duck-phone.png')});
@@ -92,7 +93,7 @@ let browser;
  await page.evaluate(()=>{t.time+=31000;t.pet.stage='froglet';t.pet.care_days=2;t.refresh();});
  await page.waitForFunction(()=>document.querySelector('.pg-companion-button img')?.src.includes('tb_froglet'));
  await frog.focus();await page.keyboard.press('Enter');
- await page.locator('.pg-menu-play').click();
+ await page.locator('.pg-menu-play').click();await page.getByRole('button',{name:'Toys…'}).click();
  await page.getByRole('button',{name:'Roll the ball'}).click();
  await page.waitForFunction(()=>document.querySelector('.pg-companion-toy.is-tossed'));
  await page.waitForTimeout(1100);

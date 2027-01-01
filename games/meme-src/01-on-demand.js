@@ -16,6 +16,7 @@
     });
     return partJobs[name];
   }
+  function partUrl(file) { return PART_SRC.replace(/meme\.js/, file); }   // a file next to meme.js, same version
   function openPart(name, fn, args) {
     var slowNet = setTimeout(function () { root.style.cursor = 'progress'; }, 250);
     var done = function () { clearTimeout(slowNet); root.style.cursor = ''; };
@@ -53,6 +54,7 @@
     get postTips() { return postTips; }, set postTips(v) { postTips = v; }, get ppSprite() { return ppSprite; }, get ppStamp() { return ppStamp; },
     get rewardNotice() { return rewardNotice; }, get rpc() { return rpc; }, get sbSession() { return sbSession; }, get utcDay() { return utcDay; },
     get who() { return who; }, get whoAmI() { return whoAmI; }, get whoLegend() { return whoLegend; }, get wireLegend() { return wireLegend; },
-    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get openAny() { return openAny; },
+    get WALLS() { return WALLS; }, get SKY_NAMES() { return SKY_NAMES; }, get setWallMode() { return setWallMode; }, get setPaint() { return setPaint; },
+    get DESK() { return DESK; }, get openAny() { return openAny; }, get partUrl() { return partUrl; },
     get wpPayoutLines() { return wpPayoutLines; }, get wpReadme() { return wpReadme; }, get wpRpc() { return wpRpc; }
   };
