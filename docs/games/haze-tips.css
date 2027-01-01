@@ -121,3 +121,26 @@
 .haze-report-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .haze-report small{color:#b3c1b1;overflow-wrap:anywhere}
 .haze-report-actions{display:flex;flex-wrap:wrap;gap:4px}
+
+/* The drop window (owner, 2 Jan 2027): big buttons, light fields on a dark window, Start always in sight */
+.haze-tip-dialog:has(.haze-give){width:min(600px,calc(100vw - 16px))}
+.haze-tip-dialog .haze-give{gap:12px;font-size:14px}
+.haze-give [hidden]{display:none!important}
+.haze-tip-dialog .haze-give label,.haze-give-h{display:grid;gap:5px;font:700 14px/1.35 var(--hz-font)}.haze-give-h{margin-bottom:5px}
+.haze-tip-dialog .haze-give :is(input:not([type=checkbox]),select){min-height:42px;padding:6px 10px;font:16px var(--hz-font);background:#f6f3fb!important;color:#1b1230!important}
+.haze-tip-dialog .haze-give input.haze-give-sum:not([type=checkbox]){min-height:54px;font-size:26px;font-weight:700}
+.haze-give-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.haze-give-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.haze-give-opts{display:flex;flex-wrap:wrap;gap:6px}.haze-tip-dialog .haze-give-opts button{flex:1 1 auto;min-height:40px;padding:4px 9px;font-size:13px}
+.haze-tip-dialog :is(.haze-give-kinds,.haze-give-two) button{display:grid;gap:3px;justify-items:center;align-content:center;min-height:52px;padding:8px 5px;text-align:center;font-weight:400;font-size:12px;line-height:1.25}
+.haze-give-kinds i{font:normal 26px/1 system-ui}:is(.haze-give-kinds,.haze-give-two) b{font-size:14px}
+.haze-tip-dialog .haze-give button[aria-pressed=true]{background:var(--sel,#1f7a40);color:#fff;box-shadow:var(--hz-sunken)}
+.haze-give-ans{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}.haze-give-ans:not(:has(>:not([hidden]))){display:none}
+.haze-give-more summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:700}.haze-give-more summary::before{content:"▸";margin-right:6px}.haze-give-more[open] summary::before{content:"▾"}
+.haze-give-foot{position:sticky;bottom:-10px;display:flex;align-items:center;gap:10px;margin:0 -9px;padding:9px;background:var(--hz-face);border-top:1px solid var(--hz-lo)}
+.haze-tip-dialog .haze-give-foot .haze-group-hint{flex:1;padding:0;border:0;background:none;color:inherit;font-size:12px}
+.haze-tip-dialog .haze-give-foot .haze-tip-primary{flex:none;min-height:46px;padding:4px 20px;font-size:15px;background:#2c7d3f;color:#fff}
+.haze-wallet-link.haze-give-b{white-space:nowrap}
+.haze-guest-join{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.haze-guest-join>div{display:flex;gap:6px}.haze-guest-join small:empty{display:none}
+.haze-group-feed.haze-group-feed .haze-drop-card form input.haze-guest-addr{flex:1 1 0;width:0;min-width:0;min-height:36px;padding:5px 8px;box-sizing:border-box;border:1px solid #101b15;border-radius:0;background:#f6f3fb!important;color:#16211a!important;font:16px var(--f-chrome,system-ui)}
+.haze-group-feed{grid-template-columns:minmax(0,1fr)}.haze-group-feed .haze-drop-card{grid-template-columns:minmax(0,1fr)}.haze-drop-meta{overflow-wrap:anywhere}
+.haze-give-foot .haze-group-hint b{display:block;margin-top:2px;font-size:13px;overflow-wrap:anywhere;user-select:all}

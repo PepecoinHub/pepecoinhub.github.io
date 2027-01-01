@@ -5,9 +5,9 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 const MODE_GROUPS=[['Games: frens join during the round',[['airdrop','🎁 Timed airdrop'],['trivia','❓ Trivia round'],['word','💬 Say the word']]],
   ['Give now: paid at once',[['online','🌧 Everyone here now'],['all','🐸 Whole pond'],['random','🎲 Random frens'],['selected','✋ Choose frens']]]];
 const MODES={all:'Whole pond',online:'Everyone here now',offline:'Away / offline frens',random:'Random frens',selected:'Choose frens',airdrop:'Timed airdrop',trivia:'Trivia round',word:'Say the word'};
-// Airdrop lengths in the Group tips window (minutes). /airdrop takes any whole number of minutes up to 600.
-export const AIRDROP_MINUTES=[15,30,60,180,360,600];
-export const AIRDROP_USAGE='Usage: /airdrop amount pepe minutes [title], e.g. /airdrop 500 pepe 600m';
+// Airdrop lengths in the Group tips window (minutes). /airdrop takes any whole number of minutes up to 720 (12 hours, owner, 2 Jan 2027).
+export const AIRDROP_MINUTES=[5,15,30,60,180,360,720];
+export const AIRDROP_USAGE='Usage: /airdrop amount pepe time [title], e.g. /airdrop 500 pepe 12h';
 // "/airdrop 500 pepe 600m", "/airdrop 500pepe 2h gm frens" -> {amount:'500',minutes:600,title:''}. null when not /airdrop.
 export function parseAirdropCommand(text){
   const match=/^\/airdrop(?:\s+([\s\S]*))?$/i.exec(String(text||'').trim());
@@ -20,7 +20,7 @@ export function parseAirdropCommand(text){
   let minutes=15;
   const time=parts[0]&&/^([0-9]{1,4})(m|min|mins|minutes?|h|hr|hrs|hours?)?$/i.exec(parts[0]);
   if(time){minutes=Number(time[1])*(/^h/i.test(time[2]||'')?60:1);parts=parts.slice(1);}
-  if(!Number.isInteger(minutes)||minutes<1||minutes>600)throw Error('Airdrops last 1 to 600 minutes. '+AIRDROP_USAGE);
+  if(!Number.isInteger(minutes)||minutes<1||minutes>720)throw Error('Airdrops last 1 minute to 12 hours. '+AIRDROP_USAGE);
   return {amount,minutes,title:parts.join(' ').slice(0,120)};
 }
 // Say-the-word lengths in the Group tips window (seconds); /word takes 10 s to 6 h (owner, 2026-11-22).
@@ -45,6 +45,9 @@ export function parseWordCommand(text){
   if(winners<1||winners>200)throw Error('Choose 1 to 200 winners. '+WORD_USAGE);
   return {word,amount,seconds,winners};
 }
+const shortLength=s=>s<60?s+' sec':s<3600?(s/60)+' min':(s/3600)+' h';
+// The three rounds as big buttons: icon, name, what happens.
+const KINDS={airdrop:['🎁','Airdrop','Everyone who joins gets a share'],trivia:['❓','Trivia','First right answers win'],word:['💬','Say the word','First to type it win']};
 const lengthLabel=s=>s<60?s+' seconds':s<3600?(s/60)+(s===60?' minute':' minutes'):(s/3600)+(s===3600?' hour':' hours');
 export function timeLeft(ms){
   const s=Math.max(0,Math.ceil(ms/1000));
@@ -62,7 +65,7 @@ export function groupVisible(drop, now=Date.now()){
 export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
   if(!enabled)return null;
   const {node:n,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,origin}=ctx;
-  const cacheKey='ph-haze-group-submitted-v1',flights=new Map(),completed=new Set(),clocks=[],seenOpen=new Set();let stopped=false,chip=null,firstRender=true,data=null,feed=null,panel=null,help=null,button=null,timer=null,expiryTimer=null,ticker=null,clockOffset=0,busy=null,keepTop=0,keepOpen=new Set();
+  const cacheKey='ph-haze-group-submitted-v1',flights=new Map(),completed=new Set(),clocks=[],seenOpen=new Set(),guestForms=new Map();let stopped=false,chip=null,firstRender=true,data=null,feed=null,panel=null,help=null,button=null,give=null,timer=null,expiryTimer=null,ticker=null,clockOffset=0,busy=null,keepTop=0,keepOpen=new Set();
   const signed=()=>{if(!currentUser()){ctx.login?.();throw Error('Sign in with Discord first.');}};
   const save=()=>{try{win.localStorage.setItem(cacheKey,JSON.stringify([...flights.values()].map(({id,txid,user})=>({id,txid,user})).slice(-20)));}catch{}};
   function resume(){
@@ -107,8 +110,12 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     const first=feed?.firstElementChild;if(!feed?.style||!first)return;
     feed.style.maxHeight=feed.children.length>1&&first.offsetHeight?(first.offsetHeight+26)+'px':'';
   }
+  // an airdrop that takes a pasted address: for guests, and for frens without a linked wallet
+  const byAddress=(d,me)=>!!(ctx.guestJoin&&d.guests&&d.mode==='airdrop'&&d.state==='open'&&!d.joined&&(!me||(d.owner!==me&&!d.eligible&&!ctx.wallet()?.address)));
+  const canJoin=(d,me)=>d.state==='open'&&(byAddress(d,me)||(me?d.owner!==me&&!d.joined&&d.eligible:!d.joined));
   function render(){
     if(!data)return;
+    const typing=doc.activeElement?.classList?.contains?.('haze-guest-addr')?doc.activeElement:null;
     const log=ctx.chatLog?.()||doc.getElementById('lchat');
     if(log){if(!feed)feed=n('section',{class:'haze-group-feed','aria-label':'Community tips and rounds'});if(!panel){panel=n('details',{class:'haze-drop-panel',open:true},n('summary',{},'Community drops'),feed);panel.addEventListener?.('toggle',fit);}
       // Under the message box, so the conversation keeps the top of the window (Byl, 2026-11-20).
@@ -126,13 +133,17 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     if(!feed)return;panel.hidden=!drops.length;const live=drops.filter(d=>d.state==='open').length;
     panel.querySelector('summary').textContent='Community drops ('+drops.length+')'+(live?' · '+live+' live':'')+(drops.length>1?' · scroll for more':'');
     for(const drop of drops){
-      const joinable=drop.state==='open'&&(!me||(drop.owner!==me&&!drop.joined&&drop.eligible));
+      const joinable=canJoin(drop,me);
       const card=n('article',{class:'haze-drop-card '+(drop.state==='confirmed'?'is-confirmed':drop.state==='open'?'is-open':'')+(joinable?' is-joinable':''),'data-group-id':drop.id});
-      card.append(n('strong',{},drop.title),n('span',{class:'haze-drop-meta'},drop.creator+' · '+formatAtomic(drop.total_atomic)+' PEP · '+(MODES[drop.mode]||drop.mode)));
+      card.append(n('strong',{},drop.title),n('span',{class:'haze-drop-meta'},drop.creator+' · '+formatAtomic(drop.total_atomic)+' PEP · '+(MODES[drop.mode]||drop.mode)+(drop.guests?' · guests welcome':'')));
       const status=n('p',{role:'status'});card.append(status);
       if(drop.state==='open'){
         clocks.push({el:status,drop,card});paintClock(clocks.at(-1),now);
-        if(!me){
+        if(byAddress(drop,me)){
+          card.append(guestForm(drop),n('small',{},me?'No linked Haze wallet needed for this one.':'Open to guests. Free, one join per person and network.'));
+        }else if(!me&&drop.joined){
+          const done=n('button',{type:'button',class:'haze-tip-secondary'},'✓ You’re in');done.disabled=true;card.append(done);
+        }else if(!me){
           const join=n('button',{type:'button',class:'haze-tip-secondary'},'Log on with Discord to join');join.onclick=()=>ctx.login?.();card.append(join);
           card.append(n('small',{},'Watching as a guest. Joining needs a Discord sign-in and a linked Haze wallet.'));
         }else if(drop.owner!==currentUser()){
@@ -164,18 +175,19 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
       if(drop.owner===currentUser()&&['open','ready','empty'].includes(drop.state)&&!drop.submitted_txid&&!flights.has(drop.id)){const cancel=n('button',{type:'button',class:'haze-group-cancel'},'Cancel event');cancel.onclick=async()=>{try{await rpc('gry_haze_group_cancel',{p_id:drop.id});await sync(true);}catch(e){status.textContent=e.message;}};card.append(cancel);}
       if(!(drop.state==='open'&&drop.joined))card.append(n('small',{class:'haze-drop-foot'},'Haze Wallet · no entry fee'));feed.append(card);
     }
-    fit();if(feed&&keepTop)feed.scrollTop=keepTop;
+    for(const id of guestForms.keys())if(!drops.some(d=>d.id===id&&byAddress(d,me)))guestForms.delete(id);
+    fit();if(feed&&keepTop)feed.scrollTop=keepTop;if(typing?.isConnected)typing.focus({preventScroll:true});
     if(clocks.length&&!ticker)ticker=setInterval(tick,1000);else if(!clocks.length){clearInterval(ticker);ticker=null;}
   }
   // "🎁 1 live · Join" beside the chat title: drops are visible without scrolling. A new drop makes it pulse
   // and posts a short notice ("Byl started a 1000 PEP airdrop"). Tapping opens the panel at the first live card.
   function paintChip(drops,me){
-    const open=drops.filter(d=>d.state==='open'),joinable=open.filter(d=>!me||(d.owner!==me&&!d.joined&&d.eligible));
+    const open=drops.filter(d=>d.state==='open'),joinable=open.filter(d=>canJoin(d,me));
     const fresh=open.filter(d=>!seenOpen.has(d.id));for(const d of open)seenOpen.add(d.id);
     if(!firstRender)for(const d of fresh)if(d.owner!==me)ctx.notify?.('🎁 '+d.creator+' started '+(d.mode==='airdrop'?'a '+formatAtomic(d.total_atomic)+' PEP airdrop':d.mode==='trivia'?'a '+formatAtomic(d.total_atomic)+' PEP trivia round':'“'+d.title+'” for '+formatAtomic(d.total_atomic)+' PEP')+' · see Community drops under the chat',true);
     firstRender=false;
     if(!chip)return;chip.hidden=!open.length;
-    chip.textContent='🎁 '+open.length+' live'+(joinable.length?' · Join':'');
+    chip.textContent='🎁 '+open.length+' live';if(joinable.length)chip.append?.(n('span',{},' · Join'));
     chip.classList?.toggle('is-joinable',joinable.length>0);
     if(fresh.length&&chip.classList){chip.classList.remove('is-new');void chip.offsetWidth;chip.classList.add('is-new');}
   }
@@ -265,40 +277,70 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     if(!ctx.wallet()?.address){await ctx.connect(()=>open());return;}
     const view=modal('Share PEP with the pond');view.status.textContent='Loading eligible members…';
     await sync(true);if(!view.active())return;if(!data){view.status.textContent='Community tips could not be loaded. Close this dialog and try again.';return;}view.status.textContent='';
-    const form=n('form'),mode=n('select',{'aria-label':'Group tip mode'}),audience=n('select',{'aria-label':'Recipient audience'});
-    for(const [group,list]of MODE_GROUPS){const og=n('optgroup',{label:group});for(const [key,label]of list)og.append(n('option',{value:key},label));mode.append(og);}
-    for(const [key,label]of [['all','Any linked fren'],['online','Only frens here now']])audience.append(n('option',{value:key},label));
-    const total=n('input',{type:'text',inputmode:'decimal',value:'100','aria-label':'Group PEP total'}),count=n('input',{type:'number',min:'1',max:'200',value:'2','aria-label':'Random recipient count'});
-    const title=n('input',{type:'text',maxlength:'120','aria-label':'Round question or title',placeholder:'What makes this round special?'}),answer=n('input',{type:'text',maxlength:'120','aria-label':'Round answer or word',autocomplete:'off'});
-    const seconds=n('select',{'aria-label':'Round duration'});let lengths='';
-    const paintLengths=()=>{const kind=mode.value==='airdrop'?'airdrop':mode.value==='word'?'word':'round';if(kind===lengths)return;lengths=kind;seconds.replaceChildren();
-      const list=kind==='airdrop'?AIRDROP_MINUTES.map(m=>[String(m*60),m<60?m+' minutes':m===60?'1 hour':m/60+' hours ('+m+' min)']):kind==='word'?WORD_SECONDS.map(v=>[String(v),lengthLabel(v)]):[['15','15 seconds'],['60','1 minute'],['300','5 minutes']];
-      for(const [value,label]of list)seconds.append(n('option',{value},label));seconds.value=kind==='airdrop'?'900':kind==='word'?'300':'60';};
-    const winners=n('input',{type:'number',min:'1',max:'200',value:'1','aria-label':'Maximum winners'}),note=n('input',{type:'text',maxlength:'160','aria-label':'Group tip note',placeholder:'A little appreciation for the pond 💚'});
+    // One big window for every kind of drop (owner, 2 Jan 2027): pick a kind, how much, how long and who may join.
+    const form=n('form',{class:'haze-give'});let mode='airdrop',secs=900,guests=false;
+    const press=(b,on)=>{b.setAttribute?.('aria-pressed',String(on));};
+    const pick=(label,fn,cls='')=>n('button',{type:'button',class:('haze-tip-secondary '+cls).trim(),'aria-pressed':'false',onclick:fn},...[].concat(label));
+    const row=(cls,label,...kids)=>n('div',{class:cls,role:'group','aria-label':label},...kids);
+    const kinds=Object.entries(KINDS).map(([key,[icon,name,text]])=>[key,pick([n('i',{'aria-hidden':'true'},icon),n('b',{},name),n('span',{},text)],()=>setMode(key))]);
+    const now=MODE_GROUPS[1][1].map(([key,label])=>[key,pick(label,()=>setMode(key))]);
+    const total=n('input',{type:'text',inputmode:'decimal',autocomplete:'off',value:'1000',class:'haze-give-sum','aria-label':'Group PEP total'});
+    const sums=[500,1000,5000,10000].map(v=>[v,pick(v.toLocaleString('en-US'),()=>{total.value=String(v);update();})]);
+    const times=n('div',{class:'haze-give-opts',role:'group','aria-label':'Round duration'});
+    const who=[[false,pick([n('b',{},'Logged-on frens'),n('span',{},'Discord and a linked Haze wallet')],()=>{guests=false;update();})],[true,pick([n('b',{},'Guests too'),n('span',{},'Anyone with a PEP address')],()=>{guests=true;update();})]];
+    const title=n('input',{type:'text',maxlength:'120','aria-label':'Round question or title'}),answer=n('input',{type:'text',maxlength:'120','aria-label':'Round answer or word',autocomplete:'off'});
+    const winners=n('input',{type:'number',min:'1',max:'200',value:'1','aria-label':'Maximum winners'}),count=n('input',{type:'number',min:'1',max:'200',value:'2','aria-label':'Random recipient count'});
+    const audience=n('select',{'aria-label':'Recipient audience'});for(const [key,label]of [['all','Any linked fren'],['online','Only frens here now']])audience.append(n('option',{value:key},label));
     const selected=n('div',{class:'haze-group-selection'});for(const member of data?.members||[])selected.append(n('label',{},n('input',{type:'checkbox',value:member.id}),member.nick+' · '+(member.online?'online':'away')));
-    const fields={audience:n('label',{},'Pick from',audience),count:n('label',{},'How many random frens?',count),title:n('label',{},'Question / title',title),answer:n('label',{},'Answer / word',answer),seconds:n('label',{},'How long',seconds),winners:n('label',{},'Maximum winners',winners),selected};
-    function update(){const timed=['airdrop','trivia','word'].includes(mode.value),game=['trivia','word'].includes(mode.value);paintLengths();
-      fields.audience.hidden=mode.value!=='random';fields.count.hidden=mode.value!=='random';fields.title.hidden=mode.value==='word';fields.answer.hidden=!game;fields.seconds.hidden=!timed;fields.winners.hidden=!game;selected.hidden=mode.value!=='selected';
-      for(const field of Object.values(fields))for(const input of field.querySelectorAll('input,select'))input.disabled=field.hidden;
-      submit.textContent=timed?'Start the round':'Preview recipients';hint.textContent=mode.value==='trivia'?'People answer in chat with /answer. One attempt each; first correct answers win. You approve the payout after the round.':mode.value==='word'?'The word is announced to chat. First matching replies win; each person can win once. Up to 6 hours, alongside a trivia round. Quick start in chat: /word ribbit 500 pepe 2h 5':mode.value==='airdrop'?'Linked frens join freely during the window, then you review the payout. The pool is split evenly. Quick start in chat: /airdrop 500 pepe 600m':'The total is split evenly, with exact smallest-unit rounding. Offline frens can receive PEP without coming online.';
+    const titleText=n('span',{}),answerText=n('span',{}),fast=n('b',{}),hint=n('p',{class:'haze-group-hint'},'Faster, right in the chat:',fast,n('b',{},'/tip @nick 10 pepe')),submit=n('button',{type:'submit',class:'haze-tip-primary'},'Start');
+    const fields={times:n('div',{},n('b',{class:'haze-give-h'},'How long?'),times),who:n('div',{},n('b',{class:'haze-give-h'},'Who can join?'),row('haze-give-two','Who can join?',...who.map(x=>x[1]))),
+      title:n('label',{},titleText,title),answer:n('label',{},answerText,answer),winners:n('label',{},'Winners',winners),audience:n('label',{},'Pick from',audience),count:n('label',{},'How many random frens?',count),selected};
+    const LENGTHS={airdrop:AIRDROP_MINUTES.map(m=>m*60),trivia:[15,60,300],word:WORD_SECONDS},FIRST={airdrop:900,trivia:60,word:300};
+    function setMode(key){mode=key;if(FIRST[key])secs=FIRST[key];update();}
+    function update(){
+      const timed=!!LENGTHS[mode],game=mode==='trivia'||mode==='word',sum=Number(String(total.value).replace(/[\s,]/g,''));
+      for(const [key,b]of [...kinds,...now])press(b,key===mode);for(const [v,b]of sums)press(b,v===sum);for(const [v,b]of who)press(b,v===guests);
+      times.replaceChildren();if(timed)for(const v of LENGTHS[mode]){const b=pick(shortLength(v),()=>{secs=v;update();});press(b,v===secs);times.append(b);}
+      fields.times.hidden=!timed;fields.who.hidden=mode!=='airdrop';fields.title.hidden=mode==='word';fields.answer.hidden=fields.winners.hidden=!game;
+      fields.audience.hidden=fields.count.hidden=mode!=='random';selected.hidden=mode!=='selected';
+      titleText.textContent=mode==='trivia'?'Your question':'Say something (optional)';answerText.textContent=mode==='word'?'The word':'Right answer';
+      submit.textContent=timed?'Start':'Preview recipients';
+      fast.textContent=mode==='word'?'/word ribbit 500 pepe 2h 5':'/airdrop 500 pepe 12h';
+      form.querySelectorAll?.('input,select').forEach?.(input=>{const box=Object.values(fields).find(f=>f.contains?.(input));input.disabled=!!box?.hidden;});
     }
-    const hint=n('p',{class:'haze-group-hint'}),submit=n('button',{type:'submit',class:'haze-tip-primary'},'Preview recipients');
-    form.append(n('p',{},(data?.member_count||0)+' eligible linked frens · yourself excluded · max 200 per transaction'),n('label',{},'Make it a moment',mode),n('label',{},'Total native PEP to share',total),fields.audience,fields.count,fields.title,fields.answer,fields.seconds,fields.winners,selected,n('label',{},'A little note',note),hint,submit);
-    mode.onchange=update;update();view.body.append(form);
+    const more=n('details',{class:'haze-give-more'},n('summary',{},'Pay at once, without a round'),row('haze-give-opts','Pay at once',...now.map(x=>x[1])));
+    form.append(row('haze-give-kinds','What kind of drop?',...kinds.map(x=>x[1])),n('label',{},'How much PEP, for everyone together?',total),row('haze-give-opts','Quick amounts',...sums.map(x=>x[1])),
+      fields.times,fields.who,fields.title,n('div',{class:'haze-give-ans'},fields.answer,fields.winners),fields.audience,fields.count,selected,more,n('div',{class:'haze-give-foot'},hint,submit));
+    total.oninput=update;update();view.body.append(form);
     form.onsubmit=async event=>{
-      event.preventDefault();if(submit.disabled)return;submit.disabled=true;view.status.textContent='Preparing the event…';
+      event.preventDefault();if(submit.disabled)return;submit.disabled=true;view.status.textContent='Preparing the drop…';
       try{
-        const options={mode:mode.value,total_atomic:amountAtomic(total.value),title:mode.value==='word'?'':title.value,note:note.value};
-        if(mode.value==='random')options.audience=audience.value;
-        if(mode.value==='random')options.count=Number(count.value);
-        if(['airdrop','trivia','word'].includes(mode.value))options.seconds=Number(seconds.value);
-        if(['trivia','word'].includes(mode.value)){options.winners=Number(winners.value);options.answer=answer.value;}
-        if(mode.value==='selected')options.selected=[...selected.querySelectorAll('input:checked')].map(input=>input.value);
+        const timed=!!LENGTHS[mode],options={mode,total_atomic:amountAtomic(String(total.value).replace(/[\s,]/g,'')),title:mode==='word'?'':title.value,note:''};
+        if(mode==='random'){options.audience=audience.value;options.count=Number(count.value);}
+        if(timed)options.seconds=secs;
+        // only sent when switched on, so a drop for logged-on frens works the same with any server version
+        if(mode==='airdrop'&&guests)options.guests=true;
+        if(mode==='trivia'||mode==='word'){options.winners=Number(winners.value);options.answer=answer.value;}
+        if(mode==='selected')options.selected=[...selected.querySelectorAll('input:checked')].map(input=>input.value);
         const result=await rpc('gry_haze_group_create',{p_options:options});
         if(!view.active())return;
-        if(result.state==='open'){view.close();await sync(true);}else{view.status.textContent='';await reviewPayout(result.id,view);await sync(true);}
+        if(result.state==='open'){view.close();ctx.notify?.('🎉 Your drop is live. Nothing has left your wallet: you approve the payout in Haze when the time is up.',true);await sync(true);showLive();}else{view.status.textContent='';await reviewPayout(result.id,view);await sync(true);}
       }catch(e){if(view.active()){view.status.textContent=e.message;submit.disabled=false;}}
     };
+  }
+  // The address form on an airdrop that is open to guests. Kept between refreshes, so typing is never lost.
+  function guestForm(drop){
+    let f=guestForms.get(drop.id);if(f)return f;
+    const input=n('input',{type:'text',class:'haze-guest-addr',spellcheck:'false',autocomplete:'off',autocapitalize:'off',maxlength:'60','aria-label':'Your PEP address',placeholder:'Your PEP address (P…)'});
+    try{input.value=win.localStorage.getItem('pondos-wp-addr')||'';}catch{}
+    const go=n('button',{type:'submit',class:'haze-tip-secondary'},currentUser()?'Join':'Join as guest'),msg=n('small',{role:'status'});
+    f=n('form',{class:'haze-guest-join'},n('div',{},input,go),msg);
+    f.onsubmit=async event=>{
+      event.preventDefault();if(go.disabled)return;go.disabled=true;
+      try{await ctx.guestJoin(drop.id,input.value.replace(/\s+/g,''),t=>{msg.textContent=t;});guestForms.delete(drop.id);await sync(true);}
+      catch(e){msg.textContent=String(e.message||e).replace(/^HUMAN_CHECK:\s*/,'');go.disabled=false;}
+    };
+    guestForms.set(drop.id,f);return f;
   }
   const receive=event=>{
     if(event.origin!==origin)return;const body=event.data,flight=flights.get(body?.intent);
@@ -308,7 +350,7 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
     if(body.type!=='haze:tip-submitted'||!HASH.test(body.txid||'')||flight.txid)return;
     flight.txid=body.txid;save();if(flight.view?.active())flight.view.close();render();void check(flight);void sync(true);
   };
-  // /airdrop 500 pepe 600m: starts a timed airdrop for all linked frens at once. Nothing is paid now; the host
+  // /airdrop 500 pepe 12h: starts a timed airdrop for all linked frens at once. Nothing is paid now; the host
   // reviews and approves the payout in Haze when the time is up. Returns false (not /airdrop), 'opened' or 'error'.
   function command(text){
     let word;try{word=parseWordCommand(text);}catch(e){ctx.notify?.(e.message);return 'error';}
@@ -348,18 +390,19 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
       help=n('button',{type:'button',class:'haze-wallet-link','aria-label':'Chat help',title:'Commands, drops and bug reports'},'?');
       help.onclick=()=>{const view=modal('Chat help');view.body.append(
         n('p',{},'Link your receiving wallet through Haze to receive PEP. '+(ctx.messageTips===false?'Tap a fren’s name and use 💚 Tip on their card to tip them.':'Use Tip beside a message to tip that fren.')),
-        n('p',{},'/tip nick amount pepe [note] opens a tip review, e.g. /tip Lemon 500 pepe. /answer your answer enters a trivia round. For Say the word, type the displayed word.'),
-        n('p',{},'/airdrop amount pepe minutes [title] starts a timed airdrop for all linked frens, e.g. /airdrop 500 pepe 600m (1 to 600 minutes).'),
+        n('p',{},'/tip @nick amount [pepe] [note] opens a tip review, e.g. /tip @Lemon 500 pepe. It finds frens who wrote here lately or are online. /answer your answer enters a trivia round. For Say the word, type the displayed word.'),
+        n('p',{},'/airdrop amount pepe time [title] starts a timed airdrop for logged-on frens with Haze, e.g. /airdrop 500 pepe 12h (1 minute to 12 hours). For guests too, use the 🎁 Drop window.'),
         n('p',{},'/word word amount pepe [time] [winners] starts Say the word, e.g. /word ribbit 500 pepe 2h 5: the first 5 frens to type ribbit win (10 seconds to 6 hours, 1 winner by default). It can run alongside a trivia round (up to 5 minutes).'),
         n('p',{},'🎁 N live beside the chat title shows drops you can still join; tap it to jump to them. Cards you can join glow, and they turn orange in the last 5 minutes.'),
         n('p',{},'Timed airdrop: press 🎁 Join airdrop before the timer ends. Any fren with Discord and a linked Haze wallet can join while it runs, even if they arrive late. Entry is free; winner limits apply.'),
-        n('p',{},'Guests can watch drops. To join, log on with Discord (one fren, one account) and link a receiving wallet through Haze. Discord sign-in keeps airdrops fair: wallets alone are free to make by the dozen.'),
+        n('p',{},'Guests can join the airdrops marked “guests welcome” with a PEP address: one guest per network, after a quick human check. All other drops need Discord (one fren, one account) and a receiving wallet linked through Haze.'),
         n('p',{},'The host approves payment in Haze after the round. Joining does not guarantee payment. Finished drops disappear from this panel after 30 minutes. Messages are up to 200 characters.'),
+        ...(ctx.howto?[n('button',{type:'button',class:'haze-tip-secondary',onclick:()=>{view.close();ctx.howto();}},'◇ How to link Haze')]:[]),
         reportButton(view),
-        inboxCount!=null?inboxButton(view):null,
+        ...(inboxCount!=null?[inboxButton(view)]:[]),
         n('small',{},'Reports go straight to the PepecoinHub team (Haze problems also to the Haze team). Never include wallet passwords, seed phrases or private keys.'));
       };
       void pollInbox();
       chip=n('button',{type:'button',class:'haze-live-chip',hidden:true,title:'Live drops you can join'});chip.onclick=showLive;
-      const log=ctx.chatLog?.();(log?.closest('.lan-win')?.querySelector('.lan-top')||parent).append(chip,help);void sync(true);void pollInbox();},sync,open,command,review:id=>reviewPayout(id),destroy(){stopped=true;save();clearTimeout(timer);clearTimeout(expiryTimer);clearTimeout(inboxTimer);clearInterval(ticker);win.removeEventListener('message',receive);doc.removeEventListener('visibilitychange',visible);panel?.remove();help?.remove();chip?.remove();button?.remove();}};
+      const log=ctx.chatLog?.();(log?.closest('.lan-win')?.querySelector('.lan-top')||parent).append(...(ctx.howto?[give=n('button',{type:'button',class:'haze-wallet-link haze-give-b',title:'Give PEP to the frens in the chat',onclick:()=>void open()},'🎁 ',n('span',{},'Drop'))]:[]),chip,help);void sync(true);void pollInbox();},sync,open,command,review:id=>reviewPayout(id),destroy(){stopped=true;save();clearTimeout(timer);clearTimeout(expiryTimer);clearTimeout(inboxTimer);clearInterval(ticker);win.removeEventListener('message',receive);doc.removeEventListener('visibilitychange',visible);panel?.remove();help?.remove();give?.remove();chip?.remove();button?.remove();}};
 }

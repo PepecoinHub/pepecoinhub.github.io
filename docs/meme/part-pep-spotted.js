@@ -89,7 +89,7 @@
       var list = $('.sp-list'), msg = $('.sp-msg'), form = $('.sp-form'), gate = $('.sp-gate');
       var tips = null, alive = true, last = null, busy = false, inNews = null;   // inNews: the finds in What's new, only the owner gets an answer
       var discord = function () { var s = OS.anySession(); return !!(s && s.user && !s.user.is_anonymous); };
-      import(OS.BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
+      import(OS.BASE + 'games/js/haze-tips.mjs?v=20270102drop').then(function (m) {
         if (!alive) return;
         tips = m.createHazeTips({ rpc: OS.chatRpc, session: OS.anySession, login: OS.logOn, invoke: OS.hazeInvoke, messageTips: true,
           notify: function (t) { msg.textContent = t; } });
