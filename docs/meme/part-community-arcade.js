@@ -65,7 +65,7 @@ const B={
  case:()=>new Mesh().add(hard(1.12,1.56,.17,K0),I).add(pic(1,1),M.T(0,.2,.087)).add(hard(1,.02,.01,OWN),M.T(0,-.36,.086)).add(hard(.42,.05,.01,K2),M.T(-.29,-.5,.086)).add(hard(.24,.03,.01,K1),M.T(-.38,-.6,.086)).add(pic(1,1),rear(.2,-.087)).add(hard(.01,1.3,.07,OWN),M.T(-.558,0,0)),
  cart(){const m=new Mesh().add(hard(1.3,1.2,.24,K1),M.T(0,.08,0)).add(hard(1.02,.3,.2,K0),M.T(0,-.62,0)).add(pic(1.08,.8),M.T(0,.14,.123)).add(pic(1.08,.8),rear(.14,-.123)).add(hard(1.08,.025,.02,OWN),M.T(0,-.34,.118));
   for(let i=0;i<9;i++)m.add(hard(.05,.2,.01,[.55,.47,.28]),M.T(-.4+i*.1,-.64,.102));return m},
- tv:()=>new Mesh().add(hard(1.56,1.24,.5,K0),I).add(hard(1.2,.96,.5,K1),M.T(0,0,-.42)).add(hard(1.44,1.02,.02,[.015,.016,.02]),M.T(0,.06,.252)).add(pic(1.32,.92,2,.03),M.T(0,.06,.266)).add(hard(.12,.02,.02,LED),M.T(.6,-.54,.252)).add(hard(.6,.1,.44,K1),M.T(0,-.68,0)).add(hard(.95,.05,.6,K0),M.T(0,-.75,0)),
+ tv:()=>new Mesh().add(hard(1.56,1.24,.5,K0),I).add(hard(1.2,.96,.5,K1),M.T(0,0,-.42)).add(hard(1.44,1.02,.02,[.015,.016,.02]),M.T(0,.06,.252)).add(pic(1.32,.92,2,.03),M.T(0,.06,.283)).add(hard(.12,.02,.02,LED),M.T(.6,-.54,.252)).add(hard(.6,.1,.44,K1),M.T(0,-.68,0)).add(hard(.95,.05,.6,K0),M.T(0,-.75,0)),
  cab(){const m=new Mesh();for(const s of[1,-1])m.add(hard(.05,1.9,.86,K0),M.T(s*.5,.02,-.05)).add(hard(.012,1.86,.03,OWN),M.T(s*.528,.02,.37));
   return m.add(hard(.95,.86,.62,K1),M.T(0,-.5,0)).add(hard(.95,1,.3,K0),M.T(0,.4,-.25)).add(pic(.9,.62,2,.02),M.c(M.T(0,.42,0),M.X(-.2))).add(pic(.92,.17,2),M.T(0,.87,.17)).add(hard(.95,.2,.5,K0),M.T(0,.87,-.09)).add(hard(.95,.05,.42,K2),M.c(M.T(0,-.04,.2),M.X(.2))).add(hard(.03,.18,.03,K2),M.T(-.24,.06,.22)).add(hard(.08,.05,.08,LED),M.T(-.24,.16,.22)).add(hard(.06,.03,.06,OWN),M.T(.08,.01,.23)).add(hard(.06,.03,.06,OWN),M.T(.2,.01,.23)).add(hard(.3,.4,.01,K0),M.T(0,-.56,.313))},
  block:()=>new Mesh().add(pic(1.06,1.06),M.T(0,.12,.03)).add(pic(1.06,1.06),rear(.12,-.03)).add(hard(1.3,.06,.5,K0),M.T(0,-.74,0)).add(hard(1,.012,.01,OWN),M.T(0,-.74,.252)).add(glass(1.26,1.44,.42),M.T(0,.02,0)),
@@ -112,7 +112,9 @@ const put=(k,V,P,o={})=>{const g=get(k),u=obj.u;gl.bindBuffer(gl.ARRAY_BUFFER,g.
 let dpr=1;
 const flip=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1]);
 // one object standing over a black mirror, in a square of the canvas (CSS pixels)
-const spot=(x,y,w,h,g,spin,size,on,t,tip=0)=>{const s=Math.min(w*1.36,h*1.16),X=(x+w/2-s/2)*dpr,Y=cv.height-(y+h/2+s/2)*dpr;gl.viewport(X,Y,s*dpr,s*dpr);gl.clear(gl.DEPTH_BUFFER_BIT);
+// big 0: a cell on the shelf; 1: the page of one game, where the object fills its whole part of the screen (GROW: as much as its shape allows)
+const GROW={case:1.14,cart:1.1,cab:.94};
+const spot=(x,y,w,h,g,spin,size,on,t,tip=0,big=0)=>{const s=Math.min(w*(1.36+.5*big),h*(1.16+.66*big))*(1+((GROW[g.s]||1)-1)*big),X=(x+w/2-s/2)*dpr,Y=cv.height-(y+h/2+s*(.5+.045*big))*dpr;gl.viewport(X,Y,s*dpr,s*dpr);gl.clear(gl.DEPTH_BUFFER_BIT);
  const P=M.P(.5,1,1,30),cam=M.c(M.T(0,.12,-6.9),M.X(.13)),win=!!g.award,k=size*(on?1:.84),lift=.05+(on&&!calm?.05+Math.sin(t*1.3)*.03:0);
  const m=M.c(M.T(0,lift,0),M.X(tip),M.Y(spin),M.S(k)),o={tint:g.rgb||(g.rgb=hex(g.c)),tex:g.tex,rim:win?GOLD:on?[.5,.68,.82]:[.3,.42,.52],lum:on?1.2:.92};
  put(g.s,M.c(cam,m),P,o);gl.clear(gl.DEPTH_BUFFER_BIT);put(g.s,M.c(cam,M.T(0,-1.92,0),flip,m),P,{...o,lum:o.lum*.8,fade:[Y,s*dpr*.2,.3]})};
@@ -137,7 +139,7 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.useProgram(obj.p);
       if (S.view === 'boot') hall(b, w, h);
       if (S.view === 'shelf') S.cells.forEach((e, i) => { const [x, y, a, c] = rect(e); if (y > cv.clientHeight || y + c < 0) return; const on = i === S.sel, z = calm ? 1 : ease((t - S.since - Math.min(i, 24) * .06) / .5); if (z > 0) spot(x, y, a, c, S.list[i], on ? linger(turn - S.at) : calm ? .5 : .5 + Math.sin(t * .35 + i * .4) * .12, z, on, t); });
-      else if (S.stage && S.game) { const r = rect(S.stage); if (S.from) { const z = ease((t - S.since) / .45); for (let i = 0; i < 4; i++) r[i] = S.from[i] + (r[i] - S.from[i]) * z; if (z >= 1) S.from = null; } spot(...r, S.game, (calm ? .4 : Math.sin(turn * .45) * .8 + .1) + S.drag[1], .94, true, t, S.drag[0]); }
+      else if (S.stage && S.game) { const r = rect(S.stage); let big = S.view === 'game' ? 1 : 0; if (S.from) { const z = ease((t - S.since) / .45); big *= z; for (let i = 0; i < 4; i++) r[i] = S.from[i] + (r[i] - S.from[i]) * z; if (z >= 1) S.from = null; } spot(...r, S.game, (calm ? .3 : Math.sin(turn * .45) * .5 + .08) + S.drag[1], .94, true, t, S.drag[0], big); }
     };
     return { draw, rect, texOf, now: () => turn, end: () => { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } };
   }
@@ -249,10 +251,11 @@ const hall=(b,w,h)=>{gl.viewport(0,0,w,h);const P=M.P(1.05,w/h,.1,60),go=calm?6:
       const detail = g => {
         cur = g; const t = $('.ps-game .ps-txt'); t.textContent = ''; if (g.award) t.appendChild(el('p', 'ps-aw', AWARD[g.award])); t.appendChild(el('h2', '', g.title)); t.appendChild(el('p', 'ps-by', 'by ' + g.nick)); if (g.pitch) t.appendChild(el('p', '', g.pitch));
         if (g.votes != null && D.phase === 'done' && g.contest) t.appendChild(el('p', '', g.votes + (g.votes === 1 ? ' vote' : ' votes') + (g.guest_votes ? ', guests ' + g.guest_votes : '')));
-        const a = el('div', 'ps-acts'), b = el('div', 'ps-acts'), p = key('A', 'Play', () => play(g)); a.appendChild(p); a.appendChild(key('B', 'Back', () => back())); t.appendChild(a);
+        // Play and Back: one big bar at the very end, far from Like, so nobody likes a game by accident (owner, 2 Jan 2027)
+        const a = el('div', 'ps-go'), b = el('div', 'ps-acts'), p = key('A', 'Play', () => play(g)); a.appendChild(p); a.appendChild(key('B', 'Back', () => back()));
         if (D.phase === 'vote' && g.contest && !g.mine) { const v = btn('', 'ps-b ps-vote', () => { if (!g.voted && !g.played) { play(g); say('Play it for a minute, then vote right here.'); } else vote(g, paint); }), paint = () => { v.textContent = g.voted ? '✓ Your vote is in' : g.played ? 'Vote for it' : 'Play it first, then vote'; v.setAttribute('aria-pressed', String(!!g.voted)); }; paint(); b.appendChild(v); }
         const lk = likeBtn(g); if (lk) b.appendChild(lk);
-        if (!g.mine) b.appendChild(btn('💚 Tip', 'ps-b ps-tip', () => tip(g))); b.appendChild(btn('Share', 'ps-b', () => share(g))); b.appendChild(btn('Report', 'ps-b', () => report(g))); t.appendChild(b); t.appendChild(el('p', 'ps-dim ps-small', 'Runs on ' + hostOf(g) + ', not on Pepecoin Hub. You play at your own risk.' + (g.mobile ? '' : ' Best on a computer.') + (g.ai ? ' Made with AI help.' : '') + (g.contest ? '' : ' Outside the contest.'))); show('game'); S.game = g; S.drag = [0, 0]; p.focus();
+        if (!g.mine) b.appendChild(btn('💚 Tip', 'ps-b ps-tip', () => tip(g))); b.appendChild(btn('Share', 'ps-b', () => share(g))); b.appendChild(btn('Report', 'ps-b', () => report(g))); t.appendChild(b); t.appendChild(el('p', 'ps-dim ps-small', 'Runs on ' + hostOf(g) + ', not on Pepecoin Hub. You play at your own risk.' + (g.mobile ? '' : ' Best on a computer.') + (g.ai ? ' Made with AI help.' : '') + (g.contest ? '' : ' Outside the contest.'))); t.appendChild(a); show('game'); S.game = g; S.drag = [0, 0]; p.focus({ preventScroll: true });
       };
       const vote = (g, then) => {
         if (D.can !== 'discord' && D.can !== 'guest' && !D.discord) { say(D.can === 'guest_new' ? 'Guests can vote after 5 PEP Drops from before the contest. Log on with Discord to vote.' : 'Log on with Discord to vote.'); if (wide) goWide(false); OS.logOn(); return; }
