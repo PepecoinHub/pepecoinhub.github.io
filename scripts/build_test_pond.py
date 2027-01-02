@@ -58,7 +58,7 @@ def main(name):
     for part in ('part-community-arcade.js', 'part-fren-passport.js', 'part-pep-spotted.js'):
         p = out / part; s, n = re.subn(r"OS\.BASE \+ 'games/js/haze-tips\.mjs", "'./haze-tips.mjs", p.read_text(encoding='utf-8')); assert n == 1, (part, n); p.write_text(s, encoding='utf-8')
     edit(out / 'part-community-arcade.js', ("OS.BASE + 'pepstation/'", "'rules/'", 2), ('https://pepecoinhub.com/meme/#pepstation=', 'https://pepecoinhub.com/' + name + '/#pepstation='))
-    p = out / 'part-guide.js'; s, n = re.subn(r'https://pepecoinhub\.com/pepstation/?', 'https://pepecoinhub.com/' + name + '/rules/', p.read_text(encoding='utf-8')); assert n; p.write_text(s, encoding='utf-8')
+    p = out / 'part-guide.js'; s, n = re.subn(r'https://pepecoinhub\.com/pepstation(?!/make)/?', 'https://pepecoinhub.com/' + name + '/rules/', p.read_text(encoding='utf-8')); assert n; p.write_text(s, encoding='utf-8')
     (out / 'rules').mkdir()
     s = private((DOCS / 'pepstation/index.html').read_text(encoding='utf-8'))
     s = re.sub(r'(href|src)="\.\./meme/', r'\1="../', s); s = re.sub(r'(href|src)="\.\./(?!#|")(assets|facts|prices|chrome)', r'\1="../../\2', s); s = swap(s, 'href="../" aria-label="Pepecoin Hub"', 'href="../../" aria-label="Pepecoin Hub"')
