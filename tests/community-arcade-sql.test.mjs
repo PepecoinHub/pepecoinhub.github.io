@@ -53,13 +53,14 @@ test('community arcade: submit, review, vote, jury, results and who may do what'
     // who and what may come in
     assert.throws(() => as(0, `select public.gry_ca_submit('{}'::jsonb)`, 'anon'), /permission denied/);
     assert.throws(() => send(3, { rules: false }), /accept the rules/);
-    for (const url of ['http://a.github.io/', 'https://evil.com/game', 'https://github.io.evil.com/', 'https://user:pw@a.github.io/', 'https://a.github.io:8080/', 'javascript:alert(1)', 'https://pepecoinhub.github.io/x', 'https://a.github.io/"onload="x', 'https://a.b.pages.dev/'])
+    for (const url of ['http://a.github.io/', 'https://evil.com/game', 'https://github.io.evil.com/', 'https://user:pw@a.github.io/', 'https://a.github.io:8080/', 'javascript:alert(1)', 'https://pepecoinhub.github.io/x', 'https://a.github.io/"onload="x', 'https://a.b.pages.dev/', 'https://a.workers.dev/', 'https://a.b.c.workers.dev/', 'https://a.b.workers.dev.evil.com/'])
       assert.throws(() => send(3, { url }), /link to the game|has to live on/, url);
     for (const url of ['https://stephan1993.itch.io/pep-army', 'https://itch.io/embed/5666396', 'https://html-classic.itch.zone/html/1/index.html']) assert.throws(() => send(3, { url }), /Distribute, then Embed game/, url);
     for (const url of ['https://froppergames.com.evil.com/', 'https://x.froppergames.com/', 'http://froppergames.com/']) assert.throws(() => send(3, { url }), /link to the game|has to live on/, url);
     assert.throws(() => send(3, { title: 'x' }), /3 to 40/); assert.throws(() => send(3, { pitch: 'see https://evil.com now' }), /no links/);
     assert.throws(() => send(3, { address: '0xabc' }), /PEP address/); assert.throws(() => send(3, { shape: 'javascript' }), /from the list/);
     assert.throws(() => send(3, { title: 'badword game' }), /filter/);
+    assert.equal(send(6, { url: 'https://falling-cherry-4a79.6hdtk7jbfy.workers.dev/' }).status, 'pending', 'Cloudflare Workers, the address the dashboard gives today (owner, 2 Jan 2027)');
     assert.equal(send(6, { url: 'https://froppergames.com/fropper-rapids/?guest=1' }).status, 'pending', 'a domain added by name'); sql("truncate games.ca_games restart identity cascade; delete from games.push_test");
     const a = send(3, { url: 'https://itch.io/embed-upload/123456?color=333333', address: 'P' + 'a'.repeat(33), ai: true, shape: 'disc', pic: '/9j/AAAA', pic_path: 'evil.jpg', size: 'big' });
     assert.deepEqual([a.shape, a.pic, a.pic_path, a.size], ['disc', undefined, undefined, undefined], 'words and a link only, anything else is ignored');

@@ -8,7 +8,7 @@
 <!-- csp:end -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How to make a browser game and host it for free | PEPSTATION</title>
-<meta name="description" content="No code, no server, no money needed. How to make a small Pepe game with AI, put it online for free (Cloudflare Pages, itch.io, GitHub Pages, Netlify) and get it on PEPSTATION.">
+<meta name="description" content="No code, no server, no money needed. How to make a small Pepe game with AI, put it online for free (Cloudflare, itch.io, GitHub Pages, Netlify) and get it on PEPSTATION.">
 <link rel="canonical" href="https://pepecoinhub.com/pepstation/make/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pepecoin Hub">
@@ -88,22 +88,22 @@
   <section>
     <h2 id="host">2. Put it online for free</h2>
     <div class="scroll"><table><thead><tr><th>Host</th><th>Good for</th><th>Keep in mind</th></tr></thead><tbody>
-      <tr><td><a href="#cloudflare">Cloudflare Pages</a></td><td>Most games. Our first pick</td><td>Up to 1,000 files, 25 MiB each</td></tr>
+      <tr><td><a href="#cloudflare">Cloudflare</a></td><td>Most games. Our first pick</td><td>Up to 25 MiB per file</td></tr>
       <tr><td><a href="#itch">itch.io</a></td><td>Being found by players outside the pond</td><td>Needs a special link</td></tr>
       <tr><td><a href="#github">GitHub Pages</a></td><td>You already use GitHub</td><td>Your code is public</td></tr>
       <tr><td><a href="#netlify">Netlify Drop</a></td><td>The quickest try</td><td>Small monthly limit</td></tr></tbody></table></div>
     <p>Vercel works too, if you already have it. A computer makes all of this easier than a phone.</p>
 
-    <h3 id="cloudflare">Cloudflare Pages</h3>
+    <h3 id="cloudflare">Cloudflare</h3>
     <ol>
-      <li>Put <code>index.html</code> in a folder of its own.</li>
       <li>Make a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">cloudflare.com</a>.</li>
-      <li>Open Workers &amp; Pages → Create application. Find the line about <b>Pages</b>, press Get started, then “Drag and drop your files”.</li>
-      <li>Type a name, for example <code>pepe-racing</code>. It becomes your address.</li>
-      <li>Drop the folder in and press Deploy site.</li>
-      <li>Your link: <code>https://pepe-racing.pages.dev</code></li>
+      <li>Open Workers &amp; Pages → Create application and pick the option to upload your own files.</li>
+      <li>Add your <code>index.html</code>.</li>
+      <li>Change “Worker name” to the name of your game, for example <code>pepe-racing</code>. Leave the other settings alone.</li>
+      <li>Press Deploy.</li>
+      <li>Your link: <code>https://pepe-racing.yourname.workers.dev</code></li>
     </ol>
-    <p class="note">Your address ends in <code>workers.dev</code>? That is Cloudflare’s other product and it does not fit our console. Go back to step 3 and pick Pages.</p>
+    <p class="note">The middle part is the name of your Cloudflare account and can look random. An address that ends in <code>pages.dev</code> works too.</p>
 
     <h3 id="itch">itch.io</h3>
     <ol>
@@ -132,6 +132,7 @@
   <section>
     <h2 id="link">3. Paste the right link</h2>
     <div class="scroll"><table><thead><tr><th>Works</th><th>Does not work</th></tr></thead><tbody>
+      <tr><td><code>https://pepe-racing.yourname.workers.dev</code></td><td class="no"><code>https://dash.cloudflare.com/…</code><br>your own control panel</td></tr>
       <tr><td><code>https://pepe-racing.pages.dev</code></td><td class="no"><code>https://a1b2c3d4.pepe-racing.pages.dev</code><br>one single upload, not the game’s own address</td></tr>
       <tr><td><code>https://itch.io/embed-upload/123456</code></td><td class="no"><code>https://yourname.itch.io/my-game</code><br>the normal game page</td></tr>
       <tr><td><code>https://yourname.github.io/my-game/</code></td><td class="no"><code>https://github.com/yourname/my-game</code><br>the code, not the game</td></tr>
@@ -154,7 +155,7 @@
         <li>Compare it with <a href="#link">the table above</a>.</li>
         <li>Our frame blocks pop-ups, forms and boxes like <code>alert()</code>. If your game waits for one, it stops there. Ask the AI to show messages inside the game instead.</li>
         <li>Keys do nothing? Click the game once. Then it listens.</li></ul></details>
-      <details><summary>How do I change my game later?</summary><p>Upload the new version to the same project and the link stays the same. On Cloudflare, open the project and press “Create a new deployment”. Fixing bugs is fine. Swapping it for another game is not.</p></details>
+      <details><summary>How do I change my game later?</summary><p>Upload the new version to the same project and the link stays the same. On Cloudflare, open the project and upload the file there again. Fixing bugs is fine. Swapping it for another game is not.</p></details>
       <details><summary>Do I need to make a cover picture?</summary><p>No. Our robot opens your game, takes a picture and fits the window by itself.</p></details>
       <details><summary>I sent it. What now?</summary><p>We play every game before it goes live. You see the answer where you sent it: it is live, it needs a fix, or not this time, with a reason. Sent it as a guest? Come back in the same browser.</p></details>
       <details><summary>Can I get tips for it?</summary><p>Yes. Add your PEP address in the form and frens can tip you. Tips go straight to you, not through us. Never ask for PEP inside the game.</p></details>
