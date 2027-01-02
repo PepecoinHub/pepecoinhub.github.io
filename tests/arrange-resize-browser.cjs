@@ -17,6 +17,20 @@ const SHOTS = process.env.SHOTS;
       const hit = await p.evaluate(() => { document.querySelectorAll('.boot, .tour, .balloon').forEach(x => x.remove()); document.documentElement.classList.add('desk-view'); const r = [...document.querySelectorAll('.icons li:not([hidden]) a')].map(a => [a.getAttribute('href'), a.getBoundingClientRect()]).filter(x => x[1].width); return r.flatMap(([n, b], i) => r.slice(i + 1).filter(([, c]) => b.left < c.right - 4 && c.left < b.right - 4 && b.top < c.bottom - 14 && c.top < b.bottom - 14).map(x => n + ' on ' + x[0])); });
       assert.deepEqual(hit, [], W + 'x' + H + (big === '1' ? ', big icons' : '')); await p.close();
     }
+    // a computer: an icon goes anywhere on the wallpaper, lands in the squares, never on another one, and stays there (owner, 2 Jan 2027)
+    for (const big of ['0', '1']) {
+      const p = await browser.newPage({ viewport: { width: 1440, height: 860 } }); await p.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
+      await p.addInitScript(b => { localStorage.setItem('pondos-welcome', 'seen'); localStorage.setItem('pondos-big', b); }, big);
+      const go = async () => { await p.goto(base + '/meme/?season=none&n=' + Math.random()); await p.locator('.desk a[href="#guide"]').waitFor({ state: 'attached' }); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelectorAll('.boot, .tour, .balloon').forEach(x => x.remove()); document.querySelector('.show-desk').click(); }); await p.waitForTimeout(200); };
+      const at = h => p.locator('.icons a[href="' + h + '"]').evaluate(a => { const r = a.getBoundingClientRect(), l = a.closest('li'), o = document.querySelector('.g-top .icons').getBoundingClientRect(), w = l.offsetWidth + 2, t = document.querySelector('.g-top .icons li').offsetHeight + 2; return { x: r.left, y: r.top, off: [(r.left - o.left) / w, (r.top - o.top) / t].map(v => Math.abs(v - Math.round(v))) }; });
+      const drag = async (h, x, y) => { const b = await p.locator('.icons a[href="' + h + '"]').boundingBox(); await p.mouse.move(b.x + 30, b.y + 20); await p.mouse.down(); await p.mouse.move(x - 40, y - 20, { steps: 4 }); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.up(); };
+      await go(); await drag('#golf', 733, 287); const a = await at('#golf'); assert.ok(Math.abs(a.x - 703) < 70 && Math.abs(a.y - 267) < 50, 'golf stands where it was let go ' + JSON.stringify(a)); assert.ok(a.off.every(v => v < .03), 'golf is in line ' + JSON.stringify(a));
+      await drag('#king', a.x + 44, a.y + 30); const k = await at('#king'); assert.ok(k.off.every(v => v < .03)); assert.ok(Math.abs(k.x - a.x) > 60 || Math.abs(k.y - a.y) > 50, 'two icons never share a square'); assert.ok(Math.abs(k.x - a.x) < 130 && Math.abs(k.y - a.y) < 100, 'the next free square');
+      await go(); const again = await at('#golf'); assert.ok(Math.abs(again.x - a.x) < 2 && Math.abs(again.y - a.y) < 2, 'still there after a reload');
+      await p.setViewportSize({ width: 1300, height: 760 }); await p.waitForTimeout(500); assert.ok((await at('#golf')).off.every(v => v < .03), 'in line in a smaller window too');
+      if (process.env.GRID_SHOT && big === '0') { await p.setViewportSize({ width: 1440, height: 860 }); await p.waitForTimeout(400); for (const [h, x, y] of [['#reddit', 860, 290], ['#discord', 960, 290], ['#curling', 760, 380], ['#games', 860, 380]]) await drag(h, x, y); await p.waitForTimeout(300); await p.screenshot({ path: process.env.GRID_SHOT }); }
+      await p.close();
+    }
     for (const [name, W, H] of [['pc', 1440, 860], ['tel', 390, 780], ['big', 632, 1290]]) {
       const phone = name !== 'pc', ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: phone, isMobile: phone }), errors = [];
       await ctx.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());

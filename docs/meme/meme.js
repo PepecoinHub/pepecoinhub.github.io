@@ -1204,7 +1204,7 @@
   function mdFixed(li) { return li.classList.contains('bin-li') && window.innerWidth > 1100; }   // on a computer the bin keeps its corner
   function mdUnder(x, y, not) {   // the icon under the mouse or the finger
     var hit = null;
-    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var r = li.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
+    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var a = li.querySelector('a'), r = (a && a.style.transform ? a : li).getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
     return hit;
   }
   // a mouse let go of an icon on top of another one: it takes that place and the rest move up
@@ -1453,6 +1453,20 @@
     var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
     var iconPos = {}; try { iconPos = JSON.parse(localStorage.getItem('pondos-icons5') || '{}'); } catch (e) {}
     var openIcon = function (a) { var h = a.getAttribute('href'), k = a.getAttribute('data-key'); if (k) openAny(k); else if (ACT[h]) ACT[h](); else location.href = a.href; };
+    // a dragged icon lands in the nearest free square, like with Windows' "Align icons to grid" (owner, 2 Jan 2027). The squares start at
+    // the first icon and cover the whole wallpaper; where another icon stands, the next free square is taken.
+    var gridSpot = function (a, x, y) {
+      var ul = desk.querySelector('.g-top .icons'), one = ul && ul.querySelector('li:not([hidden])'), o = (one ? ul : desk).getBoundingClientRect(), me = a.getBoundingClientRect();
+      var w = (one ? one.offsetWidth : 92) + 2, h = (one ? one.offsetHeight : 72) + 2, best = null, far = Infinity, taken = [];
+      document.querySelectorAll('.icons a[data-id]').forEach(function (b) { if (b === a) return; var r = b.getBoundingClientRect(); if (r.width) taken.push(r); });
+      var x0 = o.left - Math.floor(o.left / w) * w, y0 = o.top - Math.floor(o.top / h) * h;
+      for (var l = x0; l + me.width <= window.innerWidth - 2; l += w) for (var t = y0; t + me.height <= window.innerHeight - 42; t += h) {
+        var d = (l - x) * (l - x) + (t - y) * (t - y); if (d >= far) continue;
+        if (taken.some(function (r) { return l < r.right - 4 && r.left < l + me.width - 4 && t < r.bottom - 4 && r.top < t + me.height - 4; })) continue;
+        best = [l, t]; far = d;
+      }
+      return best || [x, y];
+    };
     var bindDeskIcon = function (a) {
       var id = a.getAttribute('data-id'), p = iconPos[id];
       if (p && FINE && window.innerWidth > 1100) a.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)';
@@ -1473,12 +1487,9 @@
         if (e.button !== 0 || window.innerWidth <= 1100 || a.parentNode.classList.contains('bin-li')) return;
         e.preventDefault();   // no text selection while dragging
         var sx = e.clientX, sy = e.clientY, base = iconPos[id] || [0, 0], cur = base;
-        // icons stay on the desktop strip: the big window covers the rest, and an icon under it could not be grabbed again
         var r0 = a.getBoundingClientRect(), x0 = r0.left - base[0], y0 = r0.top - base[1];
-        // the left strip keeps its icons; the bottom rows may wander over the whole wallpaper
-        var dr = a.closest('.desk') ? desk.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
-        var left = dr.left, right = Math.max(dr.left, dr.right - r0.width), top = Math.max(0, dr.top);
-        var bottom = Math.min(window.innerHeight - 44, dr.bottom) - r0.height;   // and above the taskbar
+        // every icon may stand anywhere on the wallpaper, above the taskbar (under a window? Show desktop, or Line up icons)
+        var left = 0, right = window.innerWidth - r0.width, top = 0, bottom = window.innerHeight - 44 - r0.height;
         try { a.setPointerCapture(e.pointerId); } catch (err) {}
         var bin = document.querySelector('a[href="#bin"]'), key = mdKey(a), canBin = bin && MD_STAY.indexOf(key) < 0, overBin = false, at = null, after = false;
         var mark = function (t) { document.querySelectorAll('.ins-l, .ins-r').forEach(function (x) { x.classList.remove('ins-l', 'ins-r'); }); if (t) t.querySelector('a').classList.add(after ? 'ins-r' : 'ins-l'); };
@@ -1489,7 +1500,7 @@
           var br = canBin && bin.getBoundingClientRect(); overBin = !!br && ev.clientX > br.left - 6 && ev.clientX < br.right + 6 && ev.clientY > br.top - 6 && ev.clientY < br.bottom + 6;
           if (canBin) bin.classList.toggle('bin-over', overBin);
           // on top of another icon: a yellow line shows where it goes
-          at = overBin ? null : mdUnder(ev.clientX, ev.clientY, a.parentNode); if (at) { var tr = at.getBoundingClientRect(); after = ev.clientX > tr.left + tr.width / 2; } mark(at);
+          at = overBin ? null : mdUnder(ev.clientX, ev.clientY, a.parentNode); if (at && at.querySelector('a').style.transform) at = null; if (at) { var tr = at.getBoundingClientRect(); after = ev.clientX > tr.left + tr.width / 2; } mark(at);
           // the icon follows the mouse all the way (to the Recycle Bin, for one); let go anywhere else and it lands inside its own area
           a.style.transform = 'translate(' + (base[0] + dx) + 'px,' + (base[1] + dy) + 'px)';
           cur = [Math.round(Math.max(left - x0, Math.min(base[0] + dx, right - x0))),
@@ -1500,7 +1511,7 @@
           a.classList.remove('dragging'); root.classList.remove('icon-drag'); if (bin) bin.classList.remove('bin-over'); mark(null);
           if (moved && overBin) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdThrow(key); return; }
           if (moved && at) { a.style.transform = ''; delete iconPos[id]; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} mdPlaceAt(a.parentNode, at, after); a.focus({ preventScroll: true }); return; }
-          if (moved) { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
+          if (moved) { var g = gridSpot(a, x0 + cur[0], y0 + cur[1]); cur = [Math.round(g[0] - x0), Math.round(g[1] - y0)]; if (Math.abs(cur[0]) + Math.abs(cur[1]) < 3) { a.style.transform = ''; delete iconPos[id]; } else { a.style.transform = 'translate(' + cur[0] + 'px,' + cur[1] + 'px)'; iconPos[id] = cur; } try { localStorage.setItem('pondos-icons5', JSON.stringify(iconPos)); } catch (err) {} a.focus({ preventScroll: true }); }
         };
         a.addEventListener('pointermove', mv); a.addEventListener('pointerup', up); a.addEventListener('pointercancel', up);
       });
@@ -1532,11 +1543,14 @@
       document.querySelectorAll('.icons a[data-id]').forEach(function (a) {
         if (!a.style.transform || !a.getClientRects().length) return;
         var r = a.getBoundingClientRect();
-        if (r.left < -8 || r.top < -8 || r.right > window.innerWidth + 8 || r.bottom > window.innerHeight - 30) a.style.transform = '';
+        if (r.left < -8 || r.top < -8 || r.right > window.innerWidth + 8 || r.bottom > window.innerHeight - 30) { a.style.transform = ''; return; }
+        // another window size moves the rows at the bottom, and a place saved before the grid is a bit off: back into the squares
+        var p = iconPos[a.getAttribute('data-id')], g = p && gridSpot(a, r.left, r.top), m = p && new DOMMatrix(getComputedStyle(a).transform);
+        if (g && Math.abs(g[0] - r.left) + Math.abs(g[1] - r.top) > 2) a.style.transform = 'translate(' + Math.round(m.e + g[0] - r.left) + 'px,' + Math.round(m.f + g[1] - r.top) + 'px)';
       });
     };
     iconsInside(); addEventListener('load', iconsInside);
-    var mdSize = 0; addEventListener('resize', function () { clearTimeout(mdSize); mdSize = setTimeout(mdLay, 200); });
+    var mdSize = 0; addEventListener('resize', function () { clearTimeout(mdSize); mdSize = setTimeout(function () { mdLay(); mdPlaces(JSON.stringify(iconPos)); iconsInside(); }, 200); });
     mdHold('.desk .icons a, .desk-corner a', mdMenu);
     mdHold('.startmenu [data-sc]', mdStartMenu);
     // PEP Boy 98 (owner, 2026-12-20): the icon comes after the present under the PepeGochi tree is opened by the Discord
@@ -6346,7 +6360,7 @@
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20270102drop').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20270102gone').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,

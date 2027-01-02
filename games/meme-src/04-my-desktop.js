@@ -168,7 +168,7 @@
   function mdFixed(li) { return li.classList.contains('bin-li') && window.innerWidth > 1100; }   // on a computer the bin keeps its corner
   function mdUnder(x, y, not) {   // the icon under the mouse or the finger
     var hit = null;
-    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var r = li.getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
+    document.querySelectorAll(MD_LI).forEach(function (li) { if (hit || li === not || li.hidden || mdFixed(li)) return; var a = li.querySelector('a'), r = (a && a.style.transform ? a : li).getBoundingClientRect(); if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) hit = li; });
     return hit;
   }
   // a mouse let go of an icon on top of another one: it takes that place and the rest move up

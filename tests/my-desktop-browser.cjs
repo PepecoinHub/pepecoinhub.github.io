@@ -108,7 +108,7 @@ const SHOTS = process.env.SHOTS;
         // drag to the bin; an icon that was moved keeps its place when another one goes (and more than 300 px is fine now)
         const at = async k => { const b = await icon(k).boundingBox(); return [b.x + b.width / 2, b.y + 20]; };
         const drag = async (k, x, y) => { const [a, b] = await at(k); await page.mouse.move(a, b); await page.mouse.down(); await page.mouse.move((a + x) / 2, (b + y) / 2, { steps: 4 }); await page.mouse.move(x, y, { steps: 4 }); await page.mouse.up(); };
-        await drag('#reddit', 1000, 300); const p1 = await at('#reddit'); assert.ok(Math.abs(p1[0] - 1000) < 12 && Math.abs(p1[1] - 300) < 12, 'dragged: ' + p1);
+        await drag('#reddit', 1000, 300); const p1 = await at('#reddit'); assert.ok(Math.abs(p1[0] - 1000) < 56 && Math.abs(p1[1] - 300) < 46, 'dragged, into the nearest square: ' + p1);
         const bin = await at('#bin'); await drag('#shop', bin[0], bin[1]); assert.equal(await icon('#shop').isVisible(), false, 'dropped on the bin');
         const p2 = await at('#reddit'); assert.ok(Math.abs(p2[0] - p1[0]) < 3 && Math.abs(p2[1] - p1[1]) < 3, 'the moved icon stayed put: ' + p1 + ' / ' + p2);
         await drag('#golf', bin[0], bin[1]); assert.equal(await icon('#golf').isVisible(), false, 'from the left strip too');
