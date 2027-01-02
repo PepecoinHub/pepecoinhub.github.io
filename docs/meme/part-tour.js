@@ -13,7 +13,7 @@
   function third() {
     var t = Date.now(), D = function (d) { return Date.UTC(2027, 0, d); };
     if (OS.CA_ON && t < D(31)) return ['#frenarcade', 'PEPSTATION', t < D(27)
-      ? 'Make a game about Pepe, send it by 26 January and win up to 300,000 PEP. Not a maker? Come and play what the others send.'
+      ? 'Make a game about Pepe, send it by 26 January and win up to 400,000 PEP. Not a maker? Come and play what the others send.'
       : 'Games made by frens, on a console from the attic. Play them all: the winners come out on 30 January.'];
     return ['#wp', 'Pepe Guesser', 'I got lost again. One photo a day, two minutes: find me on the world map.', 'guesser'];
   }

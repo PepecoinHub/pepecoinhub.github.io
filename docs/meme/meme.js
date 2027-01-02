@@ -1930,7 +1930,7 @@
     // December (owner, 2026-12-07): the home page is a Pepmas page. PEPMAS is the main button and the first card,
     // Pepe Guesser moves to one line under it, the whole window goes festive (meme.css .pm-home)
     var PM_HOME = Date.now() >= Date.UTC(2026, 11, 1, 23) && Date.now() < Date.UTC(2027, 0, 1, 11);
-    // a computer: the window is POND HQ, one layout for the whole year (below). The Pepmas look of the window stays on phones
+    // a computer: the window is POND HQ, one layout for the whole year (below). On a phone the same in one column; in Pepmas the phone had a look of its own
     var HQ = innerWidth >= 1100;
     var card;
     if (PM_HOME) {
@@ -2084,15 +2084,17 @@
       rpc('gry_wp_count').then(function (c) { if (c && c.players) { bits[0] = '\ud83d\udc38 ' + c.players + (c.players === 1 ? ' player' : ' players') + ' today'; paint(); } }, function () {});
       rpc('gry_wp_top', { p_scope: 'day' }).then(function (rows) { var lead = (rows || []).filter(function (x) { return !x.hidden; })[0]; if (lead) { bits[1] = '🏆 ' + lead.nick + ' leads with ' + Number(lead.points).toLocaleString('en-US'); paint(); } }, function () {});
     }, 0);
-    // ---------- POND HQ, computer screens (owner, 28 Dec 2026) ----------
+    // ---------- POND HQ (owner, 28 Dec 2026; on phones since 2 Jan 2027) ----------
     // The first window is the control room of the pond: what Pepecoin is, what is new, what is on right now and the chat, all
     // without scrolling; under them every game with a live line. The news panel (07-whats-new.js) moves into .hq-news.
     // "On now" changes by itself: the Pepmas drop, the January game contest, else the photo of the day.
-    // It wears the colours of the fren's windows. Phones and small windows keep the layout above (the card and the doors).
-    if (HQ) (function () {
+    // It wears the colours of the fren's windows.
+    // A phone (owner, 2 Jan 2027) gets the same HQ in one short column: the log in, what is on now, Start here and Games as icons,
+    // four in a row. The news keep their own window over the icons; the chat and the Great Book are icons in Start here.
+    if (HQ || !PM_HOME) (function () {
       var heroBody = ctas.closest('.win-body') || ctas.closest('.hero'); if (!heroBody) return;
       var copy = ctas.closest('.hero-copy'), launch = heroBody.querySelector('.win-launch');
-      document.documentElement.classList.add('hq-on'); setTimeout(szHqPut, 0);
+      document.documentElement.classList.add('hq-on'); if (!HQ) document.documentElement.classList.add('hq-phone'); setTimeout(szHqPut, 0);
       var D = function (d) { return Date.UTC(2027, 0, d); }, T = Date.now(), CONTEST = !PM_HOME && CA_ON && T < D(31);
       var feat = PM_HOME
         ? '<img src="' + PM_PIC + '" alt="" width="92" height="90"><p class="hq-k">Pepmas Drop<span class="hq-day"></span></p><p class="hq-t">Free PEP for the whole pond</p>' +
@@ -2100,16 +2102,16 @@
           '<button type="button" class="hq-go" data-go="lan">🪂 Grab today’s PEP →</button><a class="hq-all" href="' + BASE + 'pepmas/" target="_blank" rel="noopener">Every payout ↗</a>'
         : CONTEST
         ? '<img src="' + ico('pep-console') + '" alt="" width="96" height="96"><p class="hq-k">PEPSTATION · January contest</p>' + (T < D(27)
-          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>300,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
+          ? '<p class="hq-t">Make a game about Pepe</p><p class="hq-line">Send it by <b>26 January</b> and win up to <b>400,000 PEP</b>. Frens vote on 27 to 29 January.</p><button type="button" class="hq-go" data-go="send">🎮 Send your game →</button><button type="button" class="hq-all" data-go="station">Play the games</button>'
           : T < D(30) ? '<p class="hq-t">Vote for the best game</p><p class="hq-line">Play them, then pick the ones you like. The vote ends on <b>29 January</b>, winners on the 30th.</p><button type="button" class="hq-go" data-go="station">👍 Play and vote →</button>'
           : '<p class="hq-t">The winners are out today</p><p class="hq-line">Come and see who made the best games of the pond.</p><button type="button" class="hq-go" data-go="station">🏆 Open PEPSTATION →</button>')
         : '<img src="img/wp-pepe.webp" alt="" width="100" height="94"><p class="hq-k">Pepe Guesser</p><p class="hq-t">Find Pepe on the map</p><p class="hq-line">One photo a day, two minutes. A good guess gets some free PEP.</p><button type="button" class="hq-go" data-go="photo">🔎 Play today’s photo →</button>';
       var desk = el('div', { class: 'hq' + (PM_HOME ? ' is-pepmas' : '') },
-        '<div class="hq-top"><div class="hq-about"></div>' + (gmOn ? '' : '<button type="button" class="hq-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span></button>') + '</div>' +
-        '<div class="hq-cols"><section class="hq-box hq-news"><h2 class="hq-h">📣 What’s new</h2></section>' +
-          '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' +
+        '<div class="hq-top"><div class="hq-about"></div>' + (gmOn || !HQ ? '' : '<button type="button" class="hq-book"><img src="img/gm-041.webp" alt="" width="108" height="72"><span><b>The Great Book of Pond Awareness</b><small>First time here? Every game, tool and odd little icon, explained. (Almost) everything.</small></span></button>') + '</div>' +
+        '<div class="hq-cols">' + (HQ ? '<section class="hq-box hq-news"><h2 class="hq-h">📣 What’s new</h2></section>' : '') +
+          '<section class="hq-box hq-now"><h2 class="hq-h">⭐ On now</h2>' + (PM_HOME && NYE ? nyeFuse() : '') + '<div class="hq-feat">' + feat + '</div></section>' + (!HQ ? '</div>' :
           '<section class="hq-box hq-chat"><h2 class="hq-h">💬 Live in the pond<span class="hq-on"></span></h2><ul class="hq-msgs"><li class="hq-wait">Listening to the pond…</li></ul>' +
-            '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>' +
+            '<p class="hq-chat-f"><span>Say gm, no sign-up</span><button type="button" class="hq-lan" data-go="lan">Open LAN Party →</button></p></section></div>') +
         // two rows of doors (owner, 30 Dec 2026, after the Pond Vote: "I don't know where to start"): what a new fren needs, then the games
         '<section class="hq-box"><h2 class="hq-h">👋 Start here</h2><div class="hq-games hq-start"></div></section>' +
         '<section class="hq-box"><h2 class="hq-h">🎮 Games<button type="button" class="hq-duels" data-go="board"><b>Duels</b> on the Pond Bulletin →</button></h2><div class="hq-games hq-play"></div></section>');
@@ -2126,9 +2128,10 @@
         b.addEventListener('click', function () { frenPassport(); }); login.replaceWith(b);
       }, 0);
       var exb = ctas.querySelector('.pm-explore'); if (exb) exb.remove();   // the tour is right below
-      if (gmOn) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
-      if (launch) desk.appendChild(launch);
-      if (!gmOn) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
+      if (!HQ) cards = desk;   // POND DUELS stands under the icons on a phone
+      if (gmOn && HQ) desk.querySelector('.hq-top').appendChild(gmFig);   // top right, seen without scrolling (owner, 23 Dec 2026)
+      if (launch) { if (HQ) desk.appendChild(launch); else heroBody.insertBefore(launch, desk.nextSibling); }   // on a phone the duels stand over the facts
+      if (!gmOn && HQ) desk.querySelector('.hq-book').addEventListener('click', function () { guideApp(); });
       var GO = { lan: function () { lanParty(); }, send: function () { communityArcade('send'); }, station: function () { communityArcade(); }, photo: function () { wheresPepe(); }, board: function () { bulletinApp(); } };
       desk.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', GO[b.getAttribute('data-go')]); });
       // the games, with a live line each
@@ -2142,11 +2145,13 @@
       game('img/tour/face.webp', 'Pond Tour', 'A frog shows you around', function () { tourApp(); });
       game('guide', 'Pond Guide', 'Everything, explained', function () { guideApp(); });
       var lvLan = game('gif-085-still', 'LAN Party', 'The chat: say gm', function () { lanParty(); });
+      if (!HQ) { lvLan.classList.add('hq-lan-n'); if (onlineN != null) setTimeout(function () { paintOnline(onlineN); }, 0); }
       var lvGz = game('newspaper-still', 'Pond Gazette', 'The pond’s own newspaper', function () { frogMail('gz'); lvGz.textContent = ''; });
       if (!mailRead()) lvGz.textContent = '📰 New to read';
       if (GOCHI) game(BASE + 'games/img/pepegochi/taskbar/tb_adult_wave.png', 'PepeGochi', 'Raise your own frog', function () { pepegochiApp(); });
       game('walls-folder', 'Personalize', 'Your desktop, your rules', function () { wallsApp(); });
       game('mentioned', 'PEP Spotted', 'Pepecoin in the wild', function () { pepSpotted(); });
+      if (!HQ) game('search', 'Find', 'Games, pages, tools', function () { finder(); });   // eight on a phone: two full rows of four
       // Games: Pepe Bros in front, it is the one we show around. Pond Bulletin is the link in the title of this box
       gb = desk.querySelector('.hq-play');
       var lvBros = game('pepstation', 'Pepe Bros', '15 stages on PEP Boy', function () { pepeBrosApp(); });
@@ -2156,6 +2161,7 @@
       var lvCurl = game('curling', 'Pond Curling', 'Slide a frog, 3 rounds', function () { curlingApp(); });
       var lvGolf = game('golf', 'Pond Golf', '3 new holes every day', function () { golfApp(); });
       game('pepaint', 'PEPaint', 'Draw and guess with frens', function () { drawGuess(); });
+      if (!HQ) game('leaders', 'LEADERS', 'Every top 10', function () { highScores(); });
       setTimeout(function () {
         rpc('gry_golf_board', {}).then(function (b) { if (b && b.top && b.top[0]) lvGolf.textContent = '⛳ ' + b.top[0].nick + ': ' + b.top[0].strokes; }, function () {});
         rpc('gry_pepbros_top', {}).then(function (b) { if (b && b.all && b.all[0]) lvBros.textContent = '🏆 ' + b.all[0].nick + ' leads'; }, function () {});
@@ -2189,6 +2195,7 @@
         }, function () {});
         // the chat: the last few lines, read only; refreshed every minute while the page is in view
         if (window.ResizeObserver) new ResizeObserver(function () { desk.classList.toggle('hq-slim', desk.clientWidth > 0 && desk.clientWidth < 820); }).observe(desk);   // a narrow Pond HQ: two columns
+        if (!HQ) return;   // no chat preview on a phone
         var msgs = desk.querySelector('.hq-msgs'), onEl = desk.querySelector('.hq-on');
         // a challenge button in the preview works like the one in LAN Party
         msgs.addEventListener('click', function (e) {
@@ -3126,10 +3133,10 @@
   window.addEventListener('message', function (e) {
     var m = e.data;
     // the gadget tells its height, so its window (or card) fits the game without a scroll bar
-    if (e.origin === location.origin && m && m.type === 'pondos-size' && m.h > 100) {
+    if (e.origin === location.origin && m && m.type === 'pondos-size' && m.h > 40) {
       // the pond games' own windows fit their page too, up to what the screen has room for (then the page scrolls)
       document.querySelectorAll('iframe.gadget-frame, iframe.fit-frame').forEach(function (f) {
-        if (f.contentWindow !== e.source) return;
+        if (f.contentWindow !== e.source || (m.h <= 100 && f.classList.contains('fit-frame'))) return;   // POND DUELS with one line in it is that low
         var fitDesk = f.classList.contains('fit-frame') && window.innerWidth > 760;   // desktop: fitAboveTaskbar caps it
         f.style.height = (fitDesk ? m.h : Math.min(m.h, f.classList.contains('fit-frame') ? Math.max(260, window.innerHeight - 130) : 640)) + 'px';
         if (fitDesk) fitAboveTaskbar(f);
@@ -5841,6 +5848,7 @@
   var onlineN = null;
   function paintOnline(n) {
     onlineN = n; crowdFrom(n);
+    document.querySelectorAll('.hq-lan-n').forEach(function (e) { e.textContent = n ? '🟢 ' + n + ' online' : ''; });   // POND HQ on a phone
     document.querySelectorAll('.lan-n').forEach(function (e) { e.textContent = n; });
     document.querySelectorAll('.lan-badge').forEach(function (e) { e.hidden = n == null; });
   }

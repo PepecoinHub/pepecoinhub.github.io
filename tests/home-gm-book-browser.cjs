@@ -30,6 +30,14 @@ const contrast = (page, sel) => page.evaluate(sel => {
       await page.clock.install({ time: new Date(day) });
       await page.goto(base + '/meme/'); await page.waitForFunction(() => !document.documentElement.classList.contains('pond-boot'));
       await page.addStyleTag({ content: '.boot,.balloon{display:none!important}' });
+      // from 2 Jan 2027 a phone or a small window has POND HQ too: the book is an icon in Start here, without the card
+      if (width < 1100 && day > '2027') {
+        assert.equal(await page.locator('#gm-fig').isVisible(), false, tag); assert.equal(await page.locator('.pond-do').isVisible(), false, tag);
+        const book = page.locator('.hq-start .hq-game', { hasText: 'Pond Guide' }); assert.equal(await book.isVisible(), true, tag);
+        for (const s of ['.hq-start .hq-game b', '.hq-t', '.hq-line']) assert.ok(await contrast(page, s) >= 4.5, tag + s);
+        await book.evaluate(b => b.click()); await page.locator('.app-win[aria-label="Pond Guide - the Great Book of Pond Awareness"]').waitFor({ timeout: 8000 });
+        assert.deepEqual(errors, [], tag); await ctx.close(); continue;
+      }
       const lily = day < '2026-12-26', card = lily ? '#pepmas' : '#gm-fig';
       assert.equal(await page.locator('#pepmas').count(), lily ? 1 : 0, tag); assert.equal(await page.locator('#gm-fig').isVisible(), !lily, tag); assert.equal(await page.locator(card).isVisible(), true, tag);
       for (const s of [' .pm-t', ' .pm-t b', ' .pm-go'].concat(lily ? [] : [' .cap'])) assert.ok(await contrast(page, card + s) >= 4.5, tag + s + ' ' + await contrast(page, card + s));
