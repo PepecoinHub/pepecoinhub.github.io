@@ -74,7 +74,7 @@ export async function openPondMap(backend, { doc = document, say = () => {} } = 
       if (found.has(i)) {
         const im = el(doc, 'img'); im.src = IMG + 'piece-' + i + '.webp'; im.alt = 'Map piece ' + i;
         im.addEventListener('error', () => { im.remove(); slot.classList.add('noimg'); }, { once: true });
-        slot.append(im, el(doc, 'figcaption', '', 'Piece ' + i));
+        slot.append(im);   // the piece lies in its own place on the map, next to its neighbours
       } else {
         slot.append(el(doc, 'b', 'pm-q', '?'), el(doc, 'figcaption', '', 'Piece ' + i));
       }

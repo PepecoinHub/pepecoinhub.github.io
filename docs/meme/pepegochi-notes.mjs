@@ -10,7 +10,7 @@
 //  - Every important message (clues, nudges, the "I trust you now" note) lies on the table in the room.
 // Cosmetic only: no reward, no RPC of its own. Notes live in this browser (per account and per frog life).
 import { TRAILS } from './pepegochi-rumors.mjs?v=20261120notes3';
-import { MAP_HINTS } from '../games/js/pond-map.mjs?v=20261219wave';
+import { MAP_HINTS } from '../games/js/pond-map.mjs?v=20270102fit';
 
 // The new puzzles (passport-catalog.json pond_map_1..6, "planned"). Their clue texts go here when the puzzles
 // ship; an empty text means "not written yet" and the frog stays quiet about it.

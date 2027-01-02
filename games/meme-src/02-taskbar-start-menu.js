@@ -148,6 +148,10 @@
     var notifItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'notify' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
     notifItem.addEventListener('click', function () { setOpen(false); notifyApp(); });
     setList.appendChild(notifItem);
+    // a phone has no clock on the taskbar, so Date and time opens from here too
+    var dateItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🕒</span><span>Date and time…</span>');
+    dateItem.addEventListener('click', function () { setOpen(false); if (openClock) openClock(); });
+    setList.appendChild(dateItem);
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);

@@ -15,7 +15,13 @@
       '<p class="map-word">' + esc(word) + '</p><p class="src">A word for a slot somewhere in the pond. Remember it.</p></div></div>', [{ label: 'OK', go: true }]);
   }
   // Recycle Bin > map_piece.zip: the password is a number the PondOS clock shows (checked by the server, new every day)
+  // one window, and only after a double click is over: its last click used to land next to the window and close it
+  var zipT = 0;
   function mapZip() {
+    clearTimeout(zipT);
+    zipT = setTimeout(function () { if (!document.querySelector('.map-zip')) mapZipOpen(); }, 420);
+  }
+  function mapZipOpen() {
     mapState().then(function (st) {
       if (!mapOn(st)) { osDialog('map_piece.zip', '<p>The archive is damaged and cannot be opened.</p>', [{ label: 'OK', go: true }]); return; }
       var d = osDialog('map_piece.zip - Password', '<div class="dlg-row"><img src="img/zipper.webp" alt="" width="96" height="96"><div><h3>This archive is password protected.</h3>' +
