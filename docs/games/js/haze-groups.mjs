@@ -59,6 +59,7 @@ export function timeLeft(ms){
 const rank=(drop,me)=>drop.state==='open'?(!drop.joined&&drop.owner!==me&&drop.eligible?0:1):drop.state==='ready'?2:3;
 export function groupVisible(drop, now=Date.now()){
   if(drop.state==='open')return true;
+  if(drop.state==='cancelled')return false;   // gone at once (owner, 2 Jan 2027): the word of a cancelled "Say …" round stood there for half an hour
   const end=Date.parse(drop.ended_at||'');
   return !Number.isFinite(end)||now<end+30*60*1000;
 }
@@ -396,7 +397,7 @@ export function createHazeGroups(ctx,{enabled=HAZE_GROUPS_ENABLED}={}){
         n('p',{},'🎁 N live beside the chat title shows drops you can still join; tap it to jump to them. Cards you can join glow, and they turn orange in the last 5 minutes.'),
         n('p',{},'Timed airdrop: press 🎁 Join airdrop before the timer ends. Any fren with Discord and a linked Haze wallet can join while it runs, even if they arrive late. Entry is free; winner limits apply.'),
         n('p',{},'Guests can join the airdrops marked “guests welcome” with a PEP address: one guest per network, after a quick human check. All other drops need Discord (one fren, one account) and a receiving wallet linked through Haze.'),
-        n('p',{},'The host approves payment in Haze after the round. Joining does not guarantee payment. Finished drops disappear from this panel after 30 minutes. Messages are up to 200 characters.'),
+        n('p',{},'The host approves payment in Haze after the round. Joining does not guarantee payment. Finished drops disappear from this panel after 30 minutes, cancelled ones at once. Messages are up to 200 characters.'),
         ...(ctx.howto?[n('button',{type:'button',class:'haze-tip-secondary',onclick:()=>{view.close();ctx.howto();}},'◇ How to link Haze')]:[]),
         reportButton(view),
         ...(inboxCount!=null?[inboxButton(view)]:[]),
