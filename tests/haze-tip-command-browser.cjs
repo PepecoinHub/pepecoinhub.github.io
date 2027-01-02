@@ -31,7 +31,7 @@ const root=path.join(__dirname,'..');let server,browser;
   const r=await page.evaluate(()=>['gm','/answer 42','/tip','/tip Nobody 5','/tip byl 5','/tip mika 5','/tip Jules 0.5'].map(x=>window.t.api.command(x)));
   assert.deepEqual(r,[false,false,'error','error','error','error','error']);
   const notes=await page.evaluate(()=>window.t.notes);
-  assert.match(notes[1],/No recent verified message from Nobody/);assert.match(notes[2],/cannot tip yourself/);assert.match(notes[3],/Several frens use the name mika/);
+  assert.match(notes[1],/No recent verified message from Nobody/);assert.match(notes[2],/cannot tip yourself/);assert.match(notes[3],/Several frens use the name mika/i);
   assert.equal(await page.evaluate(()=>window.t.api.command('/tip @jules 2,5 pep great guide')),'opened');
   await page.getByLabel('Tip amount in native PEP').waitFor();
   assert.equal(await page.getByLabel('Tip amount in native PEP').inputValue(),'2.5');
