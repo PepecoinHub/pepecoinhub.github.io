@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "checked": "2027-01-01",
+ "checked": "2027-01-02",
  "source": "BasinTwo (basintwo.com), own full nodes",
  "license": "CC BY-NC 4.0",
  "note": "hashrate: total work of the last day's blocks / seconds passed; pools: tag in the parent block, last 7 and 30 whole UTC days",
  "coins": {
   "ltc": {
-   "hashrate_ths": 2318,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 2221,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
     "from": "2026-12-25",
     "to": "2026-12-31",
@@ -88,16 +88,55 @@
    }
   },
   "doge": {
-   "hashrate_ths": 2258,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 2299,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
-    "from": "2026-12-25",
-    "to": "2026-12-31",
-    "blocks": 9542,
+    "from": "2026-12-26",
+    "to": "2027-01-01",
+    "blocks": 9562,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 42.7
+      "percent": 43.3
+     },
+     {
+      "name": "AntPool",
+      "percent": 21.7
+     },
+     {
+      "name": "ViaBTC",
+      "percent": 17.6
+     },
+     {
+      "name": "litecoinpool",
+      "percent": 5.6
+     },
+     {
+      "name": "NiceHash",
+      "percent": 2.0
+     },
+     {
+      "name": "LuxxPool",
+      "percent": 1.3
+     },
+     {
+      "name": "Hash700",
+      "percent": 1.0
+     },
+     {
+      "name": "honest.money",
+      "percent": 0.8
+     }
+    ]
+   },
+   "pools_30d": {
+    "from": "2026-12-03",
+    "to": "2027-01-01",
+    "blocks": 40914,
+    "pools": [
+     {
+      "name": "F2Pool",
+      "percent": 37.2
      },
      {
       "name": "AntPool",
@@ -105,50 +144,11 @@
      },
      {
       "name": "ViaBTC",
-      "percent": 17.7
-     },
-     {
-      "name": "litecoinpool",
-      "percent": 5.8
-     },
-     {
-      "name": "NiceHash",
-      "percent": 1.9
-     },
-     {
-      "name": "LuxxPool",
-      "percent": 1.2
-     },
-     {
-      "name": "kupool",
-      "percent": 1.0
-     },
-     {
-      "name": "Hash700",
-      "percent": 1.0
-     }
-    ]
-   },
-   "pools_30d": {
-    "from": "2026-12-02",
-    "to": "2026-12-31",
-    "blocks": 40899,
-    "pools": [
-     {
-      "name": "F2Pool",
-      "percent": 36.9
-     },
-     {
-      "name": "AntPool",
-      "percent": 21.1
-     },
-     {
-      "name": "ViaBTC",
       "percent": 17.6
      },
      {
       "name": "kupool",
-      "percent": 6.1
+      "percent": 5.9
      },
      {
       "name": "litecoinpool",
@@ -156,7 +156,7 @@
      },
      {
       "name": "Hash700",
-      "percent": 2.0
+      "percent": 1.8
      },
      {
       "name": "Mining-Dutch",
@@ -170,8 +170,8 @@
    }
   },
   "pep": {
-   "hashrate_ths": 1807,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 1890,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
     "from": "2026-12-25",
     "to": "2026-12-31",
@@ -252,32 +252,28 @@
    }
   },
   "dingo": {
-   "hashrate_ths": 1810,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 1887,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
-    "from": "2026-12-25",
-    "to": "2026-12-31",
-    "blocks": 9565,
+    "from": "2026-12-26",
+    "to": "2027-01-01",
+    "blocks": 9574,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 47.4
+      "percent": 48.0
      },
      {
       "name": "AntPool",
-      "percent": 25.8
+      "percent": 26.1
      },
      {
       "name": "ViaBTC",
       "percent": 21.2
      },
      {
-      "name": "kupool",
-      "percent": 1.3
-     },
-     {
       "name": "LuxxPool",
-      "percent": 1.2
+      "percent": 1.1
      },
      {
       "name": "litecoinpool",
@@ -288,31 +284,35 @@
       "percent": 0.7
      },
      {
+      "name": "kupool",
+      "percent": 0.4
+     },
+     {
       "name": "okminer",
       "percent": 0.2
      }
     ]
    },
    "pools_30d": {
-    "from": "2026-12-02",
-    "to": "2026-12-31",
-    "blocks": 41127,
+    "from": "2026-12-03",
+    "to": "2027-01-01",
+    "blocks": 41138,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 40.8
+      "percent": 41.0
      },
      {
       "name": "AntPool",
-      "percent": 25.6
+      "percent": 25.7
      },
      {
       "name": "ViaBTC",
-      "percent": 21.8
+      "percent": 21.6
      },
      {
       "name": "kupool",
-      "percent": 7.0
+      "percent": 6.7
      },
      {
       "name": "Mining-Dutch",
@@ -334,8 +334,8 @@
    }
   },
   "lky": {
-   "hashrate_ths": 1408,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 1449,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
     "from": "2026-12-25",
     "to": "2026-12-31",
@@ -416,8 +416,8 @@
    }
   },
   "shic": {
-   "hashrate_ths": 785,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 802,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
     "from": "2026-12-25",
     "to": "2026-12-31",
@@ -474,20 +474,20 @@
    }
   },
   "jkc": {
-   "hashrate_ths": 768,
-   "hashrate_date": "2027-01-01",
+   "hashrate_ths": 772,
+   "hashrate_date": "2027-01-02",
    "pools_7d": {
-    "from": "2026-12-25",
-    "to": "2026-12-31",
-    "blocks": 10283,
+    "from": "2026-12-26",
+    "to": "2027-01-01",
+    "blocks": 10322,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 94.7
+      "percent": 94.8
      },
      {
       "name": "LuxxPool",
-      "percent": 2.4
+      "percent": 2.5
      },
      {
       "name": "Mining-Dutch",
@@ -499,22 +499,22 @@
      },
      {
       "name": "okminer",
-      "percent": 0.5
+      "percent": 0.4
      }
     ]
    },
    "pools_30d": {
-    "from": "2026-12-02",
-    "to": "2026-12-31",
-    "blocks": 43414,
+    "from": "2026-12-03",
+    "to": "2027-01-01",
+    "blocks": 43389,
     "pools": [
      {
       "name": "F2Pool",
-      "percent": 91.3
+      "percent": 91.6
      },
      {
       "name": "Mining-Dutch",
-      "percent": 4.1
+      "percent": 4.0
      },
      {
       "name": "LuxxPool",
@@ -522,7 +522,7 @@
      },
      {
       "name": "MadeInUSA",
-      "percent": 1.3
+      "percent": 1.2
      },
      {
       "name": "okminer",
