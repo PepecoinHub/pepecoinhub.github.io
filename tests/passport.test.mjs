@@ -16,7 +16,8 @@ test('Fren Passport has unique and well-formed public catalog IDs', () => {
   // +6 stamps and +1 secret: PepeGochi A12 (owner, 2026-11-22), planned until PepeGochi's launch
   // +14 stamps: the December wave (owner, 2026-12-19)
   // +1 stamp: Bali 2027? (owner, 2026-12-27)
-  assert.deepEqual(kinds.map(key => catalog[key].length), [88, 21, 8, 4]);
+  // +2 stamps: Pepmas Legend and Indie Frog (owner, 2027-01-02)
+  assert.deepEqual(kinds.map(key => catalog[key].length), [90, 21, 8, 4]);
   for(const id of ['haze_linked','haze_first_tip'])assert.equal(catalog.achievements.find(item=>item.id===id)?.status,'live');
   const ids = entries.map(x => x.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -203,7 +204,7 @@ test('Passport booklet art: small transparent WebPs with the sizes the page layo
     // Lily's stamps (15 tiles at 2x) and the New stamp notice icon, from scripts/build_lily_stamps.mjs
     'stamps-lily.webp': [15 * 138, 150], 'stamp-new.webp': [80, 80],
     // the owner-approved v3 stamps (scripts/build_v3_stamps.py)
-    'stamps-v3.webp': [85 * 138, 150], 'pond-pioneer-v3.webp': [138, 150],
+    'stamps-v3.webp': [87 * 138, 150], 'pond-pioneer-v3.webp': [138, 150],
     // Pond Dominator: the owner's own art, one V3-sized tile outside the atlas (update_wheres_pepe_hall_of_fame.sql)
     'pond-dominator.webp': [138, 150], 'crown-breaker.webp': [138, 150], 'pond-archivist.webp': [138, 150],
     // the Stamps tab: a seamless paper tile and the BALI ticket, both cut from page-right.webp
@@ -213,7 +214,7 @@ test('Passport booklet art: small transparent WebPs with the sizes the page layo
   for (const [f, size] of Object.entries(want)) {
     const b = readFileSync(new URL(f, dir));
     if (f !== 'stamps-lily.webp' && f !== 'stamps-v3.webp') total += b.length;
-    // the sprites load only when the Passport opens; the v3 one holds about 9 KB per tile (85 tiles since 2026-12-27)
+    // the sprites load only when the Passport opens; the v3 one holds about 9 KB per tile (87 tiles since 2027-01-02)
     else assert.ok(b.length < (f === 'stamps-v3.webp' ? 820 : 200) * 1024, 'stamp sprite stays small: ' + f + ' ' + b.length);
     assert.equal(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12), 'RIFFWEBP', f + ' is a WebP');
     // VP8X is the extended header used for images with alpha (the photo window and sprite edges are transparent)
@@ -225,7 +226,7 @@ test('Passport booklet art: small transparent WebPs with the sizes the page layo
   const js = pondosSource();
   const count = name => (js.match(new RegExp('var ' + name + ' = \\[([^\\]]*)\\]')) || [, ''])[1].split(',').filter(s => s.trim()).length;
   assert.equal(count('PP_STAMPS'), 16);
-  assert.equal(count('PP_V3'), 85, 'PP_V3 matches the 85 tiles of stamps-v3.webp');
+  assert.equal(count('PP_V3'), 87, 'PP_V3 matches the 87 tiles of stamps-v3.webp');
   assert.match(js, /if \(earned && x\.id === 'pond_pioneer'\)/, 'Pond Pioneer uses the exclusive new art');
   assert.doesNotMatch(js, /PP_LILY/, 'No old Lily sprite fallback');
   const css = readFileSync(new URL('../docs/meme/passport.css', import.meta.url), 'utf8');

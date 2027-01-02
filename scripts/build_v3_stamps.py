@@ -44,6 +44,8 @@ V3 = [
     'golf_regular', 'pepmas_regular', 'pepmas_marathon', 'raid_leader', 'scrypt_family', 'quiz_streak', 'quiz_professor', 'souvenir_collector', 'souvenir_full_shelf',
     # New Year's Eve 2026 (ChatGPT, owner, 2026-12-27)
     'bali_nye_2027',
+    # all 30 Pepmas Drops, and a game on PEPSTATION (ChatGPT, owner, 2027-01-02)
+    'pepmas_legend', 'indie_frog',
 ]
 SMALL = set()   # every stamp has its full-size file now
 TILE = (138, 150)
