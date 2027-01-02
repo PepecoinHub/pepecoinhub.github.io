@@ -63,6 +63,19 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.message) || 'The human check did not pass. Try again, or log on with Discord.'); return j; });
     });
   }
+  // A fren's airdrop that is open to guests (owner, 2 Jan 2027): the same checks as the PEP Drop, then the pasted address goes in
+  function airdropGuestJoin(id, ad, say) {
+    return addrVerdict(ad).then(function (v) {
+      if (!v || v[0] !== 'ok') throw new Error(v ? v[1] : 'Paste your PEP address first (it starts with P).');
+      try { localStorage.setItem(DROP_ADDR, ad); } catch (e) {}
+      var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
+      var join = function () { return chatRpc('gry_haze_group_join_address', { p_id: id, p_address: ad, p_nick: nick }); };
+      return freshSession().then(function (s) { if (s) return s; say('Quick bot check…'); return guestSignIn(); }).then(join).catch(function (e) {
+        if (!/^HUMAN_CHECK/.test(String(e && e.message))) throw e;
+        return dropHumanPass(say).then(join);
+      });
+    });
+  }
   // payout lines for a Discord tip bot, e.g. "send 12.5 PEPE to P..." for Filippy
   var WP_PAYOUT_TEMPLATE = 'send {amount} PEPE to {address}';   // Filippy's word for PEP
   function wpPayoutLines(sum, tpl) {

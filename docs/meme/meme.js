@@ -4392,6 +4392,19 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error((j && j.message) || 'The human check did not pass. Try again, or log on with Discord.'); return j; });
     });
   }
+  // A fren's airdrop that is open to guests (owner, 2 Jan 2027): the same checks as the PEP Drop, then the pasted address goes in
+  function airdropGuestJoin(id, ad, say) {
+    return addrVerdict(ad).then(function (v) {
+      if (!v || v[0] !== 'ok') throw new Error(v ? v[1] : 'Paste your PEP address first (it starts with P).');
+      try { localStorage.setItem(DROP_ADDR, ad); } catch (e) {}
+      var nick = ''; try { nick = localStorage.getItem('pepgry-nick') || localStorage.getItem('pondos-wp-nick') || ''; } catch (e) {}
+      var join = function () { return chatRpc('gry_haze_group_join_address', { p_id: id, p_address: ad, p_nick: nick }); };
+      return freshSession().then(function (s) { if (s) return s; say('Quick bot check…'); return guestSignIn(); }).then(join).catch(function (e) {
+        if (!/^HUMAN_CHECK/.test(String(e && e.message))) throw e;
+        return dropHumanPass(say).then(join);
+      });
+    });
+  }
   // payout lines for a Discord tip bot, e.g. "send 12.5 PEPE to P..." for Filippy
   var WP_PAYOUT_TEMPLATE = 'send {amount} PEPE to {address}';   // Filippy's word for PEP
   function wpPayoutLines(sum, tpl) {
@@ -5904,7 +5917,7 @@
     var load = function () {
       clearTimeout(timer);
       loadPm();
-      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) { loadCurl(); gzLoadIndex().then(function () { if (alive) loadPv(); }); } }, function () { if (alive) { st = null; box.hidden = true; } })
+      wpRpc('gry_gdrop_state').then(function (s) { if (!alive) return; st = s; paint(); if (s && s.drop && s.drop.mine) { loadCurl(); gzLoadIndex().then(function () { if (alive) loadPv(); }); } }, function () { if (alive) { st = null; paint(); } })
         .then(function () { if (alive) timer = setTimeout(load, slow(document.hidden ? 180000 : st && st.drop ? 90000 : 120000)); });   // 45 s → 90 s and poll_factor (12 Dec 2026); joining and the clock reaching zero still reload at once
     };
     var at = function (t) { return new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -5924,8 +5937,32 @@
       }
       c.textContent = (d ? '' : 'in ') + dropLeft(t) + (d ? ' left' : '');
     };
+    // No drop open: one thin line for the game contest on PEPSTATION, in the place of the Pepmas card (owner, 2 Jan 2027).
+    // The dates are the ones on /pepstation/. It can be put away; it comes back once when the contest enters its next part.
+    var AD = 'pondos-lan-ad', adPart = function () {
+      var t = Date.now(), d = function (n) { return Date.UTC(2027, 0, n); };
+      return !CA_ON || t >= d(31) ? '' : t < d(27) ? 'send' : t < d(30) ? 'vote' : 'win';
+    };
+    var adLine = function () {
+      var p = adPart(), host = !!(st && st.is_host), off = ''; try { off = localStorage.getItem(AD) || ''; } catch (e) {}
+      if (!p || (off === p && !host)) return false;
+      if (st && (st.drop || st.next_at || hostOpen || (st.last && /^(waiting|paying)$/.test(st.last.phase)))) return false;
+      var T = { send: ['Make a game, win PEP', 'Send it by 26 January', 'Enter'], vote: ['Pick the best frog game', 'Vote until 29 January', 'Vote'], win: ['The winners are in!', 'The best games by frens', 'See'] }[p];
+      box.className = 'lan-drop lan-ad'; box.hidden = false;
+      box.innerHTML = '<img src="' + ico('pep-console') + '" alt="" width="36" height="36"><span><b>' + T[0] + '</b><small>' + T[1] + '</small></span><button type="button" class="app-btn go lan-ad-go">' + T[2] + '</button>' +
+        (host ? '<button type="button" class="app-btn lan-ad-x" title="PEP Drop host tools (only you see this)" aria-label="PEP Drop host tools">⚙</button>' : '<button type="button" class="app-btn lan-ad-x" title="Hide" aria-label="Hide">×</button>');
+      box.querySelector('.lan-ad-go').addEventListener('click', function () { if (p === 'send') communityArcade('send'); else communityArcade(); });
+      box.querySelector('.lan-ad-x').addEventListener('click', function () {
+        if (host) hostOpen = true; else try { localStorage.setItem(AD, p); } catch (e) {}
+        paint();
+      });
+      return true;
+    };
     var paint = function () {
+      if (adLine()) return;
+      box.classList.remove('lan-ad');
       if (!st || (!st.enabled && !st.drop && !st.last && !st.is_host)) { box.hidden = true; return; }
+      if (adPart() && !st.is_host && !st.drop && !st.next_at && !(st.last && /^(waiting|paying)$/.test(st.last.phase))) { box.hidden = true; return; }   // put away: the room goes to the chat
       box.hidden = false;
       var d = st.drop, l = st.last, h = '';
       var xmas = !!(pm && Number(pm.total) > 0 && pm.days && pm.days.length);
@@ -6301,12 +6338,13 @@
       var lastNew = Date.now(), last = 0, seen = {}, timer = 0, alive = true, first = true, live = false, ringT = 0, want = 0, force = false, busy = false, rerun = false, unread = 0;
       var hazeTips = null;
       var drop = pepDrop(A.body.querySelector('.lan-drop'), { said: function () { force = true; poll(); }, review: function (id) { if (hazeTips && id) hazeTips.reviewGroup(id); else if (hazeTips) { var t = A.body.querySelector('.lan-haze-tools'); if (t) t.open = true; } else if (id) lanPendingReview = id; } });
-      import(BASE + 'games/js/haze-tips.mjs?v=20261227game').then(function (m) {
+      import(BASE + 'games/js/haze-tips.mjs?v=20270102drop').then(function (m) {
         if (!alive) return;
                 // messageTips: false: 💚 Tip lives on the fren card (click a name), not on every message (Lemon, 2026-11-20)
         hazeTips = m.createHazeTips({ rpc: chatRpc, session: anySession, login: logOn, notify: function (text) { note.textContent = text; }, chatLog: log, chatInput: inp, messageTips: false,
-          frogPost: GOCHI, invoke: hazeInvoke });
+          frogPost: GOCHI, invoke: hazeInvoke, guestJoin: airdropGuestJoin, howto: hazeHowto, people: function () { return (who && who.frens || []).filter(function (p) { return !p.me; }); } });
         if (hazeTips) {
+          A.body.querySelector('.lan-help').hidden = true;   // one ? is enough: the chat help has How to link Haze too (owner, 2 Jan 2027)
           var hazeTools = A.body.querySelector('.lan-haze-tools');
           hazeTools.hidden = false;
           hazeTips.mount(hazeTools.querySelector('.lan-haze-actions'));

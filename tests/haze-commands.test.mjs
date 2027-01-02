@@ -9,10 +9,11 @@ test('/airdrop takes an amount, an optional "pepe" and minutes or hours',()=>{
   assert.deepEqual(parseAirdropCommand('/airdrop 2,5 pep 30min'),{amount:'2.5',minutes:30,title:''});
   assert.deepEqual(parseAirdropCommand('/airdrop 100 pepe'),{amount:'100',minutes:15,title:''});
   assert.deepEqual(parseAirdropCommand('/airdrop 100 45'),{amount:'100',minutes:45,title:''});
+  assert.deepEqual(parseAirdropCommand('/AirDrop 500 Pepe 12h'),{amount:'500',minutes:720,title:''},'as a phone keyboard writes it');
   assert.equal(parseAirdropCommand('/tip lemon 5'),null);
   assert.equal(parseAirdropCommand('gm /airdrop 5'),null);
-  for(const bad of ['/airdrop','/airdrop pepe','/airdrop 500 pepe 601m','/airdrop 500 pepe 11h','/airdrop 500 pepe 0m'])assert.throws(()=>parseAirdropCommand(bad));
-  assert.deepEqual(AIRDROP_MINUTES,[15,30,60,180,360,600]);
+  for(const bad of ['/airdrop','/airdrop pepe','/airdrop 500 pepe 721m','/airdrop 500 pepe 13h','/airdrop 500 pepe 0m'])assert.throws(()=>parseAirdropCommand(bad));
+  assert.deepEqual(AIRDROP_MINUTES,[5,15,30,60,180,360,720]);
 });
 
 test('/tip accepts "pepe" at the end of the amount',()=>{
@@ -20,6 +21,10 @@ test('/tip accepts "pepe" at the end of the amount',()=>{
   assert.deepEqual(parseTipCommand('/tip @Lemon 500pepe thanks fren'),{nick:'Lemon',amount:'500',note:'thanks fren'});
   assert.deepEqual(parseTipCommand('/tip Jurek 2,5 pep great guide'),{nick:'Jurek',amount:'2.5',note:'great guide'});
   assert.deepEqual(parseTipCommand('/tip Jurek 20'),{nick:'Jurek',amount:'20',note:''});
+  for(const t of ['/tip @lewis 10','/tip @lewis 10 pep','/Tip @lewis 10 Pepe','/tip lewis 10pep'])assert.deepEqual(parseTipCommand(t),{nick:'lewis',amount:'10',note:''},t);
+  const here=['Slightly Stoopid','Frog','Frog 42'];
+  assert.deepEqual(parseTipCommand('/tip @slightly stoopid 10 pepe gm',here),{nick:'Slightly Stoopid',amount:'10',note:'gm'});
+  assert.deepEqual(parseTipCommand('/tip @Frog 42 10',here),{nick:'Frog 42',amount:'10',note:''},'digits in a nick are not the amount');
 });
 
 test('countdowns read well from seconds to ten hours',()=>{

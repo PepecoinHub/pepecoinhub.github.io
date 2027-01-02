@@ -49,14 +49,14 @@ const root=path.join(__dirname,'..','docs');let server,browser;
   await page.waitForFunction(()=>window.t.calls.some(c=>c[0]==='gry_haze_group_create'));
   assert.deepEqual(await page.evaluate(()=>window.t.calls.find(c=>c[0]==='gry_haze_group_create')[1].p_options),{mode:'airdrop',audience:'all',total_atomic:'50000000000',seconds:36000,title:'',note:''});
   await page.waitForFunction(()=>window.t.notes.some(n=>/Airdrop live: 500 PEP for 10 hours/.test(n[0])&&n[1]));
-  assert.equal(await page.evaluate(()=>window.t.api.command('/airdrop 500 pepe 700m')),'error');
-  // Group tips window: airdrop lengths 15–600 minutes
+  assert.equal(await page.evaluate(()=>window.t.api.command('/airdrop 500 pepe 721m')),'error');
+  // Group tips window: airdrop lengths 5 minutes to 12 hours
   await page.getByRole('button',{name:/Group tips/}).click();
-  await page.getByLabel('Group tip mode').selectOption('airdrop');
-  assert.deepEqual(await page.getByLabel('Round duration').evaluate(s=>[...s.options].map(o=>o.value)),['900','1800','3600','10800','21600','36000']);
+  await page.locator('.haze-give-kinds').getByRole('button',{name:/^Airdrop/}).click();
+  assert.deepEqual(await page.getByLabel('Round duration').evaluate(s=>[...s.children].map(o=>o.textContent)),['5 min','15 min','30 min','1 h','3 h','6 h','12 h']);
   await page.screenshot({path:'/tmp/haze-group-dialog.png'});
-  await page.getByLabel('Group tip mode').selectOption('trivia');
-  assert.deepEqual(await page.getByLabel('Round duration').evaluate(s=>[...s.options].map(o=>o.value)),['15','60','300']);
+  await page.locator('.haze-give-kinds').getByRole('button',{name:/^Trivia/}).click();
+  assert.deepEqual(await page.getByLabel('Round duration').evaluate(s=>[...s.children].map(o=>o.textContent)),['15 sec','1 min','5 min']);
   await page.getByRole('button',{name:'Close Haze dialog'}).click();
   // a confirmed tip to me: banner and coins, once
   await page.evaluate(async()=>{window.t.setReceipts([{id:'00000000-0000-4000-8000-0000000000bb',state:'confirmed',txid:'ab'.repeat(32),reaction:'heart',message_id:2,sender:'Jules',recipient:'Byl',amount_atomic:'50000000000'}]);window.t.api.invalidate();await window.t.api.sync();});
