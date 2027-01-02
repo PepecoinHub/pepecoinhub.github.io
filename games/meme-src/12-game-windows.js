@@ -34,10 +34,10 @@
   window.addEventListener('message', function (e) {
     var m = e.data;
     // the gadget tells its height, so its window (or card) fits the game without a scroll bar
-    if (e.origin === location.origin && m && m.type === 'pondos-size' && m.h > 100) {
+    if (e.origin === location.origin && m && m.type === 'pondos-size' && m.h > 40) {
       // the pond games' own windows fit their page too, up to what the screen has room for (then the page scrolls)
       document.querySelectorAll('iframe.gadget-frame, iframe.fit-frame').forEach(function (f) {
-        if (f.contentWindow !== e.source) return;
+        if (f.contentWindow !== e.source || (m.h <= 100 && f.classList.contains('fit-frame'))) return;   // POND DUELS with one line in it is that low
         var fitDesk = f.classList.contains('fit-frame') && window.innerWidth > 760;   // desktop: fitAboveTaskbar caps it
         f.style.height = (fitDesk ? m.h : Math.min(m.h, f.classList.contains('fit-frame') ? Math.max(260, window.innerHeight - 130) : 640)) + 'px';
         if (fitDesk) fitAboveTaskbar(f);

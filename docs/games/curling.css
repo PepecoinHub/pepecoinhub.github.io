@@ -125,3 +125,5 @@
 #tab-game.cu-side .cu-say { font-size: 13px; }
 #tab-game.cu-side #g-actions { display: flex; flex-direction: column; gap: 6px; }
 #tab-game.cu-side #g-actions > * { width: 100%; }
+/* dark POND DUELS: the one line "no challenge" is a note of the window, not a white field (owner, 2 Jan 2027) */
+.pond-dark.gadget #open-list:has(> li.muted:only-child) { background: #3a423c; color: #eef6e8; --muted: #eef6e8; --sunken: inset 1px 1px 0 #161a17, inset -1px -1px 0 #55605a; }

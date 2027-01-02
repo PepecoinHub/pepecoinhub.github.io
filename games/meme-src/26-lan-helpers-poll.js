@@ -210,6 +210,7 @@
   var onlineN = null;
   function paintOnline(n) {
     onlineN = n; crowdFrom(n);
+    document.querySelectorAll('.hq-lan-n').forEach(function (e) { e.textContent = n ? '🟢 ' + n + ' online' : ''; });   // POND HQ on a phone
     document.querySelectorAll('.lan-n').forEach(function (e) { e.textContent = n; });
     document.querySelectorAll('.lan-badge').forEach(function (e) { e.hidden = n == null; });
   }

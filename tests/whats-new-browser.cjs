@@ -55,6 +55,10 @@ const items = [{ id: 'gazette-47', kind: 'gazette', title: 'A pen <b>is</b> all'
         assert.deepEqual(await p.locator('.hq-start .hq-game b').allInnerTexts(), ['Pond Tour', 'Pond Guide', 'LAN Party', 'Pond Gazette', 'PepeGochi', 'Personalize', 'PEP Spotted']); assert.equal(await p.locator('.hq-play .hq-game b').first().innerText(), 'Pepe Bros');
         assert.match(await p.locator('a.hq-login').getAttribute('href'), /games\/\?login=1/); }
       else {
+        // a phone (owner, 2 Jan 2027): two boxes of eight icons, four in a row; Discord at the top, no white card of the old layout
+        for (const q of ['.hq-start', '.hq-play']) assert.deepEqual(await p.evaluate(q => { const t = [...document.querySelectorAll(q + ' .hq-game')].map(b => Math.round(b.getBoundingClientRect().top)); return [t.length, new Set(t).size]; }, q), [8, 2], q);
+        assert.ok(await p.evaluate(() => [...document.querySelectorAll('.hq-box, .hq-feat, .hq-game')].every(n => n.scrollWidth <= n.clientWidth + 2)), 'nothing is cut off on a phone');
+        assert.match(await p.locator('a.hq-login').getAttribute('href'), /games\/\?login=1/); assert.equal(await p.locator('.pond-do, .today-pond').first().isVisible(), false);
       await p.locator('.pnow-min').click(); assert.equal(await p.locator('.pnow-body').isVisible(), false); await p.go(); await clear(p); assert.equal(await p.locator('.pnow-body').isVisible(), false, 'folded stays folded'); await p.locator('.pnow .win-bar').click({ position: { x: 60, y: 10 } }); assert.equal(await p.locator('.pnow-body').isVisible(), true); }
       await p.context().close();
 

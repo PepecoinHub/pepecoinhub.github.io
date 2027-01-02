@@ -39,7 +39,7 @@ const THIRD = Date.now() >= Date.UTC(2027, 0, 1) && Date.now() < Date.UTC(2027, 
         await page.locator('.tour-take').click(); await page.locator('.app-win', { hasText: 'Log On' }).first().waitFor(); assert.equal(await page.evaluate(() => localStorage.getItem('pondos-egg')), '1'); assert.equal(await page.locator('.tour').count(), 0);
       }
       // January (the console is on, PR PEPSTATION): the contest takes the third stop, and leaves it by itself
-      for (const [n, day, want, what] of [[20, '2027-01-05', 'PEPSTATION', /26 January[\s\S]*300,000 PEP/], [21, '2027-01-28', 'PEPSTATION', /winners come out on 30 January/], [22, '2027-02-03', 'Pepe Guesser', /world map/]]) {
+      for (const [n, day, want, what] of [[20, '2027-01-05', 'PEPSTATION', /26 January[\s\S]*400,000 PEP/], [21, '2027-01-28', 'PEPSTATION', /winners come out on 30 January/], [22, '2027-02-03', 'Pepe Guesser', /world map/]]) {
         const jan = await ctx.newPage(); await jan.clock.setFixedTime(new Date(day + 'T12:00:00Z')); await jan.goto(base + '/meme/?tour=1&beta=arcade&season=none&n=' + n, { waitUntil: 'load' }); await jan.locator('.tour-start').click();
         for (let i = 0; i < 2; i++) await jan.locator('.tour-go').click();
         await jan.waitForTimeout(500); assert.equal(await jan.locator('.tour-name b').innerText(), want, day); assert.match(await jan.locator('.tour-what').innerText(), what);
