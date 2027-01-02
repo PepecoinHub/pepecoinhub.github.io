@@ -203,8 +203,8 @@ begin
   if h = 'itch.io' or h like '%.itch.io' or h like '%.itch.zone' then
     if raw !~ '^https://itch\.io/embed-upload/[0-9]+(\?[a-z0-9=&]*)?$' then
       raise exception 'For itch.io paste the link from your game: Edit game, then Distribute, then Embed game. It starts with https://itch.io/embed-upload/'; end if;
-  elsif h <> 'froppergames.com' and (h !~ '^[a-z0-9-]+\.(github\.io|netlify\.app|pages\.dev|vercel\.app)$' or h = 'pepecoinhub.github.io') then   -- own domains one by one, by name (owner, 28 Dec 2026)
-    raise exception 'The game has to live on itch.io, GitHub Pages, Netlify, Cloudflare Pages or Vercel. Your own domain? Write me a letter first.';
+  elsif h <> 'froppergames.com' and (h !~ '^[a-z0-9-]+\.(github\.io|netlify\.app|pages\.dev|[a-z0-9-]+\.workers\.dev|vercel\.app)$' or h = 'pepecoinhub.github.io') then   -- own domains one by one, by name (owner, 28 Dec 2026)
+    raise exception 'The game has to live on itch.io, GitHub Pages, Netlify, Cloudflare or Vercel. Your own domain? Write me a letter first.';
   end if;
   if games.is_blocked(raw) then raise exception 'That link did not pass the filter.'; end if;
   if a is not null and a !~ '^P[1-9A-HJ-NP-Za-km-z]{25,34}$' then raise exception 'That does not look like a PEP address (it starts with P).'; end if;
