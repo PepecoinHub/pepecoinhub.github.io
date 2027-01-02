@@ -11,12 +11,16 @@
 .pm-body { display: grid; gap: 10px; padding: 12px; }
 .pm-lead, .pm-tip { margin: 0; }
 .pm-tip { min-height: 1.3em; font-weight: bold; }
-.pm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.pm-slot { margin: 0; min-height: 96px; display: grid; place-items: center; align-content: center; gap: 4px; padding: 6px; text-align: center;
-  background: var(--pm-slot); box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; font-size: 12px; }
-.pm-slot img { width: 100%; height: auto; display: block; }
+/* One board, three squares by two, on a phone too: the pieces were torn from one picture and fit together (owner, 2 Jan 2027: on a phone they
+   stood two in a row and the paths ran into nowhere). A square is 350 px of the map (1050x700) and a piece with its torn edges 416 px,
+   starting 33 px before the square. */
+.pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 3 / 2; overflow: hidden;
+  background: var(--pm-slot); box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+.pm-slot { position: relative; margin: 0; min-width: 0; min-height: 0; display: grid; place-items: center; align-content: center; gap: 2px; text-align: center; font-size: 12px;
+  outline: 1px dashed rgba(128,128,128,.7); outline-offset: -1px; }
+.pm-slot.got { z-index: 1; outline: 0; }
+.pm-slot img { position: absolute; left: -9.43%; top: -9.43%; width: 118.86%; height: auto; display: block; }
 .pm-slot figcaption { line-height: 1.25; }
-.pm-slot.got { background: #f2e3a0; color: #3a2a10; }
 .pm-slot.got.noimg::before { content: "🗺️"; font-size: 34px; }
 .pm-q { font-size: 30px; opacity: .55; }
 .pm-form { display: flex; gap: 6px; }
@@ -39,9 +43,8 @@
 .pm-rank { margin: 10px 0 0; font-weight: bold; color: #16532a; }
 .pm-wall h4 { margin: 10px 0 4px; }
 .pm-wall ol { margin: 0; padding-left: 24px; columns: 2; }
-@media (max-width: 420px) { .pm-grid { grid-template-columns: repeat(2, 1fr); } .pm-wall ol { columns: 1; } }
+@media (max-width: 420px) { .pm-wall ol { columns: 1; } }
 
-.pm-slot.got { padding: 2px; }
 .pm-map { width: 100%; height: auto; display: block; margin: 8px 0; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .pm-prize { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
 .pm-prize img { width: 92px; height: auto; flex: none; }

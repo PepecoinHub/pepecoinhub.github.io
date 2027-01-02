@@ -8,11 +8,11 @@ import { roomSeason, dressRoom } from './pepegochi-season.mjs?v=20261228face1';
 import { partyOf, roomLine, OUT } from '../../meme/pepegochi-party.mjs?v=20261227party';
 import { createRoomInteractions } from './pepegochi-room-interactions.mjs?v=20261228face1';
 import { notesFor, unreadNotes, markNotesSeen } from '../../meme/pepegochi-notes.mjs?v=20261227party';
-import { openPondMap, noteLines } from './pond-map.mjs?v=20261219wave';
+import { openPondMap, noteLines } from './pond-map.mjs?v=20270102fit';
 // A12: the frog's diary (written by the taskbar frog or here) and the day's rare event in the room
 import { diaryFor, createDiary, browserStorage, isSnoopHour, SNOOP_LINE, adoptedMs } from '../../meme/pepegochi-diary.mjs?v=20261124day2';
 // A12 on the server (update_pepegochi_life.sql): trips, postcards, souvenirs, the golden lemon, the night signal
-import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20261219wave';
+import { LENGTHS, PACKS, PLACES, SOUVENIRS, SOUVENIR, PLACE, tripState, formatLeft, tripForDiary } from '../../meme/pepegochi-trips.mjs?v=20270102fit';
 import { drawPostcard, drawDiaryPage, saveCanvas, postcardSrc, souvenirSrc } from './pepegochi-cards.mjs?v=20261228face1';
 import { rareOfDay, localDay } from '../../meme/pepegochi-rare.mjs?v=20261121a12';
 import { renderCarePanel } from './pepegochi-care-ui.mjs?v=20261121compact';

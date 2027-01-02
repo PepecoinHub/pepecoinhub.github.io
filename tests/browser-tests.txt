@@ -56,3 +56,4 @@
 30 tests/whats-new-browser.cjs
 20 tests/pond-ask-browser.cjs
 30 tests/tour-browser.cjs
+5 tests/pond-map-browser.cjs
