@@ -204,3 +204,18 @@ his other hand, other frogs peeking in and pointing at the picture. Purple backg
 
 More SCENE blocks are added here by Claude when those stamps come up. ChatGPT does not write its own scenes for
 new stamps; ask the owner or Claude.
+
+## Scenes of 2027-01-02 (done, owner approved)
+
+**`pepmas_legend`, label `Pepmas Legend`.** All 30 Pepmas Drops.
+```
+Pepe in a full red Santa suit and Santa hat, standing on a snowy rooftop, holding a huge glowing golden star above his head
+with both hands, mouth wide open in triumph. Deep navy night sky with a few big snowflakes.
+```
+
+**`indie_frog`, label `Indie Frog`.** An own game on PEPSTATION.
+```
+Pepe in an orange hoodie with headphones around his neck, sitting at a beige 90s CRT computer. One hand is on the keyboard,
+the other proudly holds up a shiny plain game disc. On the screen a simple pixel-art frog jumps between two platforms.
+Teal background. No console logos and no symbols on the disc.
+```

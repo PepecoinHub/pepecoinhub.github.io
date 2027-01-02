@@ -352,12 +352,29 @@
       "title": "Pepmas Regular",
       "description": "Join 10 daily Pepmas Drops signed in with Discord.",
       "category": "community",
-      "status": "live"
+      "status": "live",
+      "closes": "2027-01-01T11:00:00Z"
     },
     {
       "id": "pepmas_marathon",
       "title": "Pepmas Marathon",
       "description": "Join 20 daily Pepmas Drops signed in with Discord.",
+      "category": "community",
+      "status": "live",
+      "closes": "2027-01-01T11:00:00Z"
+    },
+    {
+      "id": "pepmas_legend",
+      "title": "Pepmas Legend",
+      "description": "Join all 30 daily Pepmas Drops, 2–31 December 2026, signed in with Discord. Not one missed.",
+      "category": "community",
+      "status": "live",
+      "closes": "2027-01-01T11:00:00Z"
+    },
+    {
+      "id": "indie_frog",
+      "title": "Indie Frog",
+      "description": "Get your own game on the PEPSTATION shelf, signed in with Discord. It lands when the game goes live.",
       "category": "community",
       "status": "live"
     },

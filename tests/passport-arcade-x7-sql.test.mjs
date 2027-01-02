@@ -19,7 +19,7 @@ test('expansion 7: seven planned catalog entries, seven new atlas tiles at the e
   const catalog = JSON.parse(file('docs/meme/passport-catalog.json'));
   const ids = catalog.achievements.map(x => x.id);
   assert.equal(new Set(ids).size, ids.length, 'distinct ids');
-  assert.equal(ids.length, 88, '57 earlier + 7 new + the two Haze stamps + Crown Breaker + 6 PepeGochi A12 + 14 December wave + Bali 2027?');
+  assert.equal(ids.length, 90, '57 earlier + 7 new + the two Haze stamps + Crown Breaker + 6 PepeGochi A12 + 14 December wave + Bali 2027? + Pepmas Legend and Indie Frog');
   // owner, 2026-11-17: the two Three Lilies stamps are live; the rest wait (Gold Hook is still in beta)
   // Super Parent: PepeGochi day, 2026-11-30. December wave (2026-12-19): Gold Hook live, Three Lilies retired (gone)
   const want = { lord_of_the_lilies: 'retired', master_tactician: 'retired', gold_digger: 'live', gold_rush: 'live', super_parent: 'live' };
@@ -27,10 +27,10 @@ test('expansion 7: seven planned catalog entries, seven new atlas tiles at the e
   const v3 = file('docs/meme/meme.js').match(/var PP_V3 = \[([^\]]*)\]/)[1].match(/'([a-z_0-9]+)'/g).map(s => s.slice(1, -1));
   assert.deepEqual(v3.slice(55, 62), X7, 'appended after the 55 earlier tiles, which keep their places');
   assert.deepEqual(v3.slice(62, 70), ['tourist', 'globetrotter', 'moon_frog', 'golden_harvest', 'dear_diary', 'snoop', 'haze_linked', 'haze_first_tip'], 'then PepeGochi A12, then Haze');
-  assert.equal(v3.length, 85, 'then the 14 stamps of the December wave and Bali 2027?');
-  assert.equal(v3[84], 'bali_nye_2027');
+  assert.equal(v3.length, 87, 'then the 14 stamps of the December wave, Bali 2027?, Pepmas Legend and Indie Frog');
+  assert.deepEqual(v3.slice(84), ['bali_nye_2027', 'pepmas_legend', 'indie_frog']);
   assert.equal(v3.indexOf('share_fren'), 46, 'the unused Share Fren tile stays');
-  for (const css of ['docs/meme/passport.css', 'docs/meme/meme.css']) assert.match(file(css), /8500% 100%/, css);
+  for (const css of ['docs/meme/passport.css', 'docs/meme/meme.css']) assert.match(file(css), /8700% 100%/, css);
   // Pepe Sweeper keeps its records in the browser and online FROGAGEDDON does not exist: nothing may award them
   const sql = file('games/supabase/update_passport_arcade_x7.sql') + file('games/supabase/update_passport_awards.sql');
   for (const id of ['pond_sweeper', 'general_fren']) assert.doesNotMatch(sql.replace(/^--.*$/gm, ''), new RegExp("'" + id + "'"), id);
