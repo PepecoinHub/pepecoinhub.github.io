@@ -57,3 +57,4 @@
 20 tests/pond-ask-browser.cjs
 30 tests/tour-browser.cjs
 5 tests/pond-map-browser.cjs
+27 tests/pond-map-doors-browser.cjs

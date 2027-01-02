@@ -50,8 +50,8 @@
   function touchGrass() {
     var s = el('div', { class: 'safe-off', role: 'button', tabindex: '0' }, '<div>It’s now safe to touch grass.<small>click anywhere to come back</small><b class="grass-sec" hidden></b></div>');
     document.body.appendChild(s); s.focus();
-    var timer = null;
-    var back = function () { clearInterval(timer); s.remove(); };
+    var timer = null, awake = null;
+    var back = function () { clearInterval(timer); if (awake) awake.release().catch(function () {}); s.remove(); };
     // the Pond Map: players who may open the painting see the seconds; the server keeps its own clock (69 s)
     mapState().then(function (st) {
       if (!st || !st.allowed || !document.body.contains(s)) return;
@@ -59,6 +59,8 @@
         if (!document.body.contains(s)) return;
         var sec = s.querySelector('.grass-sec'), t0 = Date.now(), asked = false;
         sec.hidden = false; sec.textContent = '0 s';
+        // a phone would switch its screen off before the time is up
+        if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (document.body.contains(s)) awake = w; else w.release(); }).catch(function () {});
         timer = setInterval(function () {
           var n = Math.floor((Date.now() - t0) / 1000);
           if (!asked) sec.textContent = n + ' s';

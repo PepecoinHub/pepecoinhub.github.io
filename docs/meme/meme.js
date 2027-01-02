@@ -458,6 +458,10 @@
     var notifItem = el('button', { type: 'button', class: 'sm-item', 'data-sc': 'notify' }, '<img src="' + ico('alarm-still') + '" alt="" width="24" height="24"><span>Notifications</span>');
     notifItem.addEventListener('click', function () { setOpen(false); notifyApp(); });
     setList.appendChild(notifItem);
+    // a phone has no clock on the taskbar, so Date and time opens from here too
+    var dateItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🕒</span><span>Date and time…</span>');
+    dateItem.addEventListener('click', function () { setOpen(false); if (openClock) openClock(); });
+    setList.appendChild(dateItem);
     var themeItem = el('button', { type: 'button', class: 'sm-item' }, '<span class="sm-ico" aria-hidden="true">🌓</span><span>Light / dark windows</span>');
     themeItem.addEventListener('click', function () { setOpen(false); if (themeBtn) themeBtn.click(); });
     setList.appendChild(themeItem);
@@ -3909,7 +3913,13 @@
       '<p class="map-word">' + esc(word) + '</p><p class="src">A word for a slot somewhere in the pond. Remember it.</p></div></div>', [{ label: 'OK', go: true }]);
   }
   // Recycle Bin > map_piece.zip: the password is a number the PondOS clock shows (checked by the server, new every day)
+  // one window, and only after a double click is over: its last click used to land next to the window and close it
+  var zipT = 0;
   function mapZip() {
+    clearTimeout(zipT);
+    zipT = setTimeout(function () { if (!document.querySelector('.map-zip')) mapZipOpen(); }, 420);
+  }
+  function mapZipOpen() {
     mapState().then(function (st) {
       if (!mapOn(st)) { osDialog('map_piece.zip', '<p>The archive is damaged and cannot be opened.</p>', [{ label: 'OK', go: true }]); return; }
       var d = osDialog('map_piece.zip - Password', '<div class="dlg-row"><img src="img/zipper.webp" alt="" width="96" height="96"><div><h3>This archive is password protected.</h3>' +
@@ -5622,8 +5632,8 @@
   function touchGrass() {
     var s = el('div', { class: 'safe-off', role: 'button', tabindex: '0' }, '<div>It’s now safe to touch grass.<small>click anywhere to come back</small><b class="grass-sec" hidden></b></div>');
     document.body.appendChild(s); s.focus();
-    var timer = null;
-    var back = function () { clearInterval(timer); s.remove(); };
+    var timer = null, awake = null;
+    var back = function () { clearInterval(timer); if (awake) awake.release().catch(function () {}); s.remove(); };
     // the Pond Map: players who may open the painting see the seconds; the server keeps its own clock (69 s)
     mapState().then(function (st) {
       if (!st || !st.allowed || !document.body.contains(s)) return;
@@ -5631,6 +5641,8 @@
         if (!document.body.contains(s)) return;
         var sec = s.querySelector('.grass-sec'), t0 = Date.now(), asked = false;
         sec.hidden = false; sec.textContent = '0 s';
+        // a phone would switch its screen off before the time is up
+        if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (document.body.contains(s)) awake = w; else w.release(); }).catch(function () {});
         timer = setInterval(function () {
           var n = Math.floor((Date.now() - t0) / 1000);
           if (!asked) sec.textContent = n + ' s';
