@@ -4316,3 +4316,28 @@ html:root .app-win .app-body .ps-con select.ps-sort { width: auto; padding: 4px 
   .hq-on .win-host.hq-tall:not(.is-max) > .win { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; } .hq-on .win-host.hq-tall:not(.is-max) > .win > .win-body { flex: 1; min-height: 0; overflow: auto; }
   .hq-slim .hq-top { grid-template-columns: minmax(0, 1fr); } .hq-slim .hq-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hq-slim .hq-cols > .hq-news { grid-column: 1 / -1; }
 }
+
+/* LAN Party after Pepmas (owner, 2 Jan 2027): one thin line for the game contest in the place of the drop card */
+.lan-drop.lan-ad { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 5px 6px 5px 8px; box-sizing: border-box; overflow: hidden; border: 0; border-left: 4px solid #8a55e0; background: color-mix(in srgb, #8a55e0 20%, var(--pane)); color: var(--ink); box-shadow: inset 1px 1px 0 var(--chrome-lo), inset -1px -1px 0 var(--chrome-hi); font: 400 12px/1.3 var(--f-chrome); }
+.lan-drop.lan-ad[hidden] { display: none; }
+.lan-ad > img { flex: none; width: 36px; height: 36px; }
+.lan-ad > span { flex: 1; min-width: 0; }
+.lan-ad b { display: block; font-size: 14px; line-height: 1.25; }
+.lan-ad small { display: block; font-size: 12px; }
+.lan-ad .app-btn { flex: none; min-height: 38px; min-width: 58px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.lan-ad .app-btn.lan-ad-x { min-width: 34px; padding: 4px; background: none; color: inherit; box-shadow: none !important; font-size: 16px; font-weight: 400; }
+.lan-msg.lan-me .lan-t { color: #6a5200; }
+.lan-help[hidden] { display: none; }
+@container (max-width: 430px) { .lan-top .lan-room { display: none; } .lan-top { gap: 4px; } }
+@container (max-width: 430px) { .lan-drop.lan-ad { gap: 6px; } .lan-ad b { font-size: 13px; } .lan-ad > img { width: 30px; height: 30px; } .lan-ad .app-btn { min-width: 50px; padding: 4px 9px; } .lan-ad .app-btn.lan-ad-x { min-width: 28px; padding: 4px 0; } }
+.lan-top .haze-wallet-link { min-height: 28px; padding: 4px 9px; border: 0; border-radius: 0; background: var(--chrome); color: var(--ink); font: 700 12px/1.2 var(--f-chrome); box-shadow: inset -1px -1px 0 var(--chrome-dk), inset 1px 1px 0 var(--chrome-face), inset -2px -2px 0 var(--chrome-lo), inset 2px 2px 0 var(--chrome-hi); }
+/* a phone with a live drop: everything stays in one row, and the open list takes its room from the log */
+@container (max-width: 430px) {
+  .lan-top .haze-live-chip span { display: none; }
+  .lan-top .haze-live-chip { margin-left: 0; padding: 3px 7px; }
+  .lan-top:has(.haze-live-chip:not([hidden])) .haze-give-b { font-size: 0; }
+  .lan-top:has(.haze-live-chip:not([hidden])) .lan-list-btn { font-size: 0; } .lan-top:has(.haze-live-chip:not([hidden])) .lan-list-btn .lan-n { font-size: 12px; }
+  .lan-top:has(.haze-live-chip:not([hidden])) .haze-give-b::before { content: "\FF0B"; font-size: 13px; }
+  .lan-main:has(~ .haze-drop-panel[open]:not([hidden])) .lan-log { height: min(var(--lan-h, 420px), 34vh); }
+}
+.lan-win .app-body { grid-template-columns: minmax(0, 1fr); }   /* a long word in the chat never widens the window */

@@ -2,7 +2,7 @@
 // Open for everyone since 2026-11-19 (owner: "zdejmij betę"). Access is still decided on the server:
 // games.haze_settings (enabled, beta_only=false) in SQL and HAZE_ACCESS=all in the haze-wallet Edge Function.
 // Every action needs a Discord sign-in, and every tip is confirmed on chain by the server.
-import {createHazeGroups,HAZE_GROUPS_ENABLED} from './haze-groups.mjs?v=20261210dropscroll';
+import {createHazeGroups,HAZE_GROUPS_ENABLED} from './haze-groups.mjs?v=20270102drop';
 import {createHazeCoins} from './haze-coins.mjs?v=20261220link';
 export const HAZE_TIPS_ENABLED = true;
 // Owner diagnostics: a browser that opened any page with ?haze=check shows the "Server check" button
@@ -41,13 +41,16 @@ export function tipURL(intent) {
   return url.href;
 }
 // "/tip Lemon 500 pepe", "/tip @Jurek 2,5 pep thanks!" -> {nick, amount, note}. null when the text is not a /tip command.
-export const TIP_USAGE='Usage: /tip nick amount pepe [note], e.g. /tip Lemon 500 pepe';
-export function parseTipCommand(text) {
+// names: nicks that are here now, so a nick with spaces ("/tip @Slightly Stoopid 10") or digits is read whole.
+export const TIP_USAGE='Usage: /tip @nick amount [pepe] [note], e.g. /tip @Lemon 500 pepe';
+export function parseTipCommand(text,names=[]) {
   const match=/^\/tip(?:\s+([\s\S]*))?$/i.exec(String(text||'').trim());
   if(!match)return null;
-  const parts=(match[1]||'').trim().split(/\s+/).filter(Boolean);
+  const said=(match[1]||'').trim().replace(/^@\s*/,''),low=said.toLowerCase();
+  const name=names.map(x=>String(x||'')).filter(x=>x&&low.startsWith(x.toLowerCase()+' ')).sort((a,b)=>b.length-a.length)[0];
+  const parts=name?[name,...said.slice(name.length).trim().split(/\s+/).filter(Boolean)]:said.split(/\s+/).filter(Boolean);
   if(parts.length<2)throw Error(TIP_USAGE);
-  const nick=parts[0].replace(/^@/,''),amountText=parts[1].replace(/pepe?$/i,'').replace(',','.');
+  const nick=parts[0],amountText=parts[1].replace(/pepe?$/i,'').replace(',','.');
   let rest=parts.slice(2);if(rest[0]&&/^pepe?$/i.test(rest[0]))rest=rest.slice(1);
   if(!nick||!amountText)throw Error(TIP_USAGE);
   return {nick,amount:formatAtomic(amountAtomic(amountText)),note:rest.join(' ').slice(0,160)};
@@ -81,7 +84,7 @@ export function hazeQuick(win=globalThis.window) {
 // password again). The frame now stays loaded for the whole page; each chat window only borrows the dialog.
 const SHARED=new WeakMap();
 function sharedWallet(doc){let s=SHARED.get(doc);if(!s){s={dialog:null,walletHost:null,walletFrame:null,walletLoaded:null,walletCaps:null,owner:null};SHARED.set(doc,s);}return s;}
-export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,frogPost=false,withGroups=true,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
+export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,chatInput=null,messageTips=true,frogPost=false,withGroups=true,guestJoin=null,howto=null,people=null,enabled=HAZE_TIPS_ENABLED,document:doc=globalThis.document,window:win=globalThis.window}={}) {
   if(!enabled)return null;
   const node=(tag,attrs={},...children)=>{
     const value=doc.createElement(tag);
@@ -89,7 +92,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     for(const child of children.flat())if(child!=null)value.append(typeof child==='string'?doc.createTextNode(child):child);
     return value;
   };
-  if(!doc.querySelector('[data-haze-tip-style]'))doc.head.append(node('link',{rel:'stylesheet',href:new URL('../haze-tips.css?v=20261210dropscroll',import.meta.url).href,'data-haze-tip-style':'1'}));
+  if(!doc.querySelector('[data-haze-tip-style]'))doc.head.append(node('link',{rel:'stylesheet',href:new URL('../haze-tips.css?v=20270102drop',import.meta.url).href,'data-haze-tip-style':'1'}));
   let destroyed=false,dialog=null,wallet=null,owner=null,syncAt=0,syncing=false,initial=true,linkButton=null;
   let activeView=null,walletHost=null,walletFrame=null,walletLoaded=null,walletCaps=null;
   const shared=sharedWallet(doc);
@@ -169,7 +172,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     const said=node('p',{role:'status',class:'haze-sr'},'You received '+amount+' PEP'+(from?' from '+from:''));layer.after(said);
     const t=setTimeout(()=>{timers.delete(t);layer.remove();said.remove();},calm?3200:3600);timers.add(t);
   }
-  const groups=createHazeGroups({node,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,chatLog:()=>chatLog,chatInput:()=>chatInput,origin:HAZE_ORIGIN,wallet:()=>wallet,refreshWallet:refresh,capabilities:()=>walletCaps,hideWallet:()=>{if(walletHost)walletHost.hidden=true;},login,connect,notify,messageTips,celebrate},{enabled:withGroups&&HAZE_GROUPS_ENABLED});
+  const groups=createHazeGroups({node,doc,win,rpc,invoke,modal,ensureWallet,currentUser,formatAtomic,amountAtomic,chatLog:()=>chatLog,chatInput:()=>chatInput,origin:HAZE_ORIGIN,wallet:()=>wallet,refreshWallet:refresh,capabilities:()=>walletCaps,hideWallet:()=>{if(walletHost)walletHost.hidden=true;},login,connect,notify,messageTips,celebrate,guestJoin,howto},{enabled:withGroups&&HAZE_GROUPS_ENABLED});
   // Other Scrypt coins (DOGE, LTC): null unless this browser opened ?haze=coins. PEP tips below never depend on it.
   const coins=createHazeCoins({node,doc,win,rpc,invoke,ensureWallet,frameRequest,capabilities:()=>walletCaps,currentUser,notify,origin:HAZE_ORIGIN,messages});
   function endView(){
@@ -386,14 +389,21 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
       return 'opened';
     }
     let parsed;
-    try{parsed=parseTipCommand(text);}catch(error){notify?.(error.message);return 'error';}
+    // frens on screen first, then frens who are online but have not written lately (owner, 2 Jan 2027)
+    const online=(people?.()||[]).filter(p=>p&&UUID.test(p.user_id||'')&&p.nick),near=[...new Set([...[...messages.values()].filter(v=>v.row.isConnected).map(v=>String(v.message.nick||'')),...online.map(p=>String(p.nick))].filter(Boolean))];
+    try{parsed=parseTipCommand(text,near);}catch(error){notify?.(error.message);return 'error';}
     if(!parsed)return false;
     const key=parsed.nick.toLowerCase(),found=[];
     for(const value of messages.values())if(value.row.isConnected&&String(value.message.nick||'').toLowerCase()===key)found.push(value.message);
-    const people=new Set(found.map(message=>message.user_id));
+    const who=new Set(found.map(message=>message.user_id)),idle=found.length?[]:online.filter(p=>String(p.nick).toLowerCase()===key);
+    if(idle.length===1&&idle[0].user_id===currentUser()){notify?.('You cannot tip yourself.');return 'error';}
+    if(idle.length===1&&frogPost){tipUser(idle[0].user_id,idle[0].nick,parsed);return 'opened';}
+    // a short name never picks somebody by itself (money): it only asks back
+    const like=found.length||key.length<3?[]:near.filter(x=>x.toLowerCase().startsWith(key)).slice(0,3);
+    if(like.length){notify?.('No '+parsed.nick+' here. Did you mean '+like.map(x=>'@'+x).join(' or ')+'?');return 'error';}
     const where=messageTips?'use 💚 Tip on their message':'tap their name and use 💚 Tip';
     if(!found.length){notify?.('No recent verified message from '+parsed.nick+' here. Tip them after they write, or '+where+'.');return 'error';}
-    if(people.size>1){notify?.('Several frens use the name '+parsed.nick+'. Tap the right name and use 💚 Tip.');return 'error';}
+    if(who.size>1){notify?.('Several frens use the name '+parsed.nick+'. Tap the right name and use 💚 Tip.');return 'error';}
     if(found[0].user_id===currentUser()){notify?.('You cannot tip yourself.');return 'error';}
     void openTip(found.reduce((a,b)=>Number(b.id)>Number(a.id)?b:a),parsed);
     return 'opened';
@@ -441,7 +451,7 @@ export function createHazeTips({rpc,invoke,session,login,notify,chatLog=null,cha
     const submit=node('button',{type:'submit',class:'haze-tip-primary'},'Review tip in Haze');
     const coinSelect=!spot&&!direct&&coins?coins.picker(message,preset):null;
     form.append(node('p',{},game?'Straight from your linked Haze wallet to '+message.nick+', who made this game. You approve the payment and network fee in Haze.':spot?'Straight from your linked Haze wallet to the PEP address '+message.nick+' left with this find. You approve the payment and network fee in Haze.':direct?'Your PepeGochi carries it to '+message.nick+'. The PEP goes straight from your linked Haze wallet to theirs; you approve the payment and network fee in Haze.':'A direct tip from your linked Haze wallet. You approve the payment and network fee in Haze.'),presets,
-      coinSelect?node('label',{},'Coin',coinSelect):null,
+      ...(coinSelect?[node('label',{},'Coin',coinSelect)]:[]),
       node('label',{},'Native Pepecoin (PEP)',amount),node('label',{},'Make it a moment',reactions),node('label',{},'A little note (optional)',note),submit);
     view.body.append(form,node('small',{},'Powered by Haze Wallet · No site balance or deposit.'));
     view.restoreTip=()=>{
